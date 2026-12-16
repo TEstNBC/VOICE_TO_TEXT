@@ -1,12 +1,13 @@
 "use client";
 
-// Màn hình làm việc chính của bác sĩ: giữ tập trung state phiên khám, timer, handler và ghép các khối con.
+// Màn hình làm việc chính của bác sĩ: giữ state phiên khám, điều phối ghi âm Soniox/Demo và ghép các khối con.
 // Nhận props từ server: doctor ({ id, name, email }) và cases (đã lọc quyền qua canViewCase ở server).
-// T3 sẽ nối Soniox thật ở luồng ghi âm; giai đoạn 1 chỉ lưu nháp trong bộ nhớ phiên trình duyệt, không lưu DB.
+// Giai đoạn 1 chỉ lưu nháp trong bộ nhớ phiên trình duyệt, không lưu ca khám vào database.
 
 import { useCallback, useEffect, useRef, useState } from "react";
 import { buildMergedDraft } from "@/lib/draft-merger";
 import { createEmptyCaseDraft, formatCurrentTimeHHMM, formatFileSize } from "@/lib/doctor-workspace-helpers";
+import { useSonioxRecorder } from "@/hooks/use-soniox-recorder";
 import Toast from "@/components/ui/toast";
 import WorkspaceHeader from "./workspace-header";
 import CaseCard from "./case-card";
@@ -16,20 +17,27 @@ import LabSource from "./lab-source";
 import DoctorNoteSource from "./doctor-note-source";
 import MergePanel from "./merge-panel";
 
+// Thành phần điều phối màn hình làm việc bác sĩ với 4 nguồn thông tin và bản nháp tổng hợp
 export default function DoctorWorkspace({ doctor, cases = [] }) {
   const [activeCaseId, setActiveCaseId] = useState(() => cases[0]?.id ?? "");
-  // Lưu riêng dữ liệu từng ca theo phiên trình duyệt (chưa lưu database ở giai đoạn 1)
   const [draftStateByCaseId, setDraftStateByCaseId] = useState({});
-  const [isRecording, setIsRecording] = useState(false);
-  const [recordingSeconds, setRecordingSeconds] = useState(0);
+  const [speechStatusLabel, setSpeechStatusLabel] = useState("");
   const [toastMessage, setToastMessage] = useState("");
   const toastTimerRef = useRef(null);
+  const draftStateRef = useRef(draftStateByCaseId);
+  const currentCaseIdRef = useRef("");
 
   const currentCase = cases.find((item) => item.id === activeCaseId) ?? cases[0] ?? null;
   const currentCaseId = currentCase?.id ?? "";
   const sampleSources = currentCase?.sampleSources;
   const currentSampleSpeech = sampleSources?.speech ?? "";
   const currentDraft = (currentCaseId && draftStateByCaseId[currentCaseId]) || createEmptyCaseDraft();
+
+  // Đồng bộ bản nháp và mã ca hiện tại vào ref để hook ghi âm đọc văn bản nền mới nhất
+  useEffect(() => {
+    draftStateRef.current = draftStateByCaseId;
+    currentCaseIdRef.current = currentCaseId;
+  }, [draftStateByCaseId, currentCaseId]);
 
   // Hiện thông báo ngắn góc dưới và hẹn giờ tự ẩn sau 2,4 giây
   const showToast = useCallback((message) => {
@@ -44,30 +52,29 @@ export default function DoctorWorkspace({ doctor, cases = [] }) {
   // Dọn timer toast khi rời màn hình
   useEffect(() => () => clearTimeout(toastTimerRef.current), []);
 
-  // Bộ đếm giây ghi âm mô phỏng; tự điền lời trao đổi mẫu ở giây thứ 5 nếu đang trống
-  useEffect(() => {
-    if (!isRecording || !currentCaseId) return;
-    let elapsed = 0;
-    const intervalId = setInterval(() => {
-      elapsed += 1;
-      setRecordingSeconds(elapsed);
-      if (elapsed === 5 && currentSampleSpeech) {
-        setDraftStateByCaseId((prev) => {
-          const existing = prev[currentCaseId] ?? createEmptyCaseDraft();
-          if (existing.speechText.trim()) return prev;
-          return {
-            ...prev,
-            [currentCaseId]: {
-              ...existing,
-              speechText: `${currentSampleSpeech}\n\n[Nội dung giọng nói mô phỏng · bác sĩ cần kiểm tra]`,
-            },
-          };
-        });
-      }
-    }, 1000);
-    // Dọn interval khi dừng ghi âm, đổi ca hoặc rời màn hình
-    return () => clearInterval(intervalId);
-  }, [isRecording, currentCaseId, currentSampleSpeech]);
+  // Đọc văn bản lời trao đổi hiện có của ca đang mở để nối tiếp khi bắt đầu ghi âm
+  const getCurrentSpeechText = useCallback(() => {
+    const activeId = currentCaseIdRef.current;
+    return activeId ? draftStateRef.current[activeId]?.speechText ?? "" : "";
+  }, []);
+
+  // Ghi nhận văn bản nhận dạng giọng nói vào đúng mã ca của phiên ghi (tránh lẫn giữa các ca)
+  const handleTranscriptChange = useCallback((targetCaseId, speechText) => {
+    if (!targetCaseId) return;
+    setDraftStateByCaseId((prev) => {
+      const existing = prev[targetCaseId] ?? createEmptyCaseDraft();
+      return { ...prev, [targetCaseId]: { ...existing, speechText } };
+    });
+  }, []);
+
+  const recorder = useSonioxRecorder({
+    caseId: currentCaseId,
+    sampleSpeech: currentSampleSpeech,
+    getCurrentText: getCurrentSpeechText,
+    onTranscriptChange: handleTranscriptChange,
+    onStatusLabelChange: setSpeechStatusLabel,
+    onNotify: showToast,
+  });
 
   // Cập nhật từng phần bản nháp của ca khám đang mở
   function updateCurrentCaseDraft(updater) {
@@ -79,39 +86,33 @@ export default function DoctorWorkspace({ doctor, cases = [] }) {
     });
   }
 
-  // Dừng ghi âm mô phỏng trước khi chuyển sang ca khám khác
+  // Dừng sạch phiên ghi âm hiện tại trước khi chuyển sang ca khám khác
   function handleSelectCase(nextCaseId) {
-    setIsRecording(false);
-    setRecordingSeconds(0);
+    if (nextCaseId === activeCaseId) return;
+    recorder.abortRecording();
+    setSpeechStatusLabel("");
     setActiveCaseId(nextCaseId);
   }
 
-  // Bật hoặc tắt trạng thái ghi âm mô phỏng
-  function handleToggleRecording() {
-    setRecordingSeconds(0);
-    if (isRecording) {
-      setIsRecording(false);
-      return showToast("Đã dừng ghi âm mô phỏng.");
-    }
-    setIsRecording(true);
+  // Cập nhật ô lời trao đổi khi bác sĩ tự chỉnh sửa trực tiếp
+  function handleManualSpeechChange(speechText) {
+    updateCurrentCaseDraft({ speechText });
+    if (!recorder.isBusy && !speechText.trim()) setSpeechStatusLabel("");
   }
 
   // Đọc tên và dung lượng tệp ảnh/PDF ngay trên trình duyệt, không tải lên máy chủ
   function handleFilePick(event, fileNameKey, statusKey) {
     const file = event.target.files?.[0];
     if (!file) return;
-    updateCurrentCaseDraft({
-      [fileNameKey]: `${file.name} · ${formatFileSize(file.size)}`,
-      [statusKey]: "Đã chọn tệp",
-    });
-    // Reset input để chọn lại cùng một tệp vẫn kích hoạt sự kiện onChange
+    updateCurrentCaseDraft({ [fileNameKey]: `${file.name} · ${formatFileSize(file.size)}`, [statusKey]: "Đã chọn tệp" });
     event.target.value = "";
   }
 
   // Điền dữ liệu mẫu cho từng khối nguồn (lời trao đổi, viết tay, xét nghiệm, ghi chú bác sĩ)
   function handleFillSample(kind) {
-    if (kind === "speech" && sampleSources?.speech) {
+    if (kind === "speech" && sampleSources?.speech && !recorder.isBusy) {
       updateCurrentCaseDraft({ speechText: sampleSources.speech });
+      setSpeechStatusLabel("");
       return showToast("Đã điền lời trao đổi mẫu.");
     }
     if (kind === "handwriting" && sampleSources?.handwriting) {
@@ -172,11 +173,7 @@ export default function DoctorWorkspace({ doctor, cases = [] }) {
 
   // Cập nhật nội dung và trạng thái khi bác sĩ sửa trực tiếp bản nháp
   function handleMergedDraftChange(value) {
-    updateCurrentCaseDraft((prev) => ({
-      ...prev,
-      mergedDraft: value,
-      draftStatus: value.trim() ? "editing" : "empty",
-    }));
+    updateCurrentCaseDraft((prev) => ({ ...prev, mergedDraft: value, draftStatus: value.trim() ? "editing" : "empty" }));
   }
 
   // Đánh dấu lưu nháp (kèm giờ HH:MM) hoặc gửi duyệt ngay trong bộ nhớ phiên, không ghi DB
@@ -196,7 +193,6 @@ export default function DoctorWorkspace({ doctor, cases = [] }) {
   return (
     <div className="mx-auto w-full max-w-[1050px] min-w-0 px-3 py-4 sm:px-6 sm:py-7">
       <WorkspaceHeader doctor={doctor} />
-
       {!currentCase ? (
         <section className="rounded-xl border border-line bg-paper p-4 text-sm text-muted">
           Chưa có ca khám nào được phân công cho tài khoản này.
@@ -207,11 +203,15 @@ export default function DoctorWorkspace({ doctor, cases = [] }) {
           <div className="grid grid-cols-1 gap-3.5 md:grid-cols-2">
             <SpeechSource
               speechText={currentDraft.speechText}
-              isRecording={isRecording}
-              recordingSeconds={recordingSeconds}
-              onToggleRecording={handleToggleRecording}
+              phase={recorder.phase}
+              mode={recorder.mode}
+              recordingSeconds={recorder.recordingSeconds}
+              statusLabel={speechStatusLabel}
+              errorMessage={recorder.errorMessage}
+              onStartRecording={recorder.startRecording}
+              onStopRecording={recorder.stopRecording}
               onFillSample={() => handleFillSample("speech")}
-              onChangeText={(speechText) => updateCurrentCaseDraft({ speechText })}
+              onChangeText={handleManualSpeechChange}
             />
             <HandwritingSource
               caseId={currentCase.id}
@@ -251,7 +251,6 @@ export default function DoctorWorkspace({ doctor, cases = [] }) {
           />
         </>
       )}
-
       <Toast message={toastMessage} />
     </div>
   );

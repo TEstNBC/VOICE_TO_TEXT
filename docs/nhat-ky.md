@@ -41,3 +41,16 @@
 - Thêm chú thích tiếng Việt đầu file và hàm cho components/**, app/page.js, app/login/page.js, lib/*.js, proxy.js (chỉ thêm comment).
 - Kết quả: lint đạt, test 32/32, build đạt; HTTP: bacsi1 chỉ CA-001..003, mở CA-004 bị 403; bacsi2 chỉ CA-004..005; admin không thấy ca. Hydrogen: NHẬN, 0 lỗi nặng.
 - Còn lại: bạn tự xem giao diện bằng mắt (rộng và 360px) xem có giống trước không.
+
+## 2026-12-16 - T3: ghi âm & nhận dạng giọng nói Soniox stt-rt-v6 (key tạm, WebSocket, Demo mode)
+- Nhánh: `t3-soniox` (tách từ `main` sau khi merge PR #1).
+- Quy trình đa model & vòng vá bảo mật:
+  - Planner (`Carbon`) -> bạn duyệt -> Coder vòng 1 (`Gemini 4 Neon (High)`) -> Tester (`Carbon`: 50/50 test) -> Soát bảo mật vòng 1 (`Gemini 4 Hydrogen (High)` + `Reviewer Carbon`: phát hiện cần khóa bắt buộc `caseId` qua `canViewCase`, chặn CSRF `Origin`/`Sec-Fetch-Site` và giữ `pendingTokens` khi nhận gói `finished: true` rỗng) -> Coder vòng 2 (`Gemini 4 Hydrogen (High)` sửa + thêm 6 unit test) -> Tester chạy lại (`Carbon`: 56/56 test + HTTP CSRF/`canViewCase` đạt) -> Soát chéo vòng cuối (`Reviewer Carbon` + `Gemini 4 Neon (High)`: cùng kết luận **NHẬN**, 0 lỗi nặng).
+- File tạo mới (9):
+  - `lib/soniox/constants.js`, `lib/soniox/key-service.js`, `lib/soniox/transcript-assembler.js`, `lib/soniox/demo-stream.js`, `lib/soniox/live-client.js`
+  - `app/api/soniox-key/route.js`
+  - `hooks/use-soniox-recorder.js`
+  - `test/soniox-key-service.test.js`, `test/soniox-transcript.test.js`
+- File sửa (2): `components/doctor/speech-source.js`, `components/doctor/doctor-workspace.js`.
+- Kết quả kiểm thử: `npm run lint` đạt, `npm test` **56/56** đạt (8 suite), `npm run build` đạt, quét 27 file bundle `.next/static/` 0 lộ `SONIOX_API_KEY`, không lưu âm thanh, không log lời nói.
+- Lỗi còn lại: 0 (lưu ý vận hành khi lên VPS Nginx sau này: cấu hình `proxy_set_header X-Forwarded-Host $host;` để khớp kiểm tra `Origin`).
