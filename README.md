@@ -1,36 +1,41 @@
-This is a [Next.js](https://nextjs.org) project bootstrapped with [`create-next-app`](https://github.com/vercel/next.js/tree/canary/packages/create-next-app).
+# Trợ lý bác sĩ
 
-## Getting Started
+Ứng dụng giúp bác sĩ ghi âm, đọc chữ viết tay, đọc phiếu xét nghiệm và gộp thông tin thành bản nháp hồ sơ khám. **Chỉ dùng dữ liệu giả** trong giai đoạn 1.
 
-First, run the development server:
+## Công nghệ
+Next.js (App Router) · React · JavaScript · Tailwind CSS v4 · PostgreSQL + Drizzle ORM · Better Auth · Soniox stt-rt-v6
 
+## Chạy thử
 ```bash
-npm run dev
-# or
-yarn dev
-# or
-pnpm dev
-# or
-bun dev
+npm install
+cp .env.example .env   # điền BETTER_AUTH_SECRET và DEMO_PASSWORD (>= 8 ký tự)
+docker compose up -d   # khởi chạy PostgreSQL cục bộ
+npm run db:push        # tạo 4 bảng xác thực Better Auth
+npm run db:seed        # tạo 3 tài khoản demo
+npm run dev            # http://localhost:3000
 ```
 
-Open [http://localhost:3000](http://localhost:3000) with your browser to see the result.
+## Tài khoản demo
+Mật khẩu dùng chung lấy từ biến `DEMO_PASSWORD` trong file `.env`:
+- `admin@demo.local` – Quản trị (chỉ quản trị tài khoản, không xem ca khám)
+- `bacsi1@demo.local` – Bác sĩ Demo 1
+- `bacsi2@demo.local` – Bác sĩ Demo 2
 
-You can start editing the page by modifying `app/page.js`. The page auto-updates as you edit the file.
+## Lệnh kiểm tra
+```bash
+npm run lint
+npm test
+npm run build
+```
 
-This project uses [`next/font`](https://nextjs.org/docs/app/building-your-application/optimizing/fonts) to automatically optimize and load [Geist](https://vercel.com/font), a new font family for Vercel.
+## Cấu trúc
+- `app/` – giao diện và API route
+- `docs/` – chia việc, quy trình, bảo mật, nhật ký
 
-## Learn More
+## Bảo mật
+- Key API chỉ nằm ở server (`.env`), không đưa lên trình duyệt.
+- Không lưu âm thanh, không log nội dung khám.
+- Bác sĩ chỉ xem ca của mình.
 
-To learn more about Next.js, take a look at the following resources:
-
-- [Next.js Documentation](https://nextjs.org/docs) - learn about Next.js features and API.
-- [Learn Next.js](https://nextjs.org/learn) - an interactive Next.js tutorial.
-
-You can check out [the Next.js GitHub repository](https://github.com/vercel/next.js) - your feedback and contributions are welcome!
-
-## Deploy on Vercel
-
-The easiest way to deploy your Next.js app is to use the [Vercel Platform](https://vercel.com/new?utm_medium=default-template&filter=next.js&utm_source=create-next-app&utm_campaign=create-next-app-readme) from the creators of Next.js.
-
-Check out our [Next.js deployment documentation](https://nextjs.org/docs/app/building-your-application/deploying) for more details.
+## Trạng thái
+Đang làm giai đoạn 1 (15/12/2026 – 14/1/2027). Xem `docs/chia-viec.md`.

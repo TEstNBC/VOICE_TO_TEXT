@@ -1,6 +1,7 @@
 node_modules/
 .next/
 .env*
+!.env.example
 .claude/.kiem-tra.json
 # file Word cá nhân, không đưa vào git
 *.docx
