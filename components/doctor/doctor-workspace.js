@@ -1,6 +1,6 @@
 "use client";
 
-// Màn hình làm việc chính của bác sĩ: giữ state phiên khám, điều phối ghi âm Soniox/Demo và ghép các khối con.
+// Màn hình làm việc chính của bác sĩ: giữ state phiên khám, điều phối ghi âm Soniox (T3), đọc chữ viết tay OCR (T4) và ghép các khối con.
 // Nhận props từ server: doctor ({ id, name, email }) và cases (đã lọc quyền qua canViewCase ở server).
 // Giai đoạn 1 chỉ lưu nháp trong bộ nhớ phiên trình duyệt, không lưu ca khám vào database.
 
@@ -8,6 +8,7 @@ import { useCallback, useEffect, useRef, useState } from "react";
 import { buildMergedDraft } from "@/lib/draft-merger";
 import { createEmptyCaseDraft, formatCurrentTimeHHMM, formatFileSize } from "@/lib/doctor-workspace-helpers";
 import { useSonioxRecorder } from "@/hooks/use-soniox-recorder";
+import { useHandwritingOcr } from "@/hooks/use-handwriting-ocr";
 import Toast from "@/components/ui/toast";
 import WorkspaceHeader from "./workspace-header";
 import CaseCard from "./case-card";
@@ -58,14 +59,51 @@ export default function DoctorWorkspace({ doctor, cases = [] }) {
     return activeId ? draftStateRef.current[activeId]?.speechText ?? "" : "";
   }, []);
 
-  // Ghi nhận văn bản nhận dạng giọng nói vào đúng mã ca của phiên ghi (tránh lẫn giữa các ca)
-  const handleTranscriptChange = useCallback((targetCaseId, speechText) => {
+  // Cập nhật bản nháp theo đúng mã ca được truyền vào (tránh ghi nhầm khi chuyển ca)
+  const updateCaseDraftById = useCallback((targetCaseId, updater) => {
     if (!targetCaseId) return;
     setDraftStateByCaseId((prev) => {
       const existing = prev[targetCaseId] ?? createEmptyCaseDraft();
-      return { ...prev, [targetCaseId]: { ...existing, speechText } };
+      const nextValue = typeof updater === "function" ? updater(existing) : { ...existing, ...updater };
+      return { ...prev, [targetCaseId]: nextValue };
     });
   }, []);
+
+  // Ghi nhận văn bản nhận dạng giọng nói vào đúng mã ca của phiên ghi (tránh lẫn giữa các ca)
+  const handleTranscriptChange = useCallback(
+    (targetCaseId, speechText) => updateCaseDraftById(targetCaseId, { speechText }),
+    [updateCaseDraftById]
+  );
+
+  // Lưu tên ảnh hợp lệ vào bản nháp khi bác sĩ chọn ảnh viết tay trên trình duyệt
+  const handleHandwritingFileAccepted = useCallback(
+    (targetCaseId, file) =>
+      updateCaseDraftById(targetCaseId, {
+        handwritingFileName: `${file.name} · ${formatFileSize(file.size)}`,
+        handwritingStatus: "Đã chọn ảnh",
+      }),
+    [updateCaseDraftById]
+  );
+
+  // Xóa tên ảnh cũ về trạng thái trống nếu bác sĩ chọn lại tệp không hợp lệ
+  const handleHandwritingFileCleared = useCallback(
+    (targetCaseId) =>
+      updateCaseDraftById(targetCaseId, {
+        handwritingFileName: "",
+        handwritingStatus: "Chưa có ảnh",
+      }),
+    [updateCaseDraftById]
+  );
+
+  // Ghi nhận văn bản OCR vào đúng mã ca đã gửi yêu cầu đọc chữ viết tay
+  const handleHandwritingRecognized = useCallback(
+    (targetCaseId, handwritingText) =>
+      updateCaseDraftById(targetCaseId, {
+        handwritingText,
+        handwritingStatus: "Chờ bác sĩ xác nhận",
+      }),
+    [updateCaseDraftById]
+  );
 
   const recorder = useSonioxRecorder({
     caseId: currentCaseId,
@@ -76,20 +114,24 @@ export default function DoctorWorkspace({ doctor, cases = [] }) {
     onNotify: showToast,
   });
 
+  const handwritingOcr = useHandwritingOcr({
+    caseId: currentCaseId,
+    onFileAccepted: handleHandwritingFileAccepted,
+    onFileCleared: handleHandwritingFileCleared,
+    onRecognized: handleHandwritingRecognized,
+    onNotify: showToast,
+  });
+
   // Cập nhật từng phần bản nháp của ca khám đang mở
   function updateCurrentCaseDraft(updater) {
-    if (!currentCaseId) return;
-    setDraftStateByCaseId((prev) => {
-      const existing = prev[currentCaseId] ?? createEmptyCaseDraft();
-      const nextValue = typeof updater === "function" ? updater(existing) : { ...existing, ...updater };
-      return { ...prev, [currentCaseId]: nextValue };
-    });
+    updateCaseDraftById(currentCaseId, updater);
   }
 
-  // Dừng sạch phiên ghi âm hiện tại trước khi chuyển sang ca khám khác
+  // Dừng sạch phiên ghi âm và hủy đọc chữ viết tay trước khi chuyển sang ca khám khác
   function handleSelectCase(nextCaseId) {
     if (nextCaseId === activeCaseId) return;
     recorder.abortRecording();
+    handwritingOcr.abortOcr();
     setSpeechStatusLabel("");
     setActiveCaseId(nextCaseId);
   }
@@ -115,7 +157,9 @@ export default function DoctorWorkspace({ doctor, cases = [] }) {
       setSpeechStatusLabel("");
       return showToast("Đã điền lời trao đổi mẫu.");
     }
-    if (kind === "handwriting" && sampleSources?.handwriting) {
+    if (kind === "handwriting" && sampleSources?.handwriting && !handwritingOcr.isReading) {
+      handwritingOcr.clearError();
+      handwritingOcr.resetOcrMeta();
       updateCurrentCaseDraft({ handwritingText: sampleSources.handwriting, handwritingStatus: "Đã điền mẫu" });
       return showToast("Đã điền ghi chú viết tay mẫu.");
     }
@@ -133,16 +177,8 @@ export default function DoctorWorkspace({ doctor, cases = [] }) {
     }
   }
 
-  // Mô phỏng OCR cho ảnh ghi chú viết tay hoặc phiếu xét nghiệm để bác sĩ rà soát
-  function handleRunMockOcr(kind) {
-    if (kind === "handwriting") {
-      if (!currentDraft.handwritingFileName) return showToast("Chọn ảnh ghi chú trước.");
-      updateCurrentCaseDraft({
-        handwritingText: `${sampleSources?.handwriting ?? ""}\n\n[OCR mô phỏng · cần đối chiếu ảnh gốc]`,
-        handwritingStatus: "Chờ bác sĩ xác nhận",
-      });
-      return showToast("Đã tạo văn bản OCR mẫu để rà soát.");
-    }
+  // Mô phỏng OCR cho phiếu xét nghiệm (T5 sẽ thay bằng OCR thật) để bác sĩ rà soát
+  function handleRunMockLabOcr() {
     if (!currentDraft.labFileName) return showToast("Chọn phiếu xét nghiệm trước.");
     updateCurrentCaseDraft({
       labItems: sampleSources?.labs ?? [],
@@ -218,8 +254,13 @@ export default function DoctorWorkspace({ doctor, cases = [] }) {
               fileName={currentDraft.handwritingFileName}
               statusText={currentDraft.handwritingStatus}
               text={currentDraft.handwritingText}
-              onFileChange={(event) => handleFilePick(event, "handwritingFileName", "handwritingStatus")}
-              onReadHandwriting={() => handleRunMockOcr("handwriting")}
+              isReading={handwritingOcr.isReading}
+              errorMessage={handwritingOcr.errorMessage}
+              ocrMeta={handwritingOcr.ocrMeta}
+              isRedactedConfirmed={handwritingOcr.isRedactedConfirmed}
+              onToggleRedactedConfirmed={handwritingOcr.setRedactedConfirmed}
+              onFileChange={handwritingOcr.selectFile}
+              onReadHandwriting={handwritingOcr.readHandwriting}
               onFillSample={() => handleFillSample("handwriting")}
               onChangeText={(handwritingText) => updateCurrentCaseDraft({ handwritingText })}
             />
@@ -230,7 +271,7 @@ export default function DoctorWorkspace({ doctor, cases = [] }) {
               labItems={currentDraft.labItems}
               labNote={currentDraft.labNote}
               onFileChange={(event) => handleFilePick(event, "labFileName", "labStatus")}
-              onReadLab={() => handleRunMockOcr("lab")}
+              onReadLab={handleRunMockLabOcr}
               onFillSample={() => handleFillSample("lab")}
               onClearLab={handleClearLab}
             />

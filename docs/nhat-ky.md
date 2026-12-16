@@ -41,6 +41,10 @@
 - Thêm chú thích tiếng Việt đầu file và hàm cho components/**, app/page.js, app/login/page.js, lib/*.js, proxy.js (chỉ thêm comment).
 - Kết quả: lint đạt, test 32/32, build đạt; HTTP: bacsi1 chỉ CA-001..003, mở CA-004 bị 403; bacsi2 chỉ CA-004..005; admin không thấy ca. Hydrogen: NHẬN, 0 lỗi nặng.
 - Còn lại: bạn tự xem giao diện bằng mắt (rộng và 360px) xem có giống trước không.
+## Cách dùng AI (chốt 16/12/2026: phương án E)
+- Giọng nói: Soniox qua key tạm. Đọc chữ viết tay, đọc phiếu xét nghiệm, gộp hồ sơ: gọi API từ backend qua lớp provider (T4, T6), chọn nhà cung cấp bằng `.env`.
+- Ảnh phải được che họ tên và SĐT trước khi gửi đi. Chưa che thì không cho gửi.
+- GĐ1 chỉ dùng dữ liệu giả. Trước khi dùng ca thật (GĐ2), xem lại: chuyển phần nhạy cảm sang nhà cung cấp trong nước hoặc tự host, và hỏi người am hiểu pháp lý về việc chuyển dữ liệu ra nước ngoài.
 
 ## 2026-12-16 - T3: ghi âm & nhận dạng giọng nói Soniox stt-rt-v6 (key tạm, WebSocket, Demo mode)
 - Nhánh: `t3-soniox` (tách từ `main` sau khi merge PR #1).
@@ -54,3 +58,17 @@
 - File sửa (2): `components/doctor/speech-source.js`, `components/doctor/doctor-workspace.js`.
 - Kết quả kiểm thử: `npm run lint` đạt, `npm test` **56/56** đạt (8 suite), `npm run build` đạt, quét 27 file bundle `.next/static/` 0 lộ `SONIOX_API_KEY`, không lưu âm thanh, không log lời nói.
 - Lỗi còn lại: 0 (lưu ý vận hành khi lên VPS Nginx sau này: cấu hình `proxy_set_header X-Forwarded-Host $host;` để khớp kiểm tra `Origin`).
+
+## 2026-12-16 - T4: đọc chữ viết tay /api/doc-chu, 3 nhà cung cấp (Claude/Gemini/FPT.AI), magic bytes & xác nhận che tên/SĐT
+- Nhánh: `t4-ocr-viet-tay` (tách từ `main` sau khi merge PR #2).
+- Quy trình đa model & vòng vá bảo mật:
+  - Planner (`Carbon`) -> bạn duyệt -> Coder vòng 1 (`Gemini 4 Hydrogen (High)`) -> Tester (`Carbon`: 79/79 test) -> Soát bảo mật vòng 1 (`Gemini 4 Neon (High)` + `Reviewer Carbon` + quy tắc phương án E trong `docs/chia-viec.md`: phát hiện cần xác thực đăng nhập trước khi đọc `request.body` + giới hạn cứng stream chunked `<= 6MB`, khóa allowlist tên miền `api.fpt.ai`/`*.fpt.ai` + `redirect: "error"` chống SSRF, và thêm chốt chặn bắt buộc xác nhận đã che họ tên & SĐT trước khi gửi ảnh) -> Coder vòng 2 (`Gemini 4 Neon (High)` sửa + tách `lib/ocr/request-validator.js` + thêm unit test) -> Tester chạy lại (`Carbon`: 82/82 test + HTTP thực tế đạt) -> Soát chéo vòng cuối (`Gemini 4 Hydrogen (High)` + `Reviewer Carbon`: cùng kết luận **NHẬN**, 0 lỗi nặng, 0 lỗi nhẹ).
+- File tạo mới (13):
+  - `lib/ocr/constants.js`, `lib/ocr/file-validator.js`, `lib/ocr/request-validator.js`, `lib/ocr/ocr-service.js`
+  - `lib/ocr/providers/shared.js`, `lib/ocr/providers/claude.js`, `lib/ocr/providers/gemini.js`, `lib/ocr/providers/fpt.js`, `lib/ocr/providers/index.js`
+  - `app/api/doc-chu/route.js`
+  - `hooks/use-handwriting-ocr.js`
+  - `test/ocr-file-validator.test.js`, `test/ocr-service.test.js`
+- File sửa (4): `components/doctor/handwriting-source.js`, `components/doctor/doctor-workspace.js`, `.env.example`, `docs/chia-viec.md`.
+- Kết quả kiểm thử: `npm run lint` đạt, `npm test` **82/82** đạt (11 suite), `npm run build` đạt, quét `.next/static/` 0 lộ key, không lưu ảnh xuống đĩa/DB, không log nội dung khám.
+- Lỗi còn lại: 0.
