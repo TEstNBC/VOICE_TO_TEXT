@@ -35,6 +35,11 @@ Mỗi việc dưới đây chạy một lần `/giao-viec`, theo vòng: planner 
 
 Tuần 1: T0–T3. Tuần 2: T4–T6. Tuần 3: T7–T9. T8 có thể lùi sang GĐ2 nếu thiếu thời gian.
 
+## Cách dùng AI (chốt 16/12/2026: phương án E)
+- Giọng nói: Soniox qua key tạm. Đọc chữ viết tay, đọc phiếu xét nghiệm, gộp hồ sơ: gọi API từ backend qua lớp provider (T4, T6), chọn nhà cung cấp bằng `.env`.
+- Ảnh phải được che họ tên và SĐT trước khi gửi đi. Chưa che thì không cho gửi.
+- GĐ1 chỉ dùng dữ liệu giả. Trước khi dùng ca thật (GĐ2), xem lại: chuyển phần nhạy cảm sang nhà cung cấp trong nước hoặc tự host, và hỏi người am hiểu pháp lý về việc chuyển dữ liệu ra nước ngoài.
+
 ## Chỗ prototype / yêu cầu lệch với luật dự án
 **Đã chốt ngày 16/12/2026: chấp nhận cả 4 mặc định (1, 2, 3, 5). Mục 4 (thư viện Word) vẫn phải hỏi trước khi cài.**
 1. **Tên bệnh nhân.** Prototype có "Trần Thị Mai". AGENTS.md cấm tên, chỉ dùng mã ca. Mặc định: hiển thị mã hồ sơ + tuổi + giới.
