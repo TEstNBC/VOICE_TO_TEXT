@@ -1,0 +1,11 @@
+{
+  "permissions": {
+    "deny": ["Read(./.env)", "Read(./.env.local)", "Read(./.env.production)"],
+    "ask": ["Bash(git push:*)"]
+  },
+  "hooks": {
+    "Stop": [
+      { "hooks": [ { "type": "command", "command": "node \"$CLAUDE_PROJECT_DIR/.claude/hooks/kiem-tra.mjs\"", "timeout": 600 } ] }
+    ]
+  }
+}
