@@ -55,11 +55,12 @@ describe("SAMPLE_CASES", () => {
 });
 
 describe("draft-merger (formatLabFlagLabel & buildMergedDraft)", () => {
-  test("formatLabFlagLabel chuyển đổi đúng nhãn Cao, Thấp, Bình thường", () => {
+  test("formatLabFlagLabel chuyển đổi đúng nhãn Cao, Thấp, Bình thường và Không so được", () => {
     assert.equal(formatLabFlagLabel("high"), "Cao");
     assert.equal(formatLabFlagLabel("low"), "Thấp");
     assert.equal(formatLabFlagLabel("normal"), "Bình thường");
-    assert.equal(formatLabFlagLabel(undefined), "Bình thường");
+    assert.equal(formatLabFlagLabel("unknown"), "Không so được");
+    assert.equal(formatLabFlagLabel(undefined), "Không so được");
   });
 
   test("buildMergedDraft trả về chuỗi rỗng khi cả 4 nguồn đều trống", () => {
@@ -142,7 +143,7 @@ describe("draft-merger (formatLabFlagLabel & buildMergedDraft)", () => {
     );
   });
 
-  test("buildMergedDraft không tự sinh câu chẩn đoán hay đề xuất thuốc", () => {
+  test("buildMergedDraft không tự sinh câu chẩn đoán hay đề xuất thuốc và giữ đúng nhãn Không so được", () => {
     const result = buildMergedDraft({
       speechText: "Mỏi khớp gối khi lên cầu thang.",
       handwritingText: "Không sưng nóng.",
@@ -154,10 +155,20 @@ describe("draft-merger (formatLabFlagLabel & buildMergedDraft)", () => {
           reference: "200–420",
           flag: "high",
         },
+        {
+          name: "Định tính mẫu",
+          value: "<0,5",
+          unit: "mg/L",
+          reference: "<5,0",
+          flag: "unknown",
+        },
       ],
       doctorNote: "Theo dõi thêm khi tái khám.",
     });
 
+    assert.ok(
+      result.includes("- Định tính mẫu: <0,5 mg/L (tham chiếu <5,0) — Không so được")
+    );
     const lower = result.toLowerCase();
     assert.equal(lower.includes("chẩn đoán"), false);
     assert.equal(lower.includes("kê đơn"), false);

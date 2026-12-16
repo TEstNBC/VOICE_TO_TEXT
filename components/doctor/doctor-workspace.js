@@ -1,14 +1,16 @@
 "use client";
 
-// Màn hình làm việc chính của bác sĩ: giữ state phiên khám, điều phối ghi âm Soniox (T3), đọc chữ viết tay OCR (T4) và ghép các khối con.
+// Màn hình làm việc chính của bác sĩ: giữ state phiên khám, điều phối ghi âm Soniox (T3), đọc chữ viết tay OCR (T4), đọc phiếu xét nghiệm (T5) và ghép các khối con.
 // Nhận props từ server: doctor ({ id, name, email }) và cases (đã lọc quyền qua canViewCase ở server).
 // Giai đoạn 1 chỉ lưu nháp trong bộ nhớ phiên trình duyệt, không lưu ca khám vào database.
 
 import { useCallback, useEffect, useRef, useState } from "react";
 import { buildMergedDraft } from "@/lib/draft-merger";
 import { createEmptyCaseDraft, formatCurrentTimeHHMM, formatFileSize } from "@/lib/doctor-workspace-helpers";
+import { LAB_DEFAULT_NOTE } from "@/lib/labs/constants";
 import { useSonioxRecorder } from "@/hooks/use-soniox-recorder";
 import { useHandwritingOcr } from "@/hooks/use-handwriting-ocr";
+import { useLabOcr } from "@/hooks/use-lab-ocr";
 import Toast from "@/components/ui/toast";
 import WorkspaceHeader from "./workspace-header";
 import CaseCard from "./case-card";
@@ -105,6 +107,43 @@ export default function DoctorWorkspace({ doctor, cases = [] }) {
     [updateCaseDraftById]
   );
 
+  // Lưu tên tệp phiếu xét nghiệm hợp lệ vào bản nháp theo đúng mã ca
+  const handleLabFileAccepted = useCallback(
+    (targetCaseId, file) =>
+      updateCaseDraftById(targetCaseId, {
+        labFileName: `${file.name} · ${formatFileSize(file.size)}`,
+        labStatus: "Đã chọn tệp",
+      }),
+    [updateCaseDraftById]
+  );
+
+  // Xóa tên tệp xét nghiệm cũ khi bác sĩ chọn tệp không hợp lệ
+  const handleLabFileCleared = useCallback(
+    (targetCaseId) =>
+      updateCaseDraftById(targetCaseId, (prev) => ({
+        ...prev,
+        labFileName: "",
+        labStatus:
+          prev.labItems.length > 0
+            ? prev.labStatus === "Đã chọn tệp"
+              ? "Chờ bác sĩ xác nhận"
+              : prev.labStatus
+            : "Không bắt buộc",
+      })),
+    [updateCaseDraftById]
+  );
+
+  // Ghi nhận danh sách chỉ số xét nghiệm đã trích xuất vào đúng mã ca đã gửi yêu cầu
+  const handleLabRecognized = useCallback(
+    (targetCaseId, labItems) =>
+      updateCaseDraftById(targetCaseId, {
+        labItems,
+        labStatus: "Chờ bác sĩ xác nhận",
+        labNote: LAB_DEFAULT_NOTE,
+      }),
+    [updateCaseDraftById]
+  );
+
   const recorder = useSonioxRecorder({
     caseId: currentCaseId,
     sampleSpeech: currentSampleSpeech,
@@ -122,16 +161,25 @@ export default function DoctorWorkspace({ doctor, cases = [] }) {
     onNotify: showToast,
   });
 
+  const labOcr = useLabOcr({
+    caseId: currentCaseId,
+    onFileAccepted: handleLabFileAccepted,
+    onFileCleared: handleLabFileCleared,
+    onRecognized: handleLabRecognized,
+    onNotify: showToast,
+  });
+
   // Cập nhật từng phần bản nháp của ca khám đang mở
   function updateCurrentCaseDraft(updater) {
     updateCaseDraftById(currentCaseId, updater);
   }
 
-  // Dừng sạch phiên ghi âm và hủy đọc chữ viết tay trước khi chuyển sang ca khám khác
+  // Dừng sạch phiên ghi âm và hủy các yêu cầu đọc ảnh/PDF đang chạy trước khi đổi ca khám
   function handleSelectCase(nextCaseId) {
     if (nextCaseId === activeCaseId) return;
     recorder.abortRecording();
     handwritingOcr.abortOcr();
+    labOcr.abortOcr();
     setSpeechStatusLabel("");
     setActiveCaseId(nextCaseId);
   }
@@ -140,14 +188,6 @@ export default function DoctorWorkspace({ doctor, cases = [] }) {
   function handleManualSpeechChange(speechText) {
     updateCurrentCaseDraft({ speechText });
     if (!recorder.isBusy && !speechText.trim()) setSpeechStatusLabel("");
-  }
-
-  // Đọc tên và dung lượng tệp ảnh/PDF ngay trên trình duyệt, không tải lên máy chủ
-  function handleFilePick(event, fileNameKey, statusKey) {
-    const file = event.target.files?.[0];
-    if (!file) return;
-    updateCurrentCaseDraft({ [fileNameKey]: `${file.name} · ${formatFileSize(file.size)}`, [statusKey]: "Đã chọn tệp" });
-    event.target.value = "";
   }
 
   // Điền dữ liệu mẫu cho từng khối nguồn (lời trao đổi, viết tay, xét nghiệm, ghi chú bác sĩ)
@@ -163,11 +203,13 @@ export default function DoctorWorkspace({ doctor, cases = [] }) {
       updateCurrentCaseDraft({ handwritingText: sampleSources.handwriting, handwritingStatus: "Đã điền mẫu" });
       return showToast("Đã điền ghi chú viết tay mẫu.");
     }
-    if (kind === "lab") {
+    if (kind === "lab" && !labOcr.isReading) {
+      labOcr.clearError();
+      labOcr.resetOcrMeta();
       updateCurrentCaseDraft({
         labItems: sampleSources?.labs ?? [],
         labStatus: "Đã điền phiếu mẫu",
-        labNote: "Dữ liệu xét nghiệm mẫu của ca khám. Vui lòng đối chiếu phiếu gốc và không thay thế nhận định chuyên môn.",
+        labNote: LAB_DEFAULT_NOTE,
       });
       return showToast("Đã điền phiếu xét nghiệm mẫu.");
     }
@@ -177,19 +219,9 @@ export default function DoctorWorkspace({ doctor, cases = [] }) {
     }
   }
 
-  // Mô phỏng OCR cho phiếu xét nghiệm (T5 sẽ thay bằng OCR thật) để bác sĩ rà soát
-  function handleRunMockLabOcr() {
-    if (!currentDraft.labFileName) return showToast("Chọn phiếu xét nghiệm trước.");
-    updateCurrentCaseDraft({
-      labItems: sampleSources?.labs ?? [],
-      labStatus: "Chờ bác sĩ xác nhận",
-      labNote: "OCR mô phỏng · số liệu mẫu, không đọc từ tệp đã chọn. Vui lòng đối chiếu phiếu gốc và không dùng để tự kết luận chẩn đoán.",
-    });
-    showToast("Đã trích xuất các chỉ số mẫu để rà soát.");
-  }
-
-  // Xóa dữ liệu phiếu xét nghiệm của ca đang mở về trạng thái trống
+  // Xóa dữ liệu phiếu xét nghiệm của ca đang mở, hủy request đang chạy và đặt lại checkbox
   function handleClearLab() {
+    labOcr.clearLabFile();
     updateCurrentCaseDraft({ labFileName: "", labStatus: "Không bắt buộc", labItems: [], labNote: "" });
     showToast("Đã xóa dữ liệu phiếu xét nghiệm.");
   }
@@ -270,8 +302,13 @@ export default function DoctorWorkspace({ doctor, cases = [] }) {
               statusText={currentDraft.labStatus}
               labItems={currentDraft.labItems}
               labNote={currentDraft.labNote}
-              onFileChange={(event) => handleFilePick(event, "labFileName", "labStatus")}
-              onReadLab={handleRunMockLabOcr}
+              isReading={labOcr.isReading}
+              errorMessage={labOcr.errorMessage}
+              ocrMeta={labOcr.ocrMeta}
+              isRedactedConfirmed={labOcr.isRedactedConfirmed}
+              onToggleRedactedConfirmed={labOcr.setRedactedConfirmed}
+              onFileChange={labOcr.selectFile}
+              onReadLab={labOcr.readLab}
               onFillSample={() => handleFillSample("lab")}
               onClearLab={handleClearLab}
             />
