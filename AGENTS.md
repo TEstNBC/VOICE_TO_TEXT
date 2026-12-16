@@ -20,7 +20,8 @@
 - Thiếu thông tin quan trọng thì hỏi 1 câu, không đoán.
 - Giao diện phải dùng được ở màn hình rộng 360px.
 - Không báo "xong" khi chưa chạy lint, test, build.
-- Không tự git push, không tự deploy.
+- Git: mỗi việc (T3, T4...) làm trên một nhánh riêng (ví dụ `t3-soniox`), commit khi lint/test/build và soát đã đạt, rồi push nhánh đó và tạo Pull Request vào `main`.
+- KHÔNG push thẳng lên `main`, KHÔNG tự merge PR (người dùng tự xem và bấm merge), không tự deploy.
 
 <!-- BEGIN:nextjs-agent-rules -->
 

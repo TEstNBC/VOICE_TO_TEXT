@@ -20,4 +20,5 @@ Việc cần làm: $ARGUMENTS
    Vẫn lỗi thì dừng, báo log và phương án.
 6. Ghi 1 mục vào docs/nhat-ky.md: ngày, việc, file đổi, lỗi còn lại.
 7. Báo cáo ngắn: đã làm gì, người dùng tự kiểm tra thế nào (từng bước), việc tiếp theo.
-Không commit trước khi người dùng xác nhận đã tự kiểm tra.
+8. Git: làm trên nhánh riêng của việc (ví dụ t3-soniox, tạo từ main mới nhất). Test và soát đạt thì commit, push nhánh, tạo Pull Request vào main.
+   Không push thẳng main, không tự merge; người dùng tự xem PR rồi merge.
