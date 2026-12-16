@@ -10,7 +10,7 @@ Mỗi việc dưới đây chạy một lần `/giao-viec`, theo vòng: planner 
 | Viết code | `agy` (chọn model theo bảng dưới) | Thêm `--model "<tên>"` vào lệnh trong SKILL.md khi cần |
 | Test | agent `tester` (Claude) | Chỉ sửa file test |
 | Soát | agent `reviewer` (Claude) | Việc T1, T3, T4 bắt buộc; còn lại soát nhẹ |
-| Điều phối, git, nhật ký | phiên Claude chính | Không commit khi bạn chưa tự kiểm tra |
+| Điều phối, git, nhật ký | phiên Claude chính | Mỗi việc một nhánh + một Pull Request; bạn tự merge vào main |
 
 ## Model trong Antigravity
 - **Claude Opus 5.5**: việc dính bảo mật (đăng nhập, phân quyền, giữ key).

@@ -1,1 +1,43 @@
 # Nhật ký công việc
+
+## 2026-12-16 - T0: nền dự án
+- Làm: font Be Vietnam Pro, màu @theme từ ban-bac-si.html, .env.example, khung README.
+- Lưu ý quy trình: code do phiên chính viết trực tiếp, KHÔNG qua agy (sai quy trình, đã nhận lỗi). Tester và reviewer đã chạy sau đó.
+- File đổi: app/layout.js, app/globals.css, .env.example, README.md, .gitignore (thêm !.env.example).
+- Tester: đạt (sửa lỗi .gitignore chặn .env.example). Reviewer: không có lỗi nặng; đã sửa BOM/mã hóa.
+- Lint, build đạt. Còn lại: file chưa theo dõi (2 .zip, 2 thư mục bo-agent/cau-hinh-claude) cần bạn quyết định ignore hay commit.
+
+## 2026-12-16 - T0b: trang chào thay trang mẫu
+- Quy trình: planner -> bạn duyệt -> agy (Neon) -> tester -> reviewer nhẹ.
+- File đổi: app/page.js.
+- Tester đạt (lint, build; chưa có test; giao diện mới kiểm tra qua code). Reviewer: không lỗi nặng.
+- Còn lại: chưa xem trình duyệt ở 360px, chờ bạn tự kiểm tra.
+
+## 2026-12-16 - T1: đăng nhập Better Auth, 2 vai Bác sĩ/Admin, canViewCase, tài khoản demo
+- Quy trình đa model: Planner (`Carbon`) -> bạn duyệt -> Coder `agy` (`Gemini 4 Neon (High)`, vì Claude Opus hết AI credits) -> Tester (`Carbon`, chạy DB PostgreSQL thật trên Docker + 17 unit test + HTTP E2E) -> Soát chéo vòng 1 (`Gemini 4 Hydrogen (High)`) + Soát chéo vòng 2 (`Gemini 4 Carbon`).
+- File tạo mới (18): `docker-compose.yml`, `drizzle.config.js`, `lib/db/schema.js`, `lib/db/index.js`, `lib/auth.js`, `app/api/auth/[...all]/route.js`, `lib/permissions.js`, `lib/sample-cases.js`, `lib/session.js`, `lib/cases.js`, `app/api/cases/route.js`, `app/api/cases/[id]/route.js`, `app/login/page.js`, `app/logout-button.js`, `proxy.js`, `scripts/seed-demo.js`, `test/permissions.test.js`, `test/cases.test.js`.
+- File sửa (4): `app/page.js`, `package.json`, `.env.example` (đã chuyển key Soniox sang `.env`), `README.md`.
+- Kiểm thử (`Carbon`): `npm run lint` đạt, `npm test` 17/17 xanh, `npm run build` đạt. HTTP thực tế với Docker Postgres: chưa đăng nhập `/` -> `307 /login`, API -> `401`; tự đăng ký `/api/auth/sign-up/email` -> `400 EMAIL_PASSWORD_SIGN_UP_DISABLED`; `bacsi1` mở ca của mình (`CA-001`) -> `200`, mở ca của `bacsi2` (`CA-004`) -> `403`, mở `CA-999` -> `404`; `admin` mở ca khám -> `403`.
+- Đánh giá model:
+  - `Gemini 4 Neon (High)`: viết 22 file chuẩn xác trong 1 lượt (~4 phút), tương thích ngay `cacheComponents: true` của Next.js 16 mà không lỗi build.
+  - `Gemini 4 Hydrogen (High)`: soát bảo mật sâu, tự đối chiếu mã nguồn nội bộ `better-auth@1.7.30` (`sign-up.mjs`, `update-user.mjs`), kết luận NHẬN (0 lỗi nặng, 4 góp ý nhẹ).
+  - `Gemini 4 Carbon`: chạy kiểm thử E2E thực tế với Docker/HTTP chuẩn xác và soát độc lập tìm thêm góp ý nhẹ (`"type": "module"`, `pool.end()` đơn nhất, regex tĩnh trong `proxy.js`). Các góp ý nhẹ sẽ được gộp xử lý luôn ở T2.
+
+## 2026-12-16 - T2: màn làm việc bác sĩ theo ban-bac-si.html (360px) + làm chặt 5 điểm nhẹ từ T1
+- Quy trình đảo vai đa model: Planner (`Gemini 4 Carbon`) -> Coder chính `agy` (`Gemini 4 Hydrogen (High)`) -> Tester E2E (`Gemini 4 Carbon`) -> Soát chéo vòng 1 (`Gemini 4 Neon (High)`) + Soát chéo vòng 2 (`Gemini 4 Carbon`) -> Hoàn thiện 4 điểm nhẹ cuối (`Gemini 4 Neon (Medium)`).
+- File tạo mới (3): `lib/draft-merger.js`, `app/doctor-workspace.js`, `test/draft-and-samples.test.js`.
+- File sửa (9): `lib/sample-cases.js`, `app/page.js`, `app/globals.css`, `app/login/page.js`, `app/logout-button.js`, `proxy.js`, `scripts/seed-demo.js`, `package.json` (`"type": "module"`), `.env.example`.
+- Kiểm thử (`Carbon`): `npm run lint` đạt, `npm test` 25/25 xanh (4 suite, 0 cảnh báo ESM), `npm run db:seed` đạt, `npm run build` đạt. HTTP thực tế xác nhận `bacsi1` chỉ thấy `CA-001..CA-003` (mở `CA-004` vẫn bị `403`), `bacsi2` chỉ thấy `CA-004..CA-005`, `admin` bị chặn không thấy bàn bác sĩ, không có tên bệnh nhân `"Trần Thị Mai"`, không log nội dung khám.
+- Đánh giá thực nghiệm 3 model Gemini (theo yêu cầu trong `docs/chia-viec.md`):
+  - `Gemini 4 Neon`: tốc độ ổn định, viết kiến trúc nhiều file (T1: 22 file) và sửa tinh chỉnh nhỏ (T2 polish: 46 giây) rất gọn; khi soát chéo phát hiện sắc bén lỗi dependency `useEffect` và reset `<input type="file">`.
+  - `Gemini 4 Hydrogen`: rất mạnh cả khi viết giao diện lớn phức tạp (`app/doctor-workspace.js` responsive `360px` hoàn chỉnh trong 2 phút 47 giây, 0 lỗi build/lint ngay lượt đầu) lẫn khi soát bảo mật sâu (đối chiếu tận mã nguồn `better-auth`).
+  - `Gemini 4 Carbon`: mạnh ở vai điều phối, lập kế hoạch chi tiết, chạy kiểm thử tích hợp thực tế (Docker Postgres + HTTP E2E) và đối chiếu chéo tỉ mỉ tới từng pixel bố cục `360px`.
+- Lỗi còn lại: 0 (chờ người dùng tự kiểm tra trực quan ở viewport `360px` trên trình duyệt trước khi commit).
+
+## 2026-12-16 - T2b: sắp xếp component + chú thích tiếng Việt
+- Quy trình: kế hoạch -> bạn duyệt -> agy (Neon High) tách code -> Tester (Carbon, HTTP thật) -> soát chéo (Hydrogen High).
+- Đổi cấu trúc: app/ chỉ còn trang và API; component chuyển sang components/auth, components/doctor (7 file theo từng khối), components/ui (toast, status-badge, source-card); hàm thuần sang lib/doctor-workspace-helpers.js (+7 test).
+- Xóa: app/doctor-workspace.js (884 dòng), app/logout-button.js. File dài nhất còn 258 dòng.
+- Thêm chú thích tiếng Việt đầu file và hàm cho components/**, app/page.js, app/login/page.js, lib/*.js, proxy.js (chỉ thêm comment).
+- Kết quả: lint đạt, test 32/32, build đạt; HTTP: bacsi1 chỉ CA-001..003, mở CA-004 bị 403; bacsi2 chỉ CA-004..005; admin không thấy ca. Hydrogen: NHẬN, 0 lỗi nặng.
+- Còn lại: bạn tự xem giao diện bằng mắt (rộng và 360px) xem có giống trước không.

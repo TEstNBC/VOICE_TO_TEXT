@@ -1,0 +1,48 @@
+"use client";
+
+// Khối nguồn 04: Ghi chú bổ sung trực tiếp do bác sĩ nhập trong buổi khám.
+// Nhận props: doctorNote, onFillSample, onChangeText.
+
+import SourceCard from "@/components/ui/source-card";
+
+export default function DoctorNoteSource({
+  doctorNote,
+  onFillSample,
+  onChangeText,
+}) {
+  const statusText = doctorNote.trim() ? "Đã có ghi chú" : "Chưa nhập";
+
+  return (
+    <SourceCard
+      title="04 · Ghi chú bác sĩ"
+      description="Thông tin bổ sung ngoài lời trao đổi và ghi chú ảnh."
+      statusText={statusText}
+    >
+      <div className="mt-2.5 flex flex-wrap gap-2">
+        <button
+          type="button"
+          onClick={onFillSample}
+          className="rounded-lg border border-line bg-paper px-3 py-1.5 text-xs font-semibold text-ink hover:border-brand"
+        >
+          Điền mẫu
+        </button>
+      </div>
+
+      <div className="mt-3 flex flex-1 flex-col gap-1.5">
+        <label
+          htmlFor="doctor-note"
+          className="text-[11px] font-semibold text-muted"
+        >
+          NỘI DUNG BỔ SUNG
+        </label>
+        <textarea
+          id="doctor-note"
+          value={doctorNote}
+          onChange={(event) => onChangeText(event.target.value)}
+          placeholder="Diễn biến khám, thông tin cần lưu ý..."
+          className="min-h-[200px] w-full flex-1 resize-y rounded-lg border border-line bg-paper p-2.5 text-xs leading-relaxed text-ink placeholder:text-muted focus:border-brand focus:outline-none sm:min-h-[220px]"
+        />
+      </div>
+    </SourceCard>
+  );
+}
