@@ -51,7 +51,7 @@ describe("doctor-workspace-helpers", () => {
     assert.equal(getShortCaseCode(123), "CA");
   });
 
-  test("getLabFlagBadgeClass phân biệt màu cảnh báo cho high/low và màu bình thường", () => {
+  test("getLabFlagBadgeClass phân biệt màu cảnh báo cho high/low, màu xanh cho normal và màu xám cho unknown", () => {
     assert.equal(
       getLabFlagBadgeClass("high"),
       "border border-alert-line bg-alert-soft text-alert-ink"
@@ -61,7 +61,14 @@ describe("doctor-workspace-helpers", () => {
       "border border-alert-line bg-alert-soft text-alert-ink"
     );
     assert.equal(getLabFlagBadgeClass("normal"), "bg-ok-soft text-ok-ink");
-    assert.equal(getLabFlagBadgeClass("unknown"), "bg-ok-soft text-ok-ink");
+    assert.equal(
+      getLabFlagBadgeClass("unknown"),
+      "border border-line bg-page text-muted"
+    );
+    assert.equal(
+      getLabFlagBadgeClass(undefined),
+      "border border-line bg-page text-muted"
+    );
   });
 
   test("getDraftStatusMeta trả về đúng nhãn và class cho saved có và không có giờ lưu", () => {

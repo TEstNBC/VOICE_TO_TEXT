@@ -72,3 +72,16 @@
 - File sửa (4): `components/doctor/handwriting-source.js`, `components/doctor/doctor-workspace.js`, `.env.example`, `docs/chia-viec.md`.
 - Kết quả kiểm thử: `npm run lint` đạt, `npm test` **82/82** đạt (11 suite), `npm run build` đạt, quét `.next/static/` 0 lộ key, không lưu ảnh xuống đĩa/DB, không log nội dung khám.
 - Lỗi còn lại: 0.
+
+## 2026-12-16 - T5: đọc phiếu xét nghiệm ảnh/PDF (/api/doc-phieu-xn), hàm so khoảng tham chiếu thuần JS, đánh dấu cao/thấp
+- Nhánh: `t5-phieu-xet-nghiem` (tách từ `main` sau khi merge PR #3).
+- Quy trình đa model & vòng vá parser:
+  - Planner -> bạn chốt 2 quyết định (`OCR_PROVIDER=fpt` tự chuyển sang `claude`; mọi giá trị bằng đúng cận là `normal`) -> Coder vòng 1 (`Gemini 4 Neon (High)`) -> Tester (`Carbon`: 126/126 test) -> Soát chéo vòng 1 (`Gemini 4 Hydrogen (High)` + `Reviewer Carbon`: phát hiện trùng khớp cần quét cặp ngoặc vuông cân bằng `[...]` trong `ai-lab-parser.js` khi lời dẫn AI có `[trang 1]`/`[không rõ]`, kèm hỗ trợ dấu trừ Unicode `−` và loại chuỗi đa khoảng Nam/Nữ) -> Coder vòng 2 (`Gemini 4 Hydrogen (High)` sửa + thêm unit test) -> Tester chạy lại (`Carbon`: 130/130 test đạt) -> Soát chéo vòng cuối (`Reviewer Carbon` + `Gemini 4 Neon (High)`: cùng kết luận **NHẬN**, 0 lỗi nặng).
+- File tạo mới (11):
+  - `lib/labs/constants.js`, `lib/labs/number-parser.js`, `lib/labs/reference-range.js`, `lib/labs/lab-file-validator.js`, `lib/labs/ai-lab-parser.js`, `lib/labs/lab-service.js`
+  - `app/api/doc-phieu-xn/route.js`
+  - `hooks/use-lab-ocr.js`
+  - `test/lab-reference-range.test.js`, `test/lab-ai-parser-and-file.test.js`, `test/lab-service.test.js`
+- File sửa (12): `lib/ocr/request-validator.js`, `lib/ocr/file-validator.js`, `lib/ocr/ocr-service.js`, `lib/ocr/providers/claude.js`, `lib/ocr/providers/gemini.js`, `lib/draft-merger.js`, `lib/doctor-workspace-helpers.js`, `components/doctor/lab-source.js`, `components/doctor/doctor-workspace.js`, `.env.example`, `test/draft-and-samples.test.js`, `test/doctor-workspace-helpers.test.js`.
+- Kết quả kiểm thử: `npm run lint` đạt, `npm test` **130/130** đạt (19 suite), `npm run build` đạt, quét 0 từ cấm chẩn đoán trong toàn bộ output xét nghiệm, `/api/doc-chu` vẫn chặn PDF `400`, không lưu file, không log dữ liệu khám.
+- Lỗi còn lại: 0.
