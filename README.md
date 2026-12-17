@@ -41,6 +41,8 @@ npm run dev
 ```
 Mở `http://localhost:3000` trên trình duyệt.
 
+> **Bắt buộc dùng cổng 3000**: `BETTER_AUTH_URL` trong `.env` là `http://localhost:3000` và Better Auth chỉ chấp nhận yêu cầu từ đúng địa chỉ này. Nếu cổng 3000 đang bận, Next.js tự nhảy sang cổng khác (ví dụ 3001) và nút **Đăng xuất** sẽ báo lỗi `Invalid origin` (403). Khi đó hãy tắt tiến trình đang giữ cổng 3000 (thường là một `next start` hoặc `npm run dev` chạy từ trước) rồi chạy lại `npm run dev`. Không sửa danh sách origin tin cậy chỉ để đổi cổng, vì đó là lớp chống CSRF.
+
 > **Lưu ý khi phát triển**: Không chạy `npm run build` trong lúc đang mở trang bằng một tiến trình server cũ trên cùng thư mục vì `.next` bị tạo lại với mã hash CSS mới khiến giao diện mất CSS. Khi cần đổi qua lại, hãy nhấn `Ctrl + C` tắt server cũ, chạy lại `npm run dev` và tải lại cứng (`Ctrl + Shift + R`).
 
 ### Bước 5: Kiểm chứng tự động trước khi bàn giao
