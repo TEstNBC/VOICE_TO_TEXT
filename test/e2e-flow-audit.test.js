@@ -139,7 +139,8 @@ describe("T9 — Kiểm chứng luồng đầu–cuối, phân quyền 2 chiều
     assert.equal((await patchUserByAdmin({ actor: BACSI1, body: {}, deps: spyDeps })).status, 403);
     const origNow = Date.now;
     Date.now = () => 1700000000000;
-    try { for (let i = 0; i < 52; i += 1) await getAdminOverviewForUser({ actor: BACSI1, deps: spyDeps }); } finally { Date.now = origNow; }
+    // Dùng email khác nhau cho từng lần thử để kiểm tra bộ đệm vòng 50 bản ghi và id duy nhất trong cùng 1ms (tránh bị lọc trùng 3 giây)
+    try { for (let i = 0; i < 52; i += 1) await getAdminOverviewForUser({ actor: { ...BACSI1, email: `bacsi-flood-${i}@demo.local` }, deps: spyDeps }); } finally { Date.now = origNow; }
     assert.equal(dbCalls, 0);
     const alerts = listAdminAuditEvents();
     assert.equal(alerts.length, 50);
