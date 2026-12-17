@@ -10,6 +10,8 @@ export default function LoginPage() {
   const router = useRouter();
   const [email, setEmail] = useState("");
   const [password, setPassword] = useState("");
+  // Cho bác sĩ xem lại mật khẩu để tránh gõ nhầm dấu tiếng Việt (Telex)
+  const [showPassword, setShowPassword] = useState(false);
   const [errorMessage, setErrorMessage] = useState("");
   const [isSubmitting, setIsSubmitting] = useState(false);
 
@@ -52,6 +54,8 @@ export default function LoginPage() {
     } catch {
       setErrorMessage("Không thể kết nối máy chủ. Vui lòng thử lại.");
     } finally {
+      // Ẩn lại mật khẩu sau mỗi lần gửi để không để lộ trên màn hình khi báo lỗi
+      setShowPassword(false);
       setIsSubmitting(false);
     }
   }
@@ -95,17 +99,27 @@ export default function LoginPage() {
               >
                 Mật khẩu
               </label>
-              <input
-                id="password"
-                name="password"
-                type="password"
-                autoComplete="current-password"
-                required
-                value={password}
-                onChange={(event) => setPassword(event.target.value)}
-                placeholder="Nhập mật khẩu"
-                className="mt-1.5 block w-full rounded-xl border border-line bg-paper px-3.5 py-2.5 text-sm text-ink placeholder:text-muted focus:border-brand focus:outline-none"
-              />
+              <div className="relative mt-1.5">
+                <input
+                  id="password"
+                  name="password"
+                  type={showPassword ? "text" : "password"}
+                  autoComplete="current-password"
+                  required
+                  value={password}
+                  onChange={(event) => setPassword(event.target.value)}
+                  placeholder="Nhập mật khẩu"
+                  className="block w-full rounded-xl border border-line bg-paper py-2.5 pl-3.5 pr-16 text-sm text-ink placeholder:text-muted focus:border-brand focus:outline-none"
+                />
+                <button
+                  type="button"
+                  onClick={() => setShowPassword((current) => !current)}
+                  aria-label={showPassword ? "Ẩn mật khẩu" : "Hiện mật khẩu"}
+                  className="absolute inset-y-0 right-0 rounded-r-xl px-3.5 text-xs font-medium text-brand-ink hover:text-brand"
+                >
+                  {showPassword ? "Ẩn" : "Hiện"}
+                </button>
+              </div>
             </div>
 
             {errorMessage ? (
@@ -120,7 +134,7 @@ export default function LoginPage() {
             <button
               type="submit"
               disabled={isSubmitting}
-              className="w-full rounded-xl bg-brand py-3 text-sm font-semibold text-paper transition-opacity disabled:opacity-60"
+              className="w-full rounded-xl bg-brand py-3 text-sm font-semibold text-paper transition-colors hover:bg-brand-ink disabled:opacity-60"
             >
               {isSubmitting ? "Đang đăng nhập..." : "Đăng nhập"}
             </button>
