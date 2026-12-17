@@ -95,9 +95,9 @@ export default function LabSource({
         <button
           type="button"
           onClick={onClearLab}
-          disabled={isLocked}
+          disabled={isDisabled}
           className={`rounded-lg border border-line bg-paper px-3 py-1.5 text-xs font-semibold ${
-            isLocked ? "cursor-not-allowed text-muted opacity-60" : "text-muted hover:border-brand hover:text-ink"
+            isDisabled ? "cursor-not-allowed text-muted opacity-60" : "text-muted hover:border-brand hover:text-ink"
           }`}
         >
           Xóa phiếu
