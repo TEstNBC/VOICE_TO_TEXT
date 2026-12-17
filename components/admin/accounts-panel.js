@@ -45,7 +45,7 @@ function AccountRowActions({ item, busyUserId, onChangeRole, onRevokeSessions })
 function AccountIdentity({ item }) {
   return (
     <div className="min-w-0">
-      <p className="text-xs font-semibold text-ink">
+      <p className="break-words text-xs font-semibold text-ink">
         {item.name}
         {item.isCurrentUser ? (
           <span className="ml-1.5 rounded-full bg-ok-soft px-2 py-0.5 text-[10px] font-semibold text-ok-ink">
@@ -58,6 +58,7 @@ function AccountIdentity({ item }) {
   );
 }
 
+// Bảng quản lý tài khoản nội bộ: tìm kiếm, lọc theo vai trò và thao tác quản trị
 export default function AccountsPanel({ users, busyUserId, isCreating, onCreateUser, onChangeRole, onRevokeSessions }) {
   const [searchQuery, setSearchQuery] = useState("");
   const [roleFilter, setRoleFilter] = useState("all");
@@ -94,7 +95,7 @@ export default function AccountsPanel({ users, busyUserId, isCreating, onCreateU
             onChange={(event) => setSearchQuery(event.target.value)}
             placeholder="Tìm theo họ tên hoặc email..."
             aria-label="Tìm kiếm tài khoản"
-            className="min-w-0 flex-1 rounded-xl border border-line bg-paper px-3 py-2 text-xs text-ink outline-none focus:border-brand"
+            className="w-full min-w-0 rounded-xl border border-line bg-paper px-3 py-2 text-xs text-ink outline-none focus:border-brand sm:flex-1"
           />
           <div className="flex flex-wrap gap-1">
             {ROLE_FILTERS.map((filterItem) => (

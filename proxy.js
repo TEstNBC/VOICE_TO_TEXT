@@ -8,8 +8,11 @@ import { getSessionCookie } from "better-auth/cookies";
 export function proxy(request) {
   const { pathname } = request.nextUrl;
 
-  // Không chuyển hướng các route API (để API tự trả 401/403 dạng JSON) và trang đăng nhập
+  // Không chuyển hướng tài nguyên hệ thống Next.js, route API (để API tự trả 401/403 JSON) và trang đăng nhập
   if (
+    pathname === "/_next" ||
+    pathname.startsWith("/_next/") ||
+    pathname === "/favicon.ico" ||
     pathname === "/api" ||
     pathname.startsWith("/api/") ||
     pathname === "/login" ||
@@ -28,6 +31,6 @@ export function proxy(request) {
 
 export const config = {
   matcher: [
-    "/((?!api(?:/|$)|_next/static|_next/image|favicon\\.ico|login(?:/|$)|.*\\.(?:svg|png|jpg|jpeg|gif|webp|ico)$).*)",
+    "/((?!api(?:/|$)|_next(?:/|$)|favicon\\.ico|login(?:/|$)|.*\\.(?:svg|png|jpg|jpeg|gif|webp|ico|css|js|mjs|map|woff2|woff|ttf)$).*)",
   ],
 };
