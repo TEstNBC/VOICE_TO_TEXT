@@ -53,13 +53,13 @@ export default function ReviewPanel({
         </StatusBadge>
       </div>
 
-      {/* Thanh tiến trình 5 trạng thái: 2 cột ở 360px, 5 cột từ sm: trở lên */}
+      {/* Thanh tiến trình 5 trạng thái: 2 cột ở 360px (bước 5 trải hết hàng cuối), 5 cột từ sm: trở lên */}
       <ol aria-label="Tiến trình 5 trạng thái duyệt hồ sơ" className="mt-3 grid grid-cols-2 gap-1.5 sm:grid-cols-5">
         {WORKFLOW_STEPS.map((item) => (
           <li
             key={item.status}
             aria-current={item.status === workflowStatus ? "step" : undefined}
-            className={`min-w-0 rounded-lg border px-2.5 py-2 text-[11px] font-semibold leading-snug ${getStepCardClass(item.status, workflowStatus)}`}
+            className={`min-w-0 rounded-lg border px-2.5 py-2 text-[11px] font-semibold leading-snug last:col-span-2 sm:last:col-span-1 ${getStepCardClass(item.status, workflowStatus)}`}
           >
             <span className="block break-words">{item.shortLabel}</span>
           </li>
