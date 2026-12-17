@@ -137,6 +137,24 @@ describe("chống ghi đôi sự kiện nhật ký quản trị", () => {
     assert.equal(afterClear.action, first.action);
   });
 
+  test("thao tác quản trị (tone info/ok) giống hệt nhau trong 3 giây vẫn ghi đủ, không bị chống trùng", () => {
+    const start = 1_700_000_035_000;
+    const adminEvent = {
+      action: "Đổi vai trò tài khoản",
+      actorEmail: "admin@demo.local",
+      targetLabel: "bacsi2@demo.local",
+      detail: "Chuyển sang Bác sĩ, thu hồi 0 phiên",
+    };
+    for (const tone of ["info", "ok"]) {
+      clearAdminAuditEventsForTest();
+      const first = recordAdminAuditEvent({ ...adminEvent, tone, now: start });
+      const second = recordAdminAuditEvent({ ...adminEvent, tone, now: start + 5 });
+      assert.notEqual(second.id, first.id, `tone ${tone} bị nuốt nhầm`);
+      assert.equal(listAdminAuditEvents().length, 2);
+    }
+    assert.equal(globalThis.__troLyBacSiAdminAuditDedupe.size, 0);
+  });
+
   test("sự kiện trùng không gọi lại người ghi bền xuống database, sự kiện mới thì có", async () => {
     const persisted = [];
     setAdminAuditPersister(async (entry) => { persisted.push(entry.id); });
