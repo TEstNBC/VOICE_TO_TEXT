@@ -7,7 +7,9 @@ import { headers } from "next/headers";
 import { redirect } from "next/navigation";
 import { getSessionUser } from "@/lib/session";
 import { canAccessAdmin } from "@/lib/permissions";
+import "@/lib/admin/audit-persist";
 import { recordAdminAuditEvent } from "@/lib/admin/audit-memory";
+import { queryAdminAuditEvents } from "@/lib/admin/admin-queries";
 import { getAdminOverviewForUser } from "@/lib/admin/admin-service";
 import LogoutButton from "@/components/auth/logout-button";
 import AdminWorkspace from "@/components/admin/admin-workspace";
@@ -73,7 +75,10 @@ async function AdminContent() {
     return <AdminAccessDeniedView user={user} />;
   }
 
-  const overviewResult = await getAdminOverviewForUser({ actor: user });
+  const overviewResult = await getAdminOverviewForUser({
+    actor: user,
+    deps: { queryAdminAuditEvents },
+  });
   const initialOverview =
     overviewResult.status === 200 ? overviewResult.body : null;
   const initialError =
