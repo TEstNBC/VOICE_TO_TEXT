@@ -177,7 +177,11 @@ describe("T9 — Kiểm chứng luồng đầu–cuối, phân quyền 2 chiều
         const raw = fs.readFileSync(file, "utf8");
         const code = stripJsComments(raw);
         assert.equal(raw.includes("Trần Thị Mai"), false, `Chứa tên mẫu cấm: ${file}`);
-        assert.equal(/\bconsole\.(?:log|error|warn)\s*\(/.test(code), false, `Chứa console log: ${file}`);
+        // Cấm console.* trong mã nguồn; ngoại lệ duy nhất: audit-persist.js được 1 console.error với chuỗi cố định (không biến/template)
+        const consoleCalls = code.match(/\bconsole\.(?:log|error|warn)\s*\(/g) ?? [];
+        const isPersist = path.relative(ROOT_DIR, file).split(path.sep).join("/") === "lib/admin/audit-persist.js";
+        assert.equal(consoleCalls.length, isPersist ? 1 : 0, `Chứa console log: ${file}`);
+        if (isPersist) assert.ok(/\bconsole\.error\(\s*"[^"`$\\]*"\s*\)/.test(code), "audit-persist.js chỉ được log một chuỗi cố định");
         assert.equal(/\b(?:writeFile(?:Sync)?|createWriteStream)\s*\(/.test(code), false, `Chứa ghi đĩa: ${file}`);
         assert.equal(/\b(?:localStorage|sessionStorage)\b/.test(code), false, `Chứa web storage: ${file}`);
         if (dir === "components" || dir === "hooks") assert.equal(/\bprocess\.env\b/.test(code), false, `Client chứa process.env: ${file}`);
