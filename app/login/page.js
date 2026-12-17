@@ -4,10 +4,8 @@
 // Không nhận props; giữ nguyên quy trình đăng nhập qua cookie phiên ở server.
 
 import { useState } from "react";
-import { useRouter } from "next/navigation";
 
 export default function LoginPage() {
-  const router = useRouter();
   const [email, setEmail] = useState("");
   const [password, setPassword] = useState("");
   // Cho bác sĩ xem lại mật khẩu để tránh gõ nhầm dấu tiếng Việt (Telex)
@@ -27,6 +25,7 @@ export default function LoginPage() {
     }
 
     setIsSubmitting(true);
+    let isLoggedIn = false;
     try {
       const response = await fetch("/api/auth/sign-in/email", {
         method: "POST",
@@ -39,25 +38,27 @@ export default function LoginPage() {
         }),
       });
 
-      if (!response.ok) {
-        if (response.status === 401 || response.status === 400) {
-          setErrorMessage("Email hoặc mật khẩu chưa đúng.");
-        } else {
-          setErrorMessage("Đăng nhập không thành công. Vui lòng thử lại.");
-        }
-        return;
+      if (response.ok) {
+        isLoggedIn = true;
+      } else if (response.status === 401 || response.status === 400) {
+        setErrorMessage("Email hoặc mật khẩu chưa đúng.");
+      } else {
+        setErrorMessage("Đăng nhập không thành công. Vui lòng thử lại.");
       }
-
-      // Chuyển về trang chính và làm mới dữ liệu phiên từ server
-      router.push("/");
-      router.refresh();
     } catch {
       setErrorMessage("Không thể kết nối máy chủ. Vui lòng thử lại.");
-    } finally {
-      // Ẩn lại mật khẩu sau mỗi lần gửi để không để lộ trên màn hình khi báo lỗi
-      setShowPassword(false);
-      setIsSubmitting(false);
     }
+
+    if (isLoggedIn) {
+      // Tải lại toàn bộ trang (không dùng router.push) để ô mật khẩu của trang đăng nhập
+      // không còn nằm ẩn trong bộ nhớ trình duyệt sau khi vào trang chính.
+      // Dùng replace để nút Back không quay lại trang đăng nhập còn mật khẩu. Giữ isSubmitting = true cho tới khi chuyển trang.
+      window.location.replace("/");
+      return;
+    }
+    // Đăng nhập chưa thành công: ẩn lại mật khẩu để không lộ trên màn hình khi báo lỗi
+    setShowPassword(false);
+    setIsSubmitting(false);
   }
 
   return (
