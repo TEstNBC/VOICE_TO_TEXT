@@ -56,14 +56,17 @@ body {
   display: flex;
   height: 22px;
   align-items: center;
+  justify-content: space-between;
   gap: 3px;
 }
 
+/* Các vạch tự co giãn để trải đầy chiều ngang hộp thu âm ở mọi cỡ màn hình (min 2px, tối đa 8px/vạch) */
 .wave i {
   display: block;
   height: 5px;
-  width: 3px;
-  flex-shrink: 0;
+  flex: 1 1 0;
+  min-width: 2px;
+  max-width: 8px;
   border-radius: 4px;
   background: var(--color-brand-soft-line);
 }

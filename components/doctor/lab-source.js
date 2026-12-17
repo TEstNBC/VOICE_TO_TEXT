@@ -8,6 +8,7 @@ import { formatLabFlagLabel } from "@/lib/draft-merger";
 import { getLabFlagBadgeClass } from "@/lib/doctor-workspace-helpers";
 import SourceCard from "@/components/ui/source-card";
 import StatusBadge from "@/components/ui/status-badge";
+import ModeBadge from "@/components/ui/mode-badge";
 
 // Hiển thị khối chọn ảnh/PDF phiếu xét nghiệm, xác nhận che thông tin cá nhân và bảng chỉ số đối chiếu
 export default function LabSource({
@@ -103,17 +104,10 @@ export default function LabSource({
           Xóa phiếu
         </button>
         {ocrMeta ? (
-          <span
-            className={`inline-flex max-w-full items-center rounded-full px-2 py-0.5 text-[10px] font-semibold ${
-              ocrMeta.mode === "demo"
-                ? "border border-brand-soft-line bg-brand-soft text-brand-ink"
-                : "bg-ok-soft text-ok-ink"
-            }`}
-          >
-            {ocrMeta.mode === "demo"
-              ? `Chế độ Demo${ocrMeta.provider ? ` · ${ocrMeta.provider}` : ""}`
-              : `Live${ocrMeta.provider ? ` · ${ocrMeta.provider}` : ""}`}
-          </span>
+          <ModeBadge
+            mode={ocrMeta.mode}
+            label={`${ocrMeta.mode === "demo" ? "Chế độ Demo" : "Live"}${ocrMeta.provider ? ` · ${ocrMeta.provider}` : ""}`}
+          />
         ) : null}
       </div>
 

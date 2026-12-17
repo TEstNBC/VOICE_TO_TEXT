@@ -5,6 +5,7 @@
 // onStartRecording, onStopRecording, onFillSample, onChangeText.
 
 import SourceCard from "@/components/ui/source-card";
+import ModeBadge from "@/components/ui/mode-badge";
 
 const WAVE_BAR_INDICES = Array.from({ length: 28 }, (_, index) => index);
 
@@ -116,16 +117,8 @@ export default function SpeechSource({
           <div className="min-w-[145px] flex-1">
             <div className="flex flex-wrap items-center gap-1.5">
               <p className="text-xs font-semibold text-ink">Ghi âm cuộc khám</p>
-              {mode === "demo" && (
-                <span className="rounded-full border border-brand-soft-line bg-brand-soft px-2 py-0.5 text-[10px] font-semibold text-brand-ink">
-                  Chế độ Demo
-                </span>
-              )}
-              {mode === "live" && (
-                <span className="rounded-full bg-ok-soft px-2 py-0.5 text-[10px] font-semibold text-ok-ink">
-                  Soniox Live
-                </span>
-              )}
+              {mode === "demo" && <ModeBadge mode="demo" label="Chế độ Demo" />}
+              {mode === "live" && <ModeBadge mode="live" label="Soniox Live" />}
             </div>
             <p className="mt-0.5 break-words text-[11px] text-muted">
               {getRecorderSubtitle(phase, mode, recordingSeconds)}

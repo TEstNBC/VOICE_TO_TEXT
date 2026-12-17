@@ -8,6 +8,7 @@ import {
   getDraftStatusMeta,
   getLabFlagBadgeClass,
   getShortCaseCode,
+  getSourceStatusToneClass,
 } from "../lib/doctor-workspace-helpers.js";
 
 describe("doctor-workspace-helpers", () => {
@@ -95,5 +96,20 @@ describe("doctor-workspace-helpers", () => {
       label: "Chưa có bản nháp",
       className: "border border-line bg-page text-muted",
     });
+  });
+
+  test("getSourceStatusToneClass phân màu trạng thái thẻ nguồn: xám, cam, xanh", () => {
+    // Chưa có dữ liệu hoặc không bắt buộc: xám
+    for (const text of ["Chưa nhập", "Chưa có ảnh", "Không bắt buộc", "Sẵn sàng", "Đã dừng (Demo)", "", "   ", undefined, null, 42]) {
+      assert.equal(getSourceStatusToneClass(text), "text-muted", `sai với ${String(text)}`);
+    }
+    // Đang xử lý, chờ bác sĩ xác nhận, đã chọn tệp nhưng chưa đọc: cam
+    for (const text of ["Đang ghi", "Đang kết nối...", "Chờ bác sĩ xác nhận", "Đã chọn ảnh", "Đã chọn tệp"]) {
+      assert.equal(getSourceStatusToneClass(text), "text-alert-ink", `sai với ${text}`);
+    }
+    // Đã có dữ liệu: xanh
+    for (const text of ["Đã có văn bản", "Đã có ghi chú", "Đã điền mẫu", "Đã điền phiếu mẫu", "Đã chốt văn bản"]) {
+      assert.equal(getSourceStatusToneClass(text), "text-ok", `sai với ${text}`);
+    }
   });
 });

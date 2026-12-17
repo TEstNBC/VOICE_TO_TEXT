@@ -1,5 +1,8 @@
 // Khung thẻ chuẩn dùng chung cho 4 khối nguồn thông tin trên màn hình bác sĩ.
 // Nhận props: title (tiêu đề), description (mô tả ngắn), statusText (trạng thái góc phải), children.
+// Màu trạng thái góc phải đổi theo ngữ cảnh: xám (chưa có), cam (đang xử lý/chờ xác nhận), xanh (đã có).
+
+import { getSourceStatusToneClass } from "@/lib/doctor-workspace-helpers";
 
 export default function SourceCard({
   title,
@@ -16,7 +19,9 @@ export default function SourceCard({
             {description}
           </p>
         </div>
-        <span className="shrink-0 whitespace-nowrap text-[11px] font-semibold text-ok">
+        <span
+          className={`shrink-0 whitespace-nowrap text-[11px] font-semibold ${getSourceStatusToneClass(statusText)}`}
+        >
           {statusText}
         </span>
       </div>
