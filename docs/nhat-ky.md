@@ -112,3 +112,16 @@
   - `test/case-workflow.test.js`, `test/word-export.test.js`
 - Kết quả kiểm thử: `npm run lint` đạt, `npm test` **195/195** đạt (24 suite), `npm run build` đạt, giải nén XML `.docx` xác nhận 0 tên bệnh nhân / 0 SĐT / 0 CCCD / 0 giả mạo người ký, 0 ghi đĩa, 0 log nội dung khám.
 - Lỗi còn lại: 0.
+
+## 2026-12-17 - T8: khu Admin riêng (/admin — tài khoản & phiên, ma trận quyền, nhật ký truy cập)
+- Nhánh: `t8-khu-admin` (chạy trên git worktree tách riêng từ `origin/main` để không xung đột với chuỗi PR `T7c` đang chạy song song).
+- Quy trình đa model (soát bảo mật bắt buộc):
+  - Planner (`Carbon`) -> bạn duyệt -> Coder `agy` (`Gemini 4 Neon (High)`) -> Tester (`Carbon`: bổ sung `test/admin-security.test.js`, tổng **218/218 test PASS**) -> Soát chéo bảo mật độc lập song song bởi 2 model (`Gemini 4 Hydrogen (High)` + `Reviewer Carbon`: cả hai đều kết luận **NHẬN**, **0 lỗi NẶNG**).
+- File tạo mới (16):
+  - `lib/admin/constants.js`, `lib/admin/request-validator.js`, `lib/admin/audit-memory.js`, `lib/admin/admin-queries.js`, `lib/admin/admin-service.js`
+  - `app/api/admin/overview/route.js`, `app/api/admin/users/route.js`, `app/admin/page.js`
+  - `components/admin/admin-shell.js`, `components/admin/admin-workspace.js`, `components/admin/accounts-panel.js`, `components/admin/create-account-form.js`, `components/admin/permissions-matrix-panel.js`, `components/admin/access-log-panel.js`
+  - `test/admin-service.test.js`, `test/admin-security.test.js`
+- File sửa (3): `lib/permissions.js` (bổ sung `canAccessAdmin` `fail-closed`), `app/page.js` (nút dẫn sang `/admin` cho tài khoản quản trị), `test/permissions.test.js`.
+- Kết quả kiểm thử: `npm run lint` đạt, `npm test` **218/218** đạt (27 suite), `npm run build` đạt, 19/19 file mới & sửa đều `< 200` dòng, bác sĩ vào `/admin` bị chặn ngay ở Server Component trước khi truy vấn DB và gọi `/api/admin/**` bị chặn `403` kèm `Cache-Control: no-store`, 0 lộ `password`/`token`, 0 dữ liệu bệnh nhân.
+- Lỗi còn lại: 0 lỗi nặng (góp ý nhẹ có thể gộp tinh chỉnh ở T9 nếu cần: thêm biến đếm tuần tự cho ID `audit-memory` khi ghi >1 sự kiện trong cùng 1ms, ghi thêm log `403` khi bác sĩ gõ thẳng URL `GET /admin`, và mở rộng `w-full sm:flex-1` cho ô tìm kiếm tài khoản ở `360px`).
