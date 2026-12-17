@@ -92,7 +92,7 @@ export default function MergePanel({
         <textarea
           id="merged-draft"
           value={mergedDraft}
-          readOnly={isLocked}
+          readOnly={isLocked || isMerging}
           onChange={(event) => onChangeMergedDraft(event.target.value)}
           placeholder="Bản nháp sẽ hiện ở đây, kèm nguồn của từng dòng để dễ kiểm tra..."
           className={`min-h-[180px] w-full resize-y rounded-lg border border-line p-2.5 text-xs leading-relaxed text-ink placeholder:text-muted focus:border-brand focus:outline-none ${
