@@ -85,3 +85,16 @@
 - File sửa (12): `lib/ocr/request-validator.js`, `lib/ocr/file-validator.js`, `lib/ocr/ocr-service.js`, `lib/ocr/providers/claude.js`, `lib/ocr/providers/gemini.js`, `lib/draft-merger.js`, `lib/doctor-workspace-helpers.js`, `components/doctor/lab-source.js`, `components/doctor/doctor-workspace.js`, `.env.example`, `test/draft-and-samples.test.js`, `test/doctor-workspace-helpers.test.js`.
 - Kết quả kiểm thử: `npm run lint` đạt, `npm test` **130/130** đạt (19 suite), `npm run build` đạt, quét 0 từ cấm chẩn đoán trong toàn bộ output xét nghiệm, `/api/doc-chu` vẫn chặn PDF `400`, không lưu file, không log dữ liệu khám.
 - Lỗi còn lại: 0.
+
+## 2026-12-17 - T6: gộp thông tin hồ sơ /api/gop-ho-so (mỗi ý giữ nguồn, cấm chẩn đoán & kê thuốc, rút gọn DoctorWorkspace)
+- Nhánh: `t6-gop-ho-so` (tách từ `main` sau khi merge PR #4).
+- Quy trình đa model & vòng làm chặt hậu kiểm y khoa:
+  - Planner (`Carbon`) -> bạn duyệt -> Coder vòng 1 (`Gemini 4 Hydrogen (High)`) -> Tester (`Carbon`: 159/159 test) -> Soát chéo vòng 1 (`Gemini 4 Neon (High)` + `Reviewer Carbon`: phát hiện cần siết regex SĐT không chạm mốc ngày–giờ lâm sàng `08-12-2026 09:30`, khóa tiêu đề mục in hoa, chống lách bộ lọc chẩn đoán qua câu phủ định mà vẫn bảo toàn câu tiền sử bệnh nhân, lọc newline trong `labItems` + chặn nhãn ghép `xét nghiệm`, và tách module để mọi file `< 200` dòng) -> Coder vòng 2 (`Gemini 4 Neon (High)` tách thêm `lib/merge/pii-and-rx-guard.js` + 9 unit test hồi quy) -> Tester chạy lại (`Carbon`: 168/168 test đạt, 11/11 file code `< 200` dòng) -> Soát chéo vòng cuối (`Reviewer Carbon` + `Gemini 4 Hydrogen (High)`: cùng kết luận **NHẬN**, 0 lỗi nặng, 0 lỗi nhẹ).
+- File tạo mới (11):
+  - `lib/merge/constants.js`, `lib/merge/pii-and-rx-guard.js`, `lib/merge/bullet-sanitizer.js`, `lib/merge/request-validator.js`, `lib/merge/providers.js`, `lib/merge/merge-service.js`
+  - `app/api/gop-ho-so/route.js`
+  - `hooks/use-case-drafts.js`, `hooks/use-merge-draft.js`
+  - `test/merge-bullet-sanitizer.test.js`, `test/merge-service.test.js`
+- File sửa (3): `components/doctor/merge-panel.js`, `components/doctor/doctor-workspace.js` (rút từ 335 dòng xuống 195 dòng), `.env.example`.
+- Kết quả kiểm thử: `npm run lint` đạt, `npm test` **168/168** đạt (22 suite), `npm run build` đạt, 0 lộ key, 0 lưu DB/đĩa, 0 log nội dung khám.
+- Lỗi còn lại: 0.

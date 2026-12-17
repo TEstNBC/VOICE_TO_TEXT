@@ -1,16 +1,20 @@
 "use client";
 
-// Khối gộp 4 nguồn thành bản nháp hồ sơ, cho phép bác sĩ chỉnh sửa, lưu nháp trong phiên và gửi duyệt.
-// Nhận props: mergedDraft, draftStatus, savedAt, onMergeDraft, onChangeMergedDraft, onSaveDraft, onSubmitDraft.
+// Khối gộp 4 nguồn thành bản nháp hồ sơ qua /api/gop-ho-so, cho phép bác sĩ chỉnh sửa, lưu nháp trong phiên và gửi duyệt.
+// Nhận props: mergedDraft, draftStatus, savedAt, isMerging, mergeMeta, errorMessage, onMergeDraft, onChangeMergedDraft, onSaveDraft, onSubmitDraft.
 // Việc sau sẽ nối lưu bản nháp vào PostgreSQL sau giai đoạn 1 (15/12/2026–14/1/2027).
 
 import { getDraftStatusMeta } from "@/lib/doctor-workspace-helpers";
 import StatusBadge from "@/components/ui/status-badge";
 
+// Hiển thị khối gộp hồ sơ, badge trạng thái Demo/Live, thông báo lỗi và ô chỉnh sửa bản nháp
 export default function MergePanel({
   mergedDraft,
   draftStatus,
   savedAt,
+  isMerging = false,
+  mergeMeta = null,
+  errorMessage = "",
   onMergeDraft,
   onChangeMergedDraft,
   onSaveDraft,
@@ -31,19 +35,46 @@ export default function MergePanel({
           </p>
         </div>
 
-        <div className="flex flex-wrap items-center gap-2">
+        <div className="flex min-w-0 flex-wrap items-center gap-2">
           <StatusBadge variant="pill" toneClassName={draftMeta.className}>
             {draftMeta.label}
           </StatusBadge>
+          {mergeMeta ? (
+            <span
+              className={`inline-flex max-w-full items-center rounded-full px-2 py-0.5 text-[10px] font-semibold ${
+                mergeMeta.mode === "demo"
+                  ? "border border-brand-soft-line bg-brand-soft text-brand-ink"
+                  : "bg-ok-soft text-ok-ink"
+              }`}
+            >
+              {mergeMeta.mode === "demo"
+                ? `Chế độ Demo${mergeMeta.provider ? ` · ${mergeMeta.provider}` : ""}`
+                : `Live${mergeMeta.provider ? ` · ${mergeMeta.provider}` : ""}`}
+            </span>
+          ) : null}
           <button
             type="button"
             onClick={onMergeDraft}
-            className="rounded-lg border border-brand bg-brand px-3.5 py-2 text-xs font-semibold text-paper"
+            disabled={isMerging}
+            className={`rounded-lg border px-3.5 py-2 text-xs font-semibold ${
+              isMerging
+                ? "cursor-not-allowed border-line bg-page text-muted opacity-60"
+                : "border-brand bg-brand text-paper"
+            }`}
           >
-            ✦ Gộp thông tin
+            {isMerging ? "Đang gộp hồ sơ..." : "✦ Gộp thông tin"}
           </button>
         </div>
       </div>
+
+      {errorMessage ? (
+        <div
+          role="alert"
+          className="mt-2.5 min-w-0 break-words rounded-lg border border-alert-line bg-alert-soft px-2.5 py-2 text-xs leading-relaxed text-alert-ink"
+        >
+          {errorMessage}
+        </div>
+      ) : null}
 
       <div className="mt-3 flex flex-col gap-1.5">
         <label
@@ -56,7 +87,7 @@ export default function MergePanel({
           id="merged-draft"
           value={mergedDraft}
           onChange={(event) => onChangeMergedDraft(event.target.value)}
-          placeholder="Bản nháp sẽ hiện ở đây, kèm nguồn của từng phần để dễ kiểm tra..."
+          placeholder="Bản nháp sẽ hiện ở đây, kèm nguồn của từng dòng để dễ kiểm tra..."
           className="min-h-[180px] w-full resize-y rounded-lg border border-line bg-paper p-2.5 text-xs leading-relaxed text-ink placeholder:text-muted focus:border-brand focus:outline-none"
         />
       </div>
@@ -71,14 +102,24 @@ export default function MergePanel({
           <button
             type="button"
             onClick={onSaveDraft}
-            className="w-full rounded-lg border border-line bg-paper px-3.5 py-2 text-xs font-semibold text-ink hover:border-brand sm:w-auto"
+            disabled={isMerging}
+            className={`w-full rounded-lg border border-line bg-paper px-3.5 py-2 text-xs font-semibold sm:w-auto ${
+              isMerging
+                ? "cursor-not-allowed text-muted opacity-60"
+                : "text-ink hover:border-brand"
+            }`}
           >
             Lưu bản nháp
           </button>
           <button
             type="button"
             onClick={onSubmitDraft}
-            className="w-full rounded-lg border border-brand bg-brand px-3.5 py-2 text-xs font-semibold text-paper sm:w-auto"
+            disabled={isMerging}
+            className={`w-full rounded-lg border px-3.5 py-2 text-xs font-semibold sm:w-auto ${
+              isMerging
+                ? "cursor-not-allowed border-line bg-page text-muted opacity-60"
+                : "border-brand bg-brand text-paper"
+            }`}
           >
             Gửi duyệt →
           </button>
