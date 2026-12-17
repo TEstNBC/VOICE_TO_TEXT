@@ -1,124 +1,123 @@
-# Kế hoạch T5: Phiếu xét nghiệm — đọc ảnh/PDF, hàm so khoảng tham chiếu thuần JS, đánh dấu cao/thấp (đã duyệt 16/12/2026)
-
-## Quyết định đã chốt của người dùng
-1. **Chuyển nhà cung cấp khi đọc phiếu xét nghiệm**:
-   - Thêm biến tùy chọn `LAB_PROVIDER` (`claude` | `gemini`) trong `.env.example`.
-   - Khi `LAB_PROVIDER` để trống: lấy theo `OCR_PROVIDER`; nếu `OCR_PROVIDER=claude` → dùng `claude`; nếu `OCR_PROVIDER=gemini` → dùng `gemini`; **nếu `OCR_PROVIDER=fpt` → tự động chuyển sang `claude`** để đọc phiếu xét nghiệm (vì FPT không đọc bảng/PDF); nếu `OCR_PROVIDER` là giá trị rác không hợp lệ → trả `503`.
-   - Khi `LAB_PROVIDER` được đặt rõ: chỉ chấp nhận `claude` hoặc `gemini`; nếu đặt giá trị khác (kể cả `fpt` hoặc chuỗi lạ) → trả `503`.
-2. **Quy tắc biên thống nhất ("bằng cận là bình thường")**:
-   - Với mọi dạng khoảng tham chiếu (`a–b`, `<b`, `≤b`, `<=b`, `>a`, `≥a`, `>=a`), khi giá trị đo **đúng bằng cận** (ví dụ `5,0` với `<5,0` hoặc `≤5,0`; `1,0` với `>1,0` hoặc `≥1,0`; `4,0` hoặc `10,0` với `4,0–10,0`) thì kết quả đều là **`"normal"`**.
+# Kế hoạch T6: Gộp thông tin hồ sơ /api/gop-ho-so — mỗi ý giữ nguồn, cấm chẩn đoán & kê thuốc (đã duyệt 16/12/2026)
 
 ## Ràng buộc bắt buộc
-- **LƯU Ý BẮT BUỘC KHI CHẠY QUA CLI (`-p`)**: Tự đọc các file dự án cần thiết (`AGENTS.md`, `lib/ocr/**`, `lib/draft-merger.js`, `lib/doctor-workspace-helpers.js`, `lib/sample-cases.js`, `hooks/use-handwriting-ocr.js`, `components/doctor/lab-source.js`, `components/doctor/doctor-workspace.js`, `.env.example`, `test/draft-and-samples.test.js`, `test/doctor-workspace-helpers.test.js`) và tạo/sửa file **trực tiếp**. **TUYỆT ĐỐI KHÔNG gọi `invoke_subagent` hay `run_workflow`**, KHÔNG đọc `.env`, KHÔNG chạy lệnh terminal.
-- JavaScript thuần (không TypeScript). KHÔNG cài thêm bất kỳ thư viện `npm` nào (không `pdf-parse`, không `pdfjs`). Không tạo `tailwind.config.js`. Chỉ dùng token màu trong `@theme` của `app/globals.css`.
-- Đóng gói gọn theo từng thư mục trách nhiệm đơn nhất; các file mới dưới ~200 dòng; có chú thích tiếng Việt vừa đủ ở đầu file và đầu mỗi hàm. Trong `lib/**` dùng import tương đối có đuôi `.js` để `node --test` chạy trực tiếp ESM.
-- **Tuyệt đối không sinh chữ chẩn đoán**: Trong toàn bộ output, nhãn cờ, ghi chú mặc định trên UI (`labNote`), `draft-merger.js` và các thông báo do hệ thống sinh ra ở luồng xét nghiệm **không được chứa** các từ: `"chẩn đoán"`, `"bệnh"`, `"nghi ngờ"`, `"kết luận"`, `"điều trị"`, `"thuốc"` (câu ghi chú trên UI khối 03 đổi thành: `"Chỉ dùng để đối chiếu nhanh với phiếu gốc; bác sĩ tự đánh giá chuyên môn."`).
+- **LƯU Ý BẮT BUỘC KHI CHẠY QUA CLI (`-p`)**: Tự đọc các file dự án cần thiết (`AGENTS.md`, `lib/draft-merger.js`, `lib/doctor-workspace-helpers.js`, `lib/cases.js`, `lib/ocr/ocr-service.js`, `lib/ocr/providers/shared.js`, `lib/ocr/providers/claude.js`, `lib/ocr/providers/gemini.js`, `lib/labs/lab-service.js`, `components/doctor/merge-panel.js`, `components/doctor/doctor-workspace.js`, `.env.example`, `test/draft-and-samples.test.js`) và tạo/sửa file **trực tiếp**. **TUYỆT ĐỐI KHÔNG gọi `invoke_subagent` hay `run_workflow`**, KHÔNG đọc `.env`, KHÔNG chạy lệnh terminal.
+- JavaScript thuần (không TypeScript). KHÔNG cài thêm bất kỳ thư viện `npm` nào. Không tạo `tailwind.config.js`. Chỉ dùng token màu trong `@theme` của `app/globals.css`.
+- Đóng gói gọn theo từng thư mục trách nhiệm đơn nhất; **mỗi file mới/sửa dưới ~200 dòng** (đồng thời tách `hooks/use-case-drafts.js` để rút `components/doctor/doctor-workspace.js` từ ~335 dòng xuống dưới ~200 dòng!); có chú thích tiếng Việt vừa đủ ở đầu file và đầu mỗi hàm. Trong `lib/**` dùng import tương đối có đuôi `.js` để `node --test` chạy trực tiếp ESM.
+- Giữ nguyên `lib/draft-merger.js` (`formatLabFlagLabel`, `buildMergedDraft`) để toàn bộ bộ test T1–T5 hiện có tiếp tục xanh 100%.
+- Bảo mật bắt buộc:
+  - Các khóa `ANTHROPIC_API_KEY`, `GEMINI_API_KEY` chỉ nằm ở server (`.env`), không có `NEXT_PUBLIC_`, Gemini gửi khóa qua header `x-goog-api-key` (không gắn lên URL), cả 2 adapter đặt `redirect: "error"`.
+  - Xác thực đăng nhập vai `"doctor"` **trước khi đọc `request.body`**; giới hạn cứng stream JSON `<= 128 KB` (`128 * 1024` bytes) kể cả khi gửi chunked không có `Content-Length`; kiểm quyền `caseId` qua `getCaseForUser(user, caseId)` (`canViewCase`); luôn trả `Cache-Control: no-store`.
+  - Tuyệt đối không lưu nội dung ca khám xuống đĩa/DB, không `console.log`/`console.error` nội dung khám hay API key.
 
 ## Cấu trúc thư mục đóng gói & Chi tiết triển khai
 
-### 1. Tái sử dụng mở rộng sạch từ `lib/ocr/` (giữ tương thích 100% với toàn bộ test T4)
-- **`lib/ocr/request-validator.js`**:
-  - Mở rộng tham số thứ 2 của `readBoundedMultipartFormData(request, maxBytesOrOptions = OCR_MAX_CONTENT_LENGTH_BYTES)`: nếu truyền số thì hiểu là `maxBytes` và `fileField = "image"` (giữ 100% tương thích test T4); nếu truyền object `{ maxBytes = OCR_MAX_CONTENT_LENGTH_BYTES, fileField = "image" }` thì đọc `file: formData.get(fileField)`.
-- **`lib/ocr/file-validator.js`**:
-  - Xuất thêm `toUint8Array(bytes)` (hoặc helper tương đương đang có) để `lib/labs/lab-file-validator.js` tái sử dụng mà không chép lại. **Giữ nguyên** `OCR_ALLOWED_MIME_TYPES` chỉ gồm 3 định dạng ảnh (`jpeg`, `png`, `webp`) để `/api/doc-chu` vẫn từ chối PDF!
-- **`lib/ocr/ocr-service.js`**:
-  - Mở rộng `checkOcrDoctorAuth(user, featureLabel = "đọc chữ viết tay")` để dùng chung cho cả đọc chữ viết tay và đọc phiếu xét nghiệm.
-- **`lib/ocr/providers/claude.js`** & **`lib/ocr/providers/gemini.js`**:
-  - Thêm các tham số tùy chọn giữ nguyên mặc định của T4: `{ bytes, mimeType, env = process.env, fetchImpl = fetch, prompt = HANDWRITING_OCR_PROMPT, maxTokens = 1024, timeoutMs = OCR_TIMEOUT_MS, responseMimeType }`.
-  - Ở `claude.js`: nếu `mimeType === "application/pdf"` thì khối nội dung file gửi sang Anthropic dùng `{ type: "document", source: { type: "base64", media_type: "application/pdf", data: base64Data } }`; nếu là ảnh vẫn dùng `{ type: "image", ... }`. Giữ `redirect: "error"`.
-  - Ở `gemini.js`: `inline_data: { mime_type: mimeType, data: base64Data }` hỗ trợ cả ảnh và `application/pdf`; nếu có `responseMimeType` (ví dụ `"application/json"`) thì gửi thêm `generationConfig: { responseMimeType }`. Giữ header `x-goog-api-key` (không gắn key lên URL) và `redirect: "error"`.
-
-### 2. Thư mục mới `lib/labs/` (nghiệp vụ thuần JS, đóng gói độc lập)
-- **`lib/labs/constants.js`**:
-  - `LAB_ALLOWED_MIME_TYPES = ["image/jpeg", "image/png", "image/webp", "application/pdf"]`
-  - `LAB_MAX_ROWS = 50`, `LAB_TIMEOUT_MS = 45000`, `LAB_MAX_TOKENS = 4096`
-  - Giới hạn cắt chuỗi an toàn: `LAB_MAX_NAME_LEN = 80`, `LAB_MAX_VALUE_LEN = 24`, `LAB_MAX_UNIT_LEN = 24`, `LAB_MAX_REF_LEN = 48`
-  - `LAB_DEFAULT_NOTE = "Chỉ dùng để đối chiếu nhanh với phiếu gốc; bác sĩ tự đánh giá chuyên môn."`
-  - `LAB_OCR_PROMPT`: yêu cầu AI chỉ trích xuất bảng chỉ số xét nghiệm trong ảnh/PDF và trả về **DUY NHẤT một mảng JSON** các phần tử `{"name": "...", "value": "...", "unit": "...", "reference": "..."}` chép nguyên văn từ phiếu; ô mờ không đọc chắc chắn ghi `"[không rõ]"`; bỏ qua hoàn toàn họ tên, SĐT, địa chỉ, mã định danh cá nhân; không thêm bất kỳ trường nhận xét hay đánh dấu nào khác. (Viết câu lệnh rõ ràng mà tránh nhét các từ cấm không cần thiết).
-- **`lib/labs/number-parser.js`**:
-  - `parseLabNumber(raw)`:
-    - Chỉ nhận `string` hoặc `number` hữu hạn (số âm trả `null` vì chỉ số xét nghiệm sinh hóa/huyết học thường quy không âm; nếu gặp chuỗi có dấu `<` hoặc `>` như `"<0,5"` thì trả `null` để cờ thành `"unknown"`, không đoán bừa).
-    - Trim khoảng trắng; nếu chứa **cả** dấu `"."` và dấu `","` (ví dụ `"1.234,5"` hoặc `"1,234.5"`) hoặc có nhiều hơn 1 dấu phân cách thập phân → trả `null` (không đoán phân tách hàng nghìn).
-    - Đổi `","` thành `"."`, kiểm tra khớp `/^\d+(?:\.\d+)?$/`, parse `Number`, nếu hữu hạn và `>= 0` thì trả số đó, ngược lại trả `null`.
-- **`lib/labs/reference-range.js`**:
-  - `normalizeUnit(rawUnit)`:
-    - Nếu thiếu/không phải chuỗi → `""`.
-    - Chuẩn hóa: đổi cả `µ` (`\u00b5`) và `μ` (`\u03bc`) thành `"u"`, bỏ toàn bộ khoảng trắng, `toLowerCase()` (ví dụ `"mmol / L"` === `"mmol/l"`, `"µmol/L"` === `"umol/l"` === `"μmol/L"`). **Tuyệt đối không tự quy đổi hệ đơn vị** (`"mg/dL"` khác `"mmol/L"`, `"g/L"` khác `"g/dL"`).
-  - `parseReferenceRange(rawRef)`:
-    - Nhận chuỗi khoảng tham chiếu, có thể kèm đơn vị ở đuôi (ví dụ `"3,9–6,4"`, `"3.9 - 6.4"`, `"3,9 — 6,4"`, `"3,9 ~ 6,4"`, `"3,9 đến 6,4"`, `"3,9–6,4 mmol/L"`, `"< 5,0"`, `"≤ 5"`, `"<= 5,0 mg/L"`, `"> 1,0"`, `"≥ 40"`, `">= 40 U/L"`).
-    - Tách phần khoảng/toán tử ở đầu và phần đơn vị đuôi (nếu có; phần đơn vị đuôi không được bắt đầu bằng chữ số hay dấu toán tử để không nuốt nhầm chuỗi hỏng như `"10-4-2"`).
-    - Dùng `parseLabNumber` cho các cận; nếu dạng khoảng `min..max` mà `min > max` → trả `null`.
-    - Trả `{ min: number | null, max: number | null, unit: string }` (chuỗi `unit` gốc nếu có, hoặc `""`), hoặc `null` nếu không hợp lệ.
-  - `classifyLabValue({ value, unit = "", reference = "", referenceUnit = "" } = {})`:
-    - Không bao giờ throw với mọi đầu vào (kể cả `null`, `undefined`, object, số, mảng).
-    - `num = parseLabNumber(value)`; `range = parseReferenceRange(reference)`; nếu `num === null || !range` → `"unknown"`.
-    - Kiểm tra đơn vị:
-      - `valUnit = normalizeUnit(unit)`
-      - `refUnit = normalizeUnit(referenceUnit || range.unit)`
-      - Nếu `refUnit` có mặt mà `!valUnit` (tham chiếu có đơn vị nhưng giá trị thiếu đơn vị) → `"unknown"`.
-      - Nếu cả `valUnit` và `refUnit` đều có mặt mà `valUnit !== refUnit` (lệch đơn vị, ví dụ `mg/dL` vs `mmol/L`) → `"unknown"`.
-      - (Nếu `refUnit` trống — như cột tham chiếu thường in chung đơn vị với cột kết quả — hoặc hai bên khớp nhau thì tiếp tục so sánh số).
-    - So sánh theo quy tắc thống nhất **"bằng cận là `normal`"**:
-      - Nếu `range.min !== null && num < range.min` → `"low"`.
-      - Nếu `range.max !== null && num > range.max` → `"high"`.
-      - Ngược lại → `"normal"`.
-- **`lib/labs/lab-file-validator.js`**:
-  - `detectPdfFromMagicBytes(bytes)`: kiểm tra `u8.byteLength >= 5` và 5 byte đầu là `%PDF-` (`0x25, 0x50, 0x44, 0x46, 0x2D`), đồng thời trong 1024 byte cuối cùng có chuỗi `"%%EOF"` → trả `"application/pdf"`, ngược lại `null`.
-  - `validateLabFileMeta({ size, type })`: `0 < size <= OCR_MAX_FILE_BYTES` (`5 MB`), `type` thuộc `LAB_ALLOWED_MIME_TYPES` (`jpeg`, `png`, `webp`, `application/pdf`).
-  - `validateLabFile({ bytes, declaredMime })`: kiểm tra meta + đối chiếu magic bytes thật (`detectImageMimeFromMagicBytes(u8) || detectPdfFromMagicBytes(u8)`) phải khớp đúng `declaredMime`, sai trả `{ ok: false, status: 400, error: "..." }`.
-- **`lib/labs/ai-lab-parser.js`**:
-  - `parseAiLabJson(rawText)`:
-    - Gỡ rào Markdown ```` ```json ... ``` ```` nếu có, tìm cặp `[` đầu tiên và `]` cuối cùng, `JSON.parse` an toàn trong `try/catch` (không phải mảng → trả `[]`).
-    - Lọc từng phần tử (chỉ lấy object phẳng, tối đa `LAB_MAX_ROWS = 50` dòng): chuẩn hóa `name`, `value`, `unit`, `reference` từ `string`/`number` sang chuỗi đã xóa ký tự điều khiển, `trim()` và cắt độ dài tối đa theo hằng số; bỏ dòng thiếu `name` hoặc thiếu `value`; **bỏ sạch mọi trường khác** do AI tự bịa thêm (`flag`, `comment`, `note`...).
-- **`lib/labs/lab-service.js`**:
-  - `resolveLabProvider(env = process.env)`:
-    - Nếu `env.LAB_PROVIDER` có giá trị khác rỗng: chuẩn hóa chữ thường; chỉ nhận `"claude"` hoặc `"gemini"`, ngoài ra trả `{ ok: false, status: 503, error: "Cấu hình nhà cung cấp đọc phiếu xét nghiệm không hợp lệ." }`.
-    - Nếu `env.LAB_PROVIDER` trống: đọc `ocr = String(env.OCR_PROVIDER ?? "claude").trim().toLowerCase() || "claude"`. Nếu `ocr === "claude"` → `"claude"`; nếu `ocr === "gemini"` → `"gemini"`; **nếu `ocr === "fpt"` → tự chuyển sang `"claude"`**; nếu `ocr` là chuỗi lạ khác → trả `503`.
-  - `attachComputedLabFlags(rawItems)`: với mỗi phần tử `{ name, value, unit, reference }`, trả `{ name, value, unit, reference, flag: classifyLabValue({ value, unit, reference }) }` (tuyệt đối không lấy `flag` có sẵn).
-  - `readLabSheet({ user, caseId, file, redactedConfirmed, env = process.env, fetchImpl = fetch })`:
-    1. `checkOcrDoctorAuth(user, "đọc phiếu xét nghiệm")` (`401` / `403`).
+### 1. Thư mục mới `lib/merge/` (nghiệp vụ thuần JS, đóng gói độc lập)
+- **`lib/merge/constants.js`**:
+  - `MERGE_MAX_BODY_BYTES = 128 * 1024` (`128 KB`), `MERGE_MAX_TEXT_FIELD_LEN = 12000`, `MERGE_MAX_LAB_ITEMS = 50`, `MERGE_TIMEOUT_MS = 30000`, `MERGE_MAX_TOKENS = 2048`.
+  - 4 nhãn nguồn chuẩn: `MERGE_SOURCE_KEYS = { SPEECH: "ghi âm", HANDWRITING: "viết tay", LAB: "xét nghiệm", DOCTOR: "bác sĩ" }`, tập `ALLOWED_SOURCE_LABELS = ["ghi âm", "viết tay", "xét nghiệm", "bác sĩ"]`.
+  - `MERGE_SYSTEM_PROMPT`: hướng dẫn AI bằng tiếng Việt nghiêm ngặt:
+    1. Chỉ sắp xếp, tóm tắt khách quan các thông tin CÓ THẬT từ các nguồn được cung cấp bên dưới thành danh sách gạch đầu dòng `- ...` (mỗi ý trên 1 dòng đơn, có thể gom dưới tiêu đề mục ngắn không có dấu `-` như `DIỄN BIẾN & TRIỆU CHỨNG`, `GHI NHẬN THĂM KHÁM`).
+    2. **BẮT BUỘC mỗi dòng gạch đầu dòng `- ...` phải kết thúc bằng nhãn nguồn** đúng định dạng `[Nguồn: <tên nguồn>]` (hoặc `[Nguồn: <nguồn 1>, <nguồn 2>]` nếu cùng một ý xuất hiện ở cả hai nguồn), chỉ được dùng đúng tên các nguồn thực sự có mặt trong yêu cầu (`ghi âm`, `viết tay`, `bác sĩ`). Không tự diễn giải lại bảng xét nghiệm vì hệ thống máy chủ sẽ ghép bảng xét nghiệm chuẩn xác riêng.
+    3. Giữ nguyên các con số sinh hiệu/triệu chứng và ký hiệu `[không rõ]`; không tự đoán chữ.
+    4. **TUYỆT ĐỐI CẤM** tự suy diễn chẩn đoán bệnh, cấm kết luận mắc bệnh, cấm đề xuất phác đồ điều trị và cấm kê tên thuốc hay liều thuốc không có sẵn trong lời ghi chú của bác sĩ.
+    5. Không đưa họ tên riêng, số điện thoại hay địa chỉ bệnh nhân vào kết quả (nếu thấy sót thì thay bằng `[đã ẩn thông tin định danh]`).
+- **`lib/merge/request-validator.js`**:
+  - `validateMergeRequestHeaders(request)`:
+    - Chặn CSRF chặt: nếu có `sec-fetch-site` khác `"same-origin"` và khác `"none"` → `403`. Nếu có `origin` mà `new URL(origin).host` khác host đích (`x-forwarded-host` đầu tiên / `host` / `new URL(request.url).host`) hoặc lỗi URL → `403`.
+    - Kiểm tra `content-type` phải chứa `"application/json"` (`400` nếu sai).
+    - Nếu có `content-length`: `!Number.isFinite(len) || len <= 0` → `400`; `len > MERGE_MAX_BODY_BYTES` → `400 { error: "Dữ liệu gộp hồ sơ vượt quá dung lượng cho phép (128KB)." }`.
+  - `readBoundedJsonBody(request, maxBytes = MERGE_MAX_BODY_BYTES)`:
+    - Đọc `request.body.getReader()` theo từng chunk, cộng dồn `totalBytes`; hễ `totalBytes > maxBytes` thì `await reader.cancel()` ngay và trả `{ ok: false, status: 400, error: "Dữ liệu gộp hồ sơ vượt quá dung lượng cho phép (128KB)." }`.
+    - Giải mã UTF-8 (`TextDecoder`), `JSON.parse` an toàn; chỉ nhận object phẳng (`parsed && typeof parsed === "object" && !Array.isArray(parsed)`), sai trả `400`.
+  - `normalizeMergeSourcesPayload(rawBody)`:
+    - Chuẩn hóa `speechText`, `handwritingText`, `doctorNote` (nếu khác `undefined`/`null` và không phải `string` → `400`; cắt tối đa `MERGE_MAX_TEXT_FIELD_LEN`, xóa ký tự điều khiển lạ trừ `\n`, `\t`).
+    - Chuẩn hóa `labItems` (mặc định `[]`; nếu khác mảng → `400`; lọc các object có `name` và `value` chuỗi/số khác rỗng, cắt tối đa `MERGE_MAX_LAB_ITEMS = 50` dòng, rồi chạy qua `attachComputedLabFlags` từ `../labs/lab-service.js` để **server luôn tự tính lại cờ xét nghiệm**, không tin `flag` từ client).
+    - Tính tập `activeSources` (`Set`): thêm `"ghi âm"` nếu `speechText.trim()`, `"viết tay"` nếu `handwritingText.trim()`, `"xét nghiệm"` nếu `computedLabs.length > 0`, `"bác sĩ"` nếu `doctorNote.trim()`.
+    - Nếu `activeSources.size === 0` → `{ ok: false, status: 400, error: "Chưa có dữ liệu từ nguồn nào để gộp bản nháp." }`.
+- **`lib/merge/providers.js`**:
+  - `resolveMergeProvider(env = process.env)`:
+    - Nếu `env.MERGE_PROVIDER` khác rỗng: chuẩn hóa chữ thường; chỉ nhận `"claude"` hoặc `"gemini"`, ngoài ra trả `{ ok: false, status: 503, error: "Cấu hình nhà cung cấp gộp hồ sơ không hợp lệ." }`.
+    - Nếu `env.MERGE_PROVIDER` trống: đọc `ocr = String(env.OCR_PROVIDER ?? "claude").trim().toLowerCase() || "claude"`. Nếu `ocr === "claude"` → `"claude"`; nếu `ocr === "gemini"` → `"gemini"`; **nếu `ocr === "fpt"` → tự chuyển sang `"claude"`**; chuỗi lạ khác → `503`.
+  - `generateMergeWithClaude({ userPrompt, env, fetchImpl })`:
+    - Kiểm tra `ANTHROPIC_API_KEY` (`503` nếu thiếu); gọi `POST https://api.anthropic.com/v1/messages` với `x-api-key`, `anthropic-version: "2023-06-01"`, `redirect: "error"`, `signal: AbortSignal.timeout(MERGE_TIMEOUT_MS)`, `system: MERGE_SYSTEM_PROMPT`, `max_tokens: MERGE_MAX_TOKENS`, `messages: [{ role: "user", content: userPrompt }]`. Lỗi upstream trả `502` chung không lộ key.
+  - `generateMergeWithGemini({ userPrompt, env, fetchImpl })`:
+    - Kiểm tra `GEMINI_API_KEY` (`503` nếu thiếu); kiểm tra model khớp `/^[a-zA-Z0-9._-]+$/` (`503` nếu sai); gọi `POST https://generativelanguage.googleapis.com/v1beta/models/${encodeURIComponent(model)}:generateContent` với header `x-goog-api-key` (**không gắn key lên URL**), `redirect: "error"`, `signal: AbortSignal.timeout(MERGE_TIMEOUT_MS)`, `systemInstruction: { parts: [{ text: MERGE_SYSTEM_PROMPT }] }`, `contents: [{ role: "user", parts: [{ text: userPrompt }] }]`. Lỗi upstream trả `502` chung không lộ key.
+- **`lib/merge/bullet-sanitizer.js`**:
+  - `maskResidualPii(text)`: che số điện thoại VN (ví dụ `(?<!\d)(?:\+84|0)(?:2|3|5|7|8|9)\d{8,9}(?!\d)` và dạng có dấu cách/chấm ngăn giữa các cụm số điện thoại, đảm bảo không chạm nhầm huyết áp `135/85` hay số thập phân `11,2`), chuỗi CCCD 12 số liên tiếp `(?<!\d)\d{12}(?!\d)`, và mẫu `(?:Họ\s*(?:và\s*)?tên|Tên\s*bệnh\s*nhân|SĐT|Số\s*điện\s*thoại)\s*:\s*[^\n,;]+` thành `[đã ẩn thông tin định danh]`.
+  - `containsUnauthorisedDiagnosisOrRx(bulletContent, rawCombinedInput)`:
+    - Phát hiện các mẫu câu AI tự kết luận chẩn đoán hoặc kê toa thuốc: ví dụ `/\b(?:chẩn\s*đoán|kết\s*luận\s*bệnh|nghi\s*ngờ\s*(?:mắc|bị|bệnh)|theo\s*dõi\s*bệnh|kê\s*đơn|toa\s*thuốc|đề\s*xuất\s*(?:thuốc|điều\s*trị)|chỉ\s*định\s*(?:thuốc|điều\s*trị)|phác\s*đồ)\b/i` hoặc mẫu liều kê đơn mới `/\b(?:uống|tiêm|nhỏ|bôi)\s+\d+\s*(?:viên|ống|gói|ml)\s*[\/x×]\s*(?:ngày|lần)\b/i`.
+    - Nếu mẫu đó khớp trên `bulletContent` mà **KHÔNG xuất hiện** trong văn bản đầu vào gốc (`rawCombinedInput`) → trả `true` (AI tự bịa chẩn đoán/kê thuốc → phải loại bỏ!).
+  - `formatLabBulletLines(computedLabs)`:
+    - Với mỗi dòng xét nghiệm đã tính cờ: `- ${name}: ${value}${unit ? " " + unit : ""}${reference ? " (tham chiếu " + reference + ")" : ""} — ${formatLabFlagLabel(flag)} [Nguồn: xét nghiệm]`.
+  - `sanitizeAndValidateMergedBullets({ aiText, activeSources, computedLabs, rawCombinedInput })`:
+    - Tách `aiText` theo dòng; nhận diện dòng gạch đầu dòng bắt đầu bằng `- `, `* `, `• ` (chuẩn hóa về `- `).
+    - Mỗi dòng gạch đầu dòng **bắt buộc phải kết thúc bằng `[Nguồn: ...]`** ở cuối dòng:
+      - Thiếu `[Nguồn: ...]` → **loại bỏ dòng đó**.
+      - Tách danh sách nguồn bên trong `[Nguồn: ...]` theo dấu `,` hoặc `;`, chuẩn hóa chữ thường: nếu danh sách rỗng, hoặc chứa nguồn lạ ngoài 4 nguồn chuẩn, hoặc chứa nguồn **không nằm trong `activeSources`** (ví dụ `activeSources` không có `"viết tay"` mà AI ghi `[Nguồn: viết tay]` hoặc `[Nguồn: ghi âm, viết tay]`), hoặc chỉ ghi `[Nguồn: xét nghiệm]` (vì khối xét nghiệm được ghép chuẩn từ server bên dưới để chống AI sửa số!) → **loại bỏ dòng đó**.
+      - Nếu phần nội dung trước `[Nguồn: ...]` rỗng hoặc dính `containsUnauthorisedDiagnosisOrRx(content, rawCombinedInput)` → **loại bỏ dòng đó**.
+      - Chạy `maskResidualPii(content)` và chuẩn hóa lại đuôi `[Nguồn: ${uniqueValidSources.join(", ")}]`.
+    - Nếu có các tiêu đề mục in hoa ngắn (không bắt đầu bằng `-`), chỉ giữ tiêu đề nếu ngay bên dưới nó có ít nhất 1 gạch đầu dòng hợp lệ (không để lại tiêu đề mồ côi).
+    - Nếu `computedLabs.length > 0`, nối thêm khối `KẾT QUẢ XÉT NGHIỆM ĐỐI CHIẾU` kèm các dòng từ `formatLabBulletLines(computedLabs)` (mỗi dòng đều kết thúc bằng `[Nguồn: xét nghiệm]`).
+    - Trả về `{ draft, bulletCount }` (trong đó `bulletCount` là tổng số dòng `- ...` hợp lệ).
+  - `buildDemoMergedBullets({ speechText, handwritingText, computedLabs, doctorNote })`:
+    - Không gọi AI ngoài; tách từng câu/dòng có nghĩa từ `speechText` (gắn `[Nguồn: ghi âm]`), `handwritingText` (gắn `[Nguồn: viết tay]`), `computedLabs` (`formatLabBulletLines` gắn `[Nguồn: xét nghiệm]`), `doctorNote` (gắn `[Nguồn: bác sĩ]`), chạy qua `maskResidualPii`, đảm bảo **100% dòng gạch đầu dòng `- ...` đều có nhãn `[Nguồn: ...]` chuẩn**.
+- **`lib/merge/merge-service.js`**:
+  - `mergeCaseRecord({ user, body, env = process.env, fetchImpl = fetch })`:
+    1. `checkOcrDoctorAuth(user, "gộp hồ sơ")` (`401` / `403`).
     2. Kiểm tra `caseId` khác rỗng (`400`) + `getCaseForUser(user, caseId.trim())` (`canViewCase` → `403` / `404`).
-    3. Kiểm tra `redactedConfirmed === "true"` (`400 "Vui lòng xác nhận phiếu đã được che họ tên và số điện thoại trước khi gửi."`).
-    4. Kiểm tra `resolveLabProvider(env)` (`503` nếu cấu hình sai).
-    5. Kiểm tra `file` (`validateLabFileMeta` trước khi `arrayBuffer()`, rồi `validateLabFile({ bytes, declaredMime: file.type })` → `400` ở cả Demo và Live!).
-    6. Nếu `String(env.DEMO_MODE ?? "").toLowerCase() === "true"`:
-       - Lấy `sampleLabs = caseCheck.body.case?.sampleSources?.labs ?? []`, chỉ rút 4 trường `{ name, value, unit, reference }` rồi chạy qua `attachComputedLabFlags` để cờ được tính thật bằng `classifyLabValue`, trả `200 { mode: "demo", provider: providerCheck.providerName, items, durationMs: 0 }`.
-    7. Nếu Live: gọi `recognizeWithClaude` hoặc `recognizeWithGemini` (truyền `prompt: LAB_OCR_PROMPT`, `maxTokens: LAB_MAX_TOKENS`, `timeoutMs: LAB_TIMEOUT_MS`, và với Gemini truyền `responseMimeType: "application/json"`). Nếu lỗi upstream/thiếu key trả `503`/`502`. Parse bằng `parseAiLabJson(res.text)`: nếu ra mảng rỗng `0` dòng → trả `422 { error: "Không trích xuất được chỉ số xét nghiệm nào từ tệp đã chọn. Vui lòng kiểm tra lại ảnh hoặc PDF." }`. Nếu có dòng → chạy `attachComputedLabFlags` và trả `200 { mode: "live", provider: providerCheck.providerName, items, durationMs }`.
+    3. `normalizeMergeSourcesPayload(body)` (`400` nếu sai kiểu hoặc cả 4 nguồn rỗng).
+    4. `resolveMergeProvider(env)` (`503` nếu cấu hình sai).
+    5. Nếu `String(env.DEMO_MODE ?? "").toLowerCase() === "true"`:
+       - Dựng `demo = buildDemoMergedBullets(...)`, trả `200 { mode: "demo", provider: providerCheck.providerName, draft: demo.draft, bulletCount: demo.bulletCount, sourcesUsed: [...activeSources], durationMs: 0 }`.
+    6. Nếu Live:
+       - Dựng `userPrompt = buildMergeUserPrompt(...)`, gọi adapter `claude` hoặc `gemini` (`503` thiếu key, `502` lỗi upstream).
+       - Chạy `sanitized = sanitizeAndValidateMergedBullets(...)`. Nếu `sanitized.bulletCount === 0` → trả `422 { error: "Không tạo được dòng tóm tắt hợp lệ có gắn nguồn từ dữ liệu hiện tại. Vui lòng kiểm tra lại nội dung nguồn." }`.
+       - Thành công → trả `200 { mode: "live", provider: providerCheck.providerName, draft: sanitized.draft, bulletCount: sanitized.bulletCount, sourcesUsed: [...activeSources], durationMs }`.
 
-### 3. API Route, Hook & Giao diện
-- **`app/api/doc-phieu-xn/route.js`** (tạo mới):
-  - `POST(request)`: `validateOcrRequestHeaders(request)` → `getSessionUser(request.headers)` + `checkOcrDoctorAuth(user, "đọc phiếu xét nghiệm")` (**trước khi đọc body**) → `readBoundedMultipartFormData(request, { fileField: "file" })` → `readLabSheet(...)`, luôn gắn `"Cache-Control": "no-store"`.
-- **`hooks/use-lab-ocr.js`** (tạo mới, `"use client"`, < 200 dòng):
-  - Quản lý `File` trên RAM theo từng `caseId`, trạng thái checkbox xác nhận đã che tên/SĐT theo từng `caseId` (mặc định `false`, tự reset về `false` khi chọn tệp mới hoặc xóa phiếu), `isReadingRef` chặn bấm đúp, `AbortController` hủy request khi đổi ca/xóa phiếu/unmount, gửi `FormData` (`caseId`, `file`, `redactedConfirmed: "true"`) lên `POST /api/doc-phieu-xn`.
-- **Sửa `lib/draft-merger.js` & `lib/doctor-workspace-helpers.js` & `lib/sample-cases.js`**:
-  - `formatLabFlagLabel(flag)`: `"high"` → `"Cao"`, `"low"` → `"Thấp"`, `"normal"` → `"Bình thường"`, mọi giá trị khác (`"unknown"`, `undefined`, ...) → `"Không so được"`.
-  - `getLabFlagBadgeClass(flag)`: `"high"` và `"low"` giữ màu cảnh báo (`border border-alert-line bg-alert-soft text-alert-ink`); `"normal"` giữ màu xanh (`bg-ok-soft text-ok-ink`); `"unknown"` và mặc định dùng màu xám trung tính (`border border-line bg-page text-muted`).
-  - Rà soát `lib/sample-cases.js` và `components/doctor/lab-source.js` / `doctor-workspace.js` đảm bảo câu ghi chú xét nghiệm không chứa từ `"chẩn đoán"` (dùng `LAB_DEFAULT_NOTE`).
-- **Sửa `components/doctor/lab-source.js` & `components/doctor/doctor-workspace.js` & `.env.example`**:
-  - `lab-source.js`: `<label className="relative ...">` với `<input type="file" accept="image/jpeg,image/png,image/webp,application/pdf">`, mô tả `"JPG, PNG, WebP hoặc PDF · tối đa 5MB · không lưu tệp trên máy chủ"`, ô checkbox **không tick sẵn** xác nhận đã che họ tên & SĐT, trạng thái nút `"Đang đọc phiếu..."` khi đang xử lý, badge `Chế độ Demo · claude` / `Live · gemini`, hộp báo lỗi `role="alert"`, key danh sách dùng `` `${item.name}-${index}` `` (vì phiếu thật có thể trùng tên chỉ số), gọn đẹp không tràn ngang ở `360px`.
-  - `doctor-workspace.js`: thay hàm mock xét nghiệm cũ bằng `useLabOcr`, giữ tổng số dòng của file gọn gàng (không phình to).
-  - `.env.example`: bổ sung biến tùy chọn `LAB_PROVIDER=` kèm chú thích tiếng Việt rõ (`# Đọc phiếu xét nghiệm: claude | gemini (bỏ trống sẽ lấy theo OCR_PROVIDER; nếu OCR_PROVIDER=fpt sẽ tự dùng claude)`).
+### 2. API Route, Hooks & Giao diện (mỗi file < ~200 dòng!)
+- **`app/api/gop-ho-so/route.js`** (tạo mới, ~55 dòng):
+  - `POST(request)`: `validateMergeRequestHeaders(request)` → `getSessionUser(request.headers)` + `checkOcrDoctorAuth(user, "gộp hồ sơ")` (**trước khi đọc body**) → `readBoundedJsonBody(request)` → `mergeCaseRecord({ user, body, ... })`, luôn gắn `"Cache-Control": "no-store"`.
+- **`hooks/use-case-drafts.js`** (tạo mới, `"use client"`, ~150 dòng):
+  - Tách quản lý `activeCaseId`, `draftStateByCaseId`, `currentCase`, `currentDraft` và các hàm cập nhật từng nguồn / điền mẫu / xóa phiếu / lưu nháp / gửi duyệt ra khỏi `DoctorWorkspace` để `components/doctor/doctor-workspace.js` rút gọn xuống dưới ~190 dòng!
+- **`hooks/use-merge-draft.js`** (tạo mới, `"use client"`, ~130 dòng):
+  - Quản lý `isMerging`, `isMergingRef` (chặn bấm đúp đồng bộ), `errorMessage`, `mergeMeta` (`{ mode, provider }`), `AbortController` + `requestIdRef` + `targetCaseId`.
+  - Gọi `POST /api/gop-ho-so` với `{ caseId, speechText, handwritingText, labItems, doctorNote }`. Khi đổi ca hoặc unmount: tự `abort()`, reset `mergeMeta = null`, `errorMessage = ""`, không ghi đè bản nháp của ca khác. Khi lỗi API, giữ nguyên `mergedDraft` hiện có trên màn hình.
+- **`components/doctor/merge-panel.js`** (cập nhật, < 150 dòng):
+  - Thêm props `isMerging`, `mergeMeta`, `errorMessage`.
+  - Nút `"✦ Gộp thông tin"` đổi thành `"Đang gộp hồ sơ..."` (`disabled` khi `isMerging`); khóa tạm `"Lưu bản nháp"` và `"Gửi duyệt →"` khi `isMerging`.
+  - Hiển thị badge nhỏ `Chế độ Demo · claude` / `Live · gemini` và hộp lỗi `role="alert"` (`min-w-0 break-words`), gọn đẹp không tràn ngang ở màn hình `360px`.
+- **`components/doctor/doctor-workspace.js`** (cập nhật, rút gọn xuống < 200 dòng):
+  - Dùng `useCaseDrafts`, `useSonioxRecorder`, `useHandwritingOcr`, `useLabOcr`, `useMergeDraft`; khi đổi ca trong `handleSelectCase` hủy sạch cả 4 luồng bất đồng bộ (`recorder.abortRecording()`, `handwritingOcr.abortOcr()`, `labOcr.abortOcr()`, `mergeDraft.abortMerge()`).
+- **`.env.example`**:
+  - Thêm `MERGE_PROVIDER=` kèm chú thích tiếng Việt rõ (`# Gộp hồ sơ: claude | gemini (bỏ trống sẽ lấy theo OCR_PROVIDER; nếu OCR_PROVIDER=fpt sẽ tự dùng claude)`).
 
-### 4. Bộ kiểm thử tự động (cập nhật & tạo mới)
-- Cập nhật `test/draft-and-samples.test.js` và `test/doctor-workspace-helpers.test.js` khớp nhãn `"Không so được"` và màu xám cho cờ `"unknown"`.
-- Tạo mới:
-  1. `test/lab-reference-range.test.js`: >= 18 test phủ `parseLabNumber`, `normalizeUnit`, `parseReferenceRange`, `classifyLabValue`:
-     - Đúng bằng cận dưới/trên của `4,0–10,0`, `<5,0` (5,0 → `normal`, 5,1 → `high`), `≤5`, `>1,0` (1,0 → `normal`, 0,99 → `low`), `≥40`; dấu phẩy và dấu chấm; các ký hiệu gạch `-`, `–`, `—`, `~`, `đến`.
-     - Đơn vị: `mmol/l` vs `mmol/L`, `µmol/L` vs `umol/L` vs `μmol/L` khớp; `mg/dL` vs `mmol/L` → `unknown`; tham chiếu có đơn vị nhưng giá trị thiếu đơn vị → `unknown`.
-     - Dữ liệu mơ hồ/rác (`"1.234,5"`, `"-3"`, `"<0,5"`, `""`, `"abc"`, `null`, `undefined`, `{}`), khoảng ngược `"10–4"` → `unknown`, không bao giờ throw.
-     - Kiểm chứng toàn bộ các chỉ số mẫu trong `SAMPLE_CASES` khi tính lại bằng `classifyLabValue` khớp 100% với cờ mẫu hiện có.
-  2. `test/lab-ai-parser-and-file.test.js`: >= 12 test cho `parseAiLabJson` (gỡ ```json, JSON hỏng → `[]`, cắt tối đa 50 dòng, xóa sạch field `flag`/`diagnosis`/`comment` do AI gửi, cắt chuỗi quá dài) và `validateLabFile` (nhận JPEG/PNG/WebP/PDF thật có `%PDF-` + `%%EOF`, từ chối PDF thiếu `%%EOF`, từ chối PNG gắn MIME `application/pdf`, từ chối file `> 5MB`, và xác nhận `validateHandwritingImage` của T4 vẫn từ chối PDF!).
-  3. `test/lab-service.test.js`: >= 14 test cho `resolveLabProvider` (bao gồm `OCR_PROVIDER=fpt` tự chuyển sang `claude`, `LAB_PROVIDER=gemini`, `LAB_PROVIDER=fpt` → `503`), `readLabSheet` (401, 403 admin, 403 ca bác sĩ khác qua `canViewCase`, 400 thiếu `redactedConfirmed`, 400 PDF giả ngay ở `DEMO_MODE=true`, 200 Demo tự tính cờ, 200 Live Claude gửi `type: "document"` cho PDF và `type: "image"` cho PNG, 200 Live Gemini, 422 khi AI trả mảng rỗng, 502 ẩn key, và quét xác nhận output hệ thống không chứa bất kỳ từ chẩn đoán nào).
+### 3. Kiểm thử tự động (tạo mới)
+1. **`test/merge-bullet-sanitizer.test.js`** (>= 12 test):
+   - Mọi dòng `- ...` trong kết quả Demo và Live đều kết thúc bằng `[Nguồn: ...]`.
+   - Dòng AI thiếu `[Nguồn: ...]` bị xóa sạch.
+   - Dòng AI gắn nguồn không có ở đầu vào (ví dụ chỉ gửi `speechText` nhưng AI trả dòng `[Nguồn: viết tay]` hoặc `[Nguồn: ghi âm, viết tay]`) bị xóa sạch!
+   - Dòng AI gắn nguồn lạ (`[Nguồn: internet]`) bị xóa sạch.
+   - Dòng AI tự ý thêm `"Chẩn đoán: Viêm phế quản cấp [Nguồn: ghi âm]"` hoặc `"Kê đơn: Amoxicillin 500mg uống 2 viên/ngày [Nguồn: ghi âm]"` (không có trong đầu vào) bị xóa sạch!
+   - Nếu chính bác sĩ tự gõ ghi chú trong `doctorNote` thì ý hợp lệ của bác sĩ vẫn được giữ kèm `[Nguồn: bác sĩ]`.
+   - Số điện thoại VN (`0912345678`, `+84905111222`) và CCCD 12 số bị che thành `[đã ẩn thông tin định danh]`, nhưng huyết áp `135/85 mmHg` và xét nghiệm `11,2 G/L` giữ nguyên 100%.
+   - Khối xét nghiệm giữ nguyên chính xác số liệu và cờ `Cao`/`Thấp`/`Bình thường`/`Không so được` tính từ server, không bị AI làm sai lệch.
+2. **`test/merge-service.test.js`** (>= 14 test):
+   - Chặn CSRF (`Sec-Fetch-Site: same-site`/`cross-site` → `403`, sai `Origin` → `403`), sai `Content-Type` → `400`, stream JSON chunked `> 128KB` không có `Content-Length` bị `reader.cancel()` và trả `400`.
+   - Chưa đăng nhập → `401`, `admin` → `403`, thiếu `caseId` → `400`, `bacsi1` gửi `CA-004` của `bacsi2` → `403` (qua `canViewCase`), ca không tồn tại → `404`.
+   - Cả 4 nguồn đều rỗng/khoảng trắng → `400`.
+   - `resolveMergeProvider`: `OCR_PROVIDER=fpt` (và `MERGE_PROVIDER` trống) tự chuyển sang `claude`; `MERGE_PROVIDER=gemini` gọi đúng Gemini với header `x-goog-api-key` (không gắn key lên URL) và `redirect: "error"`; `MERGE_PROVIDER=claude` gọi đúng Claude với `redirect: "error"`; `MERGE_PROVIDER=abc` trả `503`.
+   - `DEMO_MODE=true` trả `200` với mọi gạch đầu dòng đều có `[Nguồn: ...]`, không gọi `fetchImpl`.
+   - Live khi AI trả toàn dòng không có nguồn → trả `422`; upstream lỗi → trả `502` không lộ key gốc.
 
 ## Tiêu chí nghiệm thu
-1. Hàm `classifyLabValue` thuần JS phủ đầy đủ biên (bằng cận là `normal` cho cả `a–b`, `<`, `≤`, `>`, `≥`), dấu thập phân `,`/`.`, chuẩn hóa đơn vị (`mmol/l` = `mmol/L`, `µ` = `μ` = `u`, lệch đơn vị → `unknown`), đầu vào rác không throw.
-2. Output của hệ thống xét nghiệm (JSON trả về, nhãn cờ, ghi chú UI khối 03, đoạn xét nghiệm trong bản nháp gộp) hoàn toàn không chứa chữ chẩn đoán (`chẩn đoán`, `bệnh`, `nghi ngờ`, `kết luận`, `điều trị`, `thuốc`).
-3. Server tự tính `flag` bằng `classifyLabValue`, bỏ qua hoàn toàn mọi cờ/nhận xét từ AI.
-4. Khi `OCR_PROVIDER=fpt` và `LAB_PROVIDER` để trống, hệ thống tự chuyển sang `claude` để đọc phiếu xét nghiệm; có thể chỉ định riêng qua `LAB_PROVIDER=claude|gemini`.
-5. Chấp nhận ảnh (`JPG`, `PNG`, `WebP`) và `PDF` hợp lệ (`%PDF-` + `%%EOF`, `<= 5MB`), từ chối file giả magic bytes ở cả Demo lẫn Live; luồng viết tay `/api/doc-chu` vẫn từ chối PDF.
-6. `POST /api/doc-phieu-xn` chặn CSRF, xác thực vai `doctor` trước khi đọc body, giới hạn stream `<= 6MB`, kiểm quyền `caseId` qua `canViewCase`, bắt buộc `redactedConfirmed === "true"`, gắn `Cache-Control: no-store`, không lưu file, không log dữ liệu khám/key.
-7. Giao diện khối `03 · Phiếu xét nghiệm máu` có checkbox xác nhận che tên/SĐT (không tick sẵn), hiển thị đủ 4 mức cờ (`Cao`, `Thấp`, `Bình thường`, `Không so được` màu xám), hủy request khi đổi ca, hiển thị gọn ở `360px` không thanh cuộn ngang.
-8. `npm run lint`, `npm test` (toàn bộ test T1–T4 + test T5 mới), `npm run build` đều PASS; không cài thêm thư viện `npm`.
+1. Mọi gạch đầu dòng `- ...` trong bản nháp trả về từ `/api/gop-ho-so` (cả Demo lẫn Live) đều có nhãn `[Nguồn: ...]` khớp với nguồn thực sự có dữ liệu của ca khám; dòng thiếu nguồn hoặc bịa nguồn trống bị loại bỏ 100%.
+2. Prompt cấm chẩn đoán và kê thuốc; bộ hậu kiểm loại bỏ mọi câu AI tự ý chẩn đoán bệnh hay kê đơn thuốc mới; số liệu và cờ xét nghiệm được giữ nguyên chuẩn từ server.
+3. Chọn nhà cung cấp qua `MERGE_PROVIDER=claude|gemini` (bỏ trống lấy theo `OCR_PROVIDER`, nếu `fpt` tự chuyển sang `claude`); Gemini dùng header `x-goog-api-key`, cả 2 adapter dùng `redirect: "error"`.
+4. `POST /api/gop-ho-so` chặn CSRF, xác thực bác sĩ trước khi đọc body, giới hạn stream JSON `<= 128KB`, kiểm quyền `caseId` qua `canViewCase`, từ chối `400` khi 4 nguồn rỗng, gắn `Cache-Control: no-store`, không lưu DB/đĩa, không log nội dung khám/key.
+5. Giao diện khối gộp hồ sơ có trạng thái `"Đang gộp hồ sơ..."`, badge Demo/Live, hộp lỗi `role="alert"`, tự hủy request khi đổi ca, gọn đẹp ở `360px` không thanh cuộn ngang.
+6. Mọi file mới và file sửa (kể cả `components/doctor/doctor-workspace.js`) đều gọn gàng dưới ~200 dòng, có chú thích tiếng Việt vừa đủ.
+7. `npm run lint`, `npm test` (toàn bộ test T1–T5 + test T6 mới), `npm run build` đều PASS; không cài thêm thư viện `npm`.
 
 ## Lỗi cần sửa
-(đã xử lý xong toàn bộ vòng sửa 1; lint, 130/130 test, build và cả 2 vòng soát chéo đều ĐẠT / NHẬN)
+(đã xử lý xong toàn bộ vòng sửa 1; lint, 168/168 test, build và cả 2 vòng soát chéo đều ĐẠT / NHẬN)
