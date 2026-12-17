@@ -2,6 +2,7 @@
 // Luôn kiểm tra CSRF/headers và quyền admin (401/403) TRƯỚC khi đọc body stream; luôn gắn Cache-Control: no-store.
 
 import { NextResponse } from "next/server";
+import "@/lib/admin/audit-persist";
 import { getSessionUser } from "@/lib/session";
 import {
   checkAdminAuth,

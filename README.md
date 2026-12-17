@@ -6,7 +6,7 @@
 
 - **Framework & Ngôn ngữ**: Next.js 16 (App Router, Turbopack), React 19, JavaScript thuần (không TypeScript).
 - **Giao diện & Font**: Tailwind CSS v4 (khai báo token màu, font bằng `@theme` trong `app/globals.css`, không dùng `tailwind.config.js`), font `Be Vietnam Pro` qua `next/font/google` (`subsets: ["vietnamese", "latin"]`), tương thích màn hình từ `360px`.
-- **Xác thực & CSDL**: PostgreSQL 16 + Drizzle ORM + Better Auth (lưu tài khoản & phiên đăng nhập).
+- **Xác thực & CSDL**: PostgreSQL 16 + Drizzle ORM + Better Auth (lưu tài khoản, phiên đăng nhập & nhật ký khu quản trị).
 - **Giọng nói & AI**: Soniox `stt-rt-v6` (khóa tạm cấp qua `/api/soniox-key`), hỗ trợ Claude / Gemini / FPT.AI cho OCR, Claude / Gemini cho đọc phiếu xét nghiệm và gộp hồ sơ.
 - **Xuất tài liệu**: Thư viện `docx` tạo tệp `.docx` trực tiếp trên RAM, không ghi đĩa tạm.
 
@@ -27,7 +27,7 @@ Sao chép `.env.example` thành `.env`, sau đó điền tối thiểu 2 giá tr
 Bật Docker Desktop, sau đó chạy lần lượt:
 ```bash
 docker compose up -d   # chạy PostgreSQL 16 cục bộ trên 127.0.0.1:5432
-npm run db:push        # tạo 4 bảng xác thực Better Auth (user, session, account, verification)
+npm run db:push        # tạo 5 bảng (4 bảng Better Auth: user, session, account, verification + bảng admin_audit_log)
 npm run db:seed        # tạo 3 tài khoản mẫu với mật khẩu từ DEMO_PASSWORD
 ```
 Ba tài khoản mẫu sau khi seed:
@@ -67,7 +67,7 @@ npm run build
   - `merge/` — Gộp 4 nguồn, che PII tồn dư và lọc câu tự chẩn đoán/kê đơn.
   - `review/` — Máy trạng thái 5 bước duyệt hồ sơ (`transitionCaseWorkflow`).
   - `word-export/` — Dựng tệp `.docx` trên RAM từ mẫu chuẩn hóa.
-  - `admin/` — Dịch vụ quản trị tài khoản, lọc trắng DTO và bộ đệm vòng nhật ký trong RAM.
+  - `admin/` — Dịch vụ quản trị tài khoản, lọc trắng DTO, bộ đệm vòng RAM kèm ghi bền nhật ký vào PostgreSQL.
 - `scripts/` — Script `seed-demo.js` tạo tài khoản mẫu.
 - `test/` — Bộ kiểm thử tự động `node --test` cho toàn bộ phân hệ `T1..T9`.
 
@@ -90,7 +90,7 @@ npm run build
 | 5. Phiếu xét nghiệm | Xác thực magic bytes ảnh/PDF (<= 5MB), trích xuất qua Claude/Gemini và **luôn tự tính cờ** bằng `classifyLabValue` trên server. | Khi `DEMO_MODE=true`, dùng bảng chỉ số mẫu nhưng vẫn tự tính lại toàn bộ cờ trên server. |
 | 6. Gộp hồ sơ 4 nguồn | Gọi Claude/Gemini, hậu kiểm bắt buộc nhãn `[Nguồn: ...]`, che PII tồn dư và chặn AI tự chẩn đoán/kê đơn. | Khi `DEMO_MODE=true`, ghép theo câu mẫu có gắn nguồn và che PII mà không gọi AI ngoài. |
 | 7. Duyệt 5 trạng thái & Xuất Word | Máy trạng thái 5 bước khóa sửa khi chờ duyệt/đã ký; tạo tệp `.docx` thật trên RAM bằng thư viện `docx`, người ký lấy từ phiên server. | Trạng thái duyệt giữ trong bộ nhớ phiên trình duyệt (tải lại trang sẽ đặt lại do GĐ1 chưa lưu ca vào DB). |
-| 8. Khu Quản trị (`/admin`) | Đọc/tạo tài khoản, đổi vai trò, thu hồi phiên trực tiếp trên PostgreSQL, lọc trắng DTO và ma trận quyền khớp 100% logic server. | Nhật ký sự kiện quản trị & cảnh báo `403` giữ trong bộ đệm vòng 50 dòng trên RAM (`audit-memory.js`), mất khi khởi động lại server. |
+| 8. Khu Quản trị (`/admin`) | Đọc/tạo tài khoản, đổi vai trò, thu hồi phiên và lưu bền nhật ký quản trị & cảnh báo `403` vào bảng `admin_audit_log` trên PostgreSQL (kèm fallback bộ đệm RAM 50 dòng khi mất kết nối DB). | Ma trận quyền khóa chỉ đọc theo quy tắc bảo mật GĐ1; hạn giữ nhật ký mặc định 90 ngày (`AUDIT_RETENTION_DAYS = 90`). |
 
 ## 6. Nguyên tắc bảo mật & Lưu ý trước Giai đoạn 2
 
