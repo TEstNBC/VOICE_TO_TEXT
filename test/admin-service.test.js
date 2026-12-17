@@ -152,11 +152,15 @@ describe("admin-service & request-validator", () => {
         updateManagedUserRole: async () => ({
           ok: true,
           user: { id: DOCTOR.id, name: "Bác sĩ Demo 1", email: DOCTOR.email, role: "admin", emailVerified: true },
+          revokedCount: 3,
         }),
       },
     });
     assert.equal(roleUpdated.status, 200);
     assert.equal(roleUpdated.body.user.role, "admin");
+    // Đổi role phải báo số phiên đã thu hồi và ghi vào nhật ký
+    assert.equal(roleUpdated.body.revokedCount, 3);
+    assert.equal(JSON.stringify(listAdminAuditEvents()).includes("thu hồi 3 phiên"), true);
 
     const revoked = await patchUserByAdmin({
       actor: ADMIN,
