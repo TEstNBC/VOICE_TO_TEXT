@@ -120,6 +120,8 @@ export default function DoctorWorkspace({ doctor, cases = [] }) {
   // Gọi /api/gop-ho-so để gộp 4 nguồn thành bản nháp có gắn nguồn từng dòng
   function handleMergeDraft() {
     if (isLocked) return;
+    // Hỏi xác nhận trước khi ghi đè bản nháp đã có chữ (tránh mất phần bác sĩ đã sửa tay)
+    if (currentDraft.mergedDraft?.trim() && !window.confirm("Gộp lại sẽ thay thế bản nháp hiện có, kể cả phần bạn đã sửa. Tiếp tục?")) return;
     const { speechText, handwritingText, labItems, doctorNote } = currentDraft;
     mergeDraft.mergeDraft({ speechText, handwritingText, labItems, doctorNote });
   }
