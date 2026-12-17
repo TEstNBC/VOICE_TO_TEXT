@@ -15,6 +15,8 @@ npm run db:seed        # tạo 3 tài khoản demo
 npm run dev            # http://localhost:3000
 ```
 
+> **Lưu ý:** khi đang xem trang bằng `npm run dev` thì đừng chạy `npm run build` trên cùng thư mục rồi mở lại trang cũ bằng server đã chạy từ trước (ví dụ `npm start`). `build` xóa và tạo lại thư mục `.next` với tên file CSS mới, còn server cũ vẫn nhớ tên file CSS cũ đã bị xóa nên trang mất sạch giao diện. Cách sửa: tắt server bằng `Ctrl + C`, chạy lại `npm run dev`, rồi bấm `Ctrl + Shift + R` trên trình duyệt.
+
 ## Tài khoản demo
 Mật khẩu dùng chung lấy từ biến `DEMO_PASSWORD` trong file `.env`:
 - `admin@demo.local` – Quản trị (chỉ quản trị tài khoản, không xem ca khám)

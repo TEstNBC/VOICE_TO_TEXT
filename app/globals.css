@@ -29,6 +29,21 @@ body {
   font-family: var(--font-sans);
 }
 
+/* Đặt trong @layer base để các class Tailwind (focus:outline-none, cursor-*) vẫn ghi đè được */
+@layer base {
+  /* Tailwind v4 mặc định để con trỏ thường trên nút; khôi phục bàn tay cho nút/ô chọn chưa bị khóa */
+  button:not(:disabled),
+  select:not(:disabled) {
+    cursor: pointer;
+  }
+
+  /* Vòng sáng khi dùng bàn phím (Tab) để biết đang đứng ở đâu */
+  :focus-visible {
+    outline: 2px solid var(--color-brand);
+    outline-offset: 2px;
+  }
+}
+
 /* Sóng âm mô phỏng khi đang bấm ghi âm trên màn hình bác sĩ */
 @keyframes wave {
   to {
