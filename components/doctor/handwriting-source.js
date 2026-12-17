@@ -13,6 +13,7 @@ export default function HandwritingSource({
   statusText,
   text,
   isReading = false,
+  isLocked = false,
   errorMessage = "",
   ocrMeta = null,
   isRedactedConfirmed = false,
@@ -22,6 +23,7 @@ export default function HandwritingSource({
   onFillSample,
   onChangeText,
 }) {
+  const isDisabled = isReading || isLocked;
   // Đọc đối tượng File từ input và đặt lại value để có thể chọn lại cùng một tệp
   function handleFileInputChange(event) {
     const file = event.target.files?.[0] ?? null;
@@ -39,7 +41,7 @@ export default function HandwritingSource({
     >
       <label
         className={`relative mt-3 block rounded-lg border border-dashed border-line bg-page p-3.5 text-center transition-colors ${
-          isReading
+          isDisabled
             ? "cursor-not-allowed opacity-70"
             : "cursor-pointer focus-within:border-brand hover:border-brand"
         }`}
@@ -49,7 +51,7 @@ export default function HandwritingSource({
           key={`handwriting-${caseId}`}
           type="file"
           accept="image/jpeg,image/png,image/webp"
-          disabled={isReading}
+          disabled={isDisabled}
           onChange={handleFileInputChange}
           className="sr-only"
         />
@@ -70,14 +72,14 @@ export default function HandwritingSource({
       <label
         htmlFor={`handwriting-redacted-${caseId}`}
         className={`mt-2.5 flex items-start gap-2 rounded-lg border border-line bg-page px-2.5 py-2 text-xs leading-snug text-ink ${
-          isReading ? "cursor-not-allowed opacity-70" : "cursor-pointer"
+          isDisabled ? "cursor-not-allowed opacity-70" : "cursor-pointer"
         }`}
       >
         <input
           id={`handwriting-redacted-${caseId}`}
           type="checkbox"
           checked={isRedactedConfirmed}
-          disabled={isReading}
+          disabled={isDisabled}
           onChange={(event) => onToggleRedactedConfirmed?.(event.target.checked)}
           className="mt-0.5 h-4 w-4 shrink-0 accent-brand"
         />
@@ -90,9 +92,9 @@ export default function HandwritingSource({
         <button
           type="button"
           onClick={onReadHandwriting}
-          disabled={isReading}
+          disabled={isDisabled}
           className={`rounded-lg border border-line bg-paper px-3 py-1.5 text-xs font-semibold ${
-            isReading
+            isDisabled
               ? "cursor-not-allowed text-muted opacity-60"
               : "text-ink hover:border-brand"
           }`}
@@ -102,9 +104,9 @@ export default function HandwritingSource({
         <button
           type="button"
           onClick={onFillSample}
-          disabled={isReading}
+          disabled={isDisabled}
           className={`rounded-lg border border-line bg-paper px-3 py-1.5 text-xs font-semibold ${
-            isReading
+            isDisabled
               ? "cursor-not-allowed text-muted opacity-60"
               : "text-ink hover:border-brand"
           }`}
@@ -145,9 +147,12 @@ export default function HandwritingSource({
         <textarea
           id="handwriting-text"
           value={text}
+          readOnly={isLocked}
           onChange={(event) => onChangeText(event.target.value)}
           placeholder="Văn bản nhận dạng từ ghi chú viết tay..."
-          className="min-h-[104px] w-full flex-1 resize-y rounded-lg border border-line bg-paper p-2.5 text-xs leading-relaxed text-ink placeholder:text-muted focus:border-brand focus:outline-none"
+          className={`min-h-[104px] w-full flex-1 resize-y rounded-lg border border-line p-2.5 text-xs leading-relaxed text-ink placeholder:text-muted focus:border-brand focus:outline-none ${
+            isLocked ? "bg-page" : "bg-paper"
+          }`}
         />
       </div>
     </SourceCard>

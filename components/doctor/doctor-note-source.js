@@ -1,12 +1,13 @@
 "use client";
 
 // Khối nguồn 04: Ghi chú bổ sung trực tiếp do bác sĩ nhập trong buổi khám.
-// Nhận props: doctorNote, onFillSample, onChangeText.
+// Nhận props: doctorNote, isLocked, onFillSample, onChangeText.
 
 import SourceCard from "@/components/ui/source-card";
 
 export default function DoctorNoteSource({
   doctorNote,
+  isLocked = false,
   onFillSample,
   onChangeText,
 }) {
@@ -22,7 +23,12 @@ export default function DoctorNoteSource({
         <button
           type="button"
           onClick={onFillSample}
-          className="rounded-lg border border-line bg-paper px-3 py-1.5 text-xs font-semibold text-ink hover:border-brand"
+          disabled={isLocked}
+          className={`rounded-lg border border-line bg-paper px-3 py-1.5 text-xs font-semibold ${
+            isLocked
+              ? "cursor-not-allowed text-muted opacity-60"
+              : "text-ink hover:border-brand"
+          }`}
         >
           Điền mẫu
         </button>
@@ -38,9 +44,12 @@ export default function DoctorNoteSource({
         <textarea
           id="doctor-note"
           value={doctorNote}
+          readOnly={isLocked}
           onChange={(event) => onChangeText(event.target.value)}
           placeholder="Diễn biến khám, thông tin cần lưu ý..."
-          className="min-h-[200px] w-full flex-1 resize-y rounded-lg border border-line bg-paper p-2.5 text-xs leading-relaxed text-ink placeholder:text-muted focus:border-brand focus:outline-none sm:min-h-[220px]"
+          className={`min-h-[200px] w-full flex-1 resize-y rounded-lg border border-line p-2.5 text-xs leading-relaxed text-ink placeholder:text-muted focus:border-brand focus:outline-none sm:min-h-[220px] ${
+            isLocked ? "bg-page" : "bg-paper"
+          }`}
         />
       </div>
     </SourceCard>

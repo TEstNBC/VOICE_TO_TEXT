@@ -1,17 +1,18 @@
 "use client";
 
-// Khối gộp 4 nguồn thành bản nháp hồ sơ qua /api/gop-ho-so, cho phép bác sĩ chỉnh sửa, lưu nháp trong phiên và gửi duyệt.
-// Nhận props: mergedDraft, draftStatus, savedAt, isMerging, mergeMeta, errorMessage, onMergeDraft, onChangeMergedDraft, onSaveDraft, onSubmitDraft.
-// Việc sau sẽ nối lưu bản nháp vào PostgreSQL sau giai đoạn 1 (15/12/2026–14/1/2027).
+// Khối gộp 4 nguồn thành bản nháp hồ sơ qua /api/gop-ho-so, cho phép bác sĩ chỉnh sửa, lưu nháp và gửi duyệt.
+// Dùng badge 5 trạng thái từ getWorkflowBadgeMeta và khóa readOnly khi hồ sơ đang chờ duyệt hoặc đã ký.
 
-import { getDraftStatusMeta } from "@/lib/doctor-workspace-helpers";
+import { getWorkflowBadgeMeta } from "@/lib/review/case-workflow";
 import StatusBadge from "@/components/ui/status-badge";
 
-// Hiển thị khối gộp hồ sơ, badge trạng thái Demo/Live, thông báo lỗi và ô chỉnh sửa bản nháp
+// Hiển thị khối gộp hồ sơ, badge 5 trạng thái, thông báo lỗi và ô chỉnh sửa bản nháp
 export default function MergePanel({
   mergedDraft,
-  draftStatus,
-  savedAt,
+  workflowStatus = "empty",
+  savedAt = "",
+  approvedAt = "",
+  isLocked = false,
   isMerging = false,
   mergeMeta = null,
   errorMessage = "",
@@ -20,24 +21,24 @@ export default function MergePanel({
   onSaveDraft,
   onSubmitDraft,
 }) {
-  const draftMeta = getDraftStatusMeta(draftStatus, savedAt);
+  const workflowMeta = getWorkflowBadgeMeta(workflowStatus, { savedAt, approvedAt });
+  const hasDraft = Boolean(mergedDraft?.trim());
+  const disableMerge = isMerging || isLocked;
+  const disableDraftActions = isMerging || isLocked || !hasDraft;
 
   return (
     <section className="mt-3.5 min-w-0 rounded-xl border border-line bg-paper p-3.5 sm:p-4">
       <div className="flex flex-wrap items-start justify-between gap-2.5 sm:items-center">
         <div className="min-w-0">
-          <h3 className="text-sm font-bold text-ink">
-            Gộp thành bản nháp hồ sơ
-          </h3>
+          <h3 className="text-sm font-bold text-ink">Gộp thành bản nháp hồ sơ</h3>
           <p className="mt-1 text-xs text-muted">
-            Ghép lời trao đổi + ghi chú viết tay + phiếu xét nghiệm + ghi chú
-            bác sĩ.
+            Ghép lời trao đổi + ghi chú viết tay + phiếu xét nghiệm + ghi chú bác sĩ.
           </p>
         </div>
 
         <div className="flex min-w-0 flex-wrap items-center gap-2">
-          <StatusBadge variant="pill" toneClassName={draftMeta.className}>
-            {draftMeta.label}
+          <StatusBadge variant="pill" toneClassName={workflowMeta.toneClassName}>
+            {workflowMeta.label}
           </StatusBadge>
           {mergeMeta ? (
             <span
@@ -55,9 +56,9 @@ export default function MergePanel({
           <button
             type="button"
             onClick={onMergeDraft}
-            disabled={isMerging}
+            disabled={disableMerge}
             className={`rounded-lg border px-3.5 py-2 text-xs font-semibold ${
-              isMerging
+              disableMerge
                 ? "cursor-not-allowed border-line bg-page text-muted opacity-60"
                 : "border-brand bg-brand text-paper"
             }`}
@@ -77,34 +78,40 @@ export default function MergePanel({
       ) : null}
 
       <div className="mt-3 flex flex-col gap-1.5">
-        <label
-          htmlFor="merged-draft"
-          className="text-[11px] font-semibold text-muted"
-        >
-          BẢN NHÁP TỔNG HỢP · BÁC SĨ CÓ THỂ CHỈNH SỬA
-        </label>
+        <div className="flex flex-wrap items-center justify-between gap-1.5">
+          <label htmlFor="merged-draft" className="text-[11px] font-semibold text-muted">
+            BẢN NHÁP TỔNG HỢP · {isLocked ? "ĐANG KHÓA CHỈNH SỬA" : "BÁC SĨ CÓ THỂ CHỈNH SỬA"}
+          </label>
+          {isLocked ? (
+            <span className="text-[11px] text-alert-ink">
+              Hồ sơ đang chờ duyệt hoặc đã ký; hãy trả lại/mở khóa bên dưới nếu cần sửa.
+            </span>
+          ) : null}
+        </div>
         <textarea
           id="merged-draft"
           value={mergedDraft}
+          readOnly={isLocked}
           onChange={(event) => onChangeMergedDraft(event.target.value)}
           placeholder="Bản nháp sẽ hiện ở đây, kèm nguồn của từng dòng để dễ kiểm tra..."
-          className="min-h-[180px] w-full resize-y rounded-lg border border-line bg-paper p-2.5 text-xs leading-relaxed text-ink placeholder:text-muted focus:border-brand focus:outline-none"
+          className={`min-h-[180px] w-full resize-y rounded-lg border border-line p-2.5 text-xs leading-relaxed text-ink placeholder:text-muted focus:border-brand focus:outline-none ${
+            isLocked ? "bg-page" : "bg-paper"
+          }`}
         />
       </div>
 
       <div className="mt-3 flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
         <p className="max-w-[540px] text-[11px] leading-relaxed text-muted">
-          Hệ thống chỉ hỗ trợ chuyển chữ và sắp xếp thông tin; không chẩn đoán,
-          không đề xuất toa thuốc. Bác sĩ kiểm tra nội dung trước khi ký.
+          Hệ thống chỉ hỗ trợ chuyển chữ và sắp xếp thông tin; không chẩn đoán, không đề xuất toa thuốc. Bác sĩ kiểm tra nội dung trước khi ký.
         </p>
 
         <div className="flex w-full flex-col gap-2 sm:w-auto sm:flex-row">
           <button
             type="button"
             onClick={onSaveDraft}
-            disabled={isMerging}
+            disabled={disableDraftActions}
             className={`w-full rounded-lg border border-line bg-paper px-3.5 py-2 text-xs font-semibold sm:w-auto ${
-              isMerging
+              disableDraftActions
                 ? "cursor-not-allowed text-muted opacity-60"
                 : "text-ink hover:border-brand"
             }`}
@@ -114,9 +121,9 @@ export default function MergePanel({
           <button
             type="button"
             onClick={onSubmitDraft}
-            disabled={isMerging}
+            disabled={disableDraftActions}
             className={`w-full rounded-lg border px-3.5 py-2 text-xs font-semibold sm:w-auto ${
-              isMerging
+              disableDraftActions
                 ? "cursor-not-allowed border-line bg-page text-muted opacity-60"
                 : "border-brand bg-brand text-paper"
             }`}
