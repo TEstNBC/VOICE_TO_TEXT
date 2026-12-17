@@ -4,10 +4,8 @@
 // Không nhận props; dùng chung ở đầu trang bác sĩ và trang tài khoản quản trị.
 
 import { useState } from "react";
-import { useRouter } from "next/navigation";
 
 export default function LogoutButton() {
-  const router = useRouter();
   const [isLoading, setIsLoading] = useState(false);
   const [errorMessage, setErrorMessage] = useState("");
 
@@ -26,15 +24,16 @@ export default function LogoutButton() {
 
       if (!response.ok) {
         setErrorMessage("Đăng xuất thất bại, vui lòng thử lại.");
+        setIsLoading(false);
         return;
       }
 
-      // Chỉ chuyển trang khi đăng xuất thành công và làm mới trạng thái server
-      router.push("/login");
-      router.refresh();
+      // Tải lại toàn bộ trang (không dùng router.push) để xóa bản nháp ca khám và dữ liệu admin
+      // mà Next.js còn giữ ẩn trong bộ nhớ trình duyệt; máy dùng chung không để lộ cho người sau.
+      // Dùng replace để nút Back không quay lại trang ca khám cũ. Giữ isLoading = true cho tới khi chuyển trang.
+      window.location.replace("/login");
     } catch {
       setErrorMessage("Không thể kết nối máy chủ.");
-    } finally {
       setIsLoading(false);
     }
   }
