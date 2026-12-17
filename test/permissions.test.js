@@ -1,6 +1,6 @@
 import { describe, test } from "node:test";
 import assert from "node:assert/strict";
-import { canViewCase } from "../lib/permissions.js";
+import { canAccessAdmin, canViewCase } from "../lib/permissions.js";
 
 describe("canViewCase", () => {
   const caseOfDoctor1 = { id: "CA-001", doctorId: "user_bacsi1_demo" };
@@ -71,5 +71,46 @@ describe("canViewCase", () => {
       canViewCase({ id: "user_bacsi1_demo" }, caseOfDoctor1),
       false
     );
+  });
+});
+
+describe("canAccessAdmin - kiểm tra quyền truy cập khu quản trị (/admin)", () => {
+  test("trả về true với tài khoản admin có id hợp lệ", () => {
+    assert.equal(
+      canAccessAdmin({ id: "user_admin_demo", role: "admin" }),
+      true
+    );
+  });
+
+  test("trả về false với tài khoản bác sĩ", () => {
+    assert.equal(
+      canAccessAdmin({ id: "user_bacsi1_demo", role: "doctor" }),
+      false
+    );
+  });
+
+  test("trả về false với vai trò lạ, sai hoa thường, dư khoảng trắng hoặc thiếu vai trò", () => {
+    assert.equal(canAccessAdmin({ id: "user_1", role: "nurse" }), false);
+    assert.equal(canAccessAdmin({ id: "user_2", role: "superadmin" }), false);
+    assert.equal(canAccessAdmin({ id: "user_3", role: "Admin" }), false);
+    assert.equal(canAccessAdmin({ id: "user_4", role: "ADMIN" }), false);
+    assert.equal(canAccessAdmin({ id: "user_5", role: " admin " }), false);
+    assert.equal(canAccessAdmin({ id: "user_6", role: ["admin"] }), false);
+    assert.equal(canAccessAdmin({ id: "user_7" }), false);
+  });
+
+  test("trả về false khi thiếu id hoặc id chỉ có khoảng trắng", () => {
+    assert.equal(canAccessAdmin({ role: "admin" }), false);
+    assert.equal(canAccessAdmin({ id: "", role: "admin" }), false);
+    assert.equal(canAccessAdmin({ id: "   ", role: "admin" }), false);
+    assert.equal(canAccessAdmin({ id: 123, role: "admin" }), false);
+  });
+
+  test("trả về false khi user là null, undefined, chuỗi, số hoặc mảng", () => {
+    assert.equal(canAccessAdmin(null), false);
+    assert.equal(canAccessAdmin(undefined), false);
+    assert.equal(canAccessAdmin("user_admin_demo"), false);
+    assert.equal(canAccessAdmin(42), false);
+    assert.equal(canAccessAdmin([]), false);
   });
 });

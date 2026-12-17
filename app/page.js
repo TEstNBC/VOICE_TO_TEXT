@@ -3,6 +3,7 @@
 // Việc sau sẽ thay listCasesForUser từ dữ liệu mẫu sang truy vấn PostgreSQL sau giai đoạn 1.
 
 import { Suspense } from "react";
+import Link from "next/link";
 import { headers } from "next/headers";
 import { redirect } from "next/navigation";
 import { getSessionUser } from "@/lib/session";
@@ -87,6 +88,14 @@ async function HomeContent() {
             Tài khoản quản trị chỉ quản trị tài khoản, không có quyền xem nội
             dung ca khám của bác sĩ.
           </p>
+          <div className="mt-3">
+            <Link
+              href="/admin"
+              className="inline-flex items-center justify-center rounded-xl bg-brand px-3.5 py-2 text-xs font-semibold text-paper transition-opacity hover:opacity-90"
+            >
+              Mở khu quản trị (/admin) →
+            </Link>
+          </div>
         </section>
       ) : (
         <section className="mt-5 rounded-2xl border border-line bg-paper p-4 text-sm text-muted">

@@ -1,112 +1,124 @@
-# Kế hoạch T7: Duyệt hồ sơ + 5 trạng thái + Xuất file Word (.docx) từ mẫu (đã duyệt 17/12/2026)
-
-## Quyết định đã chốt của người dùng
-- Đã được người dùng đồng ý và phiên chính đã cài sẵn gói `docx` trong `package.json`. **TUYỆT ĐỐI KHÔNG cài thêm gói nào khác**, không quét `node_modules` vì danh sách export đã xác minh bên dưới:
-  `import { Document, Packer, Paragraph, TextRun, Table, TableRow, TableCell, WidthType, HeadingLevel, AlignmentType, BorderStyle, ShadingType } from "docx";` (`await Packer.toBuffer(doc)` trả về `Buffer` ZIP OOXML `50 4B 03 04` ngay trên RAM).
+# Kế hoạch T8 (`t8-khu-admin`): Khu Admin riêng (`/admin`) — Tài khoản, Ma trận quyền, Nhật ký truy cập (đã duyệt 17/12/2026)
 
 ## Ràng buộc bắt buộc
-- **LƯU Ý BẮT BUỘC KHI CHẠY QUA CLI (`-p`)**: Tự đọc các file dự án cần thiết (`AGENTS.md`, `lib/doctor-workspace-helpers.js`, `lib/draft-merger.js`, `lib/cases.js`, `lib/ocr/ocr-service.js`, `lib/merge/request-validator.js`, `lib/merge/pii-and-rx-guard.js`, `lib/labs/lab-service.js`, `hooks/use-case-drafts.js`, `components/doctor/merge-panel.js`, `components/doctor/doctor-workspace.js`, `test/doctor-workspace-helpers.test.js`) và tạo/sửa file **trực tiếp**. **TUYỆT ĐỐI KHÔNG gọi `invoke_subagent` hay `run_workflow`**, KHÔNG đọc `.env`, KHÔNG chạy lệnh terminal.
-- JavaScript thuần (không TypeScript). Không tạo `tailwind.config.js`. Chỉ dùng token màu trong `@theme` của `app/globals.css`.
-- Đóng gói gọn theo từng thư mục trách nhiệm đơn nhất; **mỗi file code mới và file sửa đều dưới ~200 dòng**; có chú thích tiếng Việt vừa đủ ở đầu file và đầu mỗi hàm. Trong `lib/**` dùng import tương đối có đuôi `.js` để `node --test` chạy trực tiếp ESM.
-- Giữ tương thích 100% với toàn bộ 168 unit test của T1–T6 (đặc biệt giữ hàm `getDraftStatusMeta` cũ trong `lib/doctor-workspace-helpers.js` hoạt động như cũ cho `test/doctor-workspace-helpers.test.js`, hoặc chỉ bổ sung trường mới mà không phá test cũ!).
-- Bảo mật bắt buộc:
-  - Tạo file `.docx` hoàn toàn trên RAM (`await Packer.toBuffer(doc)`), **tuyệt đối không ghi file `.docx` tạm xuống ổ cứng server**, không lưu ca khám vào DB, không `console.log`/`console.error` nội dung khám.
-  - Hồ sơ xuất ra `.docx` **tuyệt đối không có họ tên bệnh nhân** (chỉ lấy mã ca `CA-...`, mã hồ sơ `HS-...`, tuổi, giới, phòng, loại khám, chuyên khoa từ dữ liệu ca trên server qua `getCaseForUser`, và tên/email bác sĩ ký từ phiên đăng nhập trên server — bỏ qua mọi trường định danh nếu client cố gửi chèn!), chạy `maskResidualPii` trên mọi dòng văn bản và tự tính lại cờ xét nghiệm qua `attachComputedLabFlags`.
+- **LƯU Ý BẮT BUỘC KHI CHẠY QUA CLI (`-p`)**: Tự đọc các file dự án cần thiết trong thư mục làm việc hiện tại (`AGENTS.md`, `phong-kham-demo.html`, `lib/permissions.js`, `lib/db/schema.js`, `lib/db/index.js`, `lib/auth.js`, `lib/session.js`, `scripts/seed-demo.js`, `app/page.js`, `app/globals.css`, `components/auth/logout-button.js`, `components/ui/toast.js`, `test/permissions.test.js`) và tạo/sửa file **trực tiếp** bằng đường dẫn bên trong thư mục làm việc hiện tại. **TUYỆT ĐỐI KHÔNG gọi `invoke_subagent` hay `run_workflow`**, KHÔNG đọc `.env`, KHÔNG chạy lệnh terminal, KHÔNG chạm ra ngoài thư mục làm việc hiện tại.
+- JavaScript thuần (không TypeScript). Không tạo `tailwind.config.js`. Không cài thêm bất kỳ thư viện nào. Chỉ dùng các token màu `@theme` đã khai báo sẵn trong `app/globals.css` (`ink`, `muted`, `line`, `page`, `paper`, `brand`, `brand-soft`, `brand-soft-line`, `brand-ink`, `avatar-bg`, `avatar-ink`, `ok`, `ok-ink`, `ok-soft`, `danger`, `alert-ink`, `alert-soft`, `alert-line`).
+- Đóng gói sạch theo từng thư mục trách nhiệm đơn nhất; **100% file tạo mới và file chỉnh sửa (kể cả file test mới) đều phải `< 200` dòng**; có chú thích tiếng Việt ngắn gọn ở đầu file và đầu mỗi hàm. Trong `lib/**` luôn dùng import tương đối có đuôi `.js` để `node --test` chạy trực tiếp ESM.
+- **Không đụng các file của nhánh song song `t7c-sua-mat-css`**: Tuyệt đối KHÔNG sửa `app/globals.css`, `app/login/page.js`, `proxy.js`, hay bất kỳ file nào trong `components/doctor/*`.
+- **Bảo mật bắt buộc (T8 thuộc diện Soát BẮT BUỘC)**:
+  1. Hàm dùng chung `canAccessAdmin(user)` trong `lib/permissions.js` áp dụng `fail-closed` (chỉ trả `true` khi `user` là object, `typeof user.id === "string" && user.id.trim() !== ""` và `user.role === "admin"`). Giữ nguyên 100% hàm `canViewCase(user, caseRecord)`.
+  2. Bác sĩ (`role === "doctor"`) hoặc người chưa đăng nhập gọi `/api/admin/**` bị chặn ngay ở đầu handler (`401` chưa đăng nhập, `403` không phải `admin`) kèm `Cache-Control: no-store`, **trước khi đọc body và trước khi gọi bất kỳ hàm truy vấn DB nào**.
+  3. Bác sĩ truy cập `/admin` bị chặn ngay ở Server Component `app/admin/page.js` **trước khi gọi `getAdminOverviewForUser`** (tuyệt đối không rò danh sách tài khoản/phiên xuống HTML hay RSC payload).
+  4. Mọi truy vấn Drizzle trong `lib/admin/admin-queries.js` phải liệt kê cột tường minh; **tuyệt đối không select và không trả về `account.password`, `account.accessToken`, `account.refreshToken`, `account.idToken` hay `session.token`**. Thêm lớp lọc trắng DTO trong `lib/admin/admin-service.js`.
+  5. Không lưu, không hiển thị và không `console.log`/`console.error` mật khẩu, token, tên bệnh nhân hay nội dung khám bệnh.
+  6. Chặn admin tự hạ vai trò hoặc tự thu hồi phiên đăng nhập của chính tài khoản đang đăng nhập (`targetUserId === actor.id` → trả `400`).
 
-## Cấu trúc thư mục đóng gói & Chi tiết triển khai
+---
 
-### 1. `lib/review/case-workflow.js` (tạo mới, < 180 dòng)
-- Định nghĩa 5 trạng thái chuẩn (`CASE_WORKFLOW_STATUSES`):
-  1. `"empty"` — `"Chưa có bản nháp"` (tone xám `border border-line bg-page text-muted`)
-  2. `"draft"` — `"Bản nháp"` (tone xanh dương nhạt `border border-brand-soft-line bg-brand-soft text-brand-ink`; khi có `savedAt` hiển thị `"Bản nháp · Đã lưu HH:MM"`)
-  3. `"pending_review"` — `"Chờ bác sĩ duyệt"` (tone cam `border border-alert-line bg-alert-soft text-alert-ink`)
-  4. `"returned"` — `"Cần chỉnh sửa"` (tone cam `border border-alert-line bg-alert-soft text-alert-ink`)
-  5. `"approved"` — `"Đã duyệt & ký"` (tone xanh lá `bg-ok-soft text-ok-ink`; khi có `approvedAt` hiển thị `"Đã duyệt & ký · HH:MM"`)
-- Xuất danh sách 5 bước `WORKFLOW_STEPS` để render thanh tiến trình 5 bước gọn trên UI.
-- Hàm `getWorkflowBadgeMeta(workflowStatus, { savedAt = "", approvedAt = "" } = {})` trả `{ label, toneClassName }`.
-- Hàm `isCaseLockedForEditing(workflowStatus)`: trả `true` khi `workflowStatus === "pending_review" || workflowStatus === "approved"` (khóa sửa 4 nguồn và khóa `readOnly` ô `mergedDraft` để dữ liệu ký & xuất Word toàn vẹn 100%).
-- Hàm `canExportWord(state)`: chỉ trả `true` khi `state?.workflowStatus === "approved" && state?.approvalConfirmed === true && Boolean(state?.mergedDraft?.trim())`.
-- Hàm thuần `transitionCaseWorkflow(prevState, action)` xử lý các hành động:
-  - `"EDIT_DRAFT"` (khi sửa/nhập `mergedDraft` hoặc gộp AI xong): nếu đang khóa (`pending_review`/`approved`) thì từ chối không đổi; nếu `nextText.trim() === ""` → `workflowStatus: "empty"` (trừ khi trước đó là `"returned"` mà vừa xóa hết thì vẫn không thể gửi duyệt); nếu có chữ → nếu đang `"empty"` đổi sang `"draft"`, nếu đang `"returned"` giữ `"returned"` (để bác sĩ biết đang sửa hồ sơ bị trả lại) hoặc khi bấm `"SAVE_DRAFT"` thì cập nhật `savedAt` và đặt `"draft"`.
-  - `"SAVE_DRAFT"`: yêu cầu `mergedDraft.trim()` khác rỗng; đặt `workflowStatus = "draft"`, `savedAt = action.timestamp`, `approvalConfirmed = false`.
-  - `"SUBMIT_REVIEW"`: chỉ cho phép từ `"draft"` hoặc `"returned"` VÀ `mergedDraft.trim()` khác rỗng; chuyển sang `workflowStatus = "pending_review"`, đặt `approvalConfirmed = false`, `approvedAt = ""`, `approvedBy = ""`.
-  - `"TOGGLE_APPROVAL_CONFIRM"`: chỉ cho phép khi `workflowStatus === "pending_review"`, đặt `approvalConfirmed = Boolean(action.checked)`.
-  - `"RETURN_FOR_REVISION"`: cho phép từ `"pending_review"` (nút *"↩ Trả lại chỉnh sửa"*) hoặc từ `"approved"` (nút *"Mở khóa chỉnh sửa"*); chuyển sang `workflowStatus = "returned"`, xóa sạch `approvalConfirmed = false`, `approvedAt = ""`, `approvedBy = ""`, `exportedAt = ""`.
-  - `"APPROVE_AND_SIGN"`: chỉ cho phép khi `workflowStatus === "pending_review"` VÀ `prevState.approvalConfirmed === true` VÀ `prevState.mergedDraft?.trim()` khác rỗng; chuyển sang `workflowStatus = "approved"`, đặt `approvedAt = action.timestamp`, `approvedBy = action.doctorLabel`.
-  - `"MARK_EXPORTED"`: chỉ khi `canExportWord(prevState)` là `true`, ghi nhận `exportedAt = action.timestamp`.
-  - Nếu hành động không hợp lệ → trả `{ ok: false, error: "<thông báo tiếng Việt rõ>", state: prevState }`; hợp lệ → `{ ok: true, state: nextState }`.
+## Chi tiết các file cần sửa & tạo mới (mọi file `< 200` dòng)
 
-### 2. Thư mục mới `lib/word-export/` (mỗi file < 190 dòng)
-- **`lib/word-export/constants.js`**:
-  - `DOCX_MIME_TYPE = "application/vnd.openxmlformats-officedocument.wordprocessingml.document"`
-  - `CLINIC_HEADER_TITLE = "PHÒNG KHÁM AN TÂM — CƠ SỞ 01"`
-  - `DOCUMENT_MAIN_TITLE = "PHIẾU TỔNG HỢP THÔNG TIN BUỔI KHÁM"`
-  - `WORD_EXPORT_DISCLAIMER = "Lưu ý an toàn: Tài liệu được tổng hợp từ nguồn ghi nhận buổi khám có gắn nhãn nguồn gốc và đã được bác sĩ kiểm tra, ký xác nhận. Hệ thống phần mềm không tự chẩn đoán và không tự kê đơn thuốc. (Dữ liệu mẫu Giai đoạn 1)."`
-- **`lib/word-export/template-schema.js`**:
-  - `buildSafeExportFilename(caseId)`: lọc chỉ giữ `[A-Za-z0-9-]`, trả `"Ho-so-" + safeId + ".docx"` (ví dụ `"Ho-so-CA-001.docx"`).
-  - `prepareWordTemplateData({ caseRecord, doctorUser, payload })`:
-    - Kiểm tra `payload?.workflowStatus === "approved"` và `payload?.approvalConfirmed === true` (`400 "Hồ sơ chưa được bác sĩ duyệt và ký xác nhận nên chưa thể xuất file Word."` nếu chưa đạt).
-    - Kiểm tra `rawDraft = typeof payload?.mergedDraft === "string" ? payload.mergedDraft.trim() : ""` khác rỗng (`400` nếu rỗng, cắt tối đa `12000` ký tự, xóa ký tự điều khiển lạ trừ `\n`, `\t`).
-    - Chạy `maskResidualPii` (từ `../merge/pii-and-rx-guard.js`) trên từng dòng của `rawDraft` (cũng xóa mọi ký tự điều khiển XML không hợp lệ `[\u0000-\u0008\u000B\u000C\u000E-\u001F\uFFFE\uFFFF]` để Word không bao giờ báo lỗi corrupt XML!).
-    - Chuẩn hóa `labItems` (nếu có, tối đa 50 dòng): làm sạch chuỗi, chạy `maskResidualPii`, tính lại cờ ở server bằng `attachComputedLabFlags` (từ `../labs/lab-service.js`) + nhãn `formatLabFlagLabel` (từ `../draft-merger.js`).
-    - Chỉ lấy thông tin hành chính từ `caseRecord` của server (`caseId: caseRecord.id`, `recordCode: caseRecord.recordCode || caseRecord.id`, `ageGender: `${caseRecord.age} tuổi · ${caseRecord.gender}``, `department: caseRecord.department`, `roomAndTime: `${caseRecord.room || "—"} · ${caseRecord.visitTime || "—"}``, `visitType: caseRecord.visitType || "—"`) — **tuyệt đối không có trường tên bệnh nhân**.
-    - Chỉ lấy thông tin người ký từ `doctorUser` của phiên server (`doctorLabel: doctorUser.name || doctorUser.email`), kèm `approvedAt` (làm sạch ngắn gọn `<= 32` ký tự, bỏ ký tự điều khiển).
-- **`lib/word-export/docx-builder.js`**:
-  - `async function buildMedicalRecordDocxBuffer(templateData)`:
-    - Dùng `Document`, `Packer`, `Paragraph`, `TextRun`, `Table`, `TableRow`, `TableCell`, `WidthType`, `AlignmentType`, `BorderStyle`, `ShadingType` từ `"docx"`.
-    - Font mặc định `"Be Vietnam Pro"` (cỡ 22 half-points = 11pt, tiêu đề lớn 28–32 half-points = 14–16pt, màu mã hex 6 ký tự không dấu `#` của `docx` khớp bảng màu dự án: `202A3B`, `778194`, `4168C8`, `26866F`, `AD4A27`, `E5E8ED`).
-    - Cấu trúc 4 phần rõ ràng, chuyên nghiệp:
-      1. Header đơn vị (`PHÒNG KHÁM AN TÂM — CƠ SỞ 01`), Tiêu đề chính (`PHIẾU TỔNG HỢP THÔNG TIN BUỔI KHÁM`), dòng trạng thái `Trạng thái hồ sơ: ĐÃ DUYỆT & KÝ`.
-      2. **I. THÔNG TIN LƯỢT KHÁM** — Bảng 2 cột (`Mã ca khám`, `Mã hồ sơ`, `Tuổi / Giới tính`, `Chuyên khoa`, `Phòng / Giờ khám`, `Loại hình khám` — không có họ tên bệnh nhân).
-      3. **II. NỘI DUNG GHI NHẬN ĐÃ DUYỆT (KÈM NGUỒN ĐỐI CHIẾU)** — Duyệt từng dòng của bản duyệt: dòng tiêu đề mục in đậm, dòng gạch đầu dòng `- ...` tách phần nội dung lâm sàng và phần `[Nguồn: ...]` cuối dòng (in nghiêng màu xám `778194`) để bác sĩ/hồ sơ đọc cực rõ.
-      4. **III. BẢNG ĐỐI CHIẾU CHỈ SỐ XÉT NGHIỆM** — Nếu có `labItems`, dựng bảng 5 cột (`Chỉ số`, `Kết quả`, `Đơn vị`, `Tham chiếu`, `Đối chiếu`); nếu không có thì ghi `"Không đính kèm phiếu xét nghiệm trong phiên này."`.
-      5. **IV. XÁC NHẬN CỦA BÁC SĨ PHỤ TRÁCH** — Khung chữ ký ghi `"Bác sĩ duyệt & ký xác nhận: <doctorLabel>"`, `"Thời điểm xác nhận: <approvedAt>"`, và đoạn `WORD_EXPORT_DISCLAIMER`.
-    - Gọi `return await Packer.toBuffer(doc);` trả `Buffer` ngay trên RAM.
-- **`lib/word-export/export-service.js`**:
-  - `exportApprovedCaseDocx({ user, body, getCaseFn = getCaseForUser })`:
-    1. `checkOcrDoctorAuth(user, "xuất hồ sơ Word")` (`401` / `403`).
-    2. Kiểm tra `caseId` khác rỗng (`400`) + `getCaseFn(user, caseId.trim())` (`canViewCase` → `403` / `404`).
-    3. Gọi `prepareWordTemplateData({ caseRecord, doctorUser: user, payload: body })` (`400` nếu chưa `approved` hoặc thiếu `approvalConfirmed` hoặc nháp rỗng).
-    4. Gọi `buffer = await buildMedicalRecordDocxBuffer(prepared.data)` và trả `{ status: 200, buffer, filename: buildSafeExportFilename(caseRecord.id) }`.
+### 1. Mở rộng phân quyền nền tảng
+- **`lib/permissions.js`** (sửa, `< 65` dòng):
+  - Giữ nguyên `canViewCase(user, caseRecord)`.
+  - Thêm `export function canAccessAdmin(user)`: kiểm tra `fail-closed`, chỉ trả `true` khi `user && typeof user === "object" && typeof user.id === "string" && user.id.trim() !== "" && user.role === "admin"`.
+- **`test/permissions.test.js`** (sửa, `< 130` dòng):
+  - Giữ nguyên toàn bộ test cũ của `canViewCase`.
+  - Bổ sung nhóm `describe("canAccessAdmin - kiểm tra quyền truy cập khu quản trị (/admin)", ...)` kiểm tra đủ: `admin` hợp lệ (`true`), `doctor` (`false`), vai trò lạ `"nurse"`/`"superadmin"` (`false`), thiếu `id` hoặc `id: "   "` (`false`), `null`/`undefined`/chuỗi/mảng (`false`).
 
-### 3. API Route, Hooks & Giao diện (mỗi file < 200 dòng!)
-- **`app/api/xuat-word/route.js`** (~60 dòng):
-  - `POST(request)`: tái sử dụng `validateMergeRequestHeaders(request)` (CSRF `Sec-Fetch-Site` + `Origin`, `application/json`, `<= 128KB`) → `getSessionUser(request.headers)` + `checkOcrDoctorAuth(user, "xuất hồ sơ Word")` (**trước khi đọc body**) → `readBoundedJsonBody(request)` → `exportApprovedCaseDocx({ user, body })`.
-  - Nếu lỗi trả JSON kèm `"Cache-Control": "no-store"`. Nếu `200` trả `new NextResponse(result.buffer, { status: 200, headers: { "Content-Type": DOCX_MIME_TYPE, "Content-Disposition": `attachment; filename="${result.filename}"`, "Cache-Control": "no-store" } })`.
-- **`hooks/use-word-export.js`** (`"use client"`, ~120 dòng):
-  - Gọi `POST /api/xuat-word` với `{ caseId, workflowStatus, approvalConfirmed, approvedAt, mergedDraft, labItems }`, chặn bấm đúp bằng `isExportingRef`, hủy `AbortController` khi đổi ca/unmount; khi nhận blob `.docx` thì kích hoạt tải file `Ho-so-CA-xxx.docx` bằng thẻ `<a download>` tạm rồi `URL.revokeObjectURL` ngay lập tức (không giữ blob thừa trên RAM).
-- **Cập nhật `lib/doctor-workspace-helpers.js` & `hooks/use-case-drafts.js`**:
-  - Thêm các trường workflow mặc định vào `createEmptyCaseDraft()` (`workflowStatus: "empty"`, `approvalConfirmed: false`, `approvedAt: ""`, `approvedBy: ""`, `exportedAt: ""`), vẫn giữ nguyên `getDraftStatusMeta` cũ để test T2b không bị gãy.
-  - Trong `use-case-drafts.js`: tích hợp `transitionCaseWorkflow` và cờ `isLocked = isCaseLockedForEditing(currentDraft.workflowStatus)` chặn sửa 4 nguồn & bản nháp khi đang `pending_review` hoặc `approved`.
-- **Tách `components/doctor/sources-grid.js`** (~95 dòng) & **Tạo `components/doctor/review-panel.js`** (~165 dòng) & **Sửa `merge-panel.js`, `doctor-workspace.js`**:
-  - Tách lưới 4 nguồn vào `sources-grid.js` (truyền thêm `isLocked` để khóa nút Điền mẫu / Xóa phiếu / Ghi âm / Đọc OCR / sửa textarea nguồn khi hồ sơ đang chờ duyệt hoặc đã ký) giúp `doctor-workspace.js` gọn ~160 dòng!
-  - `merge-panel.js`: dùng badge 5 trạng thái từ `getWorkflowBadgeMeta`, đặt `readOnly={isLocked}` cho ô bản nháp tổng hợp kèm dòng nhắc nhỏ khi đang khóa, nút `"Lưu bản nháp"` & `"Gửi duyệt →"` hiển thị/khóa đúng theo trạng thái.
-  - `review-panel.js`:
-    - Thanh tiến trình **5 trạng thái** trực quan (`1. Chưa có nháp` · `2. Bản nháp` · `3. Chờ duyệt` · `4. Cần chỉnh sửa` · `5. Đã duyệt & ký`), bố cục `grid-cols-2 sm:grid-cols-5` gọn đẹp ở `360px` không tràn ngang.
-    - Khi ở `pending_review`: hiện ô checkbox **không tick sẵn** *"Tôi đã kiểm tra đối chiếu nội dung bản nháp với các nguồn gốc và chịu trách nhiệm chuyên môn trước khi ký."* + nút `"↩ Trả lại chỉnh sửa"` + nút `"✓ Duyệt & Ký hồ sơ"` (chỉ sáng khi đã tick checkbox).
-    - Khi ở `approved`: hiện thông tin bác sĩ đã ký & giờ ký + nút chính **"↓ Xuất file Word (.docx)"** (`Đang tạo file Word...` khi đang tải) + nút phụ `"Mở khóa chỉnh sửa"` (hủy trạng thái ký về `"Cần chỉnh sửa"`).
-    - Hộp lỗi `role="alert"` khi xuất Word lỗi.
+### 2. Tầng nghiệp vụ & bảo mật `lib/admin/`
+- **`lib/admin/constants.js`** (tạo mới, `< 110` dòng):
+  - `ADMIN_MAX_BODY_BYTES = 16 * 1024` (`16384`).
+  - `ADMIN_ALLOWED_ROLES = Object.freeze(["doctor", "admin"])`.
+  - `ADMIN_ROLE_LABELS = Object.freeze({ doctor: "Bác sĩ", admin: "Quản trị viên" })`.
+  - `ADMIN_PERMISSION_MATRIX`: mảng đóng băng (`Object.freeze`) gồm 6 dòng chức năng bám sát `phong-kham-demo.html` và khớp tuyệt đối với `canViewCase` + `canAccessAdmin`:
+    1. `id: "assigned_cases"`, `label: "Hồ sơ ca khám được phân công"`, `doctor: { view: true, edit: true, approve: true }`, `admin: { view: false, edit: false, approve: false }`, `note: "Bác sĩ chỉ xem ca của mình; Quản trị viên không xem ca khám"`
+    2. `id: "other_cases"`, `label: "Hồ sơ ca khám của bác sĩ khác"`, `doctor: { view: false, edit: false, approve: false }`, `admin: { view: false, edit: false, approve: false }`, `note: "Chặn chéo 403 qua hàm canViewCase"`
+    3. `id: "sources_ocr_voice"`, `label: "Ghi âm Soniox & OCR chữ viết / phiếu XN"`, `doctor: { view: true, edit: true, approve: false }`, `admin: { view: false, edit: false, approve: false }`, `note: "Chỉ bác sĩ phụ trách ca được trích xuất nguồn"`
+    4. `id: "sign_export_word"`, `label: "Duyệt ký xác nhận & Xuất Word (.docx)"`, `doctor: { view: true, edit: false, approve: true }`, `admin: { view: false, edit: false, approve: false }`, `note: "Chỉ xuất file trên RAM sau khi bác sĩ ký duyệt"`
+    5. `id: "admin_accounts"`, `label: "Quản trị tài khoản & phân quyền (/admin)"`, `doctor: { view: false, edit: false, approve: false }`, `admin: { view: true, edit: true, approve: true }`, `note: "Chặn 403 bác sĩ qua hàm canAccessAdmin"`
+    6. `id: "admin_access_logs"`, `label: "Nhật ký truy cập & phiên đăng nhập"`, `doctor: { view: false, edit: false, approve: false }`, `admin: { view: true, edit: false, approve: false }`, `note: "Chỉ đọc siêu dữ liệu phiên, không lưu nội dung khám"`
+- **`lib/admin/request-validator.js`** (tạo mới, `< 165` dòng):
+  - `checkAdminAuth(user)`: `!user` → `{ ok: false, status: 401, error: "Vui lòng đăng nhập để tiếp tục." }`; `!canAccessAdmin(user)` → `{ ok: false, status: 403, error: "Tài khoản bác sĩ không có quyền truy cập khu vực quản trị (/admin)." }`; hợp lệ → `{ ok: true }`.
+  - `validateAdminMutationHeaders(request)`:
+    - Từ chối `403` nếu `sec-fetch-site` là `"cross-site"`.
+    - Nếu có header `origin`, parse `new URL(origin).host` và so khớp với host hiệu lực (`x-forwarded-host` đầu tiên hoặc `host`); lệch hoặc URL hỏng → `403`.
+    - Kiểm tra `content-type` bắt đầu bằng `"application/json"` (không khớp → `415`).
+    - Nếu có `content-length`, kiểm tra số hợp lệ `<= ADMIN_MAX_BODY_BYTES` (vượt → `413`).
+  - `readBoundedAdminJsonBody(request, maxBytes = ADMIN_MAX_BODY_BYTES)`: đọc stream theo chunk giới hạn `maxBytes` (vượt → `{ ok: false, status: 413, error: "Dữ liệu gửi lên vượt quá giới hạn 16KB." }`), parse JSON ra plain object (sai → `{ ok: false, status: 400, error: "Dữ liệu JSON không hợp lệ." }`).
+  - `validateCreateUserPayload(body)`: chuẩn hóa `name` (trim, xóa ký tự điều khiển, dài `2..80` ký tự), `email` (trim + lowercase, dài `5..120` ký tự, khớp `/^[^\s@]+@[^\s@]+\.[^\s@]+$/`), `password` (chuỗi dài `8..128` ký tự — không trim mật khẩu, tuyệt đối không phản chiếu mật khẩu vào thông báo lỗi), `role` thuộc `ADMIN_ALLOWED_ROLES`.
+  - `validatePatchUserPayload(body, actorUserId)`: kiểm tra `targetUserId` (chuỗi trim `1..120` ký tự), `action` thuộc `["set_role", "revoke_sessions"]`; nếu `targetUserId === actorUserId` → `{ ok: false, status: 400, error: "Không thể tự thay đổi vai trò hoặc tự thu hồi phiên của chính tài khoản đang đăng nhập." }`; nếu `action === "set_role"` thì kiểm tra `role` thuộc `ADMIN_ALLOWED_ROLES`.
+- **`lib/admin/audit-memory.js`** (tạo mới, `< 110` dòng):
+  - Bộ đệm vòng trên `globalThis.__troLyBacSiAdminAudit` (tối đa `50` bản ghi mới nhất).
+  - Hàm `maskIpAddress(ip)`: che đoạn cuối IPv4 (ví dụ `192.168.1.25` → `192.168.1.*`, `127.0.0.1` → `127.0.0.*`) hoặc rút gọn IPv6/rỗng thành `"Nội bộ"`.
+  - Hàm `summarizeUserAgent(ua)`: rút gọn chuỗi `User-Agent` dài thành nhãn an toàn (`"Edge"`, `"Chrome"`, `"Firefox"`, `"Safari"`, hoặc `"Trình duyệt web"`).
+  - `recordAdminAuditEvent({ action, actorEmail, targetLabel = "", detail = "", tone = "info", createdAt })`: chỉ nhận các trường chữ đã cắt ngắn an toàn (`<= 160` ký tự, bỏ ký tự điều khiển), tuyệt đối không nhận object tự do.
+  - `listAdminAuditEvents()` và `clearAdminAuditEventsForTest()`.
+- **`lib/admin/admin-queries.js`** (tạo mới, `< 175` dòng):
+  - Dùng `asc`, `desc`, `eq` từ `"drizzle-orm"`, `randomUUID` từ `"node:crypto"`, `db` từ `"../db/index.js"`, `{ account, session, user }` từ `"../db/schema.js"`, `{ auth }` từ `"../auth.js"`.
+  - `queryAdminUsersAndSessions()`:
+    - Select tường minh bảng `user`: `{ id: user.id, name: user.name, email: user.email, role: user.role, emailVerified: user.emailVerified, createdAt: user.createdAt, updatedAt: user.updatedAt }`.
+    - Select tường minh bảng `session` (sắp xếp `desc(session.createdAt)`, `limit(30)`): `{ id: session.id, userId: session.userId, expiresAt: session.expiresAt, createdAt: session.createdAt, ipAddress: session.ipAddress, userAgent: session.userAgent }` — **TUYỆT ĐỐI KHÔNG select `session.token` hay `account.password`**.
+  - `insertManagedUser({ name, email, password, role })`:
+    - Kiểm tra trùng `email` trước; nếu đã có trả `{ ok: false, status: 409, error: "Email này đã tồn tại trong hệ thống." }`.
+    - Băm mật khẩu qua `const ctx = await auth.$context; const hashedPassword = await ctx.password.hash(password);` (giống hệt `scripts/seed-demo.js` để đăng nhập Better Auth tương thích 100%).
+    - Dùng `db.transaction` chèn `user` (`id = "user_" + randomUUID().replace(/-/g, "").slice(0, 16)`) và `account` (`id = "acc_" + userId`, `accountId: userId`, `providerId: "credential"`, `userId`, `password: hashedPassword`). Bắt lỗi unique constraint `23505` trả `409`. Chỉ trả về DTO user an toàn (không trả `hashedPassword`).
+  - `updateManagedUserRole({ targetUserId, role })`: cập nhật `role`, `updatedAt: new Date()` trên bảng `user` theo `eq(user.id, targetUserId)`, `.returning({ id: user.id, name: user.name, email: user.email, role: user.role, emailVerified: user.emailVerified, createdAt: user.createdAt })`; không thấy trả `{ ok: false, status: 404, error: "Không tìm thấy tài khoản cần cập nhật." }`.
+  - `revokeManagedUserSessions({ targetUserId })`: kiểm tra tài khoản tồn tại (`404` nếu không có), xóa các dòng `session` có `eq(session.userId, targetUserId)` với `.returning({ id: session.id })`, trả `{ ok: true, targetEmail, revokedCount }`.
+- **`lib/admin/admin-service.js`** (tạo mới, `< 185` dòng):
+  - Tách lớp lọc trắng `toSafeUserDto(row, actorId, activeSessionCount)` (chỉ giữ `id`, `name`, `email`, `role`, `roleLabel`, `emailVerified`, `createdAt`, `activeSessionCount`, `isCurrentUser`) để dù nguồn dữ liệu có dư trường nhạy cảm cũng bị loại bỏ 100%.
+  - `getAdminOverviewForUser({ actor, deps })`:
+    - Kiểm tra `checkAdminAuth(actor)` **đầu tiên**; nếu `status === 403`, ghi `recordAdminAuditEvent` cảnh báo từ chối truy cập `/admin` và trả `403` ngay mà **không gọi `deps.queryAdminUsersAndSessions`**.
+    - Tổng hợp `stats` (`totalUsers`, `doctorCount`, `adminCount`, `activeSessionCount`), `users`, `permissionMatrix: ADMIN_PERMISSION_MATRIX`, và `accessLogs` (kết hợp các phiên đăng nhập từ bảng `session` đã che IP/rút gọn trình duyệt + các sự kiện từ `listAdminAuditEvents()`, sắp xếp mới nhất lên đầu, tối đa 40 dòng).
+    - Bắt lỗi kết nối DB trả `{ status: 503, body: { error: "Không thể kết nối cơ sở dữ liệu tài khoản. Vui lòng kiểm tra PostgreSQL." } }` (không lộ chuỗi kết nối hay stack trace).
+  - `createUserByAdmin({ actor, body, deps })` và `patchUserByAdmin({ actor, body, deps })`: kiểm quyền `checkAdminAuth(actor)` trước tiên → validate payload → gọi `deps` → ghi `recordAdminAuditEvent` (không ghi mật khẩu!) → trả kết quả an toàn (`201` / `200`).
 
-### 4. Kiểm thử tự động (tạo mới)
-1. **`test/case-workflow.test.js`** (>= 12 test):
-   - Đủ 5 trạng thái và nhãn tiếng Việt chuẩn.
-   - Chuyển đổi trọn vòng: `empty -> draft -> pending_review -> returned -> pending_review -> approved -> returned (mở khóa)`.
-   - Chặn gửi duyệt khi nháp rỗng; chặn ký khi chưa tick `approvalConfirmed`; chặn sửa nháp khi đang `pending_review` hoặc `approved`; mở khóa từ `approved` xóa sạch `approvalConfirmed`, `approvedAt`, `approvedBy` và `canExportWord` trở về `false`.
-2. **`test/word-export.test.js`** (>= 12 test):
-   - Phân quyền & bảo mật `exportApprovedCaseDocx` / header: `401` chưa đăng nhập, `403` `admin`, `403` `bacsi1` xuất `CA-004` của `bacsi2` (`canViewCase`), `400` khi `workflowStatus` là `"draft"` hoặc `"pending_review"` hoặc `approvalConfirmed: false` hoặc `mergedDraft` rỗng.
-   - Kiểm chứng file `.docx` thật sinh ra trên RAM (viết hàm đọc ZIP local file entries nhỏ gọn bằng `node:zlib` `inflateRawSync` có sẵn của Node.js, không cài thêm gói nào!):
-     - Buffer bắt đầu bằng chữ ký ZIP OOXML `50 4B 03 04` (`PK\x03\x04`) và kích thước `> 2000` bytes.
-     - Giải nén ZIP xác nhận có đủ `[Content_Types].xml` và `word/document.xml`, và `word/document.xml` là XML đóng mở thẻ hợp lệ.
-     - Trong `word/document.xml` có chứa mã ca `CA-001`, mã hồ sơ `HS-2026-0101`, nội dung tiếng Việt có dấu, nhãn `[Nguồn: ghi âm]`, chỉ số xét nghiệm với cờ `Cao` tính lại từ server (bỏ qua cờ sai từ client), và tên bác sĩ ký từ session server.
-     - **Chống rò PII**: dù cố tình chèn `patientName: "Trần Thị Mai"`, SĐT `0912345678`, CCCD `079203001234` và `approvedBy: "Kẻ giả mạo"` vào body request, bên trong `word/document.xml` có **0 chuỗi `"Trần Thị Mai"`, 0 `"0912345678"`, 0 `"079203001234"`, 0 `"Kẻ giả mạo"`**!
+### 3. API Routes & Trang `/admin`
+- **`app/api/admin/overview/route.js`** (tạo mới, `< 40` dòng):
+  - `GET(request)`: đọc `getSessionUser(request.headers)`, gọi `getAdminOverviewForUser({ actor: user })`, trả `NextResponse.json(result.body, { status: result.status, headers: { "Cache-Control": "no-store" } })`.
+- **`app/api/admin/users/route.js`** (tạo mới, `< 95` dòng):
+  - `POST(request)` và `PATCH(request)`:
+    1. `validateAdminMutationHeaders(request)` (CSRF, Content-Type, Content-Length).
+    2. `user = await getSessionUser(request.headers)` → `checkAdminAuth(user)` **trước khi đọc body**.
+    3. `readBoundedAdminJsonBody(request)` → gọi `createUserByAdmin` / `patchUserByAdmin` → trả `NextResponse.json(..., { status, headers: { "Cache-Control": "no-store" } })`.
+- **`app/admin/page.js`** (tạo mới, `< 115` dòng):
+  - Server Component bọc `<Suspense>` (tương thích `cacheComponents: true` của Next.js 16).
+  - `AdminContent`: đọc `user = await getSessionUser(await headers())`; chưa đăng nhập → `redirect("/login")`; nếu `!canAccessAdmin(user)` → **dừng ngay trên server, không gọi `getAdminOverviewForUser`**, trả giao diện chặn `403 — Khu vực chỉ dành cho Quản trị viên` gọn gàng (có nút `← Về bàn làm việc bác sĩ` dẫn về `"/"` và `<LogoutButton />`). Nếu đúng `admin` → nạp `getAdminOverviewForUser({ actor: user })` và render `<AdminWorkspace />`.
+- **`app/page.js`** (sửa nhỏ, `< 130` dòng):
+  - Trong thẻ `isAdmin` của `HomeContent`, thêm `Link` từ `"next/link"` dẫn tới `"/admin"` (`"Mở khu quản trị (/admin) →"`), giữ nguyên thông báo quản trị viên không xem ca khám.
+
+### 4. Bộ Component Giao diện Khu Admin (`components/admin/*`, co giãn tỉ lệ `%` cho Website & Mobile `360px`)
+- **`components/admin/admin-shell.js`** (`"use client"`, `< 175` dòng):
+  - Khung giao diện lấy cảm hứng từ `phong-kham-demo.html`:
+    - Desktop (`lg:`): lưới `lg:grid-cols-[240px_minmax(0,1fr)] min-h-dvh`; Sidebar trái có logo dấu cộng `✚ Phòng khám An Tâm · Quản trị hệ thống`, menu 3 phân hệ (`Tài khoản & Phiên`, `Ma trận quyền`, `Nhật ký truy cập`), thẻ cam kết `"Quản trị viên không truy cập ca khám"`, thông tin tài khoản đang đăng nhập.
+    - Mobile (`< 1024px`, chuẩn `360px`): thanh Topbar gọn với nút `☰ Danh mục` bật/tắt menu ngăn kéo (drawer) mượt mà, nút `<LogoutButton />`, không tràn ngang (`min-w-0`).
+    - Khung nội dung chính co giãn theo **tỉ lệ `%`**: `w-[94%] sm:w-[92%] xl:w-[90%] max-w-[1360px] mx-auto`, kèm 4 thẻ thống kê `stats` (`grid-cols-2 xl:grid-cols-4`) hiển thị Tổng tài khoản, Bác sĩ, Quản trị viên, Phiên hoạt động.
+- **`components/admin/admin-workspace.js`** (`"use client"`, `< 175` dòng):
+  - Điều phối state `activeTab` (`"accounts" | "permissions" | "logs"`), dữ liệu `overview`, lỗi kết nối `loadError`, nút `"↻ Làm mới"`, gọi `POST / PATCH /api/admin/users` + tải lại `GET /api/admin/overview` sau mỗi thao tác thành công, và hiển thị `<Toast message={toastMessage} />`.
+- **`components/admin/accounts-panel.js`** (`"use client"`, `< 190` dòng):
+  - Bố cục co giãn `%`: 1 cột `100%` trên Mobile, 2 cột tỉ lệ `58% : 42%` (`xl:grid-cols-[minmax(0,1.4fr)_minmax(0,1fr)]`) trên màn hình lớn:
+    - Cột trái: Tìm kiếm tên/email + lọc vai trò (`Tất cả`, `Bác sĩ`, `Quản trị viên`); hiển thị danh sách dạng thẻ 2 tầng trên Mobile `< 640px` và bảng chia cột `%` từ `sm:` trở lên. Tài khoản đang đăng nhập gắn badge `"Bạn"` và khóa `disabled` nút đổi vai trò / thu hồi phiên; tài khoản khác có nút đổi vai trò (`Chuyển sang Quản trị` / `Chuyển sang Bác sĩ`) và `Thu hồi phiên`.
+    - Cột phải: Biểu mẫu `"Cấp tài khoản nội bộ"` (Họ tên, Email, Mật khẩu khởi tạo có nút Hiện/Ẩn tránh lỗi gõ Telex, Vai trò `Bác sĩ` / `Quản trị viên`) + hộp lưu ý phân tách quyền GĐ1.
+- **`components/admin/permissions-matrix-panel.js`** (`"use client"`, `< 140` dòng):
+  - Bộ chọn góc nhìn (`Tất cả vai trò`, `Bác sĩ`, `Quản trị viên`) + bảng **Ma trận quyền** (`Chức năng`, `Xem`, `Sửa`, `Duyệt`) bám sát `phong-kham-demo.html`, hiển thị thẻ gọn trên `360px` và bảng tỉ lệ `%` trên `sm:+`, tất cả gắn trạng thái thực thi `Fail-closed · Khóa bảo mật GĐ1` (chỉ đọc, giải thích rõ vì sao không thể mở quyền Admin xem ca khám hay Bác sĩ xem ca người khác).
+- **`components/admin/access-log-panel.js`** (`"use client"`, `< 140` dòng):
+  - Bộ lọc loại nhật ký (`Tất cả`, `Phiên đăng nhập`, `Thao tác quản trị`, `Cảnh báo 403`) + danh sách dòng thời gian (`.timeline`) hiển thị hành động, tài khoản, vai trò, thời gian, trình duyệt rút gọn & IP đã che, kèm banner cam kết bảo mật không lưu tên bệnh nhân hay nội dung ca khám.
+
+### 5. Kiểm thử tự động
+- **`test/admin-service.test.js`** (tạo mới, `< 195` dòng):
+  - Kiểm tra `401` (chưa đăng nhập) và `403` (`role: "doctor"`) cho cả `getAdminOverviewForUser`, `createUserByAdmin`, `patchUserByAdmin` — chứng minh spy DB `queryCalls === 0` khi không đủ quyền.
+  - Kiểm tra `validateAdminMutationHeaders`: chặn `Sec-Fetch-Site: cross-site` (`403`), chặn `Origin` khác `Host` (`403`), chặn sai `Content-Type` (`415`), chặn `Content-Length` quá `16KB` (`413`), cho qua request same-origin hợp lệ.
+  - Kiểm tra lọc trắng DTO chống lộ bí mật: giả lập mock DB cố tình trả thêm `password: "HASH_BI_MAT"`, `token: "TOKEN_BI_MAT"`, `accessToken: "ACCESS_BI_MAT"` → xác nhận JSON kết quả trả về **không chứa** bất kỳ khóa hay giá trị bí mật nào.
+  - Kiểm tra chặn admin tự hạ quyền hoặc tự thu hồi phiên của chính mình (`400`, DB không bị gọi).
+  - Kiểm tra tạo tài khoản mới (`201`), trùng email (`409`), đổi vai trò tài khoản khác (`200`), thu hồi phiên (`200`) và nhật ký `audit-memory` không chứa mật khẩu thuần.
+  - Kiểm tra `ADMIN_PERMISSION_MATRIX` khớp 100% với `canViewCase` và `canAccessAdmin`.
 
 ## Tiêu chí nghiệm thu
-1. Đủ 5 trạng thái (`empty`, `draft`, `pending_review`, `returned`, `approved`), không tick sẵn ô xác nhận ký, khóa sửa dữ liệu khi `pending_review`/`approved`, mở khóa sửa lại tự hủy chữ ký cũ.
-2. Chỉ hồ sơ ở trạng thái `approved` + `approvalConfirmed === true` mới xuất được Word (kiểm tra ở cả UI và backend `/api/xuat-word`).
-3. `POST /api/xuat-word` chặn CSRF, xác thực vai `doctor` trước khi đọc stream JSON `<= 128KB`, kiểm quyền `caseId` qua `canViewCase`, trả binary `.docx` với `Content-Disposition: attachment; filename="Ho-so-CA-xxx.docx"` và `Cache-Control: no-store`, không ghi file xuống đĩa, không log nội dung khám.
-4. Buffer `.docx` là gói OOXML hợp lệ (`PK\x03\x04`, có `[Content_Types].xml` và `word/document.xml` chuẩn), mở trực tiếp được trong Microsoft Word, có đầy đủ mã ca, nội dung tiếng Việt gắn nguồn, bảng xét nghiệm tính lại cờ ở server, chữ ký bác sĩ, và **0 tên bệnh nhân / 0 SĐT / 0 CCCD**.
-5. Giao diện thanh 5 trạng thái, khung ký duyệt và nút xuất Word gọn đẹp ở `360px` không thanh cuộn ngang; mọi file code mới/sửa đều dưới ~200 dòng, có chú thích tiếng Việt vừa đủ.
-6. `npm run lint`, `npm test` (toàn bộ 168 test cũ + test T7 mới), `npm run build` đều PASS.
+1. `canAccessAdmin(user)` hoạt động `fail-closed` chuẩn xác và toàn bộ test cũ của `canViewCase` vẫn PASS.
+2. Bác sĩ (`role === "doctor"`) vào `/admin` bị chặn ngay ở Server Component trước khi query DB; gọi `/api/admin/overview` hay `/api/admin/users` đều bị chặn `403` kèm `Cache-Control: no-store`.
+3. Các API thay đổi dữ liệu (`POST`/`PATCH /api/admin/users`) chống CSRF, giới hạn payload `<= 16KB`, kiểm quyền trước khi đọc stream body, và chặn admin tự hạ quyền/tự khóa phiên của chính mình.
+4. Không lộ `account.password`, `accessToken`, `refreshToken`, `idToken`, `session.token` ở cả câu query Drizzle lẫn DTO trả về; không lưu hay log mật khẩu, tên bệnh nhân, nội dung khám.
+5. Giao diện `/admin` bám chuẩn `phong-kham-demo.html`, co giãn tỉ lệ `%` mượt từ Desktop xuống Mobile `360px` không thanh cuộn ngang, không sửa các file thuộc nhánh `t7c-sua-mat-css`, mọi file `< 200` dòng.
+6. `npm run lint`, `npm test`, `npm run build` đều PASS 100%.
 
 ## Lỗi cần sửa
-(đã xử lý xong toàn bộ vòng sửa 1; lint, 195/195 test, build và cả 2 vòng soát chéo đều ĐẠT / NHẬN)
+(chưa có)
