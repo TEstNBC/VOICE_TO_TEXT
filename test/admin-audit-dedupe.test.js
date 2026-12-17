@@ -168,4 +168,16 @@ describe("chống ghi đôi sự kiện nhật ký quản trị", () => {
     assert.equal(duplicate.id, first.id);
     assert.deepEqual(persisted, [first.id, other.id]);
   });
+
+  test("id có đoạn ngẫu nhiên: hai tiến trình cùng mili giây và cùng số thứ tự vẫn ra id khác nhau", () => {
+    const start = 1_700_000_050_000;
+    const ids = new Set();
+    for (let i = 0; i < 50; i += 1) {
+      clearAdminAuditEventsForTest(); // đặt lại bộ đếm nextSeq như một tiến trình mới
+      const entry = recordAdminAuditEvent({ ...BASE_EVENT, now: start });
+      assert.match(entry.id, new RegExp(`^audit_${start}_1_[0-9a-f]{8}$`), `sai định dạng id: ${entry.id}`);
+      ids.add(entry.id);
+    }
+    assert.equal(ids.size, 50, "id bị trùng giữa các tiến trình giả lập");
+  });
 });
