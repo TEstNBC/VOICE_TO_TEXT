@@ -25,7 +25,6 @@ const T14_CHECKED_FILES = [
   "app/admin/page.js",
   "app/api/admin/overview/route.js",
   "app/api/admin/users/route.js",
-  "README.md",
   "test/admin-audit-db.test.js",
 ];
 

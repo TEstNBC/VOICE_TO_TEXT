@@ -4,7 +4,7 @@
 import { NextResponse } from "next/server";
 import "@/lib/admin/audit-persist";
 import { getSessionUser } from "@/lib/session";
-import { queryAdminAuditEvents } from "@/lib/admin/admin-queries";
+import { queryAdminAuditEvents } from "@/lib/admin/audit-queries";
 import { getAdminOverviewForUser } from "@/lib/admin/admin-service";
 
 // Trả về dữ liệu tổng quan khu quản trị cho tài khoản có vai trò admin
