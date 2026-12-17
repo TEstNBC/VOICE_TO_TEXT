@@ -1,7 +1,7 @@
 "use client";
 
 // Khối nguồn 01: Lời trao đổi (ghi âm Soniox stt-rt-v6 hoặc chế độ Demo, sóng âm và ô sửa văn bản).
-// Nhận props: speechText, phase, mode, recordingSeconds, statusLabel, errorMessage,
+// Nhận props: speechText, phase, mode, recordingSeconds, statusLabel, errorMessage, isLocked,
 // onStartRecording, onStopRecording, onFillSample, onChangeText.
 
 import SourceCard from "@/components/ui/source-card";
@@ -71,6 +71,7 @@ export default function SpeechSource({
   recordingSeconds = 0,
   statusLabel = "",
   errorMessage = "",
+  isLocked = false,
   onStartRecording,
   onStopRecording,
   onFillSample,
@@ -78,7 +79,12 @@ export default function SpeechSource({
 }) {
   const isRecording = phase === "recording";
   const isBusy = phase !== "idle";
+  const isActionDisabled = isBusy || isLocked;
   const buttonMeta = getRecordButtonMeta(phase);
+  const recordDisabled = buttonMeta.disabled || isLocked;
+  const recordClassName = isLocked
+    ? "cursor-not-allowed rounded-lg border border-line bg-paper px-3 py-1.5 text-xs font-semibold text-muted opacity-60"
+    : buttonMeta.className;
 
   const cardStatusText = statusLabel
     ? statusLabel
@@ -130,17 +136,17 @@ export default function SpeechSource({
             <button
               type="button"
               onClick={handlePrimaryAction}
-              disabled={buttonMeta.disabled}
-              className={buttonMeta.className}
+              disabled={recordDisabled}
+              className={recordClassName}
             >
               {buttonMeta.label}
             </button>
             <button
               type="button"
               onClick={onFillSample}
-              disabled={isBusy}
+              disabled={isActionDisabled}
               className={`rounded-lg border border-line bg-paper px-2.5 py-1.5 text-xs font-semibold ${
-                isBusy
+                isActionDisabled
                   ? "cursor-not-allowed text-muted opacity-60"
                   : "text-ink hover:border-brand"
               }`}
@@ -179,9 +185,12 @@ export default function SpeechSource({
         <textarea
           id="speech-text"
           value={speechText}
+          readOnly={isLocked}
           onChange={(event) => onChangeText(event.target.value)}
           placeholder="Văn bản nhận dạng hiện tại đây; bác sĩ có thể sửa..."
-          className="min-h-[104px] w-full flex-1 resize-y rounded-lg border border-line bg-paper p-2.5 text-xs leading-relaxed text-ink placeholder:text-muted focus:border-brand focus:outline-none"
+          className={`min-h-[104px] w-full flex-1 resize-y rounded-lg border border-line p-2.5 text-xs leading-relaxed text-ink placeholder:text-muted focus:border-brand focus:outline-none ${
+            isLocked ? "bg-page" : "bg-paper"
+          }`}
         />
       </div>
     </SourceCard>

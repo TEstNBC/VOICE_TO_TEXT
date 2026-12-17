@@ -1,6 +1,6 @@
 "use client";
 
-// Màn hình làm việc chính của bác sĩ: điều phối ghi âm Soniox (T3), đọc chữ viết tay (T4), đọc phiếu xét nghiệm (T5) và gộp hồ sơ (T6).
+// Màn hình làm việc chính của bác sĩ: điều phối ghi âm (T3), viết tay (T4), xét nghiệm (T5), gộp hồ sơ (T6), duyệt ký & xuất Word (T7).
 // Nhận props từ server: doctor ({ id, name, email }) và cases (đã lọc quyền qua canViewCase ở server).
 // Giai đoạn 1 chỉ lưu nháp trong bộ nhớ phiên trình duyệt, không lưu ca khám vào database.
 
@@ -10,16 +10,16 @@ import { useSonioxRecorder } from "@/hooks/use-soniox-recorder";
 import { useHandwritingOcr } from "@/hooks/use-handwriting-ocr";
 import { useLabOcr } from "@/hooks/use-lab-ocr";
 import { useMergeDraft } from "@/hooks/use-merge-draft";
+import { useWordExport } from "@/hooks/use-word-export";
+import { canExportWord } from "@/lib/review/case-workflow";
 import Toast from "@/components/ui/toast";
 import WorkspaceHeader from "./workspace-header";
 import CaseCard from "./case-card";
-import SpeechSource from "./speech-source";
-import HandwritingSource from "./handwriting-source";
-import LabSource from "./lab-source";
-import DoctorNoteSource from "./doctor-note-source";
+import SourcesGrid from "./sources-grid";
 import MergePanel from "./merge-panel";
+import ReviewPanel from "./review-panel";
 
-// Thành phần điều phối màn hình làm việc bác sĩ với 4 nguồn thông tin và bản nháp tổng hợp
+// Thành phần điều phối màn hình làm việc bác sĩ với 4 nguồn, gộp nháp, duyệt 5 trạng thái và xuất Word (.docx)
 export default function DoctorWorkspace({ doctor, cases = [] }) {
   const [speechStatusLabel, setSpeechStatusLabel] = useState("");
   const [toastMessage, setToastMessage] = useState("");
@@ -35,7 +35,8 @@ export default function DoctorWorkspace({ doctor, cases = [] }) {
   useEffect(() => () => clearTimeout(toastTimerRef.current), []);
 
   const drafts = useCaseDrafts({ cases, onNotify: showToast });
-  const { currentCase, currentCaseId, currentDraft } = drafts;
+  const { currentCase, currentCaseId, currentDraft, isLocked } = drafts;
+  const doctorLabel = doctor?.name || doctor?.email || "Bác sĩ phụ trách";
 
   const recorder = useSonioxRecorder({
     caseId: currentCaseId,
@@ -68,13 +69,25 @@ export default function DoctorWorkspace({ doctor, cases = [] }) {
     onNotify: showToast,
   });
 
-  // Hủy sạch 4 luồng bất đồng bộ (ghi âm, viết tay, xét nghiệm, gộp hồ sơ) trước khi đổi ca khám
-  function handleSelectCase(nextCaseId) {
-    if (nextCaseId === drafts.activeCaseId) return;
+  const wordExport = useWordExport({
+    caseId: currentCaseId,
+    onExported: drafts.markWordExported,
+    onNotify: showToast,
+  });
+
+  // Dừng mọi luồng bất đồng bộ đang chạy trên các nguồn/gộp hồ sơ
+  function abortEditingStreams() {
     recorder.abortRecording();
     handwritingOcr.abortOcr();
     labOcr.abortOcr();
     mergeDraft.abortMerge();
+  }
+
+  // Hủy sạch 5 luồng bất đồng bộ trước khi đổi ca khám
+  function handleSelectCase(nextCaseId) {
+    if (nextCaseId === drafts.activeCaseId) return;
+    abortEditingStreams();
+    wordExport.abortExport();
     setSpeechStatusLabel("");
     drafts.setActiveCaseId(nextCaseId);
   }
@@ -85,7 +98,7 @@ export default function DoctorWorkspace({ doctor, cases = [] }) {
     if (!recorder.isBusy && !speechText.trim()) setSpeechStatusLabel("");
   }
 
-  // Điền dữ liệu mẫu cho từng khối nguồn khi luồng tương ứng đang rảnh
+  // Điền dữ liệu mẫu cho từng khối nguồn khi ca chưa khóa và luồng tương ứng đang rảnh
   function handleFillSample(kind) {
     drafts.fillSample(kind, {
       isRecorderBusy: recorder.isBusy,
@@ -97,14 +110,16 @@ export default function DoctorWorkspace({ doctor, cases = [] }) {
     });
   }
 
-  // Xóa dữ liệu phiếu xét nghiệm của ca đang mở, hủy request đang chạy và đặt lại checkbox
+  // Xóa dữ liệu phiếu xét nghiệm của ca đang mở nếu hồ sơ chưa bị khóa
   function handleClearLab() {
+    if (isLocked) return;
     labOcr.clearLabFile();
     drafts.clearLabDraft();
   }
 
   // Gọi /api/gop-ho-so để gộp 4 nguồn thành bản nháp có gắn nguồn từng dòng
   function handleMergeDraft() {
+    if (isLocked) return;
     const { speechText, handwritingText, labItems, doctorNote } = currentDraft;
     mergeDraft.mergeDraft({ speechText, handwritingText, labItems, doctorNote });
   }
@@ -113,6 +128,19 @@ export default function DoctorWorkspace({ doctor, cases = [] }) {
   function handleChangeMergedDraft(value) {
     mergeDraft.clearError();
     drafts.handleMergedDraftChange(value);
+  }
+
+  // Gửi hồ sơ sang Chờ bác sĩ duyệt và dừng mọi luồng chỉnh sửa nền để giữ nguyên dữ liệu
+  function handleSubmitForReview() {
+    if (!drafts.submitForReview()) return;
+    abortEditingStreams();
+    wordExport.clearError();
+  }
+
+  // Gọi /api/xuat-word để tải file .docx của hồ sơ đã duyệt & ký
+  function handleExportWord() {
+    const { workflowStatus, approvalConfirmed, approvedAt, mergedDraft, labItems } = currentDraft;
+    wordExport.exportWord({ workflowStatus, approvalConfirmed, approvedAt, mergedDraft, labItems });
   }
 
   return (
@@ -125,67 +153,29 @@ export default function DoctorWorkspace({ doctor, cases = [] }) {
       ) : (
         <>
           <CaseCard currentCase={currentCase} cases={cases} onSelectCase={handleSelectCase} />
-          <div className="grid grid-cols-1 gap-3.5 md:grid-cols-2">
-            <SpeechSource
-              speechText={currentDraft.speechText}
-              phase={recorder.phase}
-              mode={recorder.mode}
-              recordingSeconds={recorder.recordingSeconds}
-              statusLabel={speechStatusLabel}
-              errorMessage={recorder.errorMessage}
-              onStartRecording={recorder.startRecording}
-              onStopRecording={recorder.stopRecording}
-              onFillSample={() => handleFillSample("speech")}
-              onChangeText={handleManualSpeechChange}
-            />
-            <HandwritingSource
-              caseId={currentCase.id}
-              fileName={currentDraft.handwritingFileName}
-              statusText={currentDraft.handwritingStatus}
-              text={currentDraft.handwritingText}
-              isReading={handwritingOcr.isReading}
-              errorMessage={handwritingOcr.errorMessage}
-              ocrMeta={handwritingOcr.ocrMeta}
-              isRedactedConfirmed={handwritingOcr.isRedactedConfirmed}
-              onToggleRedactedConfirmed={handwritingOcr.setRedactedConfirmed}
-              onFileChange={handwritingOcr.selectFile}
-              onReadHandwriting={handwritingOcr.readHandwriting}
-              onFillSample={() => handleFillSample("handwriting")}
-              onChangeText={(handwritingText) => drafts.updateCurrentCaseDraft({ handwritingText })}
-            />
-            <LabSource
-              caseId={currentCase.id}
-              fileName={currentDraft.labFileName}
-              statusText={currentDraft.labStatus}
-              labItems={currentDraft.labItems}
-              labNote={currentDraft.labNote}
-              isReading={labOcr.isReading}
-              errorMessage={labOcr.errorMessage}
-              ocrMeta={labOcr.ocrMeta}
-              isRedactedConfirmed={labOcr.isRedactedConfirmed}
-              onToggleRedactedConfirmed={labOcr.setRedactedConfirmed}
-              onFileChange={labOcr.selectFile}
-              onReadLab={labOcr.readLab}
-              onFillSample={() => handleFillSample("lab")}
-              onClearLab={handleClearLab}
-            />
-            <DoctorNoteSource
-              doctorNote={currentDraft.doctorNote}
-              onFillSample={() => handleFillSample("doctorNote")}
-              onChangeText={(doctorNote) => drafts.updateCurrentCaseDraft({ doctorNote })}
-            />
-          </div>
+          <SourcesGrid
+            caseId={currentCase.id} currentDraft={currentDraft} isLocked={isLocked}
+            speechStatusLabel={speechStatusLabel} recorder={recorder} handwritingOcr={handwritingOcr} labOcr={labOcr}
+            onManualSpeechChange={handleManualSpeechChange}
+            onChangeHandwritingText={(handwritingText) => drafts.updateCurrentCaseDraft({ handwritingText })}
+            onChangeDoctorNote={(doctorNote) => drafts.updateCurrentCaseDraft({ doctorNote })}
+            onFillSample={handleFillSample} onClearLab={handleClearLab}
+          />
           <MergePanel
-            mergedDraft={currentDraft.mergedDraft}
-            draftStatus={currentDraft.draftStatus}
-            savedAt={currentDraft.savedAt}
-            isMerging={mergeDraft.isMerging}
-            mergeMeta={mergeDraft.mergeMeta}
-            errorMessage={mergeDraft.errorMessage}
-            onMergeDraft={handleMergeDraft}
-            onChangeMergedDraft={handleChangeMergedDraft}
-            onSaveDraft={() => drafts.finalizeDraft("save")}
-            onSubmitDraft={() => drafts.finalizeDraft("submit")}
+            mergedDraft={currentDraft.mergedDraft} workflowStatus={currentDraft.workflowStatus}
+            savedAt={currentDraft.savedAt} approvedAt={currentDraft.approvedAt} isLocked={isLocked}
+            isMerging={mergeDraft.isMerging} mergeMeta={mergeDraft.mergeMeta} errorMessage={mergeDraft.errorMessage}
+            onMergeDraft={handleMergeDraft} onChangeMergedDraft={handleChangeMergedDraft}
+            onSaveDraft={drafts.saveDraft} onSubmitDraft={handleSubmitForReview}
+          />
+          <ReviewPanel
+            caseId={currentCase.id} workflowStatus={currentDraft.workflowStatus} savedAt={currentDraft.savedAt}
+            approvalConfirmed={currentDraft.approvalConfirmed} approvedAt={currentDraft.approvedAt}
+            approvedBy={currentDraft.approvedBy} exportedAt={currentDraft.exportedAt}
+            canExport={canExportWord(currentDraft)} isExporting={wordExport.isExporting}
+            exportError={wordExport.errorMessage} onToggleApprovalConfirm={drafts.toggleApprovalConfirm}
+            onReturnForRevision={(fromApproved) => { wordExport.clearError(); drafts.returnForRevision(fromApproved); }}
+            onApproveAndSign={() => drafts.approveAndSign(doctorLabel)} onExportWord={handleExportWord}
           />
         </>
       )}
