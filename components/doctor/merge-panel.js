@@ -13,6 +13,7 @@ export default function MergePanel({
   savedAt = "",
   approvedAt = "",
   isLocked = false,
+  isSourceBusy = false,
   isMerging = false,
   mergeMeta = null,
   errorMessage = "",
@@ -23,8 +24,8 @@ export default function MergePanel({
 }) {
   const workflowMeta = getWorkflowBadgeMeta(workflowStatus, { savedAt, approvedAt });
   const hasDraft = Boolean(mergedDraft?.trim());
-  const disableMerge = isMerging || isLocked;
-  const disableDraftActions = isMerging || isLocked || !hasDraft;
+  const disableMerge = isMerging || isSourceBusy || isLocked;
+  const disableDraftActions = isMerging || isSourceBusy || isLocked || !hasDraft;
 
   return (
     <section className="mt-3.5 min-w-0 rounded-xl border border-line bg-paper p-3.5 sm:p-4">

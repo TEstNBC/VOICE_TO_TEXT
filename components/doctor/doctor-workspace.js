@@ -39,41 +39,23 @@ export default function DoctorWorkspace({ doctor, cases = [] }) {
   const doctorLabel = doctor?.name || doctor?.email || "Bác sĩ phụ trách";
 
   const recorder = useSonioxRecorder({
-    caseId: currentCaseId,
-    sampleSpeech: drafts.currentSampleSpeech,
-    getCurrentText: drafts.getCurrentSpeechText,
-    onTranscriptChange: drafts.handleTranscriptChange,
-    onStatusLabelChange: setSpeechStatusLabel,
-    onNotify: showToast,
+    caseId: currentCaseId, sampleSpeech: drafts.currentSampleSpeech, getCurrentText: drafts.getCurrentSpeechText,
+    onTranscriptChange: drafts.handleTranscriptChange, onStatusLabelChange: setSpeechStatusLabel, onNotify: showToast,
   });
 
   const handwritingOcr = useHandwritingOcr({
-    caseId: currentCaseId,
-    onFileAccepted: drafts.handleHandwritingFileAccepted,
-    onFileCleared: drafts.handleHandwritingFileCleared,
-    onRecognized: drafts.handleHandwritingRecognized,
-    onNotify: showToast,
+    caseId: currentCaseId, onFileAccepted: drafts.handleHandwritingFileAccepted,
+    onFileCleared: drafts.handleHandwritingFileCleared, onRecognized: drafts.handleHandwritingRecognized, onNotify: showToast,
   });
 
   const labOcr = useLabOcr({
-    caseId: currentCaseId,
-    onFileAccepted: drafts.handleLabFileAccepted,
-    onFileCleared: drafts.handleLabFileCleared,
-    onRecognized: drafts.handleLabRecognized,
-    onNotify: showToast,
+    caseId: currentCaseId, onFileAccepted: drafts.handleLabFileAccepted,
+    onFileCleared: drafts.handleLabFileCleared, onRecognized: drafts.handleLabRecognized, onNotify: showToast,
   });
 
-  const mergeDraft = useMergeDraft({
-    caseId: currentCaseId,
-    onMerged: drafts.handleMergedDraftApplied,
-    onNotify: showToast,
-  });
-
-  const wordExport = useWordExport({
-    caseId: currentCaseId,
-    onExported: drafts.markWordExported,
-    onNotify: showToast,
-  });
+  const mergeDraft = useMergeDraft({ caseId: currentCaseId, onMerged: drafts.handleMergedDraftApplied, onNotify: showToast });
+  const wordExport = useWordExport({ caseId: currentCaseId, onExported: drafts.markWordExported, onNotify: showToast });
+  const isSourceBusy = recorder.isBusy || handwritingOcr.isReading || labOcr.isReading;
 
   // Dừng mọi luồng bất đồng bộ đang chạy trên các nguồn/gộp hồ sơ
   function abortEditingStreams() {
@@ -117,9 +99,18 @@ export default function DoctorWorkspace({ doctor, cases = [] }) {
     drafts.clearLabDraft();
   }
 
+  // Chặn thao tác với bản nháp khi ghi âm hoặc OCR đang chạy ngầm
+  function blockIfSourceBusy() {
+    if (!isSourceBusy) return false;
+    showToast("Vui lòng dừng ghi âm hoặc chờ đọc tài liệu xong trước khi tiếp tục.");
+    return true;
+  }
+
   // Gọi /api/gop-ho-so để gộp 4 nguồn thành bản nháp có gắn nguồn từng dòng
   function handleMergeDraft() {
-    if (isLocked) return;
+    if (isLocked || blockIfSourceBusy()) return;
+    // Hỏi xác nhận trước khi ghi đè bản nháp bác sĩ đã có chữ (tránh mất phần đã sửa tay)
+    if (currentDraft.mergedDraft?.trim() && !window.confirm("Gộp lại sẽ thay thế bản nháp hiện có (kể cả phần bạn đã sửa). Tiếp tục?")) return;
     const { speechText, handwritingText, labItems, doctorNote } = currentDraft;
     mergeDraft.mergeDraft({ speechText, handwritingText, labItems, doctorNote });
   }
@@ -130,10 +121,18 @@ export default function DoctorWorkspace({ doctor, cases = [] }) {
     drafts.handleMergedDraftChange(value);
   }
 
-  // Gửi hồ sơ sang Chờ bác sĩ duyệt và dừng mọi luồng chỉnh sửa nền để giữ nguyên dữ liệu
+  // Lưu bản nháp hiện tại nếu các nguồn đang rảnh
+  function handleSaveDraft() {
+    if (!blockIfSourceBusy()) drafts.saveDraft();
+  }
+
+  // Gửi hồ sơ sang Chờ bác sĩ duyệt; chỉ dừng các luồng nếu đang thực sự chạy để giữ badge ocrMeta/mergeMeta
   function handleSubmitForReview() {
-    if (!drafts.submitForReview()) return;
-    abortEditingStreams();
+    if (blockIfSourceBusy() || !drafts.submitForReview()) return;
+    if (recorder.isBusy) recorder.abortRecording();
+    if (handwritingOcr.isReading) handwritingOcr.abortOcr();
+    if (labOcr.isReading) labOcr.abortOcr();
+    if (mergeDraft.isMerging) mergeDraft.abortMerge();
     wordExport.clearError();
   }
 
@@ -163,10 +162,11 @@ export default function DoctorWorkspace({ doctor, cases = [] }) {
           />
           <MergePanel
             mergedDraft={currentDraft.mergedDraft} workflowStatus={currentDraft.workflowStatus}
-            savedAt={currentDraft.savedAt} approvedAt={currentDraft.approvedAt} isLocked={isLocked}
+            savedAt={currentDraft.savedAt} approvedAt={currentDraft.approvedAt}
+            isLocked={isLocked} isSourceBusy={isSourceBusy}
             isMerging={mergeDraft.isMerging} mergeMeta={mergeDraft.mergeMeta} errorMessage={mergeDraft.errorMessage}
             onMergeDraft={handleMergeDraft} onChangeMergedDraft={handleChangeMergedDraft}
-            onSaveDraft={drafts.saveDraft} onSubmitDraft={handleSubmitForReview}
+            onSaveDraft={handleSaveDraft} onSubmitDraft={handleSubmitForReview}
           />
           <ReviewPanel
             caseId={currentCase.id} workflowStatus={currentDraft.workflowStatus} savedAt={currentDraft.savedAt}
