@@ -98,3 +98,17 @@
 - File sửa (3): `components/doctor/merge-panel.js`, `components/doctor/doctor-workspace.js` (rút từ 335 dòng xuống 195 dòng), `.env.example`.
 - Kết quả kiểm thử: `npm run lint` đạt, `npm test` **168/168** đạt (22 suite), `npm run build` đạt, 0 lộ key, 0 lưu DB/đĩa, 0 log nội dung khám.
 - Lỗi còn lại: 0.
+
+## 2026-12-17 - T7: duyệt hồ sơ + 5 trạng thái + xuất Word (.docx) từ mẫu (/api/xuat-word)
+- Nhánh: `t7-duyet-xuat-word` (PR #6 đã merge nền T7) + `t7b-lam-chat-xuat-word` (bản làm chặt sau vòng soát chéo đa model).
+- Thư viện đã xin phép và cài đặt: `docx` (tạo gói OOXML `.docx` thuần JS ngay trên RAM, không ghi file tạm xuống đĩa).
+- Quy trình đa model:
+  - Planner (`Carbon`) -> bạn duyệt kế hoạch & cho phép cài `docx` -> Coder vòng 1 (`Gemini 4 Neon (High)`) -> Tester (`Carbon`: 192/192 test + giải nén `word/document.xml`) -> Soát chéo vòng 1 (`Gemini 4 Hydrogen (High)` + `Reviewer Carbon`: phát hiện cần khóa `approvedAt` đúng định dạng `HH:MM` chống chèn PII, chạy `maskResidualPii` trước `.slice()`, khóa `isSourceBusy` khi ghi âm/OCR đang chạy, đồng bộ `TABLE_BORDERS` màu `E5E8ED` và rút `use-case-drafts.js` xuống `< 200` dòng) -> Coder vòng 2 (`Gemini 4 Hydrogen (High)` sửa + thêm 3 unit test) -> Tester chạy lại (`Carbon`: 195/195 test đạt, 19/19 file `< 200` dòng) -> Soát chéo vòng cuối (`Reviewer Carbon` + `Gemini 4 Neon (High)`: cùng kết luận **NHẬN**, 0 lỗi nặng).
+- Cấu trúc đóng gói:
+  - `lib/review/case-workflow.js` (5 trạng thái: `empty`, `draft`, `pending_review`, `returned`, `approved`)
+  - `lib/word-export/` (`constants.js`, `template-schema.js`, `docx-builder.js`, `export-service.js`)
+  - `app/api/xuat-word/route.js`, `hooks/use-word-export.js`, `hooks/use-case-drafts.js`
+  - `components/doctor/sources-grid.js`, `components/doctor/review-panel.js`, `components/doctor/merge-panel.js`, `components/doctor/doctor-workspace.js`
+  - `test/case-workflow.test.js`, `test/word-export.test.js`
+- Kết quả kiểm thử: `npm run lint` đạt, `npm test` **195/195** đạt (24 suite), `npm run build` đạt, giải nén XML `.docx` xác nhận 0 tên bệnh nhân / 0 SĐT / 0 CCCD / 0 giả mạo người ký, 0 ghi đĩa, 0 log nội dung khám.
+- Lỗi còn lại: 0.

@@ -37,14 +37,21 @@ export function useCaseDrafts({ cases = [], onNotify }) {
     return activeId ? draftStateRef.current[activeId]?.speechText ?? "" : "";
   }, []);
 
-  // Cập nhật trường nguồn theo targetCaseId; tự bỏ qua nếu ca đó đang ở trạng thái khóa sửa
+  // Cập nhật trường nguồn theo targetCaseId và đồng bộ tức thì vào ref; bỏ qua nếu ca đang khóa sửa
   const updateUnlockedDraftById = useCallback((targetCaseId, updater) => {
     if (!targetCaseId) return;
+    const latest = draftStateRef.current[targetCaseId] ?? createEmptyCaseDraft();
+    if (!isCaseLockedForEditing(latest.workflowStatus)) {
+      const nextValue = typeof updater === "function" ? updater(latest) : { ...latest, ...updater };
+      draftStateRef.current = { ...draftStateRef.current, [targetCaseId]: nextValue };
+    }
     setDraftStateByCaseId((prev) => {
       const existing = prev[targetCaseId] ?? createEmptyCaseDraft();
       if (isCaseLockedForEditing(existing.workflowStatus)) return prev;
       const nextValue = typeof updater === "function" ? updater(existing) : { ...existing, ...updater };
-      return { ...prev, [targetCaseId]: nextValue };
+      const nextState = { ...prev, [targetCaseId]: nextValue };
+      draftStateRef.current = nextState;
+      return nextState;
     });
   }, []);
 
@@ -54,7 +61,7 @@ export function useCaseDrafts({ cases = [], onNotify }) {
     [currentCaseId, updateUnlockedDraftById]
   );
 
-  // Thực thi một bước chuyển workflow chuẩn hóa trên targetCaseId và báo lỗi nếu không hợp lệ
+  // Thực thi một bước chuyển workflow trên targetCaseId, đồng bộ tức thì ref để tránh stale khi gọi liên tiếp
   const dispatchWorkflow = useCallback((targetCaseId, action, successMessage = "") => {
     if (!targetCaseId) return false;
     const latest = draftStateRef.current[targetCaseId] ?? createEmptyCaseDraft();
@@ -63,10 +70,14 @@ export function useCaseDrafts({ cases = [], onNotify }) {
       onNotifyRef.current?.(check.error);
       return false;
     }
+    draftStateRef.current = { ...draftStateRef.current, [targetCaseId]: check.state };
     setDraftStateByCaseId((prev) => {
       const existing = prev[targetCaseId] ?? createEmptyCaseDraft();
       const result = transitionCaseWorkflow(existing, action);
-      return result.ok ? { ...prev, [targetCaseId]: result.state } : prev;
+      if (!result.ok) return prev;
+      const nextState = { ...prev, [targetCaseId]: result.state };
+      draftStateRef.current = nextState;
+      return nextState;
     });
     if (successMessage) onNotifyRef.current?.(successMessage);
     return true;
@@ -74,45 +85,19 @@ export function useCaseDrafts({ cases = [], onNotify }) {
 
   // Các callback ghi nhận dữ liệu từ 4 nguồn theo đúng targetCaseId (chặn ghi đè khi ca đã khóa)
   const handleTranscriptChange = useCallback((id, speechText) => updateUnlockedDraftById(id, { speechText }), [updateUnlockedDraftById]);
-  const handleHandwritingFileAccepted = useCallback(
-    (id, file) => updateUnlockedDraftById(id, { handwritingFileName: `${file.name} · ${formatFileSize(file.size)}`, handwritingStatus: "Đã chọn ảnh" }),
-    [updateUnlockedDraftById]
-  );
-  const handleHandwritingFileCleared = useCallback(
-    (id) => updateUnlockedDraftById(id, { handwritingFileName: "", handwritingStatus: "Chưa có ảnh" }),
-    [updateUnlockedDraftById]
-  );
-  const handleHandwritingRecognized = useCallback(
-    (id, handwritingText) => updateUnlockedDraftById(id, { handwritingText, handwritingStatus: "Chờ bác sĩ xác nhận" }),
-    [updateUnlockedDraftById]
-  );
-  const handleLabFileAccepted = useCallback(
-    (id, file) => updateUnlockedDraftById(id, { labFileName: `${file.name} · ${formatFileSize(file.size)}`, labStatus: "Đã chọn tệp" }),
-    [updateUnlockedDraftById]
-  );
+  const handleHandwritingFileAccepted = useCallback((id, file) => updateUnlockedDraftById(id, { handwritingFileName: `${file.name} · ${formatFileSize(file.size)}`, handwritingStatus: "Đã chọn ảnh" }), [updateUnlockedDraftById]);
+  const handleHandwritingFileCleared = useCallback((id) => updateUnlockedDraftById(id, { handwritingFileName: "", handwritingStatus: "Chưa có ảnh" }), [updateUnlockedDraftById]);
+  const handleHandwritingRecognized = useCallback((id, handwritingText) => updateUnlockedDraftById(id, { handwritingText, handwritingStatus: "Chờ bác sĩ xác nhận" }), [updateUnlockedDraftById]);
+  const handleLabFileAccepted = useCallback((id, file) => updateUnlockedDraftById(id, { labFileName: `${file.name} · ${formatFileSize(file.size)}`, labStatus: "Đã chọn tệp" }), [updateUnlockedDraftById]);
   const handleLabFileCleared = useCallback(
-    (id) =>
-      updateUnlockedDraftById(id, (prev) => ({
-        ...prev,
-        labFileName: "",
-        labStatus: prev.labItems.length > 0 ? (prev.labStatus === "Đã chọn tệp" ? "Chờ bác sĩ xác nhận" : prev.labStatus) : "Không bắt buộc",
-      })),
+    (id) => updateUnlockedDraftById(id, (prev) => ({ ...prev, labFileName: "", labStatus: prev.labItems.length > 0 ? (prev.labStatus === "Đã chọn tệp" ? "Chờ bác sĩ xác nhận" : prev.labStatus) : "Không bắt buộc" })),
     [updateUnlockedDraftById]
   );
-  const handleLabRecognized = useCallback(
-    (id, labItems) => updateUnlockedDraftById(id, { labItems, labStatus: "Chờ bác sĩ xác nhận", labNote: LAB_DEFAULT_NOTE }),
-    [updateUnlockedDraftById]
-  );
+  const handleLabRecognized = useCallback((id, labItems) => updateUnlockedDraftById(id, { labItems, labStatus: "Chờ bác sĩ xác nhận", labNote: LAB_DEFAULT_NOTE }), [updateUnlockedDraftById]);
 
   // Cập nhật bản nháp tổng hợp qua workflow khi gộp AI xong hoặc khi bác sĩ sửa trực tiếp
-  const handleMergedDraftApplied = useCallback(
-    (id, mergedDraft) => dispatchWorkflow(id, { type: "EDIT_DRAFT", text: mergedDraft }),
-    [dispatchWorkflow]
-  );
-  const handleMergedDraftChange = useCallback(
-    (value) => dispatchWorkflow(currentCaseId, { type: "EDIT_DRAFT", text: value }),
-    [currentCaseId, dispatchWorkflow]
-  );
+  const handleMergedDraftApplied = useCallback((id, mergedDraft) => dispatchWorkflow(id, { type: "EDIT_DRAFT", text: mergedDraft }), [dispatchWorkflow]);
+  const handleMergedDraftChange = useCallback((value) => dispatchWorkflow(currentCaseId, { type: "EDIT_DRAFT", text: value }), [currentCaseId, dispatchWorkflow]);
 
   // Điền dữ liệu mẫu cho từng khối nguồn nếu ca chưa khóa và luồng tương ứng đang rảnh
   const fillSample = useCallback(

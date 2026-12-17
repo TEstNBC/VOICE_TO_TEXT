@@ -266,4 +266,52 @@ describe("word-export (bảo mật, phân quyền & tạo file .docx thật trê
     assert.equal(docXml.includes("\u0000"), false);
     assert.equal(docXml.includes("\u000b"), false);
   });
+
+  test("13. khóa chặt payload.approvedAt theo định dạng HH:MM, chặn chèn PII vào giờ xác nhận", async () => {
+    const res = await exportApprovedCaseDocx({
+      user: doctor1,
+      body: makeApprovedBody({ approvedAt: "0912345678 - Trần Thị Mai" }),
+    });
+    assert.equal(res.status, 200);
+
+    const docXml = extractZipEntries(res.buffer).get("word/document.xml").toString("utf8");
+    assert.equal(docXml.includes("0912345678"), false);
+    assert.equal(docXml.includes("Trần Thị Mai"), false);
+    assert.ok(docXml.includes("Đã xác nhận trong phiên"));
+  });
+
+  test("14. che PII trước khi cắt độ dài tối đa ở biên cắt và xử lý an toàn surrogate UTF-16", async () => {
+    const boundaryDraft = `${"A".repeat(11995)}0912345678`;
+    const boundaryLabName = `WBC ${"X".repeat(151)}0912345678`;
+    const res = await exportApprovedCaseDocx({
+      user: doctor1,
+      body: makeApprovedBody({
+        mergedDraft: boundaryDraft,
+        labItems: [{ name: boundaryLabName, value: "10", unit: "G/L", reference: "4-10" }],
+      }),
+    });
+    assert.equal(res.status, 200);
+
+    const docXml = extractZipEntries(res.buffer).get("word/document.xml").toString("utf8");
+    assert.equal(isWellFormedSimpleXml(docXml), true);
+    assert.equal(docXml.includes("09123"), false);
+    assert.equal(docXml.includes("0912345678"), false);
+
+    const emojiBoundary = await exportApprovedCaseDocx({
+      user: doctor1,
+      body: makeApprovedBody({ mergedDraft: `${"B".repeat(11999)}😀` }),
+    });
+    assert.equal(emojiBoundary.status, 200);
+    const emojiXml = extractZipEntries(emojiBoundary.buffer).get("word/document.xml").toString("utf8");
+    assert.equal(isWellFormedSimpleXml(emojiXml), true);
+    assert.equal(/[\uD800-\uDBFF](?![\uDC00-\uDFFF])|(?<![\uD800-\uDBFF])[\uDC00-\uDFFF]/.test(emojiXml), false);
+  });
+
+  test("15. từ chối 400 khi mergedDraft chỉ chứa các dòng gạch phân cách", async () => {
+    const res = await exportApprovedCaseDocx({
+      user: doctor1,
+      body: makeApprovedBody({ mergedDraft: "─────\n───" }),
+    });
+    assert.equal(res.status, 400);
+  });
 });

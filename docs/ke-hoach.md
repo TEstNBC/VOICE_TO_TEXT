@@ -109,4 +109,4 @@
 6. `npm run lint`, `npm test` (toàn bộ 168 test cũ + test T7 mới), `npm run build` đều PASS.
 
 ## Lỗi cần sửa
-(chưa có)
+(đã xử lý xong toàn bộ vòng sửa 1; lint, 195/195 test, build và cả 2 vòng soát chéo đều ĐẠT / NHẬN)
