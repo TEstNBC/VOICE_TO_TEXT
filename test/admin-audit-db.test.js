@@ -19,6 +19,7 @@ const T14_CHECKED_FILES = [
   "lib/db/schema.js",
   "lib/admin/audit-memory.js",
   "lib/admin/audit-persist.js",
+  "lib/admin/audit-retention.js",
   "lib/admin/audit-merge.js",
   "lib/admin/admin-queries.js",
   "lib/admin/admin-service.js",
@@ -26,6 +27,7 @@ const T14_CHECKED_FILES = [
   "app/api/admin/overview/route.js",
   "app/api/admin/users/route.js",
   "test/admin-audit-db.test.js",
+  "test/admin-audit-retention.test.js",
 ];
 
 describe("T14 — Nhật ký khu quản trị bền vững (gộp, persister bắn-và-quên & fallback RAM)", () => {
