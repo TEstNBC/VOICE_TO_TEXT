@@ -5,6 +5,7 @@
 // isRedactedConfirmed, onToggleRedactedConfirmed, onFileChange, onReadHandwriting, onFillSample, onChangeText.
 
 import SourceCard from "@/components/ui/source-card";
+import ModeBadge from "@/components/ui/mode-badge";
 
 // Hiển thị khối chọn ảnh, trạng thái đọc chữ viết tay và vùng chỉnh sửa văn bản
 export default function HandwritingSource({
@@ -114,17 +115,10 @@ export default function HandwritingSource({
           Điền mẫu
         </button>
         {ocrMeta ? (
-          <span
-            className={`inline-flex max-w-full items-center rounded-full px-2 py-0.5 text-[10px] font-semibold ${
-              ocrMeta.mode === "demo"
-                ? "border border-brand-soft-line bg-brand-soft text-brand-ink"
-                : "bg-ok-soft text-ok-ink"
-            }`}
-          >
-            {ocrMeta.mode === "demo"
-              ? `Chế độ Demo${ocrMeta.provider ? ` · ${ocrMeta.provider}` : ""}`
-              : `Live${ocrMeta.provider ? ` · ${ocrMeta.provider}` : ""}`}
-          </span>
+          <ModeBadge
+            mode={ocrMeta.mode}
+            label={`${ocrMeta.mode === "demo" ? "Chế độ Demo" : "Live"}${ocrMeta.provider ? ` · ${ocrMeta.provider}` : ""}`}
+          />
         ) : null}
       </div>
 
