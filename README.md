@@ -1,43 +1,99 @@
-# Trợ lý bác sĩ
+# Trợ lý bác sĩ — Phòng khám Việt Y (Giai đoạn 1)
 
-Ứng dụng giúp bác sĩ ghi âm, đọc chữ viết tay, đọc phiếu xét nghiệm và gộp thông tin thành bản nháp hồ sơ khám. **Chỉ dùng dữ liệu giả** trong giai đoạn 1.
+Ứng dụng web hỗ trợ bác sĩ ghi âm hội thoại khám bệnh, đọc chữ viết tay, đọc phiếu xét nghiệm, gộp bản nháp có gắn nguồn từng dòng, duyệt 5 trạng thái và xuất hồ sơ Word (`.docx`) trên RAM. **Giai đoạn 1 (`15/12/2026 – 14/01/2027`) chỉ dùng dữ liệu giả và chưa lưu ca khám vào cơ sở dữ liệu.**
 
-## Công nghệ
-Next.js (App Router) · React · JavaScript · Tailwind CSS v4 · PostgreSQL + Drizzle ORM · Better Auth · Soniox stt-rt-v6
+## 1. Công nghệ cốt lõi
 
-## Chạy thử
+- **Framework & Ngôn ngữ**: Next.js 16 (App Router, Turbopack), React 19, JavaScript thuần (không TypeScript).
+- **Giao diện & Font**: Tailwind CSS v4 (khai báo token màu, font bằng `@theme` trong `app/globals.css`, không dùng `tailwind.config.js`), font `Be Vietnam Pro` qua `next/font/google` (`subsets: ["vietnamese", "latin"]`), tương thích màn hình từ `360px`.
+- **Xác thực & CSDL**: PostgreSQL 16 + Drizzle ORM + Better Auth (lưu tài khoản & phiên đăng nhập).
+- **Giọng nói & AI**: Soniox `stt-rt-v6` (khóa tạm cấp qua `/api/soniox-key`), hỗ trợ Claude / Gemini / FPT.AI cho OCR, Claude / Gemini cho đọc phiếu xét nghiệm và gộp hồ sơ.
+- **Xuất tài liệu**: Thư viện `docx` tạo tệp `.docx` trực tiếp trên RAM, không ghi đĩa tạm.
+
+## 2. Hướng dẫn cài đặt & chạy nhanh (5 bước)
+
+### Bước 1: Cài đặt thư viện
 ```bash
 npm install
-cp .env.example .env   # điền BETTER_AUTH_SECRET và DEMO_PASSWORD (>= 8 ký tự)
-docker compose up -d   # khởi chạy PostgreSQL cục bộ
-npm run db:push        # tạo 4 bảng xác thực Better Auth
-npm run db:seed        # tạo 3 tài khoản demo
-npm run dev            # http://localhost:3000
 ```
 
-> **Lưu ý:** khi đang xem trang bằng `npm run dev` thì đừng chạy `npm run build` trên cùng thư mục rồi mở lại trang cũ bằng server đã chạy từ trước (ví dụ `npm start`). `build` xóa và tạo lại thư mục `.next` với tên file CSS mới, còn server cũ vẫn nhớ tên file CSS cũ đã bị xóa nên trang mất sạch giao diện. Cách sửa: tắt server bằng `Ctrl + C`, chạy lại `npm run dev`, rồi bấm `Ctrl + Shift + R` trên trình duyệt.
+### Bước 2: Tạo tệp cấu hình `.env`
+Sao chép `.env.example` thành `.env`, sau đó điền tối thiểu 2 giá trị bắt buộc:
+- `BETTER_AUTH_SECRET`: chuỗi ngẫu nhiên dài ít nhất **32 ký tự**.
+- `DEMO_PASSWORD`: mật khẩu dùng chung cho 3 tài khoản mẫu (tối thiểu **8 ký tự**).
+- Giữ `DEMO_MODE=true` để trải nghiệm trọn luồng mà không tốn phí API bên ngoài.
 
-## Tài khoản demo
-Mật khẩu dùng chung lấy từ biến `DEMO_PASSWORD` trong file `.env`:
-- `admin@demo.local` – Quản trị (chỉ quản trị tài khoản, không xem ca khám)
-- `bacsi1@demo.local` – Bác sĩ Demo 1
-- `bacsi2@demo.local` – Bác sĩ Demo 2
+### Bước 3: Khởi động PostgreSQL & nạp tài khoản mẫu
+Bật Docker Desktop, sau đó chạy lần lượt:
+```bash
+docker compose up -d   # chạy PostgreSQL 16 cục bộ trên 127.0.0.1:5432
+npm run db:push        # tạo 4 bảng xác thực Better Auth (user, session, account, verification)
+npm run db:seed        # tạo 3 tài khoản mẫu với mật khẩu từ DEMO_PASSWORD
+```
+Ba tài khoản mẫu sau khi seed:
+- `admin@demo.local` — Quản trị viên (truy cập `/admin`, **không** xem ca khám).
+- `bacsi1@demo.local` — Bác sĩ Demo 1 (chỉ xem `CA-001`..`CA-003`).
+- `bacsi2@demo.local` — Bác sĩ Demo 2 (chỉ xem `CA-004`..`CA-005`).
 
-## Lệnh kiểm tra
+### Bước 4: Khởi chạy máy chủ phát triển
+```bash
+npm run dev
+```
+Mở `http://localhost:3000` trên trình duyệt.
+
+> **Lưu ý khi phát triển**: Không chạy `npm run build` trong lúc đang mở trang bằng một tiến trình server cũ trên cùng thư mục vì `.next` bị tạo lại với mã hash CSS mới khiến giao diện mất CSS. Khi cần đổi qua lại, hãy nhấn `Ctrl + C` tắt server cũ, chạy lại `npm run dev` và tải lại cứng (`Ctrl + Shift + R`).
+
+### Bước 5: Kiểm chứng tự động trước khi bàn giao
 ```bash
 npm run lint
 npm test
 npm run build
 ```
 
-## Cấu trúc
-- `app/` – giao diện và API route
-- `docs/` – chia việc, quy trình, bảo mật, nhật ký
+## 3. Cấu trúc thư mục đóng gói
 
-## Bảo mật
-- Key API chỉ nằm ở server (`.env`), không đưa lên trình duyệt.
-- Không lưu âm thanh, không log nội dung khám.
-- Bác sĩ chỉ xem ca của mình.
+- `app/` — Các trang App Router (`/`, `/login`, `/admin`), `layout.js`, `globals.css` và các API route (`/api/auth/[...all]`, `/api/cases`, `/api/cases/[id]`, `/api/soniox-key`, `/api/doc-chu`, `/api/doc-phieu-xn`, `/api/gop-ho-so`, `/api/xuat-word`, `/api/admin/overview`, `/api/admin/users`).
+- `components/doctor/` — Bàn làm việc bác sĩ (danh sách ca, 4 khung nguồn, thanh duyệt 5 trạng thái, nút xuất Word).
+- `components/admin/` — Khu quản trị `/admin` (thống kê, quản lý tài khoản, ma trận phân quyền, nhật ký).
+- `components/ui/` & `components/auth/` — Thành phần giao diện dùng chung và nút đăng xuất.
+- `hooks/` — Hook quản lý phiên làm việc bác sĩ, ghi âm Soniox WebSocket, OCR, phiếu xét nghiệm, gộp hồ sơ và xuất Word.
+- `lib/` — Toàn bộ nghiệp vụ chạy server/thuần JS:
+  - `permissions.js`, `cases.js`, `session.js`, `auth.js`, `db/` — Phân quyền fail-closed (`canViewCase`, `canAccessAdmin`), phiên đăng nhập và schema Drizzle.
+  - `soniox/` — Cấp khóa tạm ngắn hạn & bộ ghép văn bản thời gian thực.
+  - `ocr/` — Kiểm tra magic bytes ảnh & adapter Claude / Gemini / FPT.AI.
+  - `labs/` — Kiểm tra ảnh/PDF, gọi AI đọc bảng & tự tính cờ (`classifyLabValue`) trên server.
+  - `merge/` — Gộp 4 nguồn, che PII tồn dư và lọc câu tự chẩn đoán/kê đơn.
+  - `review/` — Máy trạng thái 5 bước duyệt hồ sơ (`transitionCaseWorkflow`).
+  - `word-export/` — Dựng tệp `.docx` trên RAM từ mẫu chuẩn hóa.
+  - `admin/` — Dịch vụ quản trị tài khoản, lọc trắng DTO và bộ đệm vòng nhật ký trong RAM.
+- `scripts/` — Script `seed-demo.js` tạo tài khoản mẫu.
+- `test/` — Bộ kiểm thử tự động `node --test` cho toàn bộ phân hệ `T1..T9`.
 
-## Trạng thái
-Đang làm giai đoạn 1 (15/12/2026 – 14/1/2027). Xem `docs/chia-viec.md`.
+## 4. Chuyển từ chế độ Demo sang gọi AI thật (`DEMO_MODE=false`)
+
+1. Đặt `DEMO_MODE=false` trong tệp `.env` ở server (không đưa khóa lên trình duyệt).
+2. **Ghi âm Soniox**: điền `SONIOX_API_KEY`. Trình duyệt sẽ tự xin khóa tạm ngắn hạn qua `POST /api/soniox-key`.
+3. **Đọc chữ viết tay (OCR)**: chọn `OCR_PROVIDER` là `claude`, `gemini` hoặc `fpt`, rồi điền khóa tương ứng (`ANTHROPIC_API_KEY`, `GEMINI_API_KEY` hoặc `FPT_AI_API_KEY`). Có thể tùy chỉnh `ANTHROPIC_OCR_MODEL`, `GEMINI_OCR_MODEL`, `FPT_AI_OCR_URL`.
+4. **Đọc phiếu xét nghiệm & Gộp hồ sơ**: cấu hình `LAB_PROVIDER` và `MERGE_PROVIDER` (`claude` hoặc `gemini`; nếu để trống sẽ tự lấy theo `OCR_PROVIDER`, riêng `fpt` tự chuyển sang `claude`). Tùy chọn model gộp: `ANTHROPIC_MERGE_MODEL`, `GEMINI_MERGE_MODEL`.
+5. Khởi động lại server sau khi đổi `.env`.
+
+## 5. Phân định minh bạch: Chạy thật vs Mô phỏng / Giới hạn Giai đoạn 1
+
+| Hạng mục | Phần CHẠY THẬT | Phần MÔ PHỎNG / GIỚI HẠN GĐ1 |
+| --- | --- | --- |
+| 1. Đăng nhập & Phân quyền | Better Auth + PostgreSQL thật, `proxy.js`, kiểm quyền `canViewCase` & `canAccessAdmin` trên server. | Dùng 3 tài khoản seed mẫu (`DEMO_PASSWORD`); chưa có luồng quên mật khẩu/email thật. |
+| 2. Bàn làm việc bác sĩ | Giao diện đầy đủ 4 nguồn, responsive từ `360px`, lọc đúng ca theo bác sĩ đang đăng nhập. | Danh sách 5 ca `CA-001`..`CA-005` là dữ liệu giả trong `lib/sample-cases.js`, chưa lưu ca vào PostgreSQL. |
+| 3. Ghi âm Soniox | Xin khóa tạm qua `/api/soniox-key`, kết nối WebSocket `stt-rt-v6`, tách người nói, ghép token thời gian thực khi `DEMO_MODE=false`. | Khi `DEMO_MODE=true`, mô phỏng lời thoại mẫu không gọi mạng và không mở khóa thật. |
+| 4. Đọc chữ viết tay (OCR) | Xác thực magic bytes ảnh JPG/PNG/WebP (<= 5MB), bắt buộc tick che họ tên & SĐT, gọi Claude/Gemini/FPT.AI khi `DEMO_MODE=false`. | Khi `DEMO_MODE=true`, trả văn bản mẫu của ca sau khi vẫn kiểm tra đủ magic bytes và xác nhận che PII. |
+| 5. Phiếu xét nghiệm | Xác thực magic bytes ảnh/PDF (<= 5MB), trích xuất qua Claude/Gemini và **luôn tự tính cờ** bằng `classifyLabValue` trên server. | Khi `DEMO_MODE=true`, dùng bảng chỉ số mẫu nhưng vẫn tự tính lại toàn bộ cờ trên server. |
+| 6. Gộp hồ sơ 4 nguồn | Gọi Claude/Gemini, hậu kiểm bắt buộc nhãn `[Nguồn: ...]`, che PII tồn dư và chặn AI tự chẩn đoán/kê đơn. | Khi `DEMO_MODE=true`, ghép theo câu mẫu có gắn nguồn và che PII mà không gọi AI ngoài. |
+| 7. Duyệt 5 trạng thái & Xuất Word | Máy trạng thái 5 bước khóa sửa khi chờ duyệt/đã ký; tạo tệp `.docx` thật trên RAM bằng thư viện `docx`, người ký lấy từ phiên server. | Trạng thái duyệt giữ trong bộ nhớ phiên trình duyệt (tải lại trang sẽ đặt lại do GĐ1 chưa lưu ca vào DB). |
+| 8. Khu Quản trị (`/admin`) | Đọc/tạo tài khoản, đổi vai trò, thu hồi phiên trực tiếp trên PostgreSQL, lọc trắng DTO và ma trận quyền khớp 100% logic server. | Nhật ký sự kiện quản trị & cảnh báo `403` giữ trong bộ đệm vòng 50 dòng trên RAM (`audit-memory.js`), mất khi khởi động lại server. |
+
+## 6. Nguyên tắc bảo mật & Lưu ý trước Giai đoạn 2
+
+- **Chỉ dùng mã ca giả**: Tuyệt đối không nhập tên thật, SĐT thật, CCCD thật hay dữ liệu bệnh nhân thật trong Giai đoạn 1.
+- **Không lưu tệp & không log nội dung khám**: Không lưu âm thanh, ảnh chụp, PDF hay tệp Word tạm ra ổ cứng; không dùng `console.log`/`localStorage` cho dữ liệu khám; toàn bộ API nghiệp vụ gắn `Cache-Control: no-store`.
+- **Chốt chặn che PII & không tự chẩn đoán**: Bắt buộc bác sĩ xác nhận đã che họ tên & SĐT trước khi gửi ảnh/PDF; AI chỉ tóm tắt gắn nguồn, không tự chẩn đoán hay kê thuốc.
+- **Khóa cứng hạ tầng**: Cổng PostgreSQL trong `docker-compose.yml` chỉ lắng nghe `127.0.0.1:5432`; khóa API chỉ ở server `.env`.
+- **Điều kiện trước Giai đoạn 2**: Cần người phụ trách pháp lý của phòng khám duyệt phiếu đồng ý xử lý dữ liệu sức khỏe và hồ sơ đánh giá tác động chuyển dữ liệu ra nước ngoài (theo Luật BVDLCN 91/2025/QH15 & Nghị định 356/2025/NĐ-CP) trước khi bật lưu DB và dùng trên dữ liệu bệnh nhân thật. Xem thêm `docs/bao-mat-va-rui-ro.md`.

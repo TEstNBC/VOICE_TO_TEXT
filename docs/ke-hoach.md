@@ -1,124 +1,76 @@
-# Kế hoạch T8 (`t8-khu-admin`): Khu Admin riêng (`/admin`) — Tài khoản, Ma trận quyền, Nhật ký truy cập (đã duyệt 17/12/2026)
+# Kế hoạch T9 (`t9-soat-tong-the`): Soát tổng thể cả dự án, hoàn thiện `README.md` và kiểm chứng luồng đầu–cuối (đã duyệt 17/12/2026)
 
 ## Ràng buộc bắt buộc
-- **LƯU Ý BẮT BUỘC KHI CHẠY QUA CLI (`-p`)**: Tự đọc các file dự án cần thiết trong thư mục làm việc hiện tại (`AGENTS.md`, `phong-kham-demo.html`, `lib/permissions.js`, `lib/db/schema.js`, `lib/db/index.js`, `lib/auth.js`, `lib/session.js`, `scripts/seed-demo.js`, `app/page.js`, `app/globals.css`, `components/auth/logout-button.js`, `components/ui/toast.js`, `test/permissions.test.js`) và tạo/sửa file **trực tiếp** bằng đường dẫn bên trong thư mục làm việc hiện tại. **TUYỆT ĐỐI KHÔNG gọi `invoke_subagent` hay `run_workflow`**, KHÔNG đọc `.env`, KHÔNG chạy lệnh terminal, KHÔNG chạm ra ngoài thư mục làm việc hiện tại.
-- JavaScript thuần (không TypeScript). Không tạo `tailwind.config.js`. Không cài thêm bất kỳ thư viện nào. Chỉ dùng các token màu `@theme` đã khai báo sẵn trong `app/globals.css` (`ink`, `muted`, `line`, `page`, `paper`, `brand`, `brand-soft`, `brand-soft-line`, `brand-ink`, `avatar-bg`, `avatar-ink`, `ok`, `ok-ink`, `ok-soft`, `danger`, `alert-ink`, `alert-soft`, `alert-line`).
-- Đóng gói sạch theo từng thư mục trách nhiệm đơn nhất; **100% file tạo mới và file chỉnh sửa (kể cả file test mới) đều phải `< 200` dòng**; có chú thích tiếng Việt ngắn gọn ở đầu file và đầu mỗi hàm. Trong `lib/**` luôn dùng import tương đối có đuôi `.js` để `node --test` chạy trực tiếp ESM.
-- **Không đụng các file của nhánh song song `t7c-sua-mat-css`**: Tuyệt đối KHÔNG sửa `app/globals.css`, `app/login/page.js`, `proxy.js`, hay bất kỳ file nào trong `components/doctor/*`.
-- **Bảo mật bắt buộc (T8 thuộc diện Soát BẮT BUỘC)**:
-  1. Hàm dùng chung `canAccessAdmin(user)` trong `lib/permissions.js` áp dụng `fail-closed` (chỉ trả `true` khi `user` là object, `typeof user.id === "string" && user.id.trim() !== ""` và `user.role === "admin"`). Giữ nguyên 100% hàm `canViewCase(user, caseRecord)`.
-  2. Bác sĩ (`role === "doctor"`) hoặc người chưa đăng nhập gọi `/api/admin/**` bị chặn ngay ở đầu handler (`401` chưa đăng nhập, `403` không phải `admin`) kèm `Cache-Control: no-store`, **trước khi đọc body và trước khi gọi bất kỳ hàm truy vấn DB nào**.
-  3. Bác sĩ truy cập `/admin` bị chặn ngay ở Server Component `app/admin/page.js` **trước khi gọi `getAdminOverviewForUser`** (tuyệt đối không rò danh sách tài khoản/phiên xuống HTML hay RSC payload).
-  4. Mọi truy vấn Drizzle trong `lib/admin/admin-queries.js` phải liệt kê cột tường minh; **tuyệt đối không select và không trả về `account.password`, `account.accessToken`, `account.refreshToken`, `account.idToken` hay `session.token`**. Thêm lớp lọc trắng DTO trong `lib/admin/admin-service.js`.
-  5. Không lưu, không hiển thị và không `console.log`/`console.error` mật khẩu, token, tên bệnh nhân hay nội dung khám bệnh.
-  6. Chặn admin tự hạ vai trò hoặc tự thu hồi phiên đăng nhập của chính tài khoản đang đăng nhập (`targetUserId === actor.id` → trả `400`).
+- **LƯU Ý BẮT BUỘC KHI CHẠY QUA CLI (`-p`)**: Tự đọc các file dự án cần thiết trong thư mục làm việc hiện tại và tạo/sửa file **trực tiếp** bằng đường dẫn bên trong thư mục làm việc hiện tại. **TUYỆT ĐỐI KHÔNG gọi `invoke_subagent` hay `run_workflow`**, KHÔNG đọc `.env`, KHÔNG chạy lệnh terminal, KHÔNG quét `node_modules`, KHÔNG chạm ra ngoài thư mục làm việc hiện tại.
+- JavaScript thuần (không TypeScript). Không tạo `tailwind.config.js`. Không cài thêm thư viện mới.
+- **Mọi file tạo mới hoặc chỉnh sửa (kể cả `README.md` và `test/e2e-flow-audit.test.js`) đều phải `< 200` dòng**; có chú thích tiếng Việt ngắn gọn ở đầu file và đầu hàm.
+- Giữ tương thích 100% với toàn bộ 218 unit test hiện có (`T1..T8`).
 
 ---
 
-## Chi tiết các file cần sửa & tạo mới (mọi file `< 200` dòng)
+## Chi tiết các file cần sửa & tạo mới (tất cả `< 200` dòng)
 
-### 1. Mở rộng phân quyền nền tảng
-- **`lib/permissions.js`** (sửa, `< 65` dòng):
-  - Giữ nguyên `canViewCase(user, caseRecord)`.
-  - Thêm `export function canAccessAdmin(user)`: kiểm tra `fail-closed`, chỉ trả `true` khi `user && typeof user === "object" && typeof user.id === "string" && user.id.trim() !== "" && user.role === "admin"`.
-- **`test/permissions.test.js`** (sửa, `< 130` dòng):
-  - Giữ nguyên toàn bộ test cũ của `canViewCase`.
-  - Bổ sung nhóm `describe("canAccessAdmin - kiểm tra quyền truy cập khu quản trị (/admin)", ...)` kiểm tra đủ: `admin` hợp lệ (`true`), `doctor` (`false`), vai trò lạ `"nurse"`/`"superadmin"` (`false`), thiếu `id` hoặc `id: "   "` (`false`), `null`/`undefined`/chuỗi/mảng (`false`).
+### 1. Gia cố các điểm tồn đọng nhỏ từ vòng soát tổng thể T9
+1. **`proxy.js`** (`< 45` dòng):
+   - Ngay đầu hàm `proxy(request)`, bỏ qua tường minh:
+     `pathname === "/_next" || pathname.startsWith("/_next/") || pathname === "/favicon.ico"` bên cạnh `/api` và `/login`.
+   - Trong `config.matcher`, mở rộng để loại trừ `_next(?:/|$)` và các đuôi tài nguyên tĩnh `(?:svg|png|jpg|jpeg|gif|webp|ico|css|js|mjs|map|woff2|woff|ttf)`.
+2. **`app/api/cases/route.js`** (`< 20` dòng) & **`app/api/cases/[id]/route.js`** (`< 22` dòng):
+   - Thêm chú thích tiếng Việt ngắn gọn ở đầu file và đầu hàm `GET`.
+   - Gắn `headers: { "Cache-Control": "no-store" }` vào `NextResponse.json(...)` để đồng nhất chống lưu đệm dữ liệu ca khám với tất cả API `T3..T8`.
+3. **`app/api/soniox-key/route.js`** (`< 42` dòng) & **`lib/soniox/key-service.js`** (`< 195` dòng):
+   - Trong `app/api/soniox-key/route.js`: đọc `const user = await getSessionUser(request.headers);` và chặn sớm `401` (nếu `!user` hoặc thiếu `user.id` hợp lệ) / `403` (nếu `user.role !== "doctor"`) kèm `headers: { "Cache-Control": "no-store" }` **TRƯỚC KHI** gọi `await validateSonioxKeyRequest(request)` (để người chưa đăng nhập không ép server parse body JSON).
+   - Trong `lib/soniox/key-service.js`: giữ nguyên chữ ký và hành vi `validateSonioxKeyRequest` (để 100% test trong `test/soniox-key-service.test.js` không bị ảnh hưởng), chỉ bổ sung `redirect: "error"` vào lệnh `fetchImpl(SONIOX_TEMP_KEY_URL, { ..., redirect: "error" })`.
+4. **`lib/admin/audit-memory.js`** (`< 118` dòng):
+   - Thêm bộ đếm tuần tự trên `globalThis.__troLyBacSiAdminAuditSeq` (tăng `++` mỗi lần tạo bản ghi, reset về `0` trong `clearAdminAuditEventsForTest`) để tạo `id: \`audit_${Date.now()}_${nextSeq}\`` không bao giờ bị trùng kể cả khi ghi nhiều sự kiện trong cùng `1ms` lúc bộ đệm đã đầy 50 dòng.
+5. **`app/admin/page.js`** (`< 118` dòng):
+   - Trong `AdminContent`, khi `!canAccessAdmin(user)`, gọi `recordAdminAuditEvent({ action: "access_denied", actorEmail: user.email || user.id, targetLabel: "GET /admin", detail: "Từ chối truy cập trang quản trị từ tài khoản không phải admin", tone: "alert" })` trước khi `return <AdminAccessDeniedView user={user} />;` (vẫn tuyệt đối không gọi `getAdminOverviewForUser`).
+6. **`components/admin/accounts-panel.js`** (`< 180` dòng):
+   - Đổi class ô `<input type="search">` từ `min-w-0 flex-1` sang `w-full min-w-0 sm:flex-1` để hiển thị trọn hàng thoáng đẹp trên màn hình `360px`, và thêm `break-words` vào phần hiển thị tên `{item.name}` trong `AccountIdentity`.
+7. **`docker-compose.yml`** (`< 22` dòng) & **`.env.example`** (`< 36` dòng):
+   - Trong `docker-compose.yml`: đổi `"5432:5432"` thành `"127.0.0.1:5432:5432"` để cổng PostgreSQL chỉ lắng nghe nội bộ loopback theo đúng `docs/bao-mat-va-rui-ro.md`.
+   - Trong `.env.example`: bổ sung 2 dòng biến tùy chọn `ANTHROPIC_MERGE_MODEL=` và `GEMINI_MERGE_MODEL=` (để trống mặc định) ngay dưới nhóm cấu hình model OCR.
 
-### 2. Tầng nghiệp vụ & bảo mật `lib/admin/`
-- **`lib/admin/constants.js`** (tạo mới, `< 110` dòng):
-  - `ADMIN_MAX_BODY_BYTES = 16 * 1024` (`16384`).
-  - `ADMIN_ALLOWED_ROLES = Object.freeze(["doctor", "admin"])`.
-  - `ADMIN_ROLE_LABELS = Object.freeze({ doctor: "Bác sĩ", admin: "Quản trị viên" })`.
-  - `ADMIN_PERMISSION_MATRIX`: mảng đóng băng (`Object.freeze`) gồm 6 dòng chức năng bám sát `phong-kham-demo.html` và khớp tuyệt đối với `canViewCase` + `canAccessAdmin`:
-    1. `id: "assigned_cases"`, `label: "Hồ sơ ca khám được phân công"`, `doctor: { view: true, edit: true, approve: true }`, `admin: { view: false, edit: false, approve: false }`, `note: "Bác sĩ chỉ xem ca của mình; Quản trị viên không xem ca khám"`
-    2. `id: "other_cases"`, `label: "Hồ sơ ca khám của bác sĩ khác"`, `doctor: { view: false, edit: false, approve: false }`, `admin: { view: false, edit: false, approve: false }`, `note: "Chặn chéo 403 qua hàm canViewCase"`
-    3. `id: "sources_ocr_voice"`, `label: "Ghi âm Soniox & OCR chữ viết / phiếu XN"`, `doctor: { view: true, edit: true, approve: false }`, `admin: { view: false, edit: false, approve: false }`, `note: "Chỉ bác sĩ phụ trách ca được trích xuất nguồn"`
-    4. `id: "sign_export_word"`, `label: "Duyệt ký xác nhận & Xuất Word (.docx)"`, `doctor: { view: true, edit: false, approve: true }`, `admin: { view: false, edit: false, approve: false }`, `note: "Chỉ xuất file trên RAM sau khi bác sĩ ký duyệt"`
-    5. `id: "admin_accounts"`, `label: "Quản trị tài khoản & phân quyền (/admin)"`, `doctor: { view: false, edit: false, approve: false }`, `admin: { view: true, edit: true, approve: true }`, `note: "Chặn 403 bác sĩ qua hàm canAccessAdmin"`
-    6. `id: "admin_access_logs"`, `label: "Nhật ký truy cập & phiên đăng nhập"`, `doctor: { view: false, edit: false, approve: false }`, `admin: { view: true, edit: false, approve: false }`, `note: "Chỉ đọc siêu dữ liệu phiên, không lưu nội dung khám"`
-- **`lib/admin/request-validator.js`** (tạo mới, `< 165` dòng):
-  - `checkAdminAuth(user)`: `!user` → `{ ok: false, status: 401, error: "Vui lòng đăng nhập để tiếp tục." }`; `!canAccessAdmin(user)` → `{ ok: false, status: 403, error: "Tài khoản bác sĩ không có quyền truy cập khu vực quản trị (/admin)." }`; hợp lệ → `{ ok: true }`.
-  - `validateAdminMutationHeaders(request)`:
-    - Từ chối `403` nếu `sec-fetch-site` là `"cross-site"`.
-    - Nếu có header `origin`, parse `new URL(origin).host` và so khớp với host hiệu lực (`x-forwarded-host` đầu tiên hoặc `host`); lệch hoặc URL hỏng → `403`.
-    - Kiểm tra `content-type` bắt đầu bằng `"application/json"` (không khớp → `415`).
-    - Nếu có `content-length`, kiểm tra số hợp lệ `<= ADMIN_MAX_BODY_BYTES` (vượt → `413`).
-  - `readBoundedAdminJsonBody(request, maxBytes = ADMIN_MAX_BODY_BYTES)`: đọc stream theo chunk giới hạn `maxBytes` (vượt → `{ ok: false, status: 413, error: "Dữ liệu gửi lên vượt quá giới hạn 16KB." }`), parse JSON ra plain object (sai → `{ ok: false, status: 400, error: "Dữ liệu JSON không hợp lệ." }`).
-  - `validateCreateUserPayload(body)`: chuẩn hóa `name` (trim, xóa ký tự điều khiển, dài `2..80` ký tự), `email` (trim + lowercase, dài `5..120` ký tự, khớp `/^[^\s@]+@[^\s@]+\.[^\s@]+$/`), `password` (chuỗi dài `8..128` ký tự — không trim mật khẩu, tuyệt đối không phản chiếu mật khẩu vào thông báo lỗi), `role` thuộc `ADMIN_ALLOWED_ROLES`.
-  - `validatePatchUserPayload(body, actorUserId)`: kiểm tra `targetUserId` (chuỗi trim `1..120` ký tự), `action` thuộc `["set_role", "revoke_sessions"]`; nếu `targetUserId === actorUserId` → `{ ok: false, status: 400, error: "Không thể tự thay đổi vai trò hoặc tự thu hồi phiên của chính tài khoản đang đăng nhập." }`; nếu `action === "set_role"` thì kiểm tra `role` thuộc `ADMIN_ALLOWED_ROLES`.
-- **`lib/admin/audit-memory.js`** (tạo mới, `< 110` dòng):
-  - Bộ đệm vòng trên `globalThis.__troLyBacSiAdminAudit` (tối đa `50` bản ghi mới nhất).
-  - Hàm `maskIpAddress(ip)`: che đoạn cuối IPv4 (ví dụ `192.168.1.25` → `192.168.1.*`, `127.0.0.1` → `127.0.0.*`) hoặc rút gọn IPv6/rỗng thành `"Nội bộ"`.
-  - Hàm `summarizeUserAgent(ua)`: rút gọn chuỗi `User-Agent` dài thành nhãn an toàn (`"Edge"`, `"Chrome"`, `"Firefox"`, `"Safari"`, hoặc `"Trình duyệt web"`).
-  - `recordAdminAuditEvent({ action, actorEmail, targetLabel = "", detail = "", tone = "info", createdAt })`: chỉ nhận các trường chữ đã cắt ngắn an toàn (`<= 160` ký tự, bỏ ký tự điều khiển), tuyệt đối không nhận object tự do.
-  - `listAdminAuditEvents()` và `clearAdminAuditEventsForTest()`.
-- **`lib/admin/admin-queries.js`** (tạo mới, `< 175` dòng):
-  - Dùng `asc`, `desc`, `eq` từ `"drizzle-orm"`, `randomUUID` từ `"node:crypto"`, `db` từ `"../db/index.js"`, `{ account, session, user }` từ `"../db/schema.js"`, `{ auth }` từ `"../auth.js"`.
-  - `queryAdminUsersAndSessions()`:
-    - Select tường minh bảng `user`: `{ id: user.id, name: user.name, email: user.email, role: user.role, emailVerified: user.emailVerified, createdAt: user.createdAt, updatedAt: user.updatedAt }`.
-    - Select tường minh bảng `session` (sắp xếp `desc(session.createdAt)`, `limit(30)`): `{ id: session.id, userId: session.userId, expiresAt: session.expiresAt, createdAt: session.createdAt, ipAddress: session.ipAddress, userAgent: session.userAgent }` — **TUYỆT ĐỐI KHÔNG select `session.token` hay `account.password`**.
-  - `insertManagedUser({ name, email, password, role })`:
-    - Kiểm tra trùng `email` trước; nếu đã có trả `{ ok: false, status: 409, error: "Email này đã tồn tại trong hệ thống." }`.
-    - Băm mật khẩu qua `const ctx = await auth.$context; const hashedPassword = await ctx.password.hash(password);` (giống hệt `scripts/seed-demo.js` để đăng nhập Better Auth tương thích 100%).
-    - Dùng `db.transaction` chèn `user` (`id = "user_" + randomUUID().replace(/-/g, "").slice(0, 16)`) và `account` (`id = "acc_" + userId`, `accountId: userId`, `providerId: "credential"`, `userId`, `password: hashedPassword`). Bắt lỗi unique constraint `23505` trả `409`. Chỉ trả về DTO user an toàn (không trả `hashedPassword`).
-  - `updateManagedUserRole({ targetUserId, role })`: cập nhật `role`, `updatedAt: new Date()` trên bảng `user` theo `eq(user.id, targetUserId)`, `.returning({ id: user.id, name: user.name, email: user.email, role: user.role, emailVerified: user.emailVerified, createdAt: user.createdAt })`; không thấy trả `{ ok: false, status: 404, error: "Không tìm thấy tài khoản cần cập nhật." }`.
-  - `revokeManagedUserSessions({ targetUserId })`: kiểm tra tài khoản tồn tại (`404` nếu không có), xóa các dòng `session` có `eq(session.userId, targetUserId)` với `.returning({ id: session.id })`, trả `{ ok: true, targetEmail, revokedCount }`.
-- **`lib/admin/admin-service.js`** (tạo mới, `< 185` dòng):
-  - Tách lớp lọc trắng `toSafeUserDto(row, actorId, activeSessionCount)` (chỉ giữ `id`, `name`, `email`, `role`, `roleLabel`, `emailVerified`, `createdAt`, `activeSessionCount`, `isCurrentUser`) để dù nguồn dữ liệu có dư trường nhạy cảm cũng bị loại bỏ 100%.
-  - `getAdminOverviewForUser({ actor, deps })`:
-    - Kiểm tra `checkAdminAuth(actor)` **đầu tiên**; nếu `status === 403`, ghi `recordAdminAuditEvent` cảnh báo từ chối truy cập `/admin` và trả `403` ngay mà **không gọi `deps.queryAdminUsersAndSessions`**.
-    - Tổng hợp `stats` (`totalUsers`, `doctorCount`, `adminCount`, `activeSessionCount`), `users`, `permissionMatrix: ADMIN_PERMISSION_MATRIX`, và `accessLogs` (kết hợp các phiên đăng nhập từ bảng `session` đã che IP/rút gọn trình duyệt + các sự kiện từ `listAdminAuditEvents()`, sắp xếp mới nhất lên đầu, tối đa 40 dòng).
-    - Bắt lỗi kết nối DB trả `{ status: 503, body: { error: "Không thể kết nối cơ sở dữ liệu tài khoản. Vui lòng kiểm tra PostgreSQL." } }` (không lộ chuỗi kết nối hay stack trace).
-  - `createUserByAdmin({ actor, body, deps })` và `patchUserByAdmin({ actor, body, deps })`: kiểm quyền `checkAdminAuth(actor)` trước tiên → validate payload → gọi `deps` → ghi `recordAdminAuditEvent` (không ghi mật khẩu!) → trả kết quả an toàn (`201` / `200`).
+### 2. Hoàn thiện `README.md` (`< 185` dòng)
+Viết lại `README.md` bằng tiếng Việt rõ ràng, mạch lạc cho người mới tiếp quản dự án Giai đoạn 1 (`15/12/2026 – 14/01/2027`), gồm:
+1. **Giới thiệu & Công nghệ cốt lõi**: Next.js 16 (App Router, Turbopack), React 19, JavaScript thuần, Tailwind CSS v4 (`@theme` trong `app/globals.css`), font `Be Vietnam Pro`, PostgreSQL 16 + Drizzle ORM, Better Auth, Soniox `stt-rt-v6`, xuất Word `.docx` trên RAM (`docx`).
+2. **Hướng dẫn cài đặt & chạy nhanh (5 bước)**:
+   - Bước 1: `npm install`
+   - Bước 2: Copy `.env.example` sang `.env` và điền `BETTER_AUTH_SECRET` (>= 32 ký tự), `DEMO_PASSWORD` (>= 8 ký tự), giữ `DEMO_MODE=true` để thử toàn luồng không tốn phí API.
+   - Bước 3: Bật Docker Desktop và chạy `docker compose up -d` -> `npm run db:push` -> `npm run db:seed` (tạo 3 tài khoản mẫu `admin@demo.local`, `bacsi1@demo.local`, `bacsi2@demo.local`).
+   - Bước 4: Chạy `npm run dev` và mở `http://localhost:3000` (lưu ý dùng `npm run dev` khi phát triển để tránh lệch mã hash CSS khi chạy `npm run build`).
+   - Bước 5: Chạy kiểm chứng `npm run lint`, `npm test`, `npm run build`.
+3. **Cấu trúc thư mục đóng gói**: Tóm tắt gọn vai trò của `app/`, `components/doctor/`, `components/admin/`, `components/ui/`, `hooks/`, `lib/` (`permissions`, `soniox`, `ocr`, `labs`, `merge`, `review`, `word-export`, `admin`), `scripts/`, `test/`.
+4. **Chuyển từ chế độ Demo sang gọi AI thật (`DEMO_MODE=false`)**: Giải thích ngắn gọn cách điền `SONIOX_API_KEY`, chọn `OCR_PROVIDER` (`claude` | `gemini` | `fpt`), `LAB_PROVIDER`, `MERGE_PROVIDER` và khóa API tương ứng ở server `.env`.
+5. **Bảng phân định minh bạch: Phần nào CHẠY THẬT vs Phần nào MÔ PHỎNG / GIỚI HẠN GĐ1** (đủ 8 hạng mục từ Đăng nhập/Phân quyền, Bàn bác sĩ, Ghi âm Soniox, OCR viết tay, Phiếu xét nghiệm, Gộp hồ sơ, Duyệt 5 trạng thái & Xuất Word `.docx`, Khu Admin `/admin`).
+6. **Nguyên tắc bảo mật & Lưu ý trước Giai đoạn 2**: Tóm tắt các chốt chặn bắt buộc (chỉ dùng mã ca giả, không lưu âm thanh/ảnh/file tạm/ca khám vào DB ở GĐ1, xác nhận che họ tên & SĐT trước OCR, không tự chẩn đoán/kê thuốc, cổng Postgres `127.0.0.1`, cần người phụ trách pháp lý duyệt trước khi dùng dữ liệu thật ở GĐ2).
 
-### 3. API Routes & Trang `/admin`
-- **`app/api/admin/overview/route.js`** (tạo mới, `< 40` dòng):
-  - `GET(request)`: đọc `getSessionUser(request.headers)`, gọi `getAdminOverviewForUser({ actor: user })`, trả `NextResponse.json(result.body, { status: result.status, headers: { "Cache-Control": "no-store" } })`.
-- **`app/api/admin/users/route.js`** (tạo mới, `< 95` dòng):
-  - `POST(request)` và `PATCH(request)`:
-    1. `validateAdminMutationHeaders(request)` (CSRF, Content-Type, Content-Length).
-    2. `user = await getSessionUser(request.headers)` → `checkAdminAuth(user)` **trước khi đọc body**.
-    3. `readBoundedAdminJsonBody(request)` → gọi `createUserByAdmin` / `patchUserByAdmin` → trả `NextResponse.json(..., { status, headers: { "Cache-Control": "no-store" } })`.
-- **`app/admin/page.js`** (tạo mới, `< 115` dòng):
-  - Server Component bọc `<Suspense>` (tương thích `cacheComponents: true` của Next.js 16).
-  - `AdminContent`: đọc `user = await getSessionUser(await headers())`; chưa đăng nhập → `redirect("/login")`; nếu `!canAccessAdmin(user)` → **dừng ngay trên server, không gọi `getAdminOverviewForUser`**, trả giao diện chặn `403 — Khu vực chỉ dành cho Quản trị viên` gọn gàng (có nút `← Về bàn làm việc bác sĩ` dẫn về `"/"` và `<LogoutButton />`). Nếu đúng `admin` → nạp `getAdminOverviewForUser({ actor: user })` và render `<AdminWorkspace />`.
-- **`app/page.js`** (sửa nhỏ, `< 130` dòng):
-  - Trong thẻ `isAdmin` của `HomeContent`, thêm `Link` từ `"next/link"` dẫn tới `"/admin"` (`"Mở khu quản trị (/admin) →"`), giữ nguyên thông báo quản trị viên không xem ca khám.
-
-### 4. Bộ Component Giao diện Khu Admin (`components/admin/*`, co giãn tỉ lệ `%` cho Website & Mobile `360px`)
-- **`components/admin/admin-shell.js`** (`"use client"`, `< 175` dòng):
-  - Khung giao diện lấy cảm hứng từ `phong-kham-demo.html`:
-    - Desktop (`lg:`): lưới `lg:grid-cols-[240px_minmax(0,1fr)] min-h-dvh`; Sidebar trái có logo dấu cộng `✚ Phòng khám An Tâm · Quản trị hệ thống`, menu 3 phân hệ (`Tài khoản & Phiên`, `Ma trận quyền`, `Nhật ký truy cập`), thẻ cam kết `"Quản trị viên không truy cập ca khám"`, thông tin tài khoản đang đăng nhập.
-    - Mobile (`< 1024px`, chuẩn `360px`): thanh Topbar gọn với nút `☰ Danh mục` bật/tắt menu ngăn kéo (drawer) mượt mà, nút `<LogoutButton />`, không tràn ngang (`min-w-0`).
-    - Khung nội dung chính co giãn theo **tỉ lệ `%`**: `w-[94%] sm:w-[92%] xl:w-[90%] max-w-[1360px] mx-auto`, kèm 4 thẻ thống kê `stats` (`grid-cols-2 xl:grid-cols-4`) hiển thị Tổng tài khoản, Bác sĩ, Quản trị viên, Phiên hoạt động.
-- **`components/admin/admin-workspace.js`** (`"use client"`, `< 175` dòng):
-  - Điều phối state `activeTab` (`"accounts" | "permissions" | "logs"`), dữ liệu `overview`, lỗi kết nối `loadError`, nút `"↻ Làm mới"`, gọi `POST / PATCH /api/admin/users` + tải lại `GET /api/admin/overview` sau mỗi thao tác thành công, và hiển thị `<Toast message={toastMessage} />`.
-- **`components/admin/accounts-panel.js`** (`"use client"`, `< 190` dòng):
-  - Bố cục co giãn `%`: 1 cột `100%` trên Mobile, 2 cột tỉ lệ `58% : 42%` (`xl:grid-cols-[minmax(0,1.4fr)_minmax(0,1fr)]`) trên màn hình lớn:
-    - Cột trái: Tìm kiếm tên/email + lọc vai trò (`Tất cả`, `Bác sĩ`, `Quản trị viên`); hiển thị danh sách dạng thẻ 2 tầng trên Mobile `< 640px` và bảng chia cột `%` từ `sm:` trở lên. Tài khoản đang đăng nhập gắn badge `"Bạn"` và khóa `disabled` nút đổi vai trò / thu hồi phiên; tài khoản khác có nút đổi vai trò (`Chuyển sang Quản trị` / `Chuyển sang Bác sĩ`) và `Thu hồi phiên`.
-    - Cột phải: Biểu mẫu `"Cấp tài khoản nội bộ"` (Họ tên, Email, Mật khẩu khởi tạo có nút Hiện/Ẩn tránh lỗi gõ Telex, Vai trò `Bác sĩ` / `Quản trị viên`) + hộp lưu ý phân tách quyền GĐ1.
-- **`components/admin/permissions-matrix-panel.js`** (`"use client"`, `< 140` dòng):
-  - Bộ chọn góc nhìn (`Tất cả vai trò`, `Bác sĩ`, `Quản trị viên`) + bảng **Ma trận quyền** (`Chức năng`, `Xem`, `Sửa`, `Duyệt`) bám sát `phong-kham-demo.html`, hiển thị thẻ gọn trên `360px` và bảng tỉ lệ `%` trên `sm:+`, tất cả gắn trạng thái thực thi `Fail-closed · Khóa bảo mật GĐ1` (chỉ đọc, giải thích rõ vì sao không thể mở quyền Admin xem ca khám hay Bác sĩ xem ca người khác).
-- **`components/admin/access-log-panel.js`** (`"use client"`, `< 140` dòng):
-  - Bộ lọc loại nhật ký (`Tất cả`, `Phiên đăng nhập`, `Thao tác quản trị`, `Cảnh báo 403`) + danh sách dòng thời gian (`.timeline`) hiển thị hành động, tài khoản, vai trò, thời gian, trình duyệt rút gọn & IP đã che, kèm banner cam kết bảo mật không lưu tên bệnh nhân hay nội dung ca khám.
-
-### 5. Kiểm thử tự động
-- **`test/admin-service.test.js`** (tạo mới, `< 195` dòng):
-  - Kiểm tra `401` (chưa đăng nhập) và `403` (`role: "doctor"`) cho cả `getAdminOverviewForUser`, `createUserByAdmin`, `patchUserByAdmin` — chứng minh spy DB `queryCalls === 0` khi không đủ quyền.
-  - Kiểm tra `validateAdminMutationHeaders`: chặn `Sec-Fetch-Site: cross-site` (`403`), chặn `Origin` khác `Host` (`403`), chặn sai `Content-Type` (`415`), chặn `Content-Length` quá `16KB` (`413`), cho qua request same-origin hợp lệ.
-  - Kiểm tra lọc trắng DTO chống lộ bí mật: giả lập mock DB cố tình trả thêm `password: "HASH_BI_MAT"`, `token: "TOKEN_BI_MAT"`, `accessToken: "ACCESS_BI_MAT"` → xác nhận JSON kết quả trả về **không chứa** bất kỳ khóa hay giá trị bí mật nào.
-  - Kiểm tra chặn admin tự hạ quyền hoặc tự thu hồi phiên của chính mình (`400`, DB không bị gọi).
-  - Kiểm tra tạo tài khoản mới (`201`), trùng email (`409`), đổi vai trò tài khoản khác (`200`), thu hồi phiên (`200`) và nhật ký `audit-memory` không chứa mật khẩu thuần.
-  - Kiểm tra `ADMIN_PERMISSION_MATRIX` khớp 100% với `canViewCase` và `canAccessAdmin`.
+### 3. Tạo mới `test/e2e-flow-audit.test.js` (`< 195` dòng)
+Viết bài kiểm thử tích hợp luồng đầu–cuối & quét tĩnh toàn dự án bằng `node:test` và `node:assert/strict` (chỉ import các module ESM thuần trong `../lib/**/*.js` và dùng `node:fs` + `node:zlib` `inflateRawSync`, KHÔNG import `"next/server"` trực tiếp):
+1. **Test 1 — Luồng khám bệnh khép kín đầu–cuối của `bacsi1` trên `CA-001` (`T1 -> T7`, `DEMO_MODE: "true"`)**:
+   - `listCasesForUser(bacsi1)` chỉ trả đúng `CA-001..CA-003`, không có tên bệnh nhân.
+   - `issueSonioxKey` trả `{ mode: "demo" }` + `createTranscriptAssembler` ghép chuẩn lời thoại mẫu (T3).
+   - `recognizeHandwriting` với magic bytes PNG hợp lệ + `redactedConfirmed: "true"` trả văn bản OCR (T4), và từ chối `400` nếu `redactedConfirmed: "false"`.
+   - `readLabSheet` với magic bytes PDF (`%PDF-1.4 ... %%EOF`) + `redactedConfirmed: "true"` tự tính lại cờ `classifyLabValue` trên server (T5).
+   - `mergeCaseRecord` gộp cả 4 nguồn thành bản nháp có đủ nhãn `[Nguồn: ...]`, che SĐT giả nếu có và lọc sạch câu chẩn đoán/kê đơn giả mạo từ nguồn không phải bác sĩ (T6).
+   - Chạy `transitionCaseWorkflow` qua trọn vòng 5 trạng thái (`empty -> draft -> pending_review -> returned -> pending_review -> approved`) và gọi `exportApprovedCaseDocx` tạo buffer `.docx` thật trên RAM; giải nén `word/document.xml` xác nhận có `CA-001`, nhãn `[Nguồn:`, tên bác sĩ ký từ server và `0` PII (T7).
+2. **Test 2 — Cách ly phân quyền 2 chiều Bác sĩ ↔ Quản trị viên (`T1, T3..T8`)**:
+   - `bacsi1` truy cập `CA-004` của `bacsi2` bị `403` ở mọi dịch vụ (`getCaseForUser`, `issueSonioxKey`, `recognizeHandwriting`, `readLabSheet`, `mergeCaseRecord`, `exportApprovedCaseDocx`).
+   - `bacsi1` gọi `getAdminOverviewForUser` / `createUserByAdmin` / `patchUserByAdmin` đều bị `403`, không chạm DB và sinh bản ghi cảnh báo `alert` có `id` duy nhất không trùng trong `audit-memory` kể cả khi gọi liên tiếp trong cùng `1ms`.
+   - `admin` gọi các dịch vụ ca khám (`T1, T3..T7`) đều bị `403`, nhưng gọi `getAdminOverviewForUser` thành công `200` với DTO sạch `0` `password`/`token`.
+3. **Test 3 — Quét tĩnh quy chuẩn kiến trúc & bảo mật toàn dự án (`T0..T9`)**:
+   - Không tồn tại `tailwind.config.js`/`.mjs`/`.ts` và không có file `.ts`/`.tsx` trong `app/`, `components/`, `hooks/`, `lib/`, `scripts/`, `test/`.
+   - `proxy.js` có nhánh bỏ qua `/_next/` và `/favicon.ico`; `docker-compose.yml` bind `127.0.0.1:5432:5432`.
+   - Quét toàn bộ `app/`, `components/`, `hooks/`, `lib/`: `0` lệnh `console.log`/`console.error`/`console.warn`, `0` chuỗi `"Trần Thị Mai"`, `0` `writeFile`/`createWriteStream` ghi đĩa, `0` `localStorage`/`sessionStorage`; riêng `components/` và `hooks/` có `0` `process.env`.
+   - Tất cả 8 route API nghiệp vụ (`cases`, `cases/[id]`, `soniox-key`, `doc-chu`, `doc-phieu-xn`, `gop-ho-so`, `xuat-word`, `admin/overview`, `admin/users`) đều chứa `"Cache-Control": "no-store"`.
 
 ## Tiêu chí nghiệm thu
-1. `canAccessAdmin(user)` hoạt động `fail-closed` chuẩn xác và toàn bộ test cũ của `canViewCase` vẫn PASS.
-2. Bác sĩ (`role === "doctor"`) vào `/admin` bị chặn ngay ở Server Component trước khi query DB; gọi `/api/admin/overview` hay `/api/admin/users` đều bị chặn `403` kèm `Cache-Control: no-store`.
-3. Các API thay đổi dữ liệu (`POST`/`PATCH /api/admin/users`) chống CSRF, giới hạn payload `<= 16KB`, kiểm quyền trước khi đọc stream body, và chặn admin tự hạ quyền/tự khóa phiên của chính mình.
-4. Không lộ `account.password`, `accessToken`, `refreshToken`, `idToken`, `session.token` ở cả câu query Drizzle lẫn DTO trả về; không lưu hay log mật khẩu, tên bệnh nhân, nội dung khám.
-5. Giao diện `/admin` bám chuẩn `phong-kham-demo.html`, co giãn tỉ lệ `%` mượt từ Desktop xuống Mobile `360px` không thanh cuộn ngang, không sửa các file thuộc nhánh `t7c-sua-mat-css`, mọi file `< 200` dòng.
-6. `npm run lint`, `npm test`, `npm run build` đều PASS 100%.
+1. Đã hoàn thành soát chéo chỉ đọc toàn dự án bằng `agy` với `0` lỗi NẶNG.
+2. Tất cả 11 file sửa/tạo mới trong T9 đều `< 200` dòng, không cài thêm thư viện, giữ nguyên 100% 218 unit test cũ PASS.
+3. `proxy.js` bỏ qua `/_next/...` & `/favicon.ico`; cả 8 nhóm API route nghiệp vụ đều gắn `Cache-Control: no-store`; `/api/soniox-key` xác thực phiên trước khi parse JSON body; `docker-compose.yml` bind `127.0.0.1:5432:5432`.
+4. `audit-memory.js` dùng bộ đếm tuần tự không trùng `id` trong cùng `1ms`; `app/admin/page.js` ghi cảnh báo `403` khi bác sĩ mở `/admin`; ô tìm kiếm tài khoản ở `accounts-panel.js` rộng `w-full` trên `360px`.
+5. `README.md` đầy đủ hướng dẫn cài đặt, vận hành và bảng **Chạy thật vs Mô phỏng / Giới hạn GĐ1**.
+6. `test/e2e-flow-audit.test.js` PASS toàn bộ luồng đầu–cuối `T1 -> T8`, phân quyền 2 chiều và quét tĩnh bảo mật; `npm run lint`, `npm test`, `npm run build` đều PASS 100% và quét `.next/static/` có `0` khóa bí mật server.
 
 ## Lỗi cần sửa
 (chưa có)

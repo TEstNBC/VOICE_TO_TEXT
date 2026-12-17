@@ -7,6 +7,7 @@ import { headers } from "next/headers";
 import { redirect } from "next/navigation";
 import { getSessionUser } from "@/lib/session";
 import { canAccessAdmin } from "@/lib/permissions";
+import { recordAdminAuditEvent } from "@/lib/admin/audit-memory";
 import { getAdminOverviewForUser } from "@/lib/admin/admin-service";
 import LogoutButton from "@/components/auth/logout-button";
 import AdminWorkspace from "@/components/admin/admin-workspace";
@@ -60,8 +61,15 @@ async function AdminContent() {
     redirect("/login");
   }
 
-  // Chặn bác sĩ hoặc vai trò khác ngay trên server, tuyệt đối không gọi getAdminOverviewForUser
+  // Chặn bác sĩ hoặc vai trò khác ngay trên server, ghi cảnh báo 403 và tuyệt đối không gọi getAdminOverviewForUser
   if (!canAccessAdmin(user)) {
+    recordAdminAuditEvent({
+      action: "access_denied",
+      actorEmail: user.email || user.id,
+      targetLabel: "GET /admin",
+      detail: "Từ chối truy cập trang quản trị từ tài khoản không phải admin",
+      tone: "alert",
+    });
     return <AdminAccessDeniedView user={user} />;
   }
 
