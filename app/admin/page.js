@@ -9,7 +9,7 @@ import { getSessionUser } from "@/lib/session";
 import { canAccessAdmin } from "@/lib/permissions";
 import "@/lib/admin/audit-persist";
 import { recordAdminAuditEvent } from "@/lib/admin/audit-memory";
-import { queryAdminAuditEvents } from "@/lib/admin/admin-queries";
+import { queryAdminAuditEvents } from "@/lib/admin/audit-queries";
 import { getAdminOverviewForUser } from "@/lib/admin/admin-service";
 import LogoutButton from "@/components/auth/logout-button";
 import AdminWorkspace from "@/components/admin/admin-workspace";
