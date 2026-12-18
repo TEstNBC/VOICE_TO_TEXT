@@ -1,8 +1,10 @@
-# Giao một việc cho Antigravity (agy) chạy không tương tác, với quyền chạy lệnh bị giới hạn.
+﻿# Giao một việc cho Antigravity (agy) chạy không tương tác, với quyền chạy lệnh bị giới hạn.
 # Cách dùng:  powershell -File scripts/agy-giao-viec.ps1 -Brief docs/giao-viec/<viec>.md -Branch <ten-nhanh>
 #
 # Thiết kế an toàn:
 # - agy chỉ được chạy ĐÚNG các lệnh trong danh sách $AllowedCommands (luật của agy chỉ khớp chính xác từng lệnh).
+# - agy được gọi công cụ MCP codex_delegate (Agent Router; chế độ đọc/sửa do bảng điều khiển Agent Router quyết định, mặc định read-only).
+# - --settings chặn cứng read_file vào các file .env để agy không đọc khóa bí mật đưa sang prompt.
 # - agy được sửa file (accept-edits) nhưng KHÔNG được commit, push, tạo PR, xóa file/worktree hay đụng database.
 # - Luật cho phép truyền bằng --settings (chỉ áp dụng cho phiên này, không lưu vào cài đặt của agy).
 # - Sau khi agy chạy xong, người review (Claude Code) kiểm tra diff, chạy lại lint/test/build rồi mới commit và push.
@@ -27,6 +29,11 @@ $AllowedCommands = @(
   "npm run build"
 )
 
+# Cho phép gọi công cụ MCP codex_delegate (Agent Router) ở chế độ tự động agy -p
+$AllowedMcp = @(
+  "mcp(codex-router_codex-router/codex_delegate)"
+)
+
 if (-not (Test-Path $Brief)) { throw "Khong tim thay file brief: $Brief" }
 if ($Branch -in @("main", "master")) { throw "Khong duoc lam viec truc tiep tren nhanh main." }
 if (-not (Get-Command agy -ErrorAction SilentlyContinue)) { throw "Khong tim thay lenh agy trong PATH." }
@@ -43,10 +50,22 @@ if ($LASTEXITCODE -eq 0) { git checkout $Branch } else { git checkout -b $Branch
 if ($LASTEXITCODE -ne 0) { throw "Khong chuyen/tao duoc nhanh $Branch" }
 
 # Ghi luật cho phép ra file tạm (tránh lỗi trích dẫn JSON khi truyền qua dòng lệnh)
+$allowRules = @($AllowedCommands | ForEach-Object { "command($_)" }) + $AllowedMcp
+$deniedEnvReads = @(".env", ".env.local", ".env.production", ".env.development") | ForEach-Object {
+  "read_file($_)"
+  "read_file($(Join-Path $Root $_))"
+}
+$denyRules = @(
+  "command(git push *)",
+  "command(gh *)",
+  "command(git commit *)",
+  "command(git checkout *)",
+  "command(rm *)"
+) + $deniedEnvReads
 $settings = @{
   permissions = @{
-    allow = @($AllowedCommands | ForEach-Object { "command($_)" })
-    deny  = @("command(git push *)", "command(gh *)", "command(git commit *)", "command(git checkout *)", "command(rm *)")
+    allow = $allowRules
+    deny  = $denyRules
   }
 } | ConvertTo-Json -Depth 5
 $settingsFile = Join-Path $env:TEMP "agy-settings-$([guid]::NewGuid().ToString('N')).json"
@@ -56,6 +75,7 @@ $cmdList = ($AllowedCommands | ForEach-Object { "'$_'" }) -join ", "
 # Prompt chỉ dùng ASCII để không bị lỗi mã hóa khi truyền qua dòng lệnh; nội dung chi tiết nằm trong file brief
 $prompt = "Read AGENTS.md and $Brief in the current directory, then carry out that brief exactly on the current git branch ($Branch). " +
   "You may edit and create files. You may run ONLY these exact shell commands and nothing else: $cmdList. " +
+  "You may also call the codex_delegate MCP tool (if enabled; its read/write mode is controlled by the user's Agent Router panel, default read-only) for analysis or drafting, but never include .env, secrets, API keys, or patient data in its prompt, and always verify its output and citations. " +
   "Running any other command aborts the whole run, so do not try (no git add, no git commit, no git push, no gh, no docker, no db:push, no node scripts). " +
   "Do not commit; leave all changes uncommitted in the working tree. " +
   "When finished, run npm run lint, npm test and npm run build. " +

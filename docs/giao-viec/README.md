@@ -16,6 +16,7 @@ Script (`scripts/agy-giao-viec.ps1`) sẽ:
 
 ### Quyền của Antigravity khi chạy kiểu này
 - Được sửa và tạo file (`--mode accept-edits`).
+- Được gọi công cụ MCP `codex_delegate` (`mcp(codex-router_codex-router/codex_delegate)`) của plugin **Agent Router** để giao việc đọc, phân tích, soạn nháp cho Codex CLI nhằm tiết kiệm hạn mức Antigravity. Quyền đọc/sửa của Codex do công tắc trên bảng điều khiển **Agent Router** quản lý (mặc định là `read-only` trừ khi người dùng bật chế độ Sửa mặc định). `--settings` chặn cứng `read_file` đối với `.env`, `.env.local`, `.env.production`, `.env.development` ở phía `agy`; dự án vẫn phải giữ nguyên tắc không để khóa bí mật ngoài `.env` và chỉ dùng dữ liệu giả.
 - Chỉ được chạy ĐÚNG 8 lệnh: `git status --short`, `git diff`, `git diff --stat`, `git log --oneline -5`, `git branch --show-current`, `npm run lint`, `npm test`, `npm run build`.
 - Luật của agy chỉ khớp chính xác từng lệnh (đã thử `*`, `**`, `:*`, regex: không cái nào hoạt động), nên `git add` / `git commit -m "..."` có tham số thay đổi không thể cho phép.
 - Không được commit, push, tạo PR, `docker`, `db:push`, xóa file hay worktree. Chạy lệnh ngoài danh sách thì cả lượt bị hủy ("no output produced").
@@ -44,3 +45,4 @@ Xem `t14-nhat-ky-admin-vao-db.md` và `t15-het-ghi-doi-access-denied.md`. Mỗi 
 - `agy -p` trần (không có `--settings`) tự từ chối mọi lệnh terminal nên không làm được gì.
 - Một lần agy đã xóa nhầm worktree của nhánh khác và định dạng lại code cũ không liên quan: vì vậy script không cho phép lệnh xóa và review luôn kiểm diff.
 - Nhánh tạo từ `main` local cũ làm thiếu thay đổi mới (T14): đã sửa bằng `git fetch` + `origin/main`.
+- Công cụ MCP trong chế độ `agy -p` mặc định ở trạng thái hỏi xác nhận (`Ask`), nên phải khai báo `mcp(codex-router_codex-router/codex_delegate)` trong `permissions.allow` của `--settings` thì `agy` mới tự động gọi được Codex Router.
