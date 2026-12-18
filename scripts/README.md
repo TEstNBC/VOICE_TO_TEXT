@@ -1,0 +1,7 @@
+# Script Tiện ích & Tự động hóa (`scripts/`)
+
+Thư mục này chứa các script chạy từ dòng lệnh phục vụ khởi tạo dữ liệu, giao việc và đồng bộ cấu hình đa AI:
+
+- `sync-ai-config.mjs` — Sinh tự động rules, skills và agents từ nguồn duy nhất `.claude/` sang `.agents/` (Antigravity) và `.codex/` (Codex CLI) qua lệnh `npm run ai:sync`.
+- `seed-demo.js` — Tạo/cập nhật 3 tài khoản mẫu (`admin@demo.local`, `bacsi1@demo.local`, `bacsi2@demo.local`) vào PostgreSQL từ `DEMO_PASSWORD` trong `.env` (`npm run db:seed`).
+- `agy-giao-viec.ps1` — Giao một bản brief trong `docs/giao-viec/<viec>.md` cho Antigravity CLI (`agy`) chạy trên nhánh riêng với quyền chạy lệnh khóa chặt và chặn đọc `.env`.

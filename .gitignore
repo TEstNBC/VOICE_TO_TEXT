@@ -3,6 +3,14 @@ node_modules/
 .env*
 !.env.example
 .claude/.kiem-tra.json
+.claude/launch.json
+.claude/settings.local.json
+# vùng lưu trữ tạm & output phân tích cục bộ (chỉ giữ README chỉ dẫn)
+tmp/*
+!tmp/README.md
+downloads/
+dist/
+graphify-out/
 # file Word cá nhân, không đưa vào git
 *.docx
 # See https://help.github.com/articles/ignoring-files/ for more about ignoring files.

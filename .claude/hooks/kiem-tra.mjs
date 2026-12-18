@@ -10,7 +10,7 @@ if (!existsSync('package.json')) process.exit(0); // chưa có project
 let input = {};
 try { input = JSON.parse(readFileSync(0, 'utf8')); } catch {}
 
-const BO_QUA = new Set(['node_modules', '.next', '.git', '.claude', 'docs']);
+const BO_QUA = new Set(['node_modules', '.next', '.git', '.claude', '.agents', '.codex', 'docs', 'assets', 'data', 'tmp', 'downloads', 'drizzle']);
 // Lấy thời điểm sửa file mới nhất, để không build lại khi code không đổi
 function moiNhat(dir) {
   let max = statSync(dir).mtimeMs;

@@ -148,3 +148,9 @@
 - `test/e2e-flow-audit.test.js`: luật cấm `console.*` trong mã nguồn giữ nguyên, thêm MỘT ngoại lệ hẹp: chỉ `lib/admin/audit-persist.js` được đúng một `console.error` với chuỗi cố định (không biến, không template). Việc làm chặt thêm regex (bắt `console["error"]`, `console.info/debug/trace`) là việc sau, có từ trước T17.
 - Thử trên PostgreSQL thật: 3 lần ghi lỗi liên tiếp chỉ in 1 dòng log và không ném lỗi; dọn chạy ở lần ghi đầu rồi không chạy lại trong cùng giờ.
 - Việc còn lại: thêm đoạn ngẫu nhiên vào id sự kiện (chống trùng giữa nhiều tiến trình) sau khi PR T15 được merge (cùng sửa `audit-memory.js`).
+
+## 2026-12-18 - T23: làm gọn cấu trúc thư mục dự án (docs 01->99, hook chặn ghi gốc & đồng bộ đa AI)
+- Nhánh: `t23-lam-gon-thu-muc` (tạo từ `origin/main` sau PR #29, bảng chuyển file đã được người dùng duyệt).
+- Nguồn luật duy nhất trong `.claude/rules/docs/`: `docs-placement.md` (File 1/2) và `asset-placement.md` (File 2/2 kèm danh sách ngoại lệ cấm dời chỗ); thêm script `scripts/sync-ai-config.mjs` (`npm run ai:sync`) tự động sinh sang `.agents/` (Antigravity) và `.codex/` (Codex CLI).
+- Thêm hook `PreToolUse` (`.claude/hooks/chan-ghi-goc.mjs` trong `.claude/settings.json`) chặn cứng (`exit 2`) khi AI định tạo/ghi tệp lẻ ngoài danh sách cho phép ở gốc dự án, kèm unit test `test/project-layout-rules.test.js`.
+- Tổ chức `docs/` thành các ngăn `01-tong-quan/` → `99-ghi-chu/` và bảng index 1 dòng/tệp tại `docs/README.md` (chuyển `HUONG-DAN.md` -> `docs/04-van-hanh/huong-dan-khoi-tao.md`, 2 tệp prototype `.html` -> `docs/06-design/`, tài liệu kỹ thuật/báo cáo -> `docs/02-ky-thuat/`, chia việc -> `docs/03-san-pham/`, prompt soát chéo -> `docs/05-mau/`; giữ cố định `docs/ke-hoach.md`, `docs/nhat-ky.md`, `docs/giao-viec/` cho `/giao-viec`); khởi tạo `assets/`, `data/`, `drizzle/` và cất gọn file tạm vào `tmp/` (`.gitignore`).

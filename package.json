@@ -10,7 +10,8 @@
     "lint": "eslint",
     "test": "node --test",
     "db:push": "drizzle-kit push",
-    "db:seed": "node --env-file=.env scripts/seed-demo.js"
+    "db:seed": "node --env-file=.env scripts/seed-demo.js",
+    "ai:sync": "node scripts/sync-ai-config.mjs"
   },
   "dependencies": {
     "better-auth": "^1.7.30",
