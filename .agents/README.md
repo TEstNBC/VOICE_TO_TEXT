@@ -1,12 +1,10 @@
-# Quy tắc không gian làm việc dùng chung cho đa AI (`.agents/`)
+# Cấu hình Sinh Tự động cho Antigravity (`.agents/`)
 
-Thư mục này chứa các quy tắc chuẩn của dự án để **Antigravity**, **Claude Code**, **Codex** và **Gemini** cùng tuân thủ mà không cần viết lặp lại nhiều nơi:
+Thư mục này chứa các tệp `rules/` và `skills/` được **sinh tự động** từ nguồn gốc duy nhất `.claude/` bằng lệnh:
 
-- `rules/doc-layout.md` — **File 1 (Doc Layout)**: Bản đồ bố cục cho mọi tệp tài liệu `.md` trong `docs/`, quy định mỗi thư mục có `README.md` và cấm đặt `.md` lẻ ở thư mục gốc.
-- `rules/asset-management.md` — **File 2 (Asset Management)**: Bản đồ quản lý mọi tệp không phải `.md` (`assets/`, `public/`, `scripts/`, `drizzle/`, `tmp/`) kèm chốt chặn bảo mật dữ liệu y tế.
+```bash
+npm run ai:sync
+```
 
-## Cơ chế nạp tự động trên từng AI
-
-- **Antigravity**: Tự động phát hiện và nạp mọi tệp trong `.agents/rules/*.md` cùng `AGENTS.md`.
-- **Claude Code**: Tự động nạp qua liên kết `@.agents/rules/...` trong `.claude/rules/` và `CLAUDE.md` (`@AGENTS.md`).
-- **Codex CLI & AI khác**: Đọc trực tiếp chỉ dẫn tại mục **Tổ chức thư mục** trong `AGENTS.md`.
+- Không sửa tay các tệp có gắn nhãn `AUTO-GENERATED` trong `.agents/rules/` và `.agents/skills/`.
+- Khi cần cập nhật luật đặt file hoặc skill, hãy sửa tại `.claude/rules/docs/` hoặc `.claude/skills/` rồi chạy lại `npm run ai:sync`.

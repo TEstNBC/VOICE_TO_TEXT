@@ -1,31 +1,42 @@
-# Thư viện Tài liệu Dự án (`docs/`)
+# Mục lục Tài liệu Dự án (`docs/`)
 
-Mọi tài liệu Markdown của dự án **Trợ lý bác sĩ** được gom tại đây theo quy tắc `.agents/rules/doc-layout.md`. Mở bất kỳ thư mục con nào và đọc `README.md` đầu tiên để tìm đúng tệp trong dưới **10 giây**.
+Mở một tệp này là thấy toàn bộ tài liệu và sơ đồ/prototype trong `docs/` theo quy tắc `.claude/rules/docs/docs-placement.md`. Tạo, chuyển hoặc xóa tệp nào trong `docs/`, AI bắt buộc cập nhật đúng 1 dòng vào bảng dưới đây.
 
-## Sơ đồ bố cục tài liệu
+## 1. Các ngăn phân loại (`01` → `99`)
 
-```mermaid
-flowchart LR
-  DOCS["docs/"] --> CORE["Sổ trực chiến<br/>ke-hoach.md & nhat-ky.md"]
-  DOCS --> DESIGN["design/<br/>Giao diện & Style"]
-  DOCS --> PRODUCT["product/<br/>Lộ trình & Chia việc"]
-  DOCS --> ARCH["architecture/<br/>Kiến trúc & Bảo mật"]
-  DOCS --> GUIDES["guides/<br/>Hướng dẫn & Prompt"]
-  DOCS --> BRIEFS["giao-viec/<br/>Brief giao cho AI"]
-  DOCS --> REPORTS["reports/<br/>Báo cáo phân tích"]
-```
+| Ngăn | Chứa loại tài liệu nào? |
+| --- | --- |
+| `01-tong-quan/` | Overview: mục tiêu, phạm vi dự án, bối cảnh phòng khám. |
+| `02-ky-thuat/` | API, DB, kiến trúc, bảo mật, pháp lý và báo cáo phân tích kỹ thuật. |
+| `03-san-pham/` | PRD, spec, user story, lộ trình giai đoạn và phân chia công việc. |
+| `04-van-hanh/` | Cài đặt máy phát triển, deploy VPS, runbook, sao lưu & khôi phục. |
+| `05-mau/` | Template, checklist nghiệm thu, mẫu câu nhắc (prompt) tái sử dụng. |
+| `06-design/` | UI/UX, design system, bảng màu `@theme`, sơ đồ & prototype `.html` cho người xem. |
+| `99-ghi-chu/` | Bản nháp, ghi chú tạm, biên bản họp hoặc tài liệu chờ phân loại. |
 
-## Danh mục tra cứu nhanh
+## 2. Index toàn bộ tệp trong `docs/` (1 dòng / tệp)
 
-| Thư mục / Tệp | Ý nghĩa | Khi nào cần mở? |
-| --- | --- | --- |
-| `ke-hoach.md` | Kế hoạch & tiêu chí nghiệm thu của việc đang làm | Khi chạy vòng `/giao-viec`, `tester` hoặc `reviewer`. |
-| `nhat-ky.md` | Nhật ký lịch sử hoàn thành các việc `T0..T23` | Khi cần xem lịch sử thay đổi, quyết định và kết quả test từng đợt. |
-| `design/` | Tài liệu thiết kế UI/UX, token màu `@theme`, chuẩn `360px` | Khi xuất hoặc tra cứu style guide, bố cục màn hình bác sĩ / admin. |
-| `product/` | Lộ trình sản phẩm (roadmap), chia giai đoạn & danh sách việc | Khi xem kế hoạch Giai đoạn 1–2 và phân vai model (`chia-viec.md`). |
-| `architecture/` | Luồng dữ liệu hệ thống, bảo mật, pháp lý & quản trị rủi ro | Khi kiểm tra luồng giọng nói/OCR và quy định Luật BVDLCN (`bao-mat-va-rui-ro.md`). |
-| `guides/` | Hướng dẫn khởi tạo môi trường, vận hành & mẫu prompt soát chéo | Khi cài máy mới hoặc lấy mẫu câu nhắc kiểm tra chéo cho AI. |
-| `giao-viec/` | Các bản giao việc độc lập (assignment briefs) cho `agy` | Khi giao việc tự động qua `scripts/agy-giao-viec.ps1`. |
-| `reports/` | Báo cáo phân tích đồ thị mã nguồn, kiểm toán & đánh giá AI | Khi xem tổng quan kết nối module (`graph-report.md`) hoặc kết quả benchmark. |
+| Đường dẫn tệp | Mô tả ngắn (1 dòng) |
+| --- | --- |
+| `01-tong-quan/README.md` | Tóm tắt mục tiêu, phạm vi Giai đoạn 1 và hướng dẫn đặt tài liệu tổng quan. |
+| `02-ky-thuat/README.md` | Chỉ dẫn ngăn tài liệu kiến trúc, API, cơ sở dữ liệu, bảo mật và báo cáo kỹ thuật. |
+| `02-ky-thuat/quy-trinh.md` | Luồng dữ liệu đầu–cuối từ micro/camera qua Soniox, API OCR, gộp hồ sơ tới xuất Word. |
+| `02-ky-thuat/bao-mat-va-rui-ro.md` | Quyết định công nghệ đã chốt, chốt chặn bảo mật, Luật BVDLCN 91/2025/QH15 và quản trị rủi ro. |
+| `02-ky-thuat/2026-12-17-graph-report.md` | Báo cáo phân tích đồ thị kết nối các module, nút trung tâm và kiểm tra vòng lặp import. |
+| `03-san-pham/README.md` | Chỉ dẫn ngăn tài liệu PRD, đặc tả sản phẩm, lộ trình và phân công hạng mục. |
+| `03-san-pham/chia-viec.md` | Lộ trình công việc Giai đoạn 1 (`T0..T9`), quy tắc chọn model AI và quyết định sản phẩm. |
+| `04-van-hanh/README.md` | Chỉ dẫn ngăn tài liệu cài đặt, triển khai VPS Việt Nam, giám sát và sao lưu. |
+| `04-van-hanh/huong-dan-khoi-tao.md` | Hướng dẫn thiết lập ban đầu cho máy phát triển (Node.js, Git, Claude Code, Antigravity CLI). |
+| `05-mau/README.md` | Chỉ dẫn ngăn chứa mẫu tài liệu, checklist và prompt tái sử dụng. |
+| `05-mau/soat-cheo-antigravity.md` | Mẫu prompt chỉ đọc dán vào Antigravity để soát chéo độc lập sau mỗi hạng mục code. |
+| `06-design/README.md` | Quy chuẩn giao diện Tailwind v4 (`@theme`), font `Be Vietnam Pro` và tương thích `360px`. |
+| `06-design/ban-bac-si.html` | Prototype HTML gốc của màn hình bàn làm việc bác sĩ (4 nguồn thông tin & duyệt 5 bước). |
+| `06-design/phong-kham-demo.html` | Prototype HTML gốc của màn hình khu quản trị `/admin` (tài khoản, ma trận quyền, nhật ký). |
+| `99-ghi-chu/README.md` | Ngăn lưu nháp, ghi chú họp và tài liệu chưa chắc nhóm phân loại. |
+| `ke-hoach.md` | *(Cố định cho `/giao-viec`)* Kế hoạch chi tiết và tiêu chí nghiệm thu của việc đang thực hiện. |
+| `nhat-ky.md` | *(Cố định cho `/giao-viec`)* Nhật ký lịch sử hoàn thành lũy kế các hạng mục `T0..T23`. |
+| `giao-viec/README.md` | *(Cố định cho `agy-giao-viec.ps1`)* Quy trình viết brief và giao việc tự động cho Antigravity CLI. |
+| `giao-viec/t14-nhat-ky-admin-vao-db.md` | Brief giao việc T14: lưu bền nhật ký khu quản trị vào bảng PostgreSQL `admin_audit_log`. |
+| `giao-viec/t15-het-ghi-doi-access-denied.md` | Brief giao việc T15: chống ghi đôi sự kiện từ chối truy cập `access_denied` trong 3 giây. |
 
-> **Mẹo tìm nhanh:** Bấm `Ctrl + P` (hoặc `Ctrl + B` để bật cây thư mục bên trái trên Windows, `Cmd + B` trên Mac), gõ tên thư mục/tệp và bấm `Enter`.
+> **Mẹo mở nhanh trong 10 giây:** Nhấn `Ctrl + P` (Windows) / `Cmd + P` (Mac), gõ tên tệp rồi nhấn `Enter`; nhấn `Ctrl + Shift + V` để xem bản preview Markdown.

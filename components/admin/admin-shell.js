@@ -1,6 +1,6 @@
 "use client";
 
-// Khung giao diện khu quản trị (/admin) lấy cảm hứng từ assets/prototypes/phong-kham-demo.html.
+// Khung giao diện khu quản trị (/admin) lấy cảm hứng từ docs/06-design/phong-kham-demo.html.
 // Hỗ trợ Desktop (sidebar cố định 240px) và Mobile 360px (drawer + topbar gọn), nội dung co giãn tỉ lệ %.
 
 import { useState } from "react";

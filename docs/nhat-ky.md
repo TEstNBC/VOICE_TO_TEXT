@@ -149,8 +149,8 @@
 - Thử trên PostgreSQL thật: 3 lần ghi lỗi liên tiếp chỉ in 1 dòng log và không ném lỗi; dọn chạy ở lần ghi đầu rồi không chạy lại trong cùng giờ.
 - Việc còn lại: thêm đoạn ngẫu nhiên vào id sự kiện (chống trùng giữa nhiều tiến trình) sau khi PR T15 được merge (cùng sửa `audit-memory.js`).
 
-## 2026-12-18 - T23: làm gọn cấu trúc thư mục dự án theo ADLC (Doc Layout & Asset Management)
-- Nhánh: `t23-lam-gon-thu-muc` (tạo từ `origin/main` sau PR #29).
-- Chuẩn hóa 2 bộ quy tắc dùng chung cho Antigravity, Claude Code và Codex: `.agents/rules/doc-layout.md` (File 1: tài liệu `.md`) và `.agents/rules/asset-management.md` (File 2: tài nguyên phi-Markdown), kết nối qua `.claude/rules/` và `AGENTS.md`.
-- Làm gọn `docs/` thành các thư mục con có `README.md` chỉ dẫn (`design/`, `product/`, `architecture/`, `guides/`, `giao-viec/`, `reports/`); chuyển `HUONG-DAN.md` từ gốc vào `docs/guides/huong-dan-khoi-tao.md`, lưu `docs/guides/soat-cheo-antigravity.md` và `docs/reports/graph-report.md`; giữ cố định `docs/ke-hoach.md`, `docs/nhat-ky.md`, `docs/giao-viec/` cho vòng `/giao-viec`.
-- Làm gọn tài nguyên phi-Markdown: chuyển `ban-bac-si.html` và `phong-kham-demo.html` từ gốc vào `assets/prototypes/`, khởi tạo `assets/{reports,media,datasets}/`, `drizzle/`, `scripts/README.md` và `tmp/` (cất gọn các gói `.zip`/thư mục cũ vào `tmp/archive/` và `graphify-out` vào `tmp/reports/` kèm `.gitignore`).
+## 2026-12-18 - T23: làm gọn cấu trúc thư mục dự án (docs 01->99, hook chặn ghi gốc & đồng bộ đa AI)
+- Nhánh: `t23-lam-gon-thu-muc` (tạo từ `origin/main` sau PR #29, bảng chuyển file đã được người dùng duyệt).
+- Nguồn luật duy nhất trong `.claude/rules/docs/`: `docs-placement.md` (File 1/2) và `asset-placement.md` (File 2/2 kèm danh sách ngoại lệ cấm dời chỗ); thêm script `scripts/sync-ai-config.mjs` (`npm run ai:sync`) tự động sinh sang `.agents/` (Antigravity) và `.codex/` (Codex CLI).
+- Thêm hook `PreToolUse` (`.claude/hooks/chan-ghi-goc.mjs` trong `.claude/settings.json`) chặn cứng (`exit 2`) khi AI định tạo/ghi tệp lẻ ngoài danh sách cho phép ở gốc dự án, kèm unit test `test/project-layout-rules.test.js`.
+- Tổ chức `docs/` thành các ngăn `01-tong-quan/` → `99-ghi-chu/` và bảng index 1 dòng/tệp tại `docs/README.md` (chuyển `HUONG-DAN.md` -> `docs/04-van-hanh/huong-dan-khoi-tao.md`, 2 tệp prototype `.html` -> `docs/06-design/`, tài liệu kỹ thuật/báo cáo -> `docs/02-ky-thuat/`, chia việc -> `docs/03-san-pham/`, prompt soát chéo -> `docs/05-mau/`; giữ cố định `docs/ke-hoach.md`, `docs/nhat-ky.md`, `docs/giao-viec/` cho `/giao-viec`); khởi tạo `assets/`, `data/`, `drizzle/` và cất gọn file tạm vào `tmp/` (`.gitignore`).

@@ -48,7 +48,7 @@
 
 ## Surprising Connections (you probably didn't know these)
 - `Công nghệ đã chốt (Next.js, Tailwind v4, Drizzle, Better Auth, Soniox)` --semantically_similar_to--> `Quyết định đã chốt (phương án B, VPS Việt Nam, Postgres, Soniox)`  [INFERRED] [semantically similar]
-  AGENTS.md → docs/architecture/bao-mat-va-rui-ro.md
+  AGENTS.md → docs/02-ky-thuat/bao-mat-va-rui-ro.md
 - `Quy tắc Git: nhánh riêng, PR vào main, không tự merge` --conceptually_related_to--> `Skill /giao-viec (vòng khép kín kế hoạch-code-test-soát)`  [INFERRED]
   AGENTS.md → .claude/skills/giao-viec/SKILL.md
 - `AdminAccessDeniedView()` --calls--> `LogoutButton()`  [EXTRACTED]

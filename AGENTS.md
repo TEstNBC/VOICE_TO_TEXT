@@ -25,10 +25,11 @@
 - Git: mỗi việc (T3, T4...) làm trên một nhánh riêng (ví dụ `t3-soniox`), commit khi lint/test/build và soát đã đạt, rồi push nhánh đó và tạo Pull Request vào `main`.
 - KHÔNG push thẳng lên `main`, KHÔNG tự merge PR (người dùng tự xem và bấm merge), không tự deploy.
 
-## Tổ chức thư mục (bắt buộc theo ADLC)
-- Không vứt file lẻ ở thư mục gốc (gốc chỉ giữ cấu hình khung bắt buộc và đúng 3 file `.md`: `README.md`, `AGENTS.md`, `CLAUDE.md`).
-- Khi tạo hoặc sắp xếp tài liệu `.md`: tuân thủ `.agents/rules/doc-layout.md` (đặt vào đúng thư mục con của `docs/`, mỗi thư mục đều có `README.md`).
-- Khi tạo hoặc sắp xếp file không phải `.md` (HTML, ảnh, dataset, script, migration, file tạm): tuân thủ `.agents/rules/asset-management.md` (`assets/`, `public/`, `scripts/`, `drizzle/`, `tmp/`).
+## Tổ chức thư mục (bắt buộc — 1 nguồn ở `.claude/`, đồng bộ đa AI)
+- Gốc dự án chỉ giữ tệp cấu hình bắt buộc và đúng 3 tệp `.md`: `README.md`, `AGENTS.md`, `CLAUDE.md` (hook `.claude/hooks/chan-ghi-goc.mjs` chặn cứng ghi sai ở gốc).
+- Tệp `.md`: đặt vào `docs/01-tong-quan/` → `docs/99-ghi-chu/` và cập nhật 1 dòng vào `docs/README.md` theo `.claude/rules/docs/docs-placement.md` (giữ cố định `docs/ke-hoach.md`, `docs/nhat-ky.md`, `docs/giao-viec/`).
+- Tệp khác `.md` (`.html`, ảnh, dữ liệu, script, migration, file tạm): đặt theo `.claude/rules/docs/asset-placement.md` (`docs/<nhóm>/`, `assets/`, `data/`, `scripts/`, `drizzle/`, `tmp/`). Không chắc thì hỏi 1 câu hoặc đưa vào `docs/99-ghi-chu/` / `tmp/`, không tự bịa thư mục mới.
+- Khi sửa luật/skill/agent trong `.claude/`, chạy `npm run ai:sync` để sinh tự động sang `.agents/` và `.codex/` (không sửa tay tệp sinh ra).
 
 <!-- BEGIN:nextjs-agent-rules -->
 
