@@ -5,6 +5,7 @@
 
 import SpeechSource from "./speech-source";
 import HandwritingSource from "./handwriting-source";
+import HandwritingNoteBar from "./handwriting-note-bar";
 import LabSource from "./lab-source";
 import DoctorNoteSource from "./doctor-note-source";
 
@@ -54,6 +55,18 @@ export default function SourcesGrid({
         onReadHandwriting={handwritingOcr.readHandwriting}
         onFillSample={() => onFillSample("handwriting")}
         onChangeText={onChangeHandwritingText}
+        footer={
+          <HandwritingNoteBar
+            key={caseId}
+            caseId={caseId}
+            text={currentDraft.handwritingText}
+            fileCount={handwritingOcr.fileItems.length}
+            provider={handwritingOcr.ocrMeta?.provider ?? ""}
+            isLocked={isLocked}
+            isReading={handwritingOcr.isReading}
+            onLoadText={onChangeHandwritingText}
+          />
+        }
       />
       <LabSource
         caseId={caseId}

@@ -24,6 +24,7 @@ export default function HandwritingSource({
   onReadHandwriting,
   onFillSample,
   onChangeText,
+  footer = null,
 }) {
   const isDisabled = isReading || isLocked;
   // Đọc đối tượng File từ input và đặt lại value để có thể chọn lại cùng một tệp
@@ -169,6 +170,7 @@ export default function HandwritingSource({
           }`}
         />
       </div>
+      {footer}
     </SourceCard>
   );
 }
