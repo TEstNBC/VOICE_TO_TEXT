@@ -4,8 +4,11 @@
 // Nhận props: caseId, fileItems, onRemoveFile, statusText, text, isReading, errorMessage, ocrMeta,
 // isRedactedConfirmed, onToggleRedactedConfirmed, onFileChange, onReadHandwriting, onFillSample, onChangeText.
 
+import { useRef } from "react";
 import SourceCard from "@/components/ui/source-card";
 import ModeBadge from "@/components/ui/mode-badge";
+import HandwritingReviewHint from "./handwriting-review-hint";
+import { NOTE_MAX_TEXT_LENGTH } from "@/lib/handwriting-notes/constants";
 
 // Hiển thị khối chọn ảnh, trạng thái đọc chữ viết tay và vùng chỉnh sửa văn bản
 export default function HandwritingSource({
@@ -27,6 +30,26 @@ export default function HandwritingSource({
   footer = null,
 }) {
   const isDisabled = isReading || isLocked;
+  const textareaRef = useRef(null);
+
+  // Focus, quy đổi vị trí sang chỉ mục DOM của textarea (khi có \r\n), bôi đen và cuộn tới thẻ chưa chắc
+  function handleJumpToMarker(item) {
+    const el = textareaRef.current;
+    if (!el || !item) return;
+    const raw = String(text ?? "");
+    const domValue = el.value ?? "";
+    let domStart = item.startIndex;
+    let domEnd = item.endIndex;
+    if (raw.includes("\r\n") && !domValue.includes("\r")) {
+      domStart -= (raw.slice(0, item.startIndex).match(/\r\n/g) ?? []).length;
+      domEnd -= (raw.slice(0, item.endIndex).match(/\r\n/g) ?? []).length;
+    }
+    el.focus();
+    el.setSelectionRange(domStart, domEnd);
+    const ratio = domStart / Math.max(1, domValue.length);
+    el.scrollTop = Math.max(0, ratio * el.scrollHeight - el.clientHeight / 3);
+  }
+
   // Đọc đối tượng File từ input và đặt lại value để có thể chọn lại cùng một tệp
   function handleFileInputChange(event) {
     const files = Array.from(event.target.files ?? []);
@@ -115,11 +138,7 @@ export default function HandwritingSource({
           type="button"
           onClick={onReadHandwriting}
           disabled={isDisabled}
-          className={`rounded-lg border border-line bg-paper px-3 py-1.5 text-xs font-semibold ${
-            isDisabled
-              ? "cursor-not-allowed text-muted opacity-60"
-              : "text-ink hover:border-brand"
-          }`}
+          className={`rounded-lg border border-line bg-paper px-3 py-1.5 text-xs font-semibold ${isDisabled ? "cursor-not-allowed text-muted opacity-60" : "text-ink hover:border-brand"}`}
         >
           {isReading ? "Đang đọc chữ..." : "✦ Đọc chữ trong ảnh/PDF"}
         </button>
@@ -127,48 +146,33 @@ export default function HandwritingSource({
           type="button"
           onClick={onFillSample}
           disabled={isDisabled}
-          className={`rounded-lg border border-line bg-paper px-3 py-1.5 text-xs font-semibold ${
-            isDisabled
-              ? "cursor-not-allowed text-muted opacity-60"
-              : "text-ink hover:border-brand"
-          }`}
+          className={`rounded-lg border border-line bg-paper px-3 py-1.5 text-xs font-semibold ${isDisabled ? "cursor-not-allowed text-muted opacity-60" : "text-ink hover:border-brand"}`}
         >
           Điền mẫu
         </button>
-        {ocrMeta ? (
-          <ModeBadge
-            mode={ocrMeta.mode}
-            label={`${ocrMeta.mode === "demo" ? "Chế độ Demo" : "Live"}${ocrMeta.provider ? ` · ${ocrMeta.provider}` : ""}`}
-          />
-        ) : null}
+        {ocrMeta ? <ModeBadge mode={ocrMeta.mode} label={`${ocrMeta.mode === "demo" ? "Chế độ Demo" : "Live"}${ocrMeta.provider ? ` · ${ocrMeta.provider}` : ""}`} /> : null}
       </div>
 
       {errorMessage ? (
-        <div
-          role="alert"
-          className="mt-2.5 break-words rounded-lg border border-alert-line bg-alert-soft px-2.5 py-2 text-xs leading-relaxed text-alert-ink"
-        >
+        <div role="alert" className="mt-2.5 break-words rounded-lg border border-alert-line bg-alert-soft px-2.5 py-2 text-xs leading-relaxed text-alert-ink">
           {errorMessage}
         </div>
       ) : null}
 
       <div className="mt-3 flex min-w-0 flex-1 flex-col gap-1.5">
-        <label
-          htmlFor="handwriting-text"
-          className="text-[11px] font-semibold text-muted"
-        >
+        <label htmlFor="handwriting-text" className="text-[11px] font-semibold text-muted">
           VĂN BẢN NHẬN DIỆN · CÓ THỂ SỬA
         </label>
         <textarea
+          ref={textareaRef}
           id="handwriting-text"
           value={text}
           readOnly={isLocked}
           onChange={(event) => onChangeText(event.target.value)}
           placeholder="Văn bản nhận dạng từ ghi chú viết tay..."
-          className={`min-h-[104px] w-full flex-1 resize-y rounded-lg border border-line p-2.5 text-xs leading-relaxed text-ink placeholder:text-muted focus:border-brand focus:outline-none ${
-            isLocked ? "bg-page" : "bg-paper"
-          }`}
+          className={`min-h-[148px] w-full flex-1 resize-y rounded-lg border border-line p-2.5 text-xs leading-relaxed text-ink placeholder:text-muted focus:border-brand focus:outline-none ${isLocked ? "bg-page" : "bg-paper"}`}
         />
+        <HandwritingReviewHint text={text} maxChars={NOTE_MAX_TEXT_LENGTH} onSelectMarker={handleJumpToMarker} disabled={isReading} />
       </div>
       {footer}
     </SourceCard>
