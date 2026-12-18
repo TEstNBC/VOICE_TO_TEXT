@@ -1,7 +1,7 @@
 "use client";
 
-// Khối nguồn 02: Ghi chú viết tay (chọn ảnh JPG/PNG/WebP, xác nhận che tên/SĐT, gọi OCR và ô sửa văn bản).
-// Nhận props: caseId, fileName, statusText, text, isReading, errorMessage, ocrMeta,
+// Khối nguồn 02: Ghi chú viết tay (chọn nhiều ảnh JPG/PNG/WebP hoặc PDF, xác nhận che tên/SĐT, gọi OCR và ô sửa văn bản).
+// Nhận props: caseId, fileItems, onRemoveFile, statusText, text, isReading, errorMessage, ocrMeta,
 // isRedactedConfirmed, onToggleRedactedConfirmed, onFileChange, onReadHandwriting, onFillSample, onChangeText.
 
 import SourceCard from "@/components/ui/source-card";
@@ -10,7 +10,7 @@ import ModeBadge from "@/components/ui/mode-badge";
 // Hiển thị khối chọn ảnh, trạng thái đọc chữ viết tay và vùng chỉnh sửa văn bản
 export default function HandwritingSource({
   caseId,
-  fileName,
+  fileItems = [],
   statusText,
   text,
   isReading = false,
@@ -20,6 +20,7 @@ export default function HandwritingSource({
   isRedactedConfirmed = false,
   onToggleRedactedConfirmed,
   onFileChange,
+  onRemoveFile,
   onReadHandwriting,
   onFillSample,
   onChangeText,
@@ -27,17 +28,17 @@ export default function HandwritingSource({
   const isDisabled = isReading || isLocked;
   // Đọc đối tượng File từ input và đặt lại value để có thể chọn lại cùng một tệp
   function handleFileInputChange(event) {
-    const file = event.target.files?.[0] ?? null;
+    const files = Array.from(event.target.files ?? []);
     event.target.value = "";
-    if (file) {
-      onFileChange?.(file);
+    if (files.length > 0) {
+      onFileChange?.(files);
     }
   }
 
   return (
     <SourceCard
       title="02 · Ghi chú viết tay"
-      description="Chụp hoặc chọn ảnh ghi chú. Trích xuất chữ để bác sĩ rà soát."
+      description="Chụp hoặc chọn ảnh/PDF ghi chú (tối đa 5 tệp). Trích xuất chữ để bác sĩ rà soát."
       statusText={statusText}
     >
       <label
@@ -51,23 +52,42 @@ export default function HandwritingSource({
         <input
           key={`handwriting-${caseId}`}
           type="file"
-          accept="image/jpeg,image/png,image/webp"
+          accept="image/jpeg,image/png,image/webp,application/pdf"
+          multiple
           disabled={isDisabled}
           onChange={handleFileInputChange}
           className="sr-only"
         />
         <span className="block text-xs font-semibold text-ink">
-          Chụp / chọn ảnh ghi chú
+          Chụp / chọn ảnh hoặc PDF ghi chú
         </span>
         <span className="mt-0.5 block break-words text-[11px] text-muted">
-          Hỗ trợ JPG, PNG, WebP (tối đa 5MB), không lưu ảnh trên máy chủ
+          JPG, PNG, WebP hoặc PDF · tối đa 5 tệp, mỗi tệp 5MB · không lưu tệp trên máy chủ
         </span>
       </label>
 
-      {fileName ? (
-        <p className="mt-2 break-all text-[11px] text-muted">
-          Tệp đã chọn: {fileName}
-        </p>
+      {fileItems.length > 0 ? (
+        <ul className="mt-2 flex flex-col gap-1">
+          {fileItems.map((item, index) => (
+            <li
+              key={`${item.name}-${item.size}-${index}`}
+              className="flex items-center justify-between gap-2 text-[11px] text-muted"
+            >
+              <span className="min-w-0 break-all">
+                Tệp {index + 1}: {item.name}
+              </span>
+              <button
+                type="button"
+                onClick={() => onRemoveFile?.(index)}
+                disabled={isDisabled}
+                aria-label={`Bỏ tệp ${index + 1}`}
+                className="shrink-0 min-h-9 min-w-11 rounded border border-line px-3 font-semibold text-ink hover:border-brand disabled:cursor-not-allowed disabled:opacity-60"
+              >
+                Bỏ
+              </button>
+            </li>
+          ))}
+        </ul>
       ) : null}
 
       <label
@@ -100,7 +120,7 @@ export default function HandwritingSource({
               : "text-ink hover:border-brand"
           }`}
         >
-          {isReading ? "Đang đọc chữ..." : "✦ Đọc chữ trong ảnh"}
+          {isReading ? "Đang đọc chữ..." : "✦ Đọc chữ trong ảnh/PDF"}
         </button>
         <button
           type="button"

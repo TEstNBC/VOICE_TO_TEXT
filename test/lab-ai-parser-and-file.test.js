@@ -278,12 +278,15 @@ describe("validateLabFile & detectPdfFromMagicBytes", () => {
     assert.equal(txtRes.status, 400);
   });
 
-  test("xác nhận validateHandwritingImage của T4 vẫn từ chối tệp PDF hợp lệ", () => {
+  test("validateHandwritingImage nay nhận PDF hợp lệ (đọc nhiều tệp, T20) nhưng vẫn từ chối PDF giả đuôi ảnh", () => {
     const handwritingPdfRes = validateHandwritingImage({
       bytes: VALID_PDF,
       declaredMime: "application/pdf",
     });
-    assert.equal(handwritingPdfRes.ok, false);
-    assert.equal(handwritingPdfRes.status, 400);
+    assert.equal(handwritingPdfRes.ok, true);
+    assert.equal(handwritingPdfRes.mime, "application/pdf");
+    const fakeImage = validateHandwritingImage({ bytes: VALID_PDF, declaredMime: "image/jpeg" });
+    assert.equal(fakeImage.ok, false);
+    assert.equal(fakeImage.status, 400);
   });
 });

@@ -89,14 +89,7 @@ describe("ocr-file-validator", () => {
     assert.equal(metaRes.status, 400);
   });
 
-  test("từ chối các định dạng MIME không được hỗ trợ như PDF hoặc SVG", () => {
-    const pdfMeta = validateHandwritingFileMeta({
-      size: 1024,
-      type: "application/pdf",
-    });
-    assert.equal(pdfMeta.ok, false);
-    assert.equal(pdfMeta.status, 400);
-
+  test("từ chối các định dạng MIME không được hỗ trợ như SVG hoặc rỗng (PDF nay được phép)", () => {
     const svgMeta = validateHandwritingFileMeta({
       size: 1024,
       type: "image/svg+xml",

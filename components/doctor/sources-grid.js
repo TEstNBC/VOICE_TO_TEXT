@@ -40,7 +40,6 @@ export default function SourcesGrid({
       />
       <HandwritingSource
         caseId={caseId}
-        fileName={currentDraft.handwritingFileName}
         statusText={currentDraft.handwritingStatus}
         text={currentDraft.handwritingText}
         isReading={handwritingOcr.isReading}
@@ -49,7 +48,9 @@ export default function SourcesGrid({
         ocrMeta={handwritingOcr.ocrMeta}
         isRedactedConfirmed={handwritingOcr.isRedactedConfirmed}
         onToggleRedactedConfirmed={handwritingOcr.setRedactedConfirmed}
-        onFileChange={handwritingOcr.selectFile}
+        fileItems={handwritingOcr.fileItems}
+        onFileChange={handwritingOcr.selectFiles}
+        onRemoveFile={handwritingOcr.removeFile}
         onReadHandwriting={handwritingOcr.readHandwriting}
         onFillSample={() => onFillSample("handwriting")}
         onChangeText={onChangeHandwritingText}
