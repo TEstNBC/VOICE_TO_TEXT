@@ -69,3 +69,25 @@ describe("adapter Claude đọc chữ viết tay", () => {
     assert.match(HANDWRITING_OCR_PROMPT, /\[đã ẩn thông tin định danh\]/);
   });
 });
+
+describe("recognizeHandwriting chuyển cờ truncated", () => {
+  test("body trả truncated true khi Claude bị cắt và false khi đọc đủ", async () => {
+    const { recognizeHandwriting } = await import("../lib/ocr/ocr-service.js");
+    const png = new Blob([new Uint8Array([0x89, 0x50, 0x4e, 0x47, 0x0d, 0x0a, 0x1a, 0x0a, 0, 0, 0, 0x0d])], { type: "image/png" });
+    for (const [stopReason, expected] of [["max_tokens", true], ["end_turn", false]]) {
+      const res = await recognizeHandwriting({
+        user: { id: "user_bacsi1_demo", role: "doctor" },
+        caseId: "CA-001",
+        file: png,
+        redactedConfirmed: "true",
+        env: { DEMO_MODE: "false", OCR_PROVIDER: "claude", ANTHROPIC_API_KEY: "khoa-gia" },
+        fetchImpl: async () => ({
+          ok: true,
+          json: async () => ({ content: [{ type: "text", text: "Mạch 78" }], stop_reason: stopReason }),
+        }),
+      });
+      assert.equal(res.status, 200, JSON.stringify(res.body));
+      assert.equal(res.body.truncated, expected);
+    }
+  });
+});

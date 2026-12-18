@@ -209,9 +209,11 @@ export function useHandwritingOcr({
       }
       latestRef.current.onRecognized?.(targetCaseId, recognizedText, meta);
       latestRef.current.onNotify?.(
-        meta.mode === "demo"
-          ? "Đã đọc chữ viết tay mẫu (Chế độ Demo)."
-          : "Đã trích xuất chữ viết tay để bác sĩ rà soát."
+        data?.truncated === true
+          ? "Mới đọc được một phần, hãy rà soát và chụp tách ảnh."
+          : meta.mode === "demo"
+            ? "Đã đọc chữ viết tay mẫu (Chế độ Demo)."
+            : "Đã trích xuất chữ viết tay để bác sĩ rà soát."
       );
     } catch {
       if (abortControllerRef.current === controller) {
