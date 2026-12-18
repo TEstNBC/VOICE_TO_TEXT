@@ -68,8 +68,11 @@ npm run build
   - `review/` — Máy trạng thái 5 bước duyệt hồ sơ (`transitionCaseWorkflow`).
   - `word-export/` — Dựng tệp `.docx` trên RAM từ mẫu chuẩn hóa.
   - `admin/` — Dịch vụ quản trị tài khoản, lọc trắng DTO, bộ đệm vòng RAM kèm ghi bền nhật ký vào PostgreSQL.
-- `scripts/` — Script `seed-demo.js` tạo tài khoản mẫu.
-- `test/` — Bộ kiểm thử tự động `node --test` cho toàn bộ phân hệ `T1..T9`.
+- `scripts/` — Script `seed-demo.js` tạo tài khoản mẫu và `agy-giao-viec.ps1` giao việc tự động.
+- `test/` — Bộ kiểm thử tự động `node --test` cho toàn bộ phân hệ.
+- `docs/` — Tài liệu phân nhóm chuẩn (`design/`, `product/`, `architecture/`, `guides/`, `giao-viec/`, `reports/`), mỗi thư mục đều có `README.md`.
+- `assets/` & `drizzle/` — Kho tài nguyên phi-Markdown (`prototypes/`, `reports/`, `media/`, `datasets/`) và đích chứa SQL migration.
+- `.agents/` & `.claude/` — Bộ 2 quy tắc `doc-layout.md` & `asset-management.md` dùng chung cho Antigravity, Claude Code và Codex.
 
 ## 4. Chuyển từ chế độ Demo sang gọi AI thật (`DEMO_MODE=false`)
 
@@ -98,4 +101,4 @@ npm run build
 - **Không lưu tệp & không log nội dung khám**: Không lưu âm thanh, ảnh chụp, PDF hay tệp Word tạm ra ổ cứng; không dùng `console.log`/`localStorage` cho dữ liệu khám; toàn bộ API nghiệp vụ gắn `Cache-Control: no-store`.
 - **Chốt chặn che PII & không tự chẩn đoán**: Bắt buộc bác sĩ xác nhận đã che họ tên & SĐT trước khi gửi ảnh/PDF; AI chỉ tóm tắt gắn nguồn, không tự chẩn đoán hay kê thuốc.
 - **Khóa cứng hạ tầng**: Cổng PostgreSQL trong `docker-compose.yml` chỉ lắng nghe `127.0.0.1:5432`; khóa API chỉ ở server `.env`.
-- **Điều kiện trước Giai đoạn 2**: Cần người phụ trách pháp lý của phòng khám duyệt phiếu đồng ý xử lý dữ liệu sức khỏe và hồ sơ đánh giá tác động chuyển dữ liệu ra nước ngoài (theo Luật BVDLCN 91/2025/QH15 & Nghị định 356/2025/NĐ-CP) trước khi bật lưu DB và dùng trên dữ liệu bệnh nhân thật. Xem thêm `docs/bao-mat-va-rui-ro.md`.
+- **Điều kiện trước Giai đoạn 2**: Cần người phụ trách pháp lý của phòng khám duyệt phiếu đồng ý xử lý dữ liệu sức khỏe và hồ sơ đánh giá tác động chuyển dữ liệu ra nước ngoài (theo Luật BVDLCN 91/2025/QH15 & Nghị định 356/2025/NĐ-CP) trước khi bật lưu DB và dùng trên dữ liệu bệnh nhân thật. Xem thêm `docs/architecture/bao-mat-va-rui-ro.md`.

@@ -25,6 +25,11 @@
 - Git: mỗi việc (T3, T4...) làm trên một nhánh riêng (ví dụ `t3-soniox`), commit khi lint/test/build và soát đã đạt, rồi push nhánh đó và tạo Pull Request vào `main`.
 - KHÔNG push thẳng lên `main`, KHÔNG tự merge PR (người dùng tự xem và bấm merge), không tự deploy.
 
+## Tổ chức thư mục (bắt buộc theo ADLC)
+- Không vứt file lẻ ở thư mục gốc (gốc chỉ giữ cấu hình khung bắt buộc và đúng 3 file `.md`: `README.md`, `AGENTS.md`, `CLAUDE.md`).
+- Khi tạo hoặc sắp xếp tài liệu `.md`: tuân thủ `.agents/rules/doc-layout.md` (đặt vào đúng thư mục con của `docs/`, mỗi thư mục đều có `README.md`).
+- Khi tạo hoặc sắp xếp file không phải `.md` (HTML, ảnh, dataset, script, migration, file tạm): tuân thủ `.agents/rules/asset-management.md` (`assets/`, `public/`, `scripts/`, `drizzle/`, `tmp/`).
+
 <!-- BEGIN:nextjs-agent-rules -->
 
 ## This is NOT the Next.js you know

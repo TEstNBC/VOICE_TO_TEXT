@@ -148,3 +148,9 @@
 - `test/e2e-flow-audit.test.js`: luật cấm `console.*` trong mã nguồn giữ nguyên, thêm MỘT ngoại lệ hẹp: chỉ `lib/admin/audit-persist.js` được đúng một `console.error` với chuỗi cố định (không biến, không template). Việc làm chặt thêm regex (bắt `console["error"]`, `console.info/debug/trace`) là việc sau, có từ trước T17.
 - Thử trên PostgreSQL thật: 3 lần ghi lỗi liên tiếp chỉ in 1 dòng log và không ném lỗi; dọn chạy ở lần ghi đầu rồi không chạy lại trong cùng giờ.
 - Việc còn lại: thêm đoạn ngẫu nhiên vào id sự kiện (chống trùng giữa nhiều tiến trình) sau khi PR T15 được merge (cùng sửa `audit-memory.js`).
+
+## 2026-12-18 - T23: làm gọn cấu trúc thư mục dự án theo ADLC (Doc Layout & Asset Management)
+- Nhánh: `t23-lam-gon-thu-muc` (tạo từ `origin/main` sau PR #29).
+- Chuẩn hóa 2 bộ quy tắc dùng chung cho Antigravity, Claude Code và Codex: `.agents/rules/doc-layout.md` (File 1: tài liệu `.md`) và `.agents/rules/asset-management.md` (File 2: tài nguyên phi-Markdown), kết nối qua `.claude/rules/` và `AGENTS.md`.
+- Làm gọn `docs/` thành các thư mục con có `README.md` chỉ dẫn (`design/`, `product/`, `architecture/`, `guides/`, `giao-viec/`, `reports/`); chuyển `HUONG-DAN.md` từ gốc vào `docs/guides/huong-dan-khoi-tao.md`, lưu `docs/guides/soat-cheo-antigravity.md` và `docs/reports/graph-report.md`; giữ cố định `docs/ke-hoach.md`, `docs/nhat-ky.md`, `docs/giao-viec/` cho vòng `/giao-viec`.
+- Làm gọn tài nguyên phi-Markdown: chuyển `ban-bac-si.html` và `phong-kham-demo.html` từ gốc vào `assets/prototypes/`, khởi tạo `assets/{reports,media,datasets}/`, `drizzle/`, `scripts/README.md` và `tmp/` (cất gọn các gói `.zip`/thư mục cũ vào `tmp/archive/` và `graphify-out` vào `tmp/reports/` kèm `.gitignore`).

@@ -1,6 +1,6 @@
 # Chia việc theo agent (GĐ1: 15/12/2026 – 14/1/2027)
 
-Chuẩn giao diện: `ban-bac-si.html` (bác sĩ), `phong-kham-demo.html` (admin).
+Chuẩn giao diện: `assets/prototypes/ban-bac-si.html` (bác sĩ), `assets/prototypes/phong-kham-demo.html` (admin).
 Mỗi việc dưới đây chạy một lần `/giao-viec`, theo vòng: planner → ok → agy code → tester → reviewer.
 
 ## Vai trò
@@ -24,7 +24,7 @@ Mỗi việc dưới đây chạy một lần `/giao-viec`, theo vòng: planner 
 |---|---|---|---|---|
 | T0 | Nền: font Be Vietnam Pro, màu trong `@theme` lấy từ prototype, `.env.example`, khung README | Neon | nhẹ | build đạt, màu và font đúng prototype |
 | T1 | Đăng nhập Better Auth, 2 vai Bác sĩ/Admin, hàm dùng chung `canViewCase`, test, tài khoản demo | **Opus 5.5** | **bắt buộc** | Bác sĩ mở ca người khác bị 403 ở backend, có test |
-| T2 | Màn bác sĩ theo `ban-bac-si.html`: 4 khối nguồn, bản nháp, trạng thái; dữ liệu mẫu; chạy tốt 360px | Neon | nhẹ | So khớp prototype, không có thanh cuộn ngang |
+| T2 | Màn bác sĩ theo `assets/prototypes/ban-bac-si.html`: 4 khối nguồn, bản nháp, trạng thái; dữ liệu mẫu; chạy tốt 360px | Neon | nhẹ | So khớp prototype, không có thanh cuộn ngang |
 | T3 | Ghi âm Soniox: `/api/soniox-key` (cần đăng nhập), hook ghi âm, chế độ demo transcript | **Opus 5.5** | **bắt buộc** | Không có key ở trình duyệt, không lưu âm thanh, không log nội dung |
 | T4 | Đọc chữ viết tay: `/api/doc-chu`, module nhà cung cấp (Claude/Gemini/FPT.AI), kiểm tra loại và dung lượng file, demo mode | Neon | **bắt buộc** | Đổi nhà cung cấp bằng `.env`, file sai bị từ chối |
 | T5 | Phiếu xét nghiệm: đọc ảnh/PDF, hàm so khoảng tham chiếu (thuần JS), đánh dấu cao/thấp | Neon | nhẹ | Test phủ biên và đơn vị, không có chữ chẩn đoán |
