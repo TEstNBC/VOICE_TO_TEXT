@@ -85,7 +85,9 @@ export function useCaseDrafts({ cases = [], onNotify }) {
 
   // Các callback ghi nhận dữ liệu từ 4 nguồn theo đúng targetCaseId (chặn ghi đè khi ca đã khóa)
   const handleTranscriptChange = useCallback((id, speechText) => updateUnlockedDraftById(id, { speechText }), [updateUnlockedDraftById]);
-  const handleHandwritingFileAccepted = useCallback((id, file) => updateUnlockedDraftById(id, { handwritingFileName: `${file.name} · ${formatFileSize(file.size)}`, handwritingStatus: "Đã chọn ảnh" }), [updateUnlockedDraftById]);
+  // Nhận danh sách tệp (ảnh/PDF) của ca: một tệp hiện tên và dung lượng, nhiều tệp hiện số tệp và tổng dung lượng
+  // Chỉ lưu số tệp vào bản nháp, không lưu tên tệp vì tên tệp có thể chứa họ tên bệnh nhân
+  const handleHandwritingFileAccepted = useCallback((id, files) => updateUnlockedDraftById(id, { handwritingFileName: `${files.length} tệp`, handwritingStatus: "Đã chọn tệp" }), [updateUnlockedDraftById]);
   const handleHandwritingFileCleared = useCallback((id) => updateUnlockedDraftById(id, { handwritingFileName: "", handwritingStatus: "Chưa có ảnh" }), [updateUnlockedDraftById]);
   const handleHandwritingRecognized = useCallback((id, handwritingText) => updateUnlockedDraftById(id, { handwritingText, handwritingStatus: "Chờ bác sĩ xác nhận" }), [updateUnlockedDraftById]);
   const handleLabFileAccepted = useCallback((id, file) => updateUnlockedDraftById(id, { labFileName: `${file.name} · ${formatFileSize(file.size)}`, labStatus: "Đã chọn tệp" }), [updateUnlockedDraftById]);
