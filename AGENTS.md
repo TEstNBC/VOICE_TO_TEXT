@@ -7,6 +7,8 @@
 - PostgreSQL + Drizzle ORM, Better Auth, giọng nói: Soniox stt-rt-v6
 - Hosting: VPS tại Việt Nam
 - Tháng đầu (15/12/2026–14/1/2027) chưa lưu ca khám vào database
+  - Ngoại lệ duy nhất: văn bản chữ viết tay do bác sĩ chủ động bấm "Lưu văn bản" (bảng `handwriting_note`, khóa theo bác sĩ + mã ca, bác sĩ tự xóa được). Không lưu ảnh/PDF gốc hay tên tệp.
+  - Trước khi dùng dữ liệu thật (sau tháng đầu) phải có thời hạn tự xóa, tính cả bản sao lưu, và được người phụ trách pháp lý duyệt.
 
 ## Bảo mật (bắt buộc)
 - Chỉ dùng dữ liệu giả. Dùng mã ca, không dùng tên bệnh nhân.
