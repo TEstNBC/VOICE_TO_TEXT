@@ -38,5 +38,8 @@ Mở một tệp này là thấy toàn bộ tài liệu và sơ đồ/prototype 
 | `giao-viec/README.md` | *(Cố định cho `agy-giao-viec.ps1`)* Quy trình viết brief và giao việc tự động cho Antigravity CLI. |
 | `giao-viec/t14-nhat-ky-admin-vao-db.md` | Brief giao việc T14: lưu bền nhật ký khu quản trị vào bảng PostgreSQL `admin_audit_log`. |
 | `giao-viec/t15-het-ghi-doi-access-denied.md` | Brief giao việc T15: chống ghi đôi sự kiện từ chối truy cập `access_denied` trong 3 giây. |
+| `giao-viec/t24-xn-muc-lech-an-binh-thuong.md` | Brief giao việc T24: xếp chỉ số xét nghiệm bất thường theo `% mức lệch` và nút ẩn/hiện chỉ số bình thường. |
+| `giao-viec/t25-ocr-bo-tu-chuan-viet-y.md` | Brief giao việc T25: đọc chữ viết tay phiếu Bộ tứ chuẩn KCB Việt Y và rà soát chữ chưa chắc `[... ?]`. |
+| `giao-viec/t26-gop-nhap-xuat-word-viet-y.md` | Brief giao việc T26: gộp bản nháp và xuất `.docx` đúng mẫu Bệnh án Phòng khám Việt Y (Mục 1–12 + Phụ lục A/B). |
 
 > **Mẹo mở nhanh trong 10 giây:** Nhấn `Ctrl + P` (Windows) / `Cmd + P` (Mac), gõ tên tệp rồi nhấn `Enter`; nhấn `Ctrl + Shift + V` để xem bản preview Markdown.
