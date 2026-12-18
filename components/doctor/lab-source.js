@@ -1,14 +1,11 @@
 "use client";
 
-// Khối nguồn 03: Phiếu xét nghiệm máu (chọn ảnh/PDF, xác nhận che tên/SĐT, gọi trích xuất và hiển thị bảng đối chiếu).
-// Hiển thị dạng thẻ trên màn hình hẹp (360px) và bảng 4 cột từ sm:, với đủ 4 mức cờ (Cao, Thấp, Bình thường, Không so được).
+// Khối nguồn 03: Phiếu xét nghiệm máu (chọn ảnh/PDF, xác nhận che tên/SĐT, gọi trích xuất và ủy quyền hiển thị cho LabResultsPanel).
+// Truyền key={caseId || "default"} xuống LabResultsPanel để tự đóng lại phần bình thường khi đổi ca khám.
 
-import { LAB_DEFAULT_NOTE } from "@/lib/labs/constants";
-import { formatLabFlagLabel } from "@/lib/draft-merger";
-import { getLabFlagBadgeClass } from "@/lib/doctor-workspace-helpers";
 import SourceCard from "@/components/ui/source-card";
-import StatusBadge from "@/components/ui/status-badge";
 import ModeBadge from "@/components/ui/mode-badge";
+import LabResultsPanel from "./lab-results-panel";
 
 // Hiển thị khối chọn ảnh/PDF phiếu xét nghiệm, xác nhận che thông tin cá nhân và bảng chỉ số đối chiếu
 export default function LabSource({
@@ -126,59 +123,7 @@ export default function LabSource({
             Chưa có phiếu xét nghiệm. Kết quả sẽ hiển thị chỉ số, đơn vị và khoảng tham chiếu để đối chiếu với phiếu gốc.
           </p>
         ) : (
-          <>
-            {/* Màn hình hẹp (<640px): hiển thị 2 tầng gọn gàng, không tràn ngang */}
-            <ul className="space-y-2 sm:hidden">
-              {labItems.map((item, index) => (
-                <li key={`${item.name}-${index}`} className="rounded-lg border border-line bg-paper p-2.5">
-                  <div className="flex items-start justify-between gap-2">
-                    <span className="min-w-0 break-words font-semibold text-ink">{item.name}</span>
-                    <StatusBadge variant="flag" className="shrink-0" toneClassName={getLabFlagBadgeClass(item.flag)}>
-                      {formatLabFlagLabel(item.flag)}
-                    </StatusBadge>
-                  </div>
-                  <div className="mt-1 flex flex-wrap items-center justify-between gap-x-3 gap-y-0.5 text-[11px] text-muted">
-                    <span className="min-w-0 break-words font-semibold text-ink">
-                      {[item.value, item.unit].filter(Boolean).join(" ")}
-                    </span>
-                    <span className="break-words">Tham chiếu: {item.reference || "—"}</span>
-                  </div>
-                </li>
-              ))}
-            </ul>
-
-            {/* Từ màn hình sm trở lên: hiển thị bảng 4 cột */}
-            <div className="hidden overflow-x-auto sm:block">
-              <table className="w-full border-collapse text-left text-xs">
-                <thead>
-                  <tr className="border-b border-line text-[11px] text-muted">
-                    <th className="py-1.5 pr-2 font-semibold">Chỉ số</th>
-                    <th className="px-2 py-1.5 font-semibold">Kết quả</th>
-                    <th className="px-2 py-1.5 font-semibold">Tham chiếu</th>
-                    <th className="py-1.5 pl-2 text-right font-semibold">Mức độ</th>
-                  </tr>
-                </thead>
-                <tbody>
-                  {labItems.map((item, index) => (
-                    <tr key={`${item.name}-${index}`} className="border-b border-line last:border-b-0">
-                      <td className="py-2 pr-2 font-medium text-ink">{item.name}</td>
-                      <td className="px-2 py-2 font-semibold text-ink">
-                        {[item.value, item.unit].filter(Boolean).join(" ")}
-                      </td>
-                      <td className="px-2 py-2 text-muted">{item.reference || "—"}</td>
-                      <td className="py-2 pl-2 text-right">
-                        <StatusBadge variant="flag" className="inline-block" toneClassName={getLabFlagBadgeClass(item.flag)}>
-                          {formatLabFlagLabel(item.flag)}
-                        </StatusBadge>
-                      </td>
-                    </tr>
-                  ))}
-                </tbody>
-              </table>
-            </div>
-
-            <p className="mt-2.5 text-[11px] leading-relaxed text-muted">{labNote || LAB_DEFAULT_NOTE}</p>
-          </>
+          <LabResultsPanel key={caseId || "default"} labItems={labItems} labNote={labNote} />
         )}
       </div>
     </SourceCard>
