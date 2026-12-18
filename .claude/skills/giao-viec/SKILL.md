@@ -8,7 +8,7 @@ Việc cần làm: $ARGUMENTS
 1. Dùng agent planner. Trình kế hoạch cho người dùng rồi DỪNG, chờ "ok".
 2. Sau khi người dùng "ok": ghi kế hoạch đã duyệt (gồm mục "Tiêu chí nghiệm thu") vào docs/ke-hoach.md (ghi đè).
    Rồi giao Antigravity CLI viết code bằng Bash (timeout 600000), đúng lệnh này:
-   agy --mode=accept-edits -p "Đọc AGENTS.md và docs/ke-hoach.md. Làm đúng kế hoạch, và sửa hết mục 'Lỗi cần sửa' nếu có. Chỉ sửa file, không chạy lệnh terminal. Báo danh sách file đã đổi."
+   ROOT_WIN="$(pwd -W 2>/dev/null || pwd)" && agy --mode=accept-edits --settings "{\"permissions\":{\"allow\":[\"mcp(codex-router_codex-router/codex_delegate)\"],\"deny\":[\"read_file(.env)\",\"read_file(.env.local)\",\"read_file(.env.production)\",\"read_file(.env.development)\",\"read_file($ROOT_WIN/.env)\",\"read_file($ROOT_WIN/.env.local)\",\"read_file($ROOT_WIN/.env.production)\",\"read_file($ROOT_WIN/.env.development)\"]}}" -p "Đọc AGENTS.md và docs/ke-hoach.md. Làm đúng kế hoạch, và sửa hết mục 'Lỗi cần sửa' nếu có. Chỉ sửa file, không chạy lệnh terminal (có thể gọi MCP codex_delegate theo cấu hình Agent Router, không đưa bí mật hay dữ liệu nhạy cảm vào prompt và luôn kiểm chứng lại kết quả). Báo danh sách file đã đổi."
    - Chạy xong phải xem git status: mã thoát 0 chưa chắc là đã làm. Không có file nào đổi thì báo người dùng kèm output, rồi DỪNG.
    - Không tự viết code thay, trừ khi người dùng đồng ý. Không dùng --dangerously-skip-permissions.
    - Cần cài thư viện thì hỏi người dùng rồi tự chạy npm install.
