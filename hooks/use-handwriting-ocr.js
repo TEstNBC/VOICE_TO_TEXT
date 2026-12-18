@@ -202,6 +202,11 @@ export function useHandwritingOcr({
       isReadingRef.current = false;
       setOcrMeta(meta);
       setIsReading(false);
+      if (data?.truncated === true) {
+        setErrorMessage(
+          "Văn bản bị cắt vì ảnh quá nhiều chữ. Hãy chụp tách thành nhiều ảnh nhỏ rồi đọc lại."
+        );
+      }
       latestRef.current.onRecognized?.(targetCaseId, recognizedText, meta);
       latestRef.current.onNotify?.(
         meta.mode === "demo"
