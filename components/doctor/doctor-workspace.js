@@ -20,7 +20,7 @@ import MergePanel from "./merge-panel";
 import ReviewPanel from "./review-panel";
 
 // Thành phần điều phối màn hình làm việc bác sĩ với 4 nguồn, gộp nháp, duyệt 5 trạng thái và xuất Word (.docx)
-export default function DoctorWorkspace({ doctor, cases = [] }) {
+export default function DoctorWorkspace({ doctor, cases = [], agentChainEnabled = false }) {
   const [speechStatusLabel, setSpeechStatusLabel] = useState("");
   const [toastMessage, setToastMessage] = useState("");
   const toastTimerRef = useRef(null);
@@ -54,6 +54,7 @@ export default function DoctorWorkspace({ doctor, cases = [] }) {
   });
 
   const mergeDraft = useMergeDraft({ caseId: currentCaseId, onMerged: drafts.handleMergedDraftApplied, onNotify: showToast });
+  const agentChain = useMergeDraft({ caseId: currentCaseId, endpoint: "/api/agent-runs", onMerged: drafts.handleMergedDraftApplied, onNotify: showToast });
   const wordExport = useWordExport({ caseId: currentCaseId, onExported: drafts.markWordExported, onNotify: showToast });
   const isSourceBusy = recorder.isBusy || handwritingOcr.isReading || labOcr.isReading;
 
@@ -63,6 +64,7 @@ export default function DoctorWorkspace({ doctor, cases = [] }) {
     handwritingOcr.abortOcr();
     labOcr.abortOcr();
     mergeDraft.abortMerge();
+    agentChain.abortMerge();
   }
 
   // Hủy sạch 5 luồng bất đồng bộ trước khi đổi ca khám
@@ -106,25 +108,28 @@ export default function DoctorWorkspace({ doctor, cases = [] }) {
     return true;
   }
 
-  // Gọi /api/gop-ho-so để gộp 4 nguồn thành bản nháp có gắn nguồn từng dòng
-  function handleMergeDraft() {
+  // Chạy gộp hồ sơ bằng hook được chọn (nút gộp cũ hoặc chuỗi agent) sau khi kiểm khóa/nguồn và xác nhận ghi đè
+  function runMergeWithHook(targetHook, otherHook) {
     if (isLocked || blockIfSourceBusy()) return;
     // Hỏi xác nhận trước khi ghi đè bản nháp bác sĩ đã có chữ (tránh mất phần đã sửa tay)
     if (currentDraft.mergedDraft?.trim() && !window.confirm("Gộp lại sẽ thay thế bản nháp hiện có (kể cả phần bạn đã sửa). Tiếp tục?")) return;
+    otherHook.abortMerge(); // xóa lỗi, badge và bảng bước của luồng kia để không hiện số liệu cũ
     const { speechText, handwritingText, labItems, doctorNote } = currentDraft;
-    mergeDraft.mergeDraft({ speechText, handwritingText, labItems, doctorNote });
+    targetHook.mergeDraft({ speechText, handwritingText, labItems, doctorNote });
   }
+
+  function handleMergeDraft() { runMergeWithHook(mergeDraft, agentChain); }
+  function handleRunAgentChain() { runMergeWithHook(agentChain, mergeDraft); }
 
   // Xóa thông báo lỗi gộp hồ sơ khi bác sĩ tự chỉnh sửa ô bản nháp tổng hợp
   function handleChangeMergedDraft(value) {
     mergeDraft.clearError();
+    agentChain.clearError();
     drafts.handleMergedDraftChange(value);
   }
 
   // Lưu bản nháp hiện tại nếu các nguồn đang rảnh
-  function handleSaveDraft() {
-    if (!blockIfSourceBusy()) drafts.saveDraft();
-  }
+  function handleSaveDraft() { if (!blockIfSourceBusy()) drafts.saveDraft(); }
 
   // Gửi hồ sơ sang Chờ bác sĩ duyệt; chỉ dừng các luồng nếu đang thực sự chạy để giữ badge ocrMeta/mergeMeta
   function handleSubmitForReview() {
@@ -133,6 +138,7 @@ export default function DoctorWorkspace({ doctor, cases = [] }) {
     if (handwritingOcr.isReading) handwritingOcr.abortOcr();
     if (labOcr.isReading) labOcr.abortOcr();
     if (mergeDraft.isMerging) mergeDraft.abortMerge();
+    if (agentChain.isMerging) agentChain.abortMerge();
     wordExport.clearError();
   }
 
@@ -165,8 +171,10 @@ export default function DoctorWorkspace({ doctor, cases = [] }) {
             mergedDraft={currentDraft.mergedDraft} workflowStatus={currentDraft.workflowStatus}
             savedAt={currentDraft.savedAt} approvedAt={currentDraft.approvedAt}
             isLocked={isLocked} isSourceBusy={isSourceBusy}
-            isMerging={mergeDraft.isMerging} mergeMeta={mergeDraft.mergeMeta} errorMessage={mergeDraft.errorMessage}
-            onMergeDraft={handleMergeDraft} onChangeMergedDraft={handleChangeMergedDraft}
+            isMerging={mergeDraft.isMerging || agentChain.isMerging}
+            agentChainEnabled={agentChainEnabled} isAgentRunning={agentChain.isMerging} agentRun={agentChain.agentRun}
+            mergeMeta={agentChain.mergeMeta || mergeDraft.mergeMeta} errorMessage={agentChain.errorMessage || mergeDraft.errorMessage}
+            onMergeDraft={handleMergeDraft} onRunAgentChain={handleRunAgentChain} onChangeMergedDraft={handleChangeMergedDraft}
             onSaveDraft={handleSaveDraft} onSubmitDraft={handleSubmitForReview}
           />
           <ReviewPanel

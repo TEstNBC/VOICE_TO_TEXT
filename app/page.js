@@ -8,6 +8,7 @@ import { headers } from "next/headers";
 import { redirect } from "next/navigation";
 import { getSessionUser } from "@/lib/session";
 import { listCasesForUser } from "@/lib/cases";
+import { isAgentChainEnabled } from "@/lib/agents/agent-run-service";
 import DoctorWorkspace from "@/components/doctor/doctor-workspace";
 import LogoutButton from "@/components/auth/logout-button";
 
@@ -37,6 +38,8 @@ async function HomeContent() {
     casesResult.status === 200 ? (casesResult.body.cases ?? []) : [];
 
   if (user.role === "doctor") {
+    // Đọc cờ bật chuỗi agent thử nghiệm ở server để không lộ process.env xuống client
+    const agentChainEnabled = isAgentChainEnabled(process.env);
     return (
       <DoctorWorkspace
         doctor={{
@@ -45,6 +48,7 @@ async function HomeContent() {
           email: user.email,
         }}
         cases={visibleCases}
+        agentChainEnabled={agentChainEnabled}
       />
     );
   }

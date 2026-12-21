@@ -1,15 +1,52 @@
 "use client";
 
-// Hook quản lý gọi POST /api/gop-ho-so để gộp 4 nguồn thành bản nháp có gắn nhãn nguồn từng dòng.
+// Hook quản lý gọi endpoint gộp hồ sơ (/api/gop-ho-so hoặc /api/agent-runs) thành bản nháp có gắn nhãn nguồn từng dòng.
 // Chặn bấm đúp đồng bộ qua ref, khóa theo targetCaseId, giữ nguyên bản nháp cũ khi lỗi và tự hủy khi đổi ca/unmount.
 
 import { useCallback, useEffect, useRef, useState } from "react";
 
-// Hook điều phối trạng thái gộp hồ sơ, metadata Demo/Live và xử lý lỗi cho khối MergePanel
-export function useMergeDraft({ caseId, onMerged, onNotify }) {
+const DEFAULT_MERGE_ENDPOINT = "/api/gop-ho-so";
+const AGENT_CHAIN_ENDPOINT = "/api/agent-runs";
+
+// Lọc danh sách trắng metadata agentRun từ phản hồi API; bỏ toàn bộ trường lạ để không giữ dữ liệu ngoài hợp đồng
+function sanitizeAgentRun(raw) {
+  if (!raw || typeof raw !== "object") return null;
+  const rawSteps = Array.isArray(raw.steps) ? raw.steps : [];
+  const steps = [];
+
+  for (const step of rawSteps) {
+    if (!step || typeof step !== "object") continue;
+    const safeStep = {
+      agentId: typeof step.agentId === "string" ? step.agentId : "",
+      status: typeof step.status === "string" ? step.status : "",
+      durationMs:
+        typeof step.durationMs === "number" && Number.isFinite(step.durationMs) && step.durationMs >= 0
+          ? step.durationMs
+          : 0,
+      attempts:
+        typeof step.attempts === "number" && Number.isFinite(step.attempts) && step.attempts >= 0
+          ? step.attempts
+          : 0,
+    };
+    if (typeof step.error === "string" && step.error) {
+      safeStep.error = step.error;
+    }
+    steps.push(safeStep);
+  }
+
+  return {
+    status: typeof raw.status === "string" ? raw.status : "",
+    degraded: Boolean(raw.degraded),
+    steps,
+  };
+}
+
+// Hook điều phối trạng thái gộp hồ sơ, metadata Demo/Live, agentRun và xử lý lỗi cho khối MergePanel
+export function useMergeDraft({ caseId, endpoint = DEFAULT_MERGE_ENDPOINT, onMerged, onNotify }) {
   const [isMerging, setIsMerging] = useState(false);
   const [errorMessage, setErrorMessage] = useState("");
   const [mergeMeta, setMergeMeta] = useState(null);
+  const [agentRun, setAgentRun] = useState(null);
 
   const isMergingRef = useRef(false);
   const abortControllerRef = useRef(null);
@@ -32,6 +69,7 @@ export function useMergeDraft({ caseId, onMerged, onNotify }) {
     setIsMerging(false);
     setErrorMessage("");
     setMergeMeta(null);
+    setAgentRun(null);
   }, []);
 
   // Tự động hủy request và xóa badge/lỗi khi chuyển ca khám hoặc rời màn hình
@@ -66,10 +104,11 @@ export function useMergeDraft({ caseId, onMerged, onNotify }) {
       const targetCaseId = caseId;
 
       setErrorMessage("");
+      setAgentRun(null);
       setIsMerging(true);
 
       try {
-        const response = await fetch("/api/gop-ho-so", {
+        const response = await fetch(endpoint, {
           method: "POST",
           headers: { "Content-Type": "application/json" },
           body: JSON.stringify({
@@ -90,8 +129,11 @@ export function useMergeDraft({ caseId, onMerged, onNotify }) {
           return;
         }
 
+        const safeAgentRun = data?.agentRun ? sanitizeAgentRun(data.agentRun) : null;
+
         if (!response.ok) {
           isMergingRef.current = false;
+          if (safeAgentRun) setAgentRun(safeAgentRun);
           setErrorMessage(data?.error || "Không thể gộp thông tin hồ sơ lúc này.");
           setIsMerging(false);
           return;
@@ -105,12 +147,15 @@ export function useMergeDraft({ caseId, onMerged, onNotify }) {
 
         isMergingRef.current = false;
         setMergeMeta(meta);
+        setAgentRun(safeAgentRun);
         setIsMerging(false);
         latestRef.current.onMerged?.(targetCaseId, draft, meta);
         latestRef.current.onNotify?.(
-          meta.mode === "demo"
-            ? "Đã gộp thông tin theo từng nguồn (Chế độ Demo)."
-            : "Đã gộp thông tin hồ sơ theo từng nguồn."
+          endpoint === AGENT_CHAIN_ENDPOINT
+            ? "Đã gộp thông tin bằng chuỗi agent (thử nghiệm)."
+            : meta.mode === "demo"
+              ? "Đã gộp thông tin theo từng nguồn (Chế độ Demo)."
+              : "Đã gộp thông tin hồ sơ theo từng nguồn."
         );
       } catch {
         if (abortControllerRef.current === controller) {
@@ -123,13 +168,14 @@ export function useMergeDraft({ caseId, onMerged, onNotify }) {
         }
       }
     },
-    [caseId]
+    [caseId, endpoint]
   );
 
   return {
     isMerging,
     errorMessage,
     mergeMeta,
+    agentRun,
     mergeDraft,
     abortMerge,
     clearError,
