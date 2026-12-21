@@ -52,6 +52,8 @@ Mở một tệp này là thấy toàn bộ tài liệu và sơ đồ/prototype 
 | `giao-viec/t29-a4-claude-test-bo-sung.md` | Brief giao việc T29 bước 3c: bổ sung test A4 sau soát PR #38 (thẻ giả, nhãn nguồn giả, max_tokens, lỗi mạng, hủy giữa chừng). |
 | `giao-viec/t29-5a-agent-a1-a5.md` | Brief giao việc T29 bước 5a: client Claude dùng chung, agent A1, agent A5 (code trước, Claude sau) và sửa prompt A4 cho khớp bộ hậu kiểm. |
 | `giao-viec/t29-5a-agent-a1-a5-test.md` | Brief giao việc T29 bước 5a (test): test client Claude, A1, A5 và cập nhật test A4. |
+| `giao-viec/t29-5b-route-agent-runs.md` | Brief giao việc T29 bước 5b: route `/api/agent-runs`, bộ agent theo từng yêu cầu và dịch vụ chạy chuỗi (cờ, kiểm quyền, hậu kiểm, ghi metadata). |
+| `giao-viec/t29-5b-route-agent-runs-test.md` | Brief giao việc T29 bước 5b (test): test dịch vụ chạy chuỗi, bộ agent và route. |
 | `giao-viec/t28-sao-chep-tai-txt-nguoi-noi.md` | Brief giao việc T28: test cho nút sao chép, tải `.txt` và tóm tắt người nói ở khối Lời trao đổi. |
 | `giao-viec/t29-orchestrator-mock.md` | Brief giao việc T29 bước 2: bộ điều phối chạy chuỗi A1..A5 với model giả (mock). |
 | `giao-viec/t29-orchestrator-test.md` | Brief giao việc T29 bước 2b: kiểm thử bộ điều phối (thứ tự agent, retry, timeout, không lộ nội dung khám). |
