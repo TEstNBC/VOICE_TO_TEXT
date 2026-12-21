@@ -33,26 +33,29 @@ export default function AgentMonitorPanel() {
   const [reloadTick, setReloadTick] = useState(0);
 
   useEffect(() => {
+    const controller = new AbortController();
     let cancelled = false;
     async function fetchMonitor() {
       try {
-        const res = await fetch("/api/admin/agent-monitor", { method: "GET", cache: "no-store" });
+        const res = await fetch("/api/admin/agent-monitor", { method: "GET", cache: "no-store", signal: controller.signal });
         const payload = await res.json().catch(() => ({}));
         if (cancelled) return;
         if (!res.ok) {
-          setError(payload?.error || "Không thể tải dữ liệu giám sát chuỗi agent.");
+          // Chỉ tin câu lỗi của API với mã đã biết; lỗi từ proxy dùng câu mặc định. Bỏ số liệu cũ để không tưởng là mới
+          setData(null);
+          setError([401, 403, 503].includes(res.status) && typeof payload?.error === "string" ? payload.error : "Không thể tải dữ liệu giám sát chuỗi agent.");
           return;
         }
         setData(payload);
         setError("");
       } catch {
-        if (!cancelled) setError("Không thể kết nối máy chủ để tải dữ liệu giám sát.");
+        if (!cancelled) { setData(null); setError("Không thể kết nối máy chủ để tải dữ liệu giám sát."); }
       } finally {
         if (!cancelled) setLoading(false);
       }
     }
     fetchMonitor();
-    return () => { cancelled = true; };
+    return () => { cancelled = true; controller.abort(); };
   }, [reloadTick]);
 
   // Kích hoạt tải lại dữ liệu khi bấm Làm mới hoặc Thử lại
@@ -79,7 +82,7 @@ export default function AgentMonitorPanel() {
         <div className="min-w-0">
           <h1 className="text-base font-bold text-ink">Giám sát chuỗi agent (A1–A5)</h1>
           <p className="mt-0.5 text-xs text-muted">
-            Chỉ hiển thị metadata vận hành (tỉ lệ lỗi, thời lượng, thử lại). Token chưa được ghi nhận.
+            Thống kê trên tối đa 200 lần chạy gần nhất; Lỗi % không tính bước bị bỏ qua. Token chưa được ghi nhận.
           </p>
         </div>
         <button
@@ -95,7 +98,7 @@ export default function AgentMonitorPanel() {
       {error ? (
         <div role="alert" className="mt-4 flex flex-wrap items-center justify-between gap-2 rounded-xl border border-alert-line bg-alert-soft px-3.5 py-2.5 text-xs text-alert-ink">
           <span className="break-words">{error}</span>
-          <button type="button" onClick={handleRefresh} className="rounded-lg border border-alert-line bg-paper px-2.5 py-1 text-[11px] font-semibold text-alert-ink">
+          <button type="button" onClick={handleRefresh} disabled={loading} className="rounded-lg border border-alert-line bg-paper px-2.5 py-1 text-[11px] font-semibold text-alert-ink">
             Thử lại
           </button>
         </div>
