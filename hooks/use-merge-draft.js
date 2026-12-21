@@ -28,7 +28,8 @@ function sanitizeAgentRun(raw) {
           ? step.attempts
           : 0,
     };
-    if (typeof step.error === "string" && step.error) {
+    // Chỉ giữ mã lỗi ngắn dạng định danh, không giữ chuỗi tự do
+    if (typeof step.error === "string" && /^[A-Za-z0-9_.-]{1,60}$/.test(step.error)) {
       safeStep.error = step.error;
     }
     steps.push(safeStep);
