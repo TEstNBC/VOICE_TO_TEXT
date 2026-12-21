@@ -22,6 +22,7 @@ Mở một tệp này là thấy toàn bộ tài liệu và sơ đồ/prototype 
 | `02-ky-thuat/README.md` | Chỉ dẫn ngăn tài liệu kiến trúc, API, cơ sở dữ liệu, bảo mật và báo cáo kỹ thuật. |
 | `02-ky-thuat/quy-trinh.md` | Luồng dữ liệu đầu–cuối từ micro/camera qua Soniox, API OCR, gộp hồ sơ tới xuất Word. |
 | `02-ky-thuat/bao-mat-va-rui-ro.md` | Quyết định công nghệ đã chốt, chốt chặn bảo mật, Luật BVDLCN 91/2025/QH15 và quản trị rủi ro. |
+| `02-ky-thuat/2026-12-21-he-thong-agent-nhieu-model.md` | Phương án (bản nháp, chưa triển khai) hệ thống agent nhiều model phía server, kèm ERD metadata và quy trình chạy. |
 | `02-ky-thuat/2026-12-17-graph-report.md` | Báo cáo phân tích đồ thị kết nối các module, nút trung tâm và kiểm tra vòng lặp import. |
 | `03-san-pham/README.md` | Chỉ dẫn ngăn tài liệu PRD, đặc tả sản phẩm, lộ trình và phân công hạng mục. |
 | `03-san-pham/chia-viec.md` | Lộ trình công việc Giai đoạn 1 (`T0..T9`), quy tắc chọn model AI và quyết định sản phẩm. |
