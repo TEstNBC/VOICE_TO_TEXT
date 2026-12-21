@@ -1,6 +1,8 @@
 # Tài nguyên Hình ảnh & Media Nội bộ (`assets/`)
 
-Thư mục này chứa ảnh chụp màn hình minh họa, logo, sơ đồ tĩnh hoặc video hướng dẫn nội bộ dùng lâu dài theo `.claude/rules/docs/asset-placement.md`.
+Thư mục này chứa mẫu biểu trống chính thức, ảnh chụp màn hình minh họa, logo, sơ đồ tĩnh hoặc video hướng dẫn nội bộ dùng lâu dài theo `.claude/rules/docs/asset-placement.md`.
+
+- `templates/viet-y-benh-an-mau.docx` — Mẫu Word gốc 9 trang **"BỆNH ÁN VÀ HƯỚNG DẪN ĐIỀU TRỊ"** của Phòng khám Việt Y (chỉ chứa khung mẫu trống, Logo Việt Y, watermark chìm, QR Zalo, footer và Mục `1/..12/`; không chứa dữ liệu bệnh nhân). Dùng để `/api/xuat-word` bơm trực tiếp dữ liệu bản nháp trên RAM.
 
 - Các tệp `.html` sơ đồ / prototype cho người xem đặt tại `docs/<nhóm>/` (ví dụ `docs/06-design/`).
 - Các tệp `.json`, `.csv`, `.xml` dữ liệu mẫu rời đặt tại `data/<nguồn>/`.

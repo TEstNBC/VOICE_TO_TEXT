@@ -79,7 +79,7 @@ describe("T26 hồi quy bảo mật & khớp nối bảng Bộ tứ chuẩn", ()
     });
     assert.equal(docxRes.status, 200);
     const xml = extractDocXml(docxRes.buffer);
-    assert.ok(xml.includes("sóng không đều nhẹ") && xml.includes("FADBD8"));
+    assert.ok(xml.includes("sóng không đều nhẹ") && xml.includes("FBE4E4"));
   });
 
   test("4. Giữ nền vàng (không tô đỏ ngoài chuẩn) với giá trị Nhiệt/PI chứa thẻ chưa chắc [36,3?], [3,5?]", () => {

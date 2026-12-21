@@ -19,9 +19,9 @@ const T26_FILES = [
   "lib/sample-cases.js", "lib/sample-case-sources.js", "lib/merge/constants.js",
   "lib/merge/viet-y-extractor.js", "lib/merge/viet-y-draft-composer.js", "lib/merge/merge-service.js",
   "lib/word-export/constants.js", "lib/word-export/xml-sanitizer.js", "lib/word-export/viet-y-draft-parser.js",
-  "lib/word-export/template-schema.js", "lib/word-export/docx-primitives.js", "lib/word-export/sections-1-to-3.js",
-  "lib/word-export/section-4-bo-tu-chuan.js", "lib/word-export/viet-y-guidance-data.js",
-  "lib/word-export/standard-guidance-7-to-12.js", "lib/word-export/sections-5-to-6-and-appendices.js",
+  "lib/word-export/template-schema.js", "lib/word-export/ooxml-zip.js", "lib/word-export/ooxml-xml.js",
+  "lib/word-export/ooxml-edit.js", "lib/word-export/viet-y-tables-fill.js", "lib/word-export/viet-y-appendix.js",
+  "lib/word-export/viet-y-template-fill.js",
   "lib/word-export/docx-builder.js", "test/viet-y-merge-and-docx.test.js",
 ];
 
@@ -116,13 +116,13 @@ describe("T26 — Gộp bản nháp & xuất Word (.docx) theo mẫu Bệnh án 
     assert.ok(xml.includes("CÔNG TY CỔ PHẦN ĐẦU TƯ VIỆT Y") && xml.includes("BỆNH ÁN VÀ HƯỚNG DẪN ĐIỀU TRỊ"));
     assert.ok(xml.includes("CA-002") && xml.includes("HS-2026-0102") && xml.includes("[Ẩn danh theo quy chế bảo mật]"));
 
-    for (const hex of ["EBF3FF", "FFF3CD", "FADBD8", "FCE4EC", "E3F2FD"]) {
+    for (const hex of ["EEF3FB", "FFF3CD", "FBE4E4", "E8F1FA"]) {
       assert.ok(xml.includes(hex), `Thiếu mã màu định dạng trực quan ${hex} trong word/document.xml`);
     }
-    for (const token of ["7/", "8/", "9/", "10/", "11/", "12/", "Toa A", "Toa B", "Toa C", "Cá Đồng"]) {
+    for (const token of ["7/", "8/", "9/", "10/", "11/", "12/", "Toa thuốc dược thảo (A)", "Toa thuốc dược thảo (B)", "Toa thuốc dược thảo (C)", "Cá Đồng"]) {
       assert.ok(xml.includes(token), `Thiếu nội dung khung hướng dẫn chuẩn: ${token}`);
     }
-    const sec3Xml = xml.slice(xml.indexOf("3/ HIỆN TRẠNG TỪ XÉT NGHIỆM"), xml.indexOf("4/ TỔNG HỢP"));
+    const sec3Xml = xml.slice(xml.indexOf("3/ Hiện trạng từ xét nghiệm"), xml.indexOf("4/ TỔNG HỢP"));
     assert.equal(sec3Xml.includes("[Nguồn: xét nghiệm]"), false, "Khung ghi chú Mục 3 không được lặp lại 61 dòng [Nguồn: xét nghiệm]");
 
     const [appAIdx, appBIdx] = [xml.indexOf("PHỤ LỤC A —"), xml.indexOf("PHỤ LỤC B —")];
