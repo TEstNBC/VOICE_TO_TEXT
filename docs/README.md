@@ -45,6 +45,7 @@ Mở một tệp này là thấy toàn bộ tài liệu và sơ đồ/prototype 
 | `giao-viec/t27-form-word-goc-va-chinh-sua-duyet.md` | Brief giao việc T27: bơm trực tiếp vào file `.docx` mẫu gốc Việt Y trên RAM và sửa trực quan tờ mẫu Word trước khi duyệt tải xuống. |
 | `giao-viec/t29-bang-agent-run-step.md` | Brief giao việc T29 bước 4a: bảng `agent_run`, `agent_step` (chỉ metadata) và bộ ghi `run-recorder.js`. |
 | `giao-viec/t29-bang-agent-run-step-test.md` | Brief giao việc T29 bước 4b: test schema chỉ metadata, danh sách trắng và ghi DB giả. |
+| `giao-viec/t29-bang-agent-run-step-test-bo-sung.md` | Brief giao việc T29 bước 4c: cập nhật và bổ sung test run-recorder sau soát PR #39 (caseRef, blocked/timeout, mã lỗi DB, ràng buộc schema). |
 | `giao-viec/t28-sao-chep-tai-txt-nguoi-noi.md` | Brief giao việc T28: test cho nút sao chép, tải `.txt` và tóm tắt người nói ở khối Lời trao đổi. |
 
 > **Mẹo mở nhanh trong 10 giây:** Nhấn `Ctrl + P` (Windows) / `Cmd + P` (Mac), gõ tên tệp rồi nhấn `Enter`; nhấn `Ctrl + Shift + V` để xem bản preview Markdown.
