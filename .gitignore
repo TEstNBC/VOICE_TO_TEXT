@@ -11,8 +11,9 @@ tmp/*
 downloads/
 dist/
 graphify-out/
-# file Word cá nhân, không đưa vào git
+# file Word cá nhân, không đưa vào git (ngoại lệ duy nhất: mẫu biểu trống chính thức trong assets/templates/)
 *.docx
+!assets/templates/*.docx
 # See https://help.github.com/articles/ignoring-files/ for more about ignoring files.
 # dependencies
 /node_modules

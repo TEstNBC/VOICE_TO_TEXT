@@ -161,6 +161,7 @@ export default function DoctorWorkspace({ doctor, cases = [] }) {
             onFillSample={handleFillSample} onClearLab={handleClearLab}
           />
           <MergePanel
+            currentCase={currentCase} labItems={currentDraft.labItems}
             mergedDraft={currentDraft.mergedDraft} workflowStatus={currentDraft.workflowStatus}
             savedAt={currentDraft.savedAt} approvedAt={currentDraft.approvedAt}
             isLocked={isLocked} isSourceBusy={isSourceBusy}

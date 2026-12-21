@@ -41,5 +41,6 @@ Mở một tệp này là thấy toàn bộ tài liệu và sơ đồ/prototype 
 | `giao-viec/t24-xn-muc-lech-an-binh-thuong.md` | Brief giao việc T24: xếp chỉ số xét nghiệm bất thường theo `% mức lệch` và nút ẩn/hiện chỉ số bình thường. |
 | `giao-viec/t25-ocr-bo-tu-chuan-viet-y.md` | Brief giao việc T25: đọc chữ viết tay phiếu Bộ tứ chuẩn KCB Việt Y và rà soát chữ chưa chắc `[... ?]`. |
 | `giao-viec/t26-gop-nhap-xuat-word-viet-y.md` | Brief giao việc T26: gộp bản nháp và xuất `.docx` đúng mẫu Bệnh án Phòng khám Việt Y (Mục 1–12 + Phụ lục A/B). |
+| `giao-viec/t27-form-word-goc-va-chinh-sua-duyet.md` | Brief giao việc T27: bơm trực tiếp vào file `.docx` mẫu gốc Việt Y trên RAM và sửa trực quan tờ mẫu Word trước khi duyệt tải xuống. |
 
 > **Mẹo mở nhanh trong 10 giây:** Nhấn `Ctrl + P` (Windows) / `Cmd + P` (Mac), gõ tên tệp rồi nhấn `Enter`; nhấn `Ctrl + Shift + V` để xem bản preview Markdown.

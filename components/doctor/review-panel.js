@@ -43,9 +43,9 @@ export default function ReviewPanel({
     <section className="mt-3.5 min-w-0 rounded-xl border border-line bg-paper p-3.5 sm:p-4">
       <div className="flex flex-wrap items-start justify-between gap-2 sm:items-center">
         <div className="min-w-0">
-          <h3 className="text-sm font-bold text-ink">Duyệt hồ sơ &amp; Xuất file Word (.docx)</h3>
+          <h3 className="text-sm font-bold text-ink">Bước 2 · Duyệt bản nháp &amp; Tải file Word Phòng khám Việt Y (.docx)</h3>
           <p className="mt-1 text-xs text-muted">
-            Bác sĩ đối chiếu nội dung, ký xác nhận trước khi tải phiếu tổng hợp dạng Word.
+            Sau khi chỉnh sửa bản nháp trên mẫu Word ở trên, bác sĩ xác nhận duyệt để tải file .docx đúng form gốc Phòng khám Việt Y về máy làm tiếp các bước kê toa &amp; in ấn.
           </p>
         </div>
         <StatusBadge variant="pill" toneClassName={badgeMeta.toneClassName}>
@@ -73,8 +73,8 @@ export default function ReviewPanel({
           }`}
         >
           {isReturned
-            ? "Hồ sơ đang ở trạng thái Cần chỉnh sửa. Hãy rà soát lại 4 nguồn hoặc bản nháp ở trên rồi bấm \"Gửi duyệt →\" để ký xác nhận lại."
-            : "Hãy gộp hoặc nhập bản nháp ở trên rồi bấm \"Gửi duyệt →\" để khóa nội dung và mở bước ký xác nhận."}
+            ? "Hồ sơ đang ở trạng thái Cần chỉnh sửa. Hãy sửa trực tiếp trên Tờ mẫu Word ở Bước 1 rồi bấm \"Chốt bản nháp để duyệt →\" để xác nhận lại."
+            : "Hãy gộp và chỉnh sửa bản nháp trên Tờ mẫu Word ở Bước 1 rồi bấm \"Chốt bản nháp để duyệt →\" để mở bước duyệt & tải file .docx."}
         </div>
       ) : null}
 
@@ -102,7 +102,7 @@ export default function ReviewPanel({
               onClick={() => onReturnForRevision?.(false)}
               className="w-full rounded-lg border border-line bg-paper px-3.5 py-2 text-xs font-semibold text-ink hover:border-brand sm:w-auto"
             >
-              ↩ Trả lại chỉnh sửa
+              ↩ Mở lại để sửa mẫu Word
             </button>
             <button
               type="button"
@@ -114,7 +114,7 @@ export default function ReviewPanel({
                   : "cursor-not-allowed border-line bg-page text-muted opacity-60"
               }`}
             >
-              ✓ Duyệt &amp; Ký hồ sơ
+              ✓ Duyệt bản nháp Word
             </button>
           </div>
         </div>
@@ -128,8 +128,8 @@ export default function ReviewPanel({
               {approvedAt ? ` · Lúc ${approvedAt}` : ""}
             </p>
             <p className="text-[11px] leading-relaxed">
-              Nội dung đã được khóa toàn vẹn để xuất Word (.docx) trên RAM, không lưu file trên máy chủ.
-              {exportedAt ? ` Lần xuất gần nhất: ${exportedAt}.` : ""}
+              Nội dung đã được duyệt và khóa toàn vẹn để tải file Word Phòng khám Việt Y (.docx) trên RAM, không lưu file trên máy chủ.
+              {exportedAt ? ` Lần tải gần nhất: ${exportedAt}.` : ""}
             </p>
           </div>
 
@@ -142,7 +142,7 @@ export default function ReviewPanel({
                 isExporting ? "cursor-not-allowed text-muted opacity-60" : "text-ink hover:border-brand"
               }`}
             >
-              Mở khóa chỉnh sửa
+              ↩ Mở lại để sửa mẫu Word
             </button>
             <button
               type="button"
@@ -154,7 +154,7 @@ export default function ReviewPanel({
                   : "border-brand bg-brand text-paper"
               }`}
             >
-              {isExporting ? "Đang tạo file Word..." : "↓ Xuất file Word (.docx)"}
+              {isExporting ? "Đang tạo file Word..." : "↓ Tải file Word Phòng khám Việt Y (.docx)"}
             </button>
           </div>
         </div>
