@@ -2,6 +2,8 @@
 
 Đọc `AGENTS.md`, `lib/admin/agent-monitor.js`, `agent-monitor-queries.js`, `agent-monitor-service.js`, `app/api/admin/agent-monitor/route.js`, `components/admin/agent-monitor-panel.js`, `admin-shell.js`, `admin-workspace.js`, và các test admin hiện có (tìm `test/*admin*.test.js`) để theo cùng cách giả `deps`. Chỉ tạo file trong `test/` (mỗi file **dưới 200 dòng**, tách `test/agent-monitor-edge.test.js` nếu cần). Không sửa code nguồn, không DB thật, dữ liệu giả.
 
+Lưu ý: `test/agent-monitor.test.js` (Neon đã viết, 6 ca) đã phủ ca 1, 2 (một phần), 5 và kiểm dưới 200 dòng. **Không sửa file đó**; chỉ tạo `test/agent-monitor-edge.test.js` cho các ca CHƯA phủ: 3 (caseRef/errorCode lạ, startedAt ISO, không lọt userId/email), 4, 6, 7, 8, 9 và biên của ca 2 (agent toàn skipped, attempts 0/âm/NaN, durationMs âm).
+
 ## Ca test
 1. `summarizeAgentMonitor` rỗng/null/sai kiểu: không ném lỗi, `perAgent` đủ 5 dòng A1..A5 đúng thứ tự và nhãn, mọi số bằng 0, `recent` rỗng.
 2. Tính toán: dựng vài run + step giả (ok, failed, timeout, blocked, skipped, attempts 2-3) → kiểm `errorRatePercent` (failed + timeout trên số lần không skipped, làm tròn 1 chữ số), `avgMs`, `maxMs`, `retries`, `totals` đúng.
