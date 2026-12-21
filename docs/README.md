@@ -45,6 +45,7 @@ Mở một tệp này là thấy toàn bộ tài liệu và sơ đồ/prototype 
 | `giao-viec/t27-form-word-goc-va-chinh-sua-duyet.md` | Brief giao việc T27: bơm trực tiếp vào file `.docx` mẫu gốc Việt Y trên RAM và sửa trực quan tờ mẫu Word trước khi duyệt tải xuống. |
 | `giao-viec/t29-a4-claude-that.md` | Brief giao việc T29 bước 3a: agent A4 gọi Claude Messages API thật ở server và script thử cho người dùng. |
 | `giao-viec/t29-a4-claude-test.md` | Brief giao việc T29 bước 3b: test agent A4 bằng fetch giả (request, lỗi, rò rỉ, prompt injection). |
+| `giao-viec/t29-a4-claude-test-bo-sung.md` | Brief giao việc T29 bước 3c: bổ sung test A4 sau soát PR #38 (thẻ giả, nhãn nguồn giả, max_tokens, lỗi mạng, hủy giữa chừng). |
 | `giao-viec/t28-sao-chep-tai-txt-nguoi-noi.md` | Brief giao việc T28: test cho nút sao chép, tải `.txt` và tóm tắt người nói ở khối Lời trao đổi. |
 
 > **Mẹo mở nhanh trong 10 giây:** Nhấn `Ctrl + P` (Windows) / `Cmd + P` (Mac), gõ tên tệp rồi nhấn `Enter`; nhấn `Ctrl + Shift + V` để xem bản preview Markdown.
