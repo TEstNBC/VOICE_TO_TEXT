@@ -6,6 +6,7 @@
 
 import SourceCard from "@/components/ui/source-card";
 import ModeBadge from "@/components/ui/mode-badge";
+import SpeechExportTools from "@/components/doctor/speech-export-tools";
 
 const WAVE_BAR_INDICES = Array.from({ length: 28 }, (_, index) => index);
 
@@ -185,6 +186,8 @@ export default function SpeechSource({
             isLocked ? "bg-page" : "bg-paper"
           }`}
         />
+
+        <SpeechExportTools text={speechText} />
       </div>
     </SourceCard>
   );
