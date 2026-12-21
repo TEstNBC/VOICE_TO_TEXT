@@ -54,6 +54,8 @@ Mở một tệp này là thấy toàn bộ tài liệu và sơ đồ/prototype 
 | `giao-viec/t29-5a-agent-a1-a5-test.md` | Brief giao việc T29 bước 5a (test): test client Claude, A1, A5 và cập nhật test A4. |
 | `giao-viec/t29-5b-route-agent-runs.md` | Brief giao việc T29 bước 5b: route `/api/agent-runs`, bộ agent theo từng yêu cầu và dịch vụ chạy chuỗi (cờ, kiểm quyền, hậu kiểm, ghi metadata). |
 | `giao-viec/t29-5b-route-agent-runs-test.md` | Brief giao việc T29 bước 5b (test): test dịch vụ chạy chuỗi, bộ agent và route. |
+| `giao-viec/t29-5c-giao-dien-chuoi-agent.md` | Brief giao việc T29 bước 5c: nút "Gộp bằng chuỗi agent (thử nghiệm)", hook, bảng trạng thái từng bước và truyền cờ từ server. |
+| `giao-viec/t29-5c-giao-dien-chuoi-agent-test.md` | Brief giao việc T29 bước 5c (test): test hàm mô tả bước và kiểm tĩnh hook/component/trang. |
 | `giao-viec/t28-sao-chep-tai-txt-nguoi-noi.md` | Brief giao việc T28: test cho nút sao chép, tải `.txt` và tóm tắt người nói ở khối Lời trao đổi. |
 | `giao-viec/t29-orchestrator-mock.md` | Brief giao việc T29 bước 2: bộ điều phối chạy chuỗi A1..A5 với model giả (mock). |
 | `giao-viec/t29-orchestrator-test.md` | Brief giao việc T29 bước 2b: kiểm thử bộ điều phối (thứ tự agent, retry, timeout, không lộ nội dung khám). |
