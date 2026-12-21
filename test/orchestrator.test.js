@@ -34,6 +34,7 @@ describe("runAgentChain", () => {
   test("1. chạy chuỗi đầy đủ với mock mặc định trả status ok và có draft", async () => {
     const result = await runAgentChain({ caseCode: "CA-101", input: SAMPLE_INPUT });
     assert.equal(result.status, "ok");
+    assert.equal(result.degraded, false);
     assert.ok(typeof result.draft === "string" && result.draft.includes("CA-101"));
     assert.deepEqual(result.steps.map((s) => s.agentId), ["A1", "A2", "A3", "A4", "A5"]);
     assert.ok(result.steps.every((s) => s.status === "ok" && s.attempts === 1));
@@ -128,14 +129,25 @@ describe("runAgentChain", () => {
 
   test("7. tổng thời gian vượt ngân sách GLOBAL_RUN_BUDGET_MS thì dừng với status timeout", async () => {
     assert.equal(GLOBAL_RUN_BUDGET_MS, 60000);
+    let a1Aborted = false;
     let a2Called = false;
     const agents = {
       ...FAST_AGENTS,
-      A1: () => new Promise((resolve) => setTimeout(() => resolve({ points: [] }), 90)),
+      // Lắng nghe signal để dọn ngay timer khi bị hủy bởi trần tổng, tránh để timer treo sau test
+      A1: (_in, { signal }) =>
+        new Promise((resolve, reject) => {
+          const timer = setTimeout(() => resolve({ points: [] }), 200);
+          signal.addEventListener("abort", () => {
+            a1Aborted = true;
+            clearTimeout(timer);
+            reject(signal.reason);
+          }, { once: true });
+        }),
       A2: async () => ((a2Called = true), { labItems: [] }),
     };
     const result = await runAgentChain({ caseCode: "CA-107", input: SAMPLE_INPUT, budgetMs: 25, agents });
     assert.equal(result.status, "timeout");
+    assert.equal(a1Aborted, true);
     assert.equal(a2Called, false);
     assert.equal("draft" in result, false);
   });
@@ -151,19 +163,26 @@ describe("runAgentChain", () => {
     }
   });
 
-  test("9. steps không chứa bất kỳ chuỗi khác rỗng nào lấy từ văn bản khám đầu vào", async () => {
-    const clinicalInputs = [
-      "Benh su gia lap dau hong nhe ba ngay khong sot",
-      "Chi so xet nghiem gia lap glucose mau doi 5.4 mmol",
-      "anh-ghi-chu-viet-tay-gia-ca-109",
-    ];
+  test("9. steps không chứa nội dung khám ngay cả khi agent echo lại input vào output", async () => {
+    const clinicalInputs = ["ECHO_LOI_KHAM_CA_109", "ECHO_XET_NGHIEM_CA_109", "echo-anh-viet-tay-ca-109"];
     const [speechText, labText, imageRef] = clinicalInputs;
-    const result = await runAgentChain({ caseCode: "CA-109", input: { speechText, labText, imageRef } });
+    // Cho các agent lặp lại nguyên văn input trong output để assert thực sự phát hiện được nếu steps lộ dữ liệu
+    const echoAgents = {
+      A1: async (x) => ({ points: [x.speechText] }),
+      A2: async (x) => ({ labItems: [{ name: x.labText, value: "5.4" }] }),
+      A3: async (x) => ({ handwritingText: x.imageRef, uncertainCount: 0 }),
+      A4: async (x) => ({ draft: [x.points[0], x.labItems[0].name, x.handwritingText].join(" | ") }),
+      A5: async () => ({ passed: true, issueCodes: [] }),
+    };
+    const result = await runAgentChain({ caseCode: "CA-109", input: { speechText, labText, imageRef }, agents: echoAgents });
     assert.equal(result.status, "ok");
+    assert.ok(clinicalInputs.every((txt) => result.draft.includes(txt)));
+    const serializedSteps = JSON.stringify(result.steps);
     const stepStrings = collectNonEmptyStrings(result.steps);
     assert.ok(stepStrings.length > 0);
-    for (const str of stepStrings) {
-      assert.ok(!clinicalInputs.some((txt) => txt.includes(str) || str.includes(txt)));
+    for (const txt of clinicalInputs) {
+      assert.equal(serializedSteps.includes(txt), false);
+      assert.ok(stepStrings.every((str) => !txt.includes(str) && !str.includes(txt)));
     }
   });
 });
