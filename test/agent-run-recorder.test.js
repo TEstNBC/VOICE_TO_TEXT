@@ -82,7 +82,9 @@ describe("T29 bước 4b — bảng agent_run/agent_step và bộ ghi run-record
   });
 
   test("3. ánh xạ trạng thái cho cả cấp run và cấp từng bước", () => {
-    for (const [rawStatus, expected] of [["ok", "done"], ["blocked", "blocked"], ["error", "failed"], ["timeout", "timeout"]]) {
+    for (const [rawStatus, expected] of [
+      ["ok", "done"], ["blocked", "blocked"], ["timeout", "timeout"], ["error", "failed"],
+    ]) {
       const { run } = buildAgentRunRows(makeBaseInput({ result: { status: rawStatus, steps: [] } }));
       assert.equal(run.status, expected, `run status cho ${rawStatus}`);
     }
@@ -99,8 +101,8 @@ describe("T29 bước 4b — bảng agent_run/agent_step và bộ ghi run-record
       },
     }));
     const byStep = Object.fromEntries(steps.map((s) => [s.stepName, s.status]));
-    assert.deepEqual({ A1: byStep.A1, A2: byStep.A2, A3: byStep.A3, A5: byStep.A5 }, {
-      A1: "ok", A2: "timeout", A3: "failed", A5: "blocked",
+    assert.deepEqual(byStep, {
+      A1: "ok", A2: "timeout", A3: "failed", A4: "skipped", A5: "blocked",
     });
   });
 
@@ -165,7 +167,7 @@ describe("T29 bước 4b — bảng agent_run/agent_step và bộ ghi run-record
     }
   });
 
-  test("9. saveAgentRun với db giả trả { ok: true } và insert run trước steps trong cùng transaction", async () => {
+  test("9. saveAgentRun với db giả trả { ok: true, code: '' } và insert run trước steps trong cùng transaction", async () => {
     const rows = buildAgentRunRows(makeBaseInput());
     const calls = [];
     const fakeDb = {
@@ -181,7 +183,7 @@ describe("T29 bước 4b — bảng agent_run/agent_step và bộ ghi run-record
     assert.equal(calls[1].payload, rows.steps);
   });
 
-  test("10. saveAgentRun nuốt lỗi transaction, trả { ok: false, code } cố định và không lộ thông báo lỗi", async () => {
+  test("10. saveAgentRun nuốt lỗi transaction, trả { ok: false, code } cố định và không lộ err.message", async () => {
     const rows = buildAgentRunRows(makeBaseInput());
     const failingDb = {
       transaction: async () => { throw new Error("password authentication failed NOI-DUNG-KHAM-ABC"); },
@@ -191,5 +193,6 @@ describe("T29 bước 4b — bảng agent_run/agent_step và bộ ghi run-record
     assert.equal(JSON.stringify(resOnThrow).includes("NOI-DUNG-KHAM-ABC"), false);
     assert.deepEqual(await saveAgentRun({}, rows), { ok: false, code: "INVALID_ARGS" });
     assert.deepEqual(await saveAgentRun(null, rows), { ok: false, code: "INVALID_ARGS" });
+    assert.deepEqual(await saveAgentRun(failingDb, null), { ok: false, code: "INVALID_ARGS" });
   });
 });
