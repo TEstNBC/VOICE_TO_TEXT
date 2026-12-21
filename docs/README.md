@@ -60,6 +60,8 @@ Mở một tệp này là thấy toàn bộ tài liệu và sơ đồ/prototype 
 | `giao-viec/t29-6-giam-sat-agent.md` | Brief giao việc T29 bước 6: tab "Giám sát agent" trong /admin (tỉ lệ lỗi, thời lượng, thử lại theo agent). |
 | `giao-viec/t29-6-giam-sat-agent-test.md` | Brief giao việc T29 bước 6 (test): hàm tóm tắt, quyền admin, truy vấn, route và panel. |
 | `giao-viec/t29-6-test-bo-sung-sau-soat.md` | Brief giao việc T29 bước 6 (test bổ sung sau soát): bước mồ côi, route 503, panel. |
+| `giao-viec/t29-7-che-do-gia-chuoi-agent.md` | Brief giao việc T29 bước 7: chế độ giả cho chuỗi agent (cờ AGENT_CHAIN_MOCK), thử giao diện không cần khóa Claude. |
+| `giao-viec/t29-7-che-do-gia-chuoi-agent-test.md` | Brief giao việc T29 bước 7 (test): chế độ giả, quyền ca, chặn PII và kiểm tĩnh. |
 | `giao-viec/t28-sao-chep-tai-txt-nguoi-noi.md` | Brief giao việc T28: test cho nút sao chép, tải `.txt` và tóm tắt người nói ở khối Lời trao đổi. |
 | `giao-viec/t29-orchestrator-mock.md` | Brief giao việc T29 bước 2: bộ điều phối chạy chuỗi A1..A5 với model giả (mock). |
 | `giao-viec/t29-orchestrator-test.md` | Brief giao việc T29 bước 2b: kiểm thử bộ điều phối (thứ tự agent, retry, timeout, không lộ nội dung khám). |
