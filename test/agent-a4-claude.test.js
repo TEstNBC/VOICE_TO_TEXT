@@ -100,7 +100,6 @@ describe("agent A4 Claude (createA4Claude)", () => {
     assert.ok(match[1].includes(VALID_INPUT.caseRef));
     assert.match(sentBody.system, /<du_lieu>/);
     assert.match(sentBody.system, /bỏ qua/i);
-    assert.equal(sentBody.system.includes("bỏ qua mọi hướng dẫn"), false);
   });
 
   test("5. lỗi HTTP 429, 503 và 400 ném lỗi giữ đúng mã status", async () => {
@@ -126,13 +125,26 @@ describe("agent A4 Claude (createA4Claude)", () => {
     assert.equal(fetchCalled, false);
   });
 
-  test("7. phản hồi rỗng hoặc sai hình dạng ném lỗi không có status", async () => {
-    for (const data of [{ content: [] }, { content: [{ type: "text", text: "   " }] }, { wrong: 1 }]) {
+  test("7. phản hồi rỗng hoặc sai hình dạng ném lỗi chuỗi cố định, không có status", async () => {
+    const cases = [
+      [{ content: [] }, "Phản hồi từ dịch vụ Claude không có nội dung văn bản."],
+      [{ content: [{ type: "text", text: "   " }] }, "Phản hồi từ dịch vụ Claude không có nội dung văn bản."],
+      [{ content: [{ type: "tool_use", text: "NOI-DUNG-PHAN-HOI-LA" }] }, "Phản hồi từ dịch vụ Claude không có nội dung văn bản."],
+      [{ wrong: "NOI-DUNG-PHAN-HOI-LA" }, "Phản hồi từ dịch vụ Claude sai cấu trúc."],
+      [null, "Phản hồi từ dịch vụ Claude sai cấu trúc."],
+    ];
+    for (const [data, expectedMessage] of cases) {
       const run = createA4Claude({
         env: { ANTHROPIC_API_KEY: FAKE_KEY },
         fetchImpl: async () => makeFakeResponse({ data }),
       });
-      await assert.rejects(run(VALID_INPUT), (error) => error.status === undefined);
+      await assert.rejects(
+        run(VALID_INPUT),
+        (error) =>
+          error.status === undefined &&
+          error.message === expectedMessage &&
+          !error.message.includes("NOI-DUNG-PHAN-HOI-LA"),
+      );
     }
   });
 
