@@ -1,0 +1,62 @@
+// API chạy chuỗi agent thử nghiệm A1 -> (A2, A3) -> A4 -> A5 và trả kết quả cùng hình dạng /api/gop-ho-so.
+// Kiểm tra cờ AGENT_CHAIN_ENABLED đầu tiên (trước cả header/CSRF), sau đó chặn CSRF, xác thực bác sĩ, đọc JSON <= 128KB.
+
+import { NextResponse } from "next/server";
+import { getSessionUser } from "@/lib/session";
+import { checkOcrDoctorAuth } from "@/lib/ocr/ocr-service";
+import {
+  readBoundedJsonBody,
+  validateMergeRequestHeaders,
+} from "@/lib/merge/request-validator";
+import {
+  isAgentChainEnabled,
+  runAgentChainForUser,
+} from "@/lib/agents/agent-run-service";
+import { buildAgentRunRows, saveAgentRun } from "@/lib/agents/run-recorder";
+import { db } from "@/lib/db";
+
+const NO_STORE_HEADERS = { "Cache-Control": "no-store" };
+
+// Trả về JSON kèm header Cache-Control: no-store cho mọi phản hồi
+function jsonNoStore(body, status) {
+  return NextResponse.json(body, { status, headers: NO_STORE_HEADERS });
+}
+
+// Ghi metadata vận hành (không chứa nội dung khám) vào bảng agent_run / agent_step
+async function persistAgentRunMetadata({ userId, caseRef, result, startedAt, finishedAt }) {
+  const rows = buildAgentRunRows({ userId, caseRef, result, startedAt, finishedAt });
+  await saveAgentRun(db, rows);
+}
+
+// Xử lý POST /api/agent-runs: cờ bật -> header/CSRF -> xác thực -> đọc JSON <= 128KB -> chạy chuỗi agent
+export async function POST(request) {
+  // Kiểm tra cờ bật đầu tiên để route coi như không tồn tại (404) khi đang tắt
+  if (!isAgentChainEnabled(process.env)) {
+    return jsonNoStore({ error: "Không tìm thấy." }, 404);
+  }
+
+  const headerCheck = validateMergeRequestHeaders(request);
+  if (!headerCheck.ok) {
+    return jsonNoStore(headerCheck.body, headerCheck.status);
+  }
+
+  // Xác thực đăng nhập và vai bác sĩ trước khi chạm vào request.body
+  const user = await getSessionUser(request.headers);
+  const authError = checkOcrDoctorAuth(user, "chạy chuỗi agent");
+  if (authError) {
+    return jsonNoStore(authError.body, authError.status);
+  }
+
+  const bodyCheck = await readBoundedJsonBody(request);
+  if (!bodyCheck.ok) {
+    return jsonNoStore(bodyCheck.body, bodyCheck.status);
+  }
+
+  const result = await runAgentChainForUser({
+    user,
+    body: bodyCheck.body,
+    recordRun: persistAgentRunMetadata,
+  });
+
+  return jsonNoStore(result.body, result.status);
+}
