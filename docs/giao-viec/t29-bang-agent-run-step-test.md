@@ -12,7 +12,7 @@
 7. `caseRef` sai (khoảng trắng, dài hơn 64, có tên người dạng "Nguyen Van A"): ném lỗi và thông báo lỗi không chứa giá trị đã truyền.
 8. `createId` được gọi cho từng dòng, id không trùng; `steps[i].runId === run.id`.
 9. `saveAgentRun` với `db` giả (`transaction(fn)` gọi `fn(tx)` với `tx.insert(table).values(rows)` ghi lại lời gọi): trả `true`, `run` được insert trước `steps`.
-10. `saveAgentRun` khi `db.transaction` ném `new Error("password authentication failed NOI-DUNG-KHAM-ABC")`: trả `false`, không ném, `console.error` (stub tạm thời) chỉ gọi 1 lần và chuỗi in ra **không** chứa thông báo lỗi gốc.
+10. `saveAgentRun` khi `db.transaction` ném `new Error("password authentication failed NOI-DUNG-KHAM-ABC")`: trả `false`, không ném lỗi ra ngoài; giá trị trả về chỉ là `false` nên không chứa thông báo lỗi gốc. Thêm: `db` thiếu hàm `transaction` cũng trả `false`. Lưu ý: `run-recorder.js` không ghi log (test toàn dự án cấm `console.*` trong `lib/`), nên **không** stub `console.error`.
 
 ## Nghiệm thu
 `npm run lint`, `npm test`, `npm run build` đạt. Báo cáo cuối tiếng Việt, ngắn.
