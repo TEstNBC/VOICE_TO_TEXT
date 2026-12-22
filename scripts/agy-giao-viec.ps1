@@ -10,7 +10,9 @@
 # - Sau khi agy chạy xong, người review (Claude Code) kiểm tra diff, chạy lại lint/test/build rồi mới commit và push.
 param(
   [Parameter(Mandatory = $true)][string]$Brief,
-  [Parameter(Mandatory = $true)][string]$Branch
+  [Parameter(Mandatory = $true)][string]$Branch,
+  # Model Gemini trong danh sách của agy (ví dụ gemini-4-neon-medium). Để trống thì dùng model mặc định của agy
+  [string]$Model = ""
 )
 
 $ErrorActionPreference = "Stop"
@@ -84,7 +86,11 @@ $prompt = "Read AGENTS.md and $Brief in the current directory, then carry out th
 $log = Join-Path $env:TEMP "agy-$($Branch -replace '[^A-Za-z0-9_-]','_').log"
 Write-Host "Nhanh: $Branch | Brief: $Brief | Log: $log"
 try {
-  agy --mode accept-edits --settings $settingsFile -p $prompt 2>&1 | Tee-Object -FilePath $log
+  if ($Model) {
+    agy --mode accept-edits --settings $settingsFile --model $Model -p $prompt 2>&1 | Tee-Object -FilePath $log
+  } else {
+    agy --mode accept-edits --settings $settingsFile -p $prompt 2>&1 | Tee-Object -FilePath $log
+  }
 } finally {
   Remove-Item $settingsFile -ErrorAction SilentlyContinue
 }

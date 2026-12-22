@@ -43,6 +43,9 @@ Mở một tệp này là thấy toàn bộ tài liệu và sơ đồ/prototype 
 | `giao-viec/t25-ocr-bo-tu-chuan-viet-y.md` | Brief giao việc T25: đọc chữ viết tay phiếu Bộ tứ chuẩn KCB Việt Y và rà soát chữ chưa chắc `[... ?]`. |
 | `giao-viec/t26-gop-nhap-xuat-word-viet-y.md` | Brief giao việc T26: gộp bản nháp và xuất `.docx` đúng mẫu Bệnh án Phòng khám Việt Y (Mục 1–12 + Phụ lục A/B). |
 | `giao-viec/t27-form-word-goc-va-chinh-sua-duyet.md` | Brief giao việc T27: bơm trực tiếp vào file `.docx` mẫu gốc Việt Y trên RAM và sửa trực quan tờ mẫu Word trước khi duyệt tải xuống. |
+| `giao-viec/t29-orchestrator-mock.md` | Brief giao việc T29 bước 2: bộ điều phối chạy chuỗi A1..A5 với model giả (mock). |
+| `giao-viec/t29-orchestrator-test.md` | Brief giao việc T29 bước 2b: kiểm thử bộ điều phối (thứ tự agent, retry, timeout, không lộ nội dung khám). |
+| `giao-viec/t29-orchestrator-test-bo-sung.md` | Brief giao việc T29 bước 2c: bổ sung test orchestrator sau soát PR #37 (retry, thiếu agent, degraded, rò rỉ nội dung). |
 | `giao-viec/t28-sao-chep-tai-txt-nguoi-noi.md` | Brief giao việc T28: test cho nút sao chép, tải `.txt` và tóm tắt người nói ở khối Lời trao đổi. |
 
 > **Mẹo mở nhanh trong 10 giây:** Nhấn `Ctrl + P` (Windows) / `Cmd + P` (Mac), gõ tên tệp rồi nhấn `Enter`; nhấn `Ctrl + Shift + V` để xem bản preview Markdown.
