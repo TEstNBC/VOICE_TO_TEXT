@@ -4,6 +4,8 @@
 
 Dùng đúng phiếu mẫu giả trong `docs/giao-viec/t30-doc-phieu-bo-tu-chuan.md` (copy khối mẫu làm hằng số trong test).
 
+Lưu ý: `test/viet-y-phieu-parser.test.js` (Neon đã viết) đã có một số ca. **Không sửa file đó**; đọc nó trước và chỉ viết vào `test/viet-y-phieu-bo-tu-chuan.test.js` các ca CHƯA phủ, ưu tiên ca 2 (hồi quy an toàn số tham chiếu), 7, 8 và 9.
+
 ## Ca test
 1. `extractVietYClinicalData({ handwritingText: PHIEU })`: `boTuChuan.bpLeft === "115/74"`, `bpRight === "112/72"`, `bpGeneral === ""`; `hrLeft "82"`, `hrRight "84"`; `spo2 "98%"`.
 2. **Hồi quy an toàn:** không có giá trị `126/78` hay `70-75` ở bất kỳ trường áp huyết/nhịp tim nào (số tham chiếu WHO không được thành kết quả đo). Thử thêm biến thể chỉ có dòng tiêu đề "(Tham chiếu WHO ...: 126/78)" và KHÔNG có dòng đo: kết quả phải rỗng (`bpLeft`, `bpRight`, `bpGeneral` đều `""`).
