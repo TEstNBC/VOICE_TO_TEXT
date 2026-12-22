@@ -46,6 +46,9 @@ Mở một tệp này là thấy toàn bộ tài liệu và sơ đồ/prototype 
 | `giao-viec/t29-bang-agent-run-step.md` | Brief giao việc T29 bước 4a: bảng `agent_run`, `agent_step` (chỉ metadata) và bộ ghi `run-recorder.js`. |
 | `giao-viec/t29-bang-agent-run-step-test.md` | Brief giao việc T29 bước 4b: test schema chỉ metadata, danh sách trắng và ghi DB giả. |
 | `giao-viec/t29-bang-agent-run-step-test-bo-sung.md` | Brief giao việc T29 bước 4c: cập nhật và bổ sung test run-recorder sau soát PR #39 (caseRef, blocked/timeout, mã lỗi DB, ràng buộc schema). |
+| `giao-viec/t29-orchestrator-mock.md` | Brief giao việc T29 bước 2: bộ điều phối chạy chuỗi A1..A5 với model giả (mock). |
+| `giao-viec/t29-orchestrator-test.md` | Brief giao việc T29 bước 2b: kiểm thử bộ điều phối (thứ tự agent, retry, timeout, không lộ nội dung khám). |
+| `giao-viec/t29-orchestrator-test-bo-sung.md` | Brief giao việc T29 bước 2c: bổ sung test orchestrator sau soát PR #37 (retry, thiếu agent, degraded, rò rỉ nội dung). |
 | `giao-viec/t28-sao-chep-tai-txt-nguoi-noi.md` | Brief giao việc T28: test cho nút sao chép, tải `.txt` và tóm tắt người nói ở khối Lời trao đổi. |
 
 > **Mẹo mở nhanh trong 10 giây:** Nhấn `Ctrl + P` (Windows) / `Cmd + P` (Mac), gõ tên tệp rồi nhấn `Enter`; nhấn `Ctrl + Shift + V` để xem bản preview Markdown.
