@@ -29,6 +29,17 @@ Người review (Claude Code) làm các bước sau, agy không làm:
 3. Rebase lên `origin/main` nếu cần, thử trên database thật nếu việc liên quan.
 4. Chạy reviewer độc lập, rồi mới commit, push và mở Pull Request. Người dùng tự bấm merge.
 
+## Giao việc tự chuyển chuỗi (Claude ↔ agy)
+```bash
+node scripts/giao-viec-tu-chuyen.mjs --brief docs/giao-viec/<viec>.md --branch <nhanh> [--vai-tro code|test] [--uu-tien claude|agy] [--thu]
+```
+- Chuỗi claude: `sonnet` → `haiku`. Chuỗi agy: vai trò `code` = neon → carbon; vai trò `test` = carbon → neon. Mặc định chuỗi claude chạy trước (`--uu-tien agy` để đảo).
+- `--thu` chỉ in chuỗi sẽ chạy, không chạy agent nào.
+- Hết hạn mức được nhận ra qua chữ trong output (quota, rate limit, 429, resource_exhausted, hết token...). Model đó bị nghỉ 120 phút rồi thử model kế.
+- Trạng thái nghỉ lưu ở `giao-viec-cooldown.json` trong thư mục tạm của hệ điều hành; xóa tệp để reset.
+- Lượt agy dùng `-TiepTuc` nên làm tiếp phần sửa dở của lượt trước. Agent không commit/push.
+- Sau khi chạy xong: đọc diff, chạy lại lint/test/build, rồi mới commit/push.
+
 ## Cách giao việc có người duyệt từng lệnh
 Cần việc có `git commit`, `db:push` hoặc lệnh ngoài danh sách thì người dùng tự chạy trong terminal:
 

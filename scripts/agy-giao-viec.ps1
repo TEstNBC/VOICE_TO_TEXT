@@ -1,5 +1,6 @@
 ﻿# Giao một việc cho Antigravity (agy) chạy không tương tác, với quyền chạy lệnh bị giới hạn.
-# Cách dùng:  powershell -File scripts/agy-giao-viec.ps1 -Brief docs/giao-viec/<viec>.md -Branch <ten-nhanh>
+# Cách dùng:  powershell -File scripts/agy-giao-viec.ps1 -Brief docs/giao-viec/<viec>.md -Branch <ten-nhanh> [-Model <model>] [-TiepTuc]
+#   -TiepTuc: làm tiếp phần sửa dở của lượt trước (bỏ qua kiểm tra còn thay đổi chưa commit)
 #
 # Thiết kế an toàn:
 # - agy chỉ được chạy ĐÚNG các lệnh trong danh sách $AllowedCommands (luật của agy chỉ khớp chính xác từng lệnh).
@@ -12,7 +13,9 @@ param(
   [Parameter(Mandatory = $true)][string]$Brief,
   [Parameter(Mandatory = $true)][string]$Branch,
   # Model Gemini trong danh sách của agy (ví dụ gemini-4-neon-medium). Để trống thì dùng model mặc định của agy
-  [string]$Model = ""
+  [string]$Model = "",
+  # Làm tiếp phần sửa dở của lượt trước (dùng bởi giao-viec-tu-chuyen.mjs): bỏ qua kiểm tra còn thay đổi chưa commit
+  [switch]$TiepTuc
 )
 
 $ErrorActionPreference = "Stop"
@@ -41,8 +44,10 @@ if ($Branch -in @("main", "master")) { throw "Khong duoc lam viec truc tiep tren
 if (-not (Get-Command agy -ErrorAction SilentlyContinue)) { throw "Khong tim thay lenh agy trong PATH." }
 
 # Chỉ cho chạy khi các file đã theo dõi chưa bị sửa dở (file chưa theo dõi thì bỏ qua)
-git diff --quiet; if ($LASTEXITCODE -ne 0) { throw "Con thay doi chua commit trong file da theo doi. Hay commit hoac cat lai truoc." }
-git diff --cached --quiet; if ($LASTEXITCODE -ne 0) { throw "Con thay doi da stage chua commit. Hay commit truoc." }
+if (-not $TiepTuc) {
+  git diff --quiet; if ($LASTEXITCODE -ne 0) { throw "Con thay doi chua commit trong file da theo doi. Hay commit hoac cat lai truoc." }
+  git diff --cached --quiet; if ($LASTEXITCODE -ne 0) { throw "Con thay doi da stage chua commit. Hay commit truoc." }
+}
 
 # Tạo nhánh việc từ origin/main MỚI NHẤT (không dùng main local vì có thể cũ), hoặc chuyển sang nếu nhánh đã có
 git fetch origin main --quiet
