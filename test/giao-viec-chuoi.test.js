@@ -107,10 +107,10 @@ describe("cooldown", () => {
 describe("decideOutcome", () => {
   test("ok, quota, failed", () => {
     assert.equal(decideOutcome({ exitCode: 0, output: "", changed: true }), "ok");
-    assert.equal(decideOutcome({ exitCode: 1, output: "429", changed: false }), "quota");
+    assert.equal(decideOutcome({ exitCode: 1, output: "HTTP 429", changed: false }), "quota");
     assert.equal(decideOutcome({ exitCode: 0, output: "rate limit", changed: false }), "quota");
     assert.equal(decideOutcome({ exitCode: 1, output: "lỗi khác", changed: false }), "failed");
-    assert.equal(decideOutcome({ exitCode: 1, output: "429", changed: true }), "quota");
+    assert.equal(decideOutcome({ exitCode: 1, output: "HTTP 429", changed: true }), "quota");
   });
   test("thoát 0 nhưng không đổi gì và không có dấu hiệu quota thì failed", () => {
     assert.equal(decideOutcome({ exitCode: 0, output: "xong", changed: false }), "failed");

@@ -31,11 +31,12 @@ Người review (Claude Code) làm các bước sau, agy không làm:
 
 ## Giao việc tự chuyển chuỗi (Claude ↔ agy)
 ```bash
-node scripts/giao-viec-tu-chuyen.mjs --brief docs/giao-viec/<viec>.md --branch <nhanh> [--vai-tro code|test] [--uu-tien claude|agy] [--thu]
+node scripts/giao-viec-tu-chuyen.mjs --brief docs/giao-viec/<viec>.md --branch <nhanh> [--vai-tro code|test] [--uu-tien claude|agy] [--thu] [--tiep-tuc]
 ```
 - Chuỗi claude: `sonnet` → `haiku`. Chuỗi agy: vai trò `code` = neon → carbon; vai trò `test` = carbon → neon. Mặc định chuỗi claude chạy trước (`--uu-tien agy` để đảo).
 - `--thu` chỉ in chuỗi sẽ chạy, không chạy agent nào.
-- Hết hạn mức được nhận ra qua chữ trong output (quota, rate limit, 429, resource_exhausted, hết token...). Model đó bị nghỉ 120 phút rồi thử model kế.
+- `--tiep-tuc` bỏ qua kiểm tra "còn thay đổi chưa commit" để chạy tiếp phần sửa dở (ví dụ sau khi hết chuỗi). Nên đứng sẵn trên đúng nhánh `--branch`; nếu không dùng cờ này thì commit/stash trước.
+- Hết hạn mức được nhận ra qua chữ trong output (rate limit, quota exceeded, HTTP 429, resource_exhausted, hết token...; chỉ soi 4000 ký tự cuối). Model đó bị nghỉ 120 phút rồi thử model kế.
 - Trạng thái nghỉ lưu ở `giao-viec-cooldown.json` trong thư mục tạm của hệ điều hành; xóa tệp để reset.
 - Lượt agy dùng `-TiepTuc` nên làm tiếp phần sửa dở của lượt trước. Agent không commit/push.
 - Sau khi chạy xong: đọc diff, chạy lại lint/test/build, rồi mới commit/push.

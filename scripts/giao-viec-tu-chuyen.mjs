@@ -1,6 +1,7 @@
 // Giao việc cho chuỗi agent (Claude, agy), tự chuyển khi hết hạn mức.
 // Cách dùng: node scripts/giao-viec-tu-chuyen.mjs --brief docs/giao-viec/<viec>.md --branch <nhanh>
-//            [--vai-tro code|test] [--uu-tien claude|agy] [--thu]
+//            [--vai-tro code|test] [--uu-tien claude|agy] [--thu] [--tiep-tuc]
+// --tiep-tuc: bỏ qua kiểm tra thay đổi chưa commit, để chạy tiếp phần sửa dở.
 // Không commit, không push, không đọc .env. Chỉ in trạng thái chạy, không in nội dung khám.
 import { spawn, spawnSync } from "node:child_process";
 import crypto from "node:crypto";
@@ -18,7 +19,7 @@ const TIMEOUT_MS = 30 * 60 * 1000;
 const IS_WIN = process.platform === "win32";
 
 function parseArgs(argv) {
-  const o = { role: "code", prefer: "claude", thu: false };
+  const o = { role: "code", prefer: "claude", thu: false, tiepTuc: false };
   for (let i = 0; i < argv.length; i++) {
     const a = argv[i];
     if (a === "--brief") o.brief = argv[++i];
@@ -26,6 +27,7 @@ function parseArgs(argv) {
     else if (a === "--vai-tro") o.role = argv[++i];
     else if (a === "--uu-tien") o.prefer = argv[++i];
     else if (a === "--thu") o.thu = true;
+    else if (a === "--tiep-tuc") o.tiepTuc = true;
   }
   return o;
 }
@@ -53,9 +55,9 @@ function snapshot() {
 }
 
 // Chạy 1 tiến trình, gộp output, giết cả cây tiến trình nếu quá hạn
-function run(cmd, args, { input, shell = false } = {}) {
+function run(cmd, args, { input } = {}) {
   return new Promise((resolve) => {
-    const p = spawn(cmd, args, { cwd: ROOT, shell, windowsHide: true });
+    const p = spawn(cmd, args, { cwd: ROOT, windowsHide: true });
     let output = "";
     const add = (d) => { output += d.toString(); };
     p.stdout.on("data", add);
@@ -67,6 +69,7 @@ function run(cmd, args, { input, shell = false } = {}) {
     }, TIMEOUT_MS);
     p.on("error", (e) => { clearTimeout(timer); resolve({ exitCode: 1, output: String(e) }); });
     p.on("close", (code) => { clearTimeout(timer); resolve({ exitCode: code ?? 1, output }); });
+    p.stdin.on("error", () => {}); // tiến trình con thoát sớm thì ghi stdin lỗi EPIPE: bỏ qua, đã có mã thoát
     if (input) p.stdin.write(input);
     p.stdin.end();
   });
@@ -86,7 +89,12 @@ async function runClaude(item, brief, branch) {
         "Bash(git branch --show-current)"],
       deny: ["Read(./.env)", "Read(./.env.local)", "Read(./.env.production)",
         "Read(./.env.development)", "Bash(git commit:*)", "Bash(git push:*)",
-        "Bash(git checkout:*)", "Bash(gh:*)", "Bash(rm:*)"],
+        "Bash(git checkout:*)", "Bash(gh:*)", "Bash(rm:*)",
+        // Chặn mọi biến thể .env, không cho sửa luật trong .claude, không lách bằng lệnh shell
+        "Read(./.env*)", "Read(**/.env*)", "Edit(./.env*)", "Edit(**/.env*)",
+        "Write(./.env*)", "Write(**/.env*)", "Grep(./.env*)",
+        "Edit(./.claude/**)", "Write(./.claude/**)",
+        "Bash(cp:*)", "Bash(mv:*)", "Bash(sed:*)", "Bash(cat:*)"],
     },
   };
   const file = path.join(os.tmpdir(), `claude-settings-${crypto.randomUUID()}.json`);
@@ -96,9 +104,10 @@ async function runClaude(item, brief, branch) {
     "Only edit or create files. Do not commit, do not push. When finished, run npm run lint, npm test and npm run build. " +
     "Reply in Vietnamese with a short final report: files changed, results of lint/test/build, what you could not verify.";
   try {
-    return await run("claude",
-      ["-p", "--model", item.model, "--permission-mode", "acceptEdits", "--settings", `"${file}"`],
-      { input: prompt, shell: IS_WIN });
+    const args = ["-p", "--model", item.model, "--permission-mode", "acceptEdits", "--settings", file];
+    // Windows: claude là file .cmd nên phải qua cmd.exe. Không dùng shell:true, Node tự bọc ngoặc khi đường dẫn có khoảng trắng.
+    const [cmd, cmdArgs] = IS_WIN ? ["cmd.exe", ["/d", "/s", "/c", "claude", ...args]] : ["claude", args];
+    return await run(cmd, cmdArgs, { input: prompt });
   } finally {
     fs.rmSync(file, { force: true });
   }
@@ -120,9 +129,12 @@ async function main() {
     return;
   }
 
-  // Kiểm tra một lần ở đầu: file đã theo dõi không được sửa dở/đã stage
-  if (git(["diff", "--quiet"]).code !== 0) die("Con thay doi chua commit trong file da theo doi.");
-  if (git(["diff", "--cached", "--quiet"]).code !== 0) die("Con thay doi da stage chua commit.");
+  // Kiểm tra một lần ở đầu: file đã theo dõi không được sửa dở/đã stage (--tiep-tuc thì bỏ qua)
+  if (!o.tiepTuc) {
+    const goiY = " Commit/stash truoc, hoac chay lai voi --tiep-tuc.";
+    if (git(["diff", "--quiet"]).code !== 0) die("Con thay doi chua commit trong file da theo doi." + goiY);
+    if (git(["diff", "--cached", "--quiet"]).code !== 0) die("Con thay doi da stage chua commit." + goiY);
+  }
 
   const f = git(["fetch", "origin", "main"]);
   if (f.code !== 0) die("Khong fetch duoc origin/main (kiem tra mang).");
@@ -156,6 +168,7 @@ async function main() {
   console.log(git(["diff", "--stat"]).out);
   if (!done) {
     console.error("Het chuoi ma chua xong. Luot truoc co the da de lai sua do trong cay lam viec.");
+    console.error("Chay lai voi --tiep-tuc de lam tiep, hoac commit/stash truoc khi chay lai.");
     process.exit(1);
   }
   console.log("Viec tiep theo: nguoi review doc diff, chay lai lint/test/build, roi moi commit/push (agent khong commit).");

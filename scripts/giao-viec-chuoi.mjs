@@ -1,18 +1,22 @@
 // Logic thuần cho chuỗi agent tự chuyển (không chạy tiến trình nào ở đây, dễ test).
 import fs from "node:fs";
 
-// Dấu hiệu hết hạn mức (so khớp không phân biệt hoa thường)
+// Dấu hiệu hết hạn mức: chỉ dùng cụm đủ rõ, tránh bắt nhầm output build/test
 const QUOTA_MARKERS = [
-  "quota", "rate limit", "usage limit", "limit reached", "exhausted",
-  "resource_exhausted", "429", "too many requests", "out of credits",
-  "out of tokens", "credit balance", "insufficient",
-  "hết hạn mức", "hết token", "hết lượt",
+  "rate limit", "usage limit", "limit reached", "too many requests",
+  "quota exceeded", "exceeded your current quota", "insufficient quota", "insufficient_quota",
+  "resource_exhausted", "resource exhausted", "out of credits", "out of tokens",
+  "credit balance is too low", "hết hạn mức", "hết token", "hết lượt",
 ];
+// Số 429 chỉ tính khi có ngữ cảnh đứng trước (vế "too many requests" phía sau đã nằm trong danh sách trên)
+const HTTP_429 = /\b(?:http(?:\/[\d.]+)?|status(?:[ _-]?code)?|error(?:[ _-]?code)?|code)\b["']?\s*[:=]?\s*429\b/;
+// Lỗi hạn mức nằm ở cuối output; phần đầu có thể chỉ là agent đọc lại mã hoặc brief
+const TAIL_CHARS = 4000;
 
 export function isQuotaError(text) {
   if (typeof text !== "string" || text === "") return false;
-  const t = text.toLowerCase();
-  return QUOTA_MARKERS.some((m) => t.includes(m));
+  const t = text.slice(-TAIL_CHARS).toLowerCase();
+  return HTTP_429.test(t) || QUOTA_MARKERS.some((m) => t.includes(m));
 }
 
 const ROLES = ["code", "test"];
