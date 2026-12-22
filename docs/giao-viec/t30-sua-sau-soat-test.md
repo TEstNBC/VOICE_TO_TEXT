@@ -2,6 +2,8 @@
 
 Đọc `AGENTS.md`, `lib/merge/viet-y-reference-guard.js`, `lib/merge/viet-y-phieu-parser.js`, `lib/merge/viet-y-extractor.js`, `lib/merge/pii-and-rx-guard.js`, `docs/giao-viec/t30-sua-sau-soat.md`, và hai test hiện có `test/viet-y-phieu-parser.test.js`, `test/viet-y-phieu-bo-tu-chuan.test.js` (không sửa chúng). Chỉ tạo `test/viet-y-tham-chieu.test.js` (dưới 200 dòng, tách `...-edge.test.js` nếu cần). Dữ liệu giả, không mạng, không sửa code nguồn.
 
+Lưu ý: `test/viet-y-reference-guard.test.js` (Neon đã viết) đã phủ một phần. **Không sửa file đó**; đọc nó trước và chỉ viết các ca CHƯA phủ vào `test/viet-y-tham-chieu.test.js`.
+
 Mọi ca dùng `extractVietYClinicalData({ handwritingText, doctorNote })` rồi **khẳng định đúng giá trị mong đợi bằng `assert.equal`** (không chỉ `!includes("126/78")`). Mỗi mẫu dưới đây là một `test()` riêng:
 
 1. `- Tay trái: (Normal 126/78) 115/74` → `bpLeft "115/74"`.
