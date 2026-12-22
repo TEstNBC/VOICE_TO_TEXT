@@ -8,6 +8,7 @@ import AdminShell from "./admin-shell";
 import AccountsPanel from "./accounts-panel";
 import PermissionsMatrixPanel from "./permissions-matrix-panel";
 import AccessLogPanel from "./access-log-panel";
+import AgentMonitorPanel from "./agent-monitor-panel";
 
 const EMPTY_STATS = { totalUsers: 0, doctorCount: 0, adminCount: 0, activeSessionCount: 0 };
 
@@ -159,6 +160,8 @@ export default function AdminWorkspace({ currentUser, initialOverview, initialEr
         ) : null}
 
         {activeTab === "logs" ? <AccessLogPanel logs={overview?.accessLogs ?? []} /> : null}
+
+        {activeTab === "agents" ? <AgentMonitorPanel /> : null}
       </AdminShell>
 
       <Toast message={toastMessage} />
