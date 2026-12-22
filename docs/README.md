@@ -43,6 +43,9 @@ Mở một tệp này là thấy toàn bộ tài liệu và sơ đồ/prototype 
 | `giao-viec/t25-ocr-bo-tu-chuan-viet-y.md` | Brief giao việc T25: đọc chữ viết tay phiếu Bộ tứ chuẩn KCB Việt Y và rà soát chữ chưa chắc `[... ?]`. |
 | `giao-viec/t26-gop-nhap-xuat-word-viet-y.md` | Brief giao việc T26: gộp bản nháp và xuất `.docx` đúng mẫu Bệnh án Phòng khám Việt Y (Mục 1–12 + Phụ lục A/B). |
 | `giao-viec/t27-form-word-goc-va-chinh-sua-duyet.md` | Brief giao việc T27: bơm trực tiếp vào file `.docx` mẫu gốc Việt Y trên RAM và sửa trực quan tờ mẫu Word trước khi duyệt tải xuống. |
+| `giao-viec/t29-bang-agent-run-step.md` | Brief giao việc T29 bước 4a: bảng `agent_run`, `agent_step` (chỉ metadata) và bộ ghi `run-recorder.js`. |
+| `giao-viec/t29-bang-agent-run-step-test.md` | Brief giao việc T29 bước 4b: test schema chỉ metadata, danh sách trắng và ghi DB giả. |
+| `giao-viec/t29-bang-agent-run-step-test-bo-sung.md` | Brief giao việc T29 bước 4c: cập nhật và bổ sung test run-recorder sau soát PR #39 (caseRef, blocked/timeout, mã lỗi DB, ràng buộc schema). |
 | `giao-viec/t29-a4-claude-that.md` | Brief giao việc T29 bước 3a: agent A4 gọi Claude Messages API thật ở server và script thử cho người dùng. |
 | `giao-viec/t29-a4-claude-test.md` | Brief giao việc T29 bước 3b: test agent A4 bằng fetch giả (request, lỗi, rò rỉ, prompt injection). |
 | `giao-viec/t29-a4-claude-test-bo-sung.md` | Brief giao việc T29 bước 3c: bổ sung test A4 sau soát PR #38 (thẻ giả, nhãn nguồn giả, max_tokens, lỗi mạng, hủy giữa chừng). |
