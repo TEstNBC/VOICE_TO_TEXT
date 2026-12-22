@@ -53,5 +53,7 @@ Mở một tệp này là thấy toàn bộ tài liệu và sơ đồ/prototype 
 | `giao-viec/t29-orchestrator-test.md` | Brief giao việc T29 bước 2b: kiểm thử bộ điều phối (thứ tự agent, retry, timeout, không lộ nội dung khám). |
 | `giao-viec/t29-orchestrator-test-bo-sung.md` | Brief giao việc T29 bước 2c: bổ sung test orchestrator sau soát PR #37 (retry, thiếu agent, degraded, rò rỉ nội dung). |
 | `giao-viec/t28-sao-chep-tai-txt-nguoi-noi.md` | Brief giao việc T28: test cho nút sao chép, tải `.txt` và tóm tắt người nói ở khối Lời trao đổi. |
+| `giao-viec/t30-doc-phieu-bo-tu-chuan.md` | Brief giao việc T30: sửa hàm đọc phiếu Bộ tứ chuẩn KCB Việt Y (áp huyết không lấy số tham chiếu, glucose thập phân, nhiệt, PI, mạch). |
+| `giao-viec/t30-doc-phieu-bo-tu-chuan-test.md` | Brief giao việc T30 (test): hồi quy an toàn áp huyết và đọc đúng phiếu Bộ tứ chuẩn. |
 
 > **Mẹo mở nhanh trong 10 giây:** Nhấn `Ctrl + P` (Windows) / `Cmd + P` (Mac), gõ tên tệp rồi nhấn `Enter`; nhấn `Ctrl + Shift + V` để xem bản preview Markdown.
