@@ -8,6 +8,7 @@ import { getWorkflowBadgeMeta } from "@/lib/review/case-workflow";
 import { extractEditableBlocksFromDraft } from "@/lib/merge/viet-y-editor-sync";
 import StatusBadge from "@/components/ui/status-badge";
 import VietYWordSheet from "./viet-y-word-sheet";
+import AgentRunSteps from "./agent-run-steps";
 
 // Hiển thị khối gộp hồ sơ vào mẫu Word Việt Y, chuyển chế độ xem, lưu nháp phiên và chốt để duyệt
 export default function MergePanel({
@@ -20,9 +21,13 @@ export default function MergePanel({
   isLocked = false,
   isSourceBusy = false,
   isMerging = false,
+  agentChainEnabled = false,
+  isAgentRunning = false,
+  agentRun = null,
   mergeMeta = null,
   errorMessage = "",
   onMergeDraft,
+  onRunAgentChain,
   onChangeMergedDraft,
   onSaveDraft,
   onSubmitDraft,
@@ -33,13 +38,20 @@ export default function MergePanel({
   const activeMode = preferredMode === "auto" ? (hasVietYBlocks ? "word" : "plain") : preferredMode;
 
   const hasDraft = Boolean(mergedDraft?.trim());
-  const disableMerge = isMerging || isSourceBusy || isLocked;
-  const disableDraftActions = isMerging || isSourceBusy || isLocked || !hasDraft;
+  const isBusyMerging = isMerging || isAgentRunning;
+  const disableMerge = isBusyMerging || isSourceBusy || isLocked;
+  const disableDraftActions = isBusyMerging || isSourceBusy || isLocked || !hasDraft;
 
   // Bấm gộp và đưa chế độ hiển thị về auto để tự mở Tờ mẫu Word Việt Y ngay khi gộp xong
   function handleClickMerge() {
     setPreferredMode("auto");
     onMergeDraft?.();
+  }
+
+  // Bấm chạy chuỗi agent thử nghiệm và đưa chế độ hiển thị về auto tương tự nút gộp chính
+  function handleClickRunAgentChain() {
+    setPreferredMode("auto");
+    onRunAgentChain?.();
   }
 
   return (
@@ -69,8 +81,20 @@ export default function MergePanel({
               disableMerge ? "cursor-not-allowed border-line bg-page text-muted opacity-60" : "border-brand bg-brand text-paper"
             }`}
           >
-            {isMerging ? "Đang gộp mẫu Word..." : "✦ Gộp vào mẫu Word"}
+            {isMerging && !isAgentRunning ? "Đang gộp mẫu Word..." : "✦ Gộp vào mẫu Word"}
           </button>
+          {agentChainEnabled ? (
+            <button
+              type="button"
+              onClick={handleClickRunAgentChain}
+              disabled={disableMerge}
+              className={`rounded-lg border px-3 py-2 text-xs font-semibold ${
+                disableMerge ? "cursor-not-allowed border-line bg-page text-muted opacity-60" : "border-brand bg-paper text-brand-ink hover:bg-brand-soft"
+              }`}
+            >
+              {isAgentRunning ? "Đang chạy chuỗi agent..." : "🧪 Gộp bằng chuỗi agent (thử nghiệm)"}
+            </button>
+          ) : null}
         </div>
       </div>
 
@@ -79,6 +103,7 @@ export default function MergePanel({
           {errorMessage}
         </div>
       ) : null}
+      {agentChainEnabled && agentRun ? <AgentRunSteps agentRun={agentRun} /> : null}
 
       <div className="mt-3 flex flex-col gap-2">
         <div className="flex flex-wrap items-center justify-between gap-2">
@@ -120,14 +145,14 @@ export default function MergePanel({
             mergedDraft={mergedDraft}
             currentCase={currentCase}
             labItems={labItems}
-            readOnly={isLocked || isMerging}
+            readOnly={isLocked || isBusyMerging}
             onChangeMergedDraft={onChangeMergedDraft}
           />
         ) : (
           <textarea
             id="merged-draft"
             value={mergedDraft}
-            readOnly={isLocked || isMerging}
+            readOnly={isLocked || isBusyMerging}
             onChange={(event) => onChangeMergedDraft(event.target.value)}
             placeholder="Bấm '✦ Gộp vào mẫu Word' để điền nháp tự động vào Tờ mẫu Bệnh án Việt Y, hoặc nhập văn bản tại đây..."
             className={`min-h-[220px] w-full resize-y rounded-lg border border-line p-2.5 text-xs leading-relaxed text-ink placeholder:text-muted focus:border-brand focus:outline-none ${
