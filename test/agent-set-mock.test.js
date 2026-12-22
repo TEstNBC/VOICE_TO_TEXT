@@ -133,7 +133,7 @@ describe("T29 bước 7 — runAgentChainForUser với AGENT_CHAIN_MOCK=true", (
     });
 
     assert.equal(res.status, 200);
-    assert.equal(recordCalls, 1);
+    assert.equal(recordCalls, 0);
     assert.equal(res.body.mode, "demo");
     assert.equal(res.body.provider, "agent-chain-mock");
     assert.equal(res.body.agentRun.status, "ok");

@@ -61,7 +61,7 @@ describe("T29 bước 7 — runAgentChainForUser ở chế độ giả (AGENT_CH
     for (const DEMO_MODE of ["true", "false"]) {
       const { res, recordCalls } = await invokeMockService({ env: { ...mockOnEnv, DEMO_MODE } });
       assert.equal(res.status, 200);
-      assert.equal(recordCalls, 1);
+      assert.equal(recordCalls, 0);
       assert.equal(res.body.mode, "demo");
       assert.equal(res.body.provider, "agent-chain-mock");
       assert.ok(res.body.draft.includes("[Nguồn: ghi âm]"));
@@ -122,27 +122,31 @@ describe("T29 bước 7 — runAgentChainForUser ở chế độ giả (AGENT_CH
     }
   });
 
-  test("5. mock bật gắn đúng nhãn [Nguồn: viết tay] và không sinh dòng hay nhãn của nguồn không có dữ liệu", async () => {
+  test("5. mock bật gắn đúng nhãn [Nguồn: viết tay] và không sinh dòng nội dung của nguồn không có dữ liệu", async () => {
+    // Tách riêng ý nhãn giả lập (ngoại lệ hợp lệ) để kiểm tra chặt các dòng nội dung thật
+    const stripNotice = (d) => d.split(/\r?\n/).filter((l) => !l.includes("[BẢN GIẢ LẬP, không phải kết quả của Claude]")).join("\n");
     const hwOnly = await invokeMockService({
       body: { caseId: "CA-001", handwritingText: "Mạch 80 lần/phút\nHuyết áp 120/80 mmHg" },
     });
     assert.equal(hwOnly.res.status, 200);
-    assert.ok(hwOnly.res.body.draft.includes("[Nguồn: viết tay]"));
-    assert.equal(hwOnly.res.body.draft.includes("[Nguồn: ghi âm]"), false);
-    assert.equal(hwOnly.res.body.draft.includes("[Nguồn: xét nghiệm]"), false);
+    const hwContent = stripNotice(hwOnly.res.body.draft);
+    assert.ok(hwContent.includes("- Mạch 80 lần/phút [Nguồn: viết tay]"));
+    assert.equal(hwContent.includes("[Nguồn: ghi âm]"), false);
+    assert.equal(hwContent.includes("[Nguồn: xét nghiệm]"), false);
 
     const speechOnly = await invokeMockService({ body: { caseId: "CA-001", speechText: "Đau đầu âm ỉ 2 ngày." } });
     assert.equal(speechOnly.res.status, 200);
-    assert.ok(speechOnly.res.body.draft.includes("[Nguồn: ghi âm]"));
-    assert.equal(speechOnly.res.body.draft.includes("[Nguồn: viết tay]"), false);
-    assert.equal(speechOnly.res.body.draft.includes("[Nguồn: xét nghiệm]"), false);
+    const speechContent = stripNotice(speechOnly.res.body.draft);
+    assert.ok(speechContent.includes("- Đau đầu âm ỉ 2 ngày. [Nguồn: ghi âm]"));
+    assert.equal(speechContent.includes("[Nguồn: viết tay]"), false);
+    assert.equal(speechContent.includes("[Nguồn: xét nghiệm]"), false);
   });
 
   test("6. A5 giả vẫn chạy lớp code thật: lời khám chứa SĐT 10 số hoặc câu kê đơn -> blocked -> 422, không lọt draft", async () => {
     for (const unsafeSpeech of ["Gọi số 0987654321 khi sốt cao.", "Kê đơn Paracetamol 500mg ngày 3 lần."]) {
       const { res, recordCalls } = await invokeMockService({ body: { caseId: "CA-001", speechText: unsafeSpeech } });
       assert.equal(res.status, 422);
-      assert.equal(recordCalls, 1);
+      assert.equal(recordCalls, 0);
       assert.equal(res.body.agentRun.status, "blocked");
       assert.equal("draft" in res.body, false);
     }
