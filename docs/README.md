@@ -46,6 +46,9 @@ Mở một tệp này là thấy toàn bộ tài liệu và sơ đồ/prototype 
 | `giao-viec/t29-bang-agent-run-step.md` | Brief giao việc T29 bước 4a: bảng `agent_run`, `agent_step` (chỉ metadata) và bộ ghi `run-recorder.js`. |
 | `giao-viec/t29-bang-agent-run-step-test.md` | Brief giao việc T29 bước 4b: test schema chỉ metadata, danh sách trắng và ghi DB giả. |
 | `giao-viec/t29-bang-agent-run-step-test-bo-sung.md` | Brief giao việc T29 bước 4c: cập nhật và bổ sung test run-recorder sau soát PR #39 (caseRef, blocked/timeout, mã lỗi DB, ràng buộc schema). |
+| `giao-viec/t29-a4-claude-that.md` | Brief giao việc T29 bước 3a: agent A4 gọi Claude Messages API thật ở server và script thử cho người dùng. |
+| `giao-viec/t29-a4-claude-test.md` | Brief giao việc T29 bước 3b: test agent A4 bằng fetch giả (request, lỗi, rò rỉ, prompt injection). |
+| `giao-viec/t29-a4-claude-test-bo-sung.md` | Brief giao việc T29 bước 3c: bổ sung test A4 sau soát PR #38 (thẻ giả, nhãn nguồn giả, max_tokens, lỗi mạng, hủy giữa chừng). |
 | `giao-viec/t29-orchestrator-mock.md` | Brief giao việc T29 bước 2: bộ điều phối chạy chuỗi A1..A5 với model giả (mock). |
 | `giao-viec/t29-orchestrator-test.md` | Brief giao việc T29 bước 2b: kiểm thử bộ điều phối (thứ tự agent, retry, timeout, không lộ nội dung khám). |
 | `giao-viec/t29-orchestrator-test-bo-sung.md` | Brief giao việc T29 bước 2c: bổ sung test orchestrator sau soát PR #37 (retry, thiếu agent, degraded, rò rỉ nội dung). |
