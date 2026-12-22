@@ -61,6 +61,7 @@ Mở một tệp này là thấy toàn bộ tài liệu và sơ đồ/prototype 
 | `giao-viec/t29-orchestrator-mock.md` | Brief giao việc T29 bước 2: bộ điều phối chạy chuỗi A1..A5 với model giả (mock). |
 | `giao-viec/t29-orchestrator-test.md` | Brief giao việc T29 bước 2b: kiểm thử bộ điều phối (thứ tự agent, retry, timeout, không lộ nội dung khám). |
 | `giao-viec/t29-orchestrator-test-bo-sung.md` | Brief giao việc T29 bước 2c: bổ sung test orchestrator sau soát PR #37 (retry, thiếu agent, degraded, rò rỉ nội dung). |
+| `giao-viec/t32-gioi-han-agent-run.md` | Brief giao việc T32: giới hạn mỗi bác sĩ 1 lượt chuỗi agent. |
 | `giao-viec/t31-chuoi-agent-tu-chuyen.md` | Brief giao việc T31: hai chuỗi agent (Claude, agy) tự chuyển qua lại khi hết token. |
 | `giao-viec/t30-doc-phieu-bo-tu-chuan.md` | Brief giao việc T30: sửa hàm đọc phiếu Bộ tứ chuẩn KCB Việt Y (áp huyết không lấy số tham chiếu, glucose thập phân, nhiệt, PI, mạch). |
 | `giao-viec/t30-doc-phieu-bo-tu-chuan-test.md` | Brief giao việc T30 (test): hồi quy an toàn áp huyết và đọc đúng phiếu Bộ tứ chuẩn. |
