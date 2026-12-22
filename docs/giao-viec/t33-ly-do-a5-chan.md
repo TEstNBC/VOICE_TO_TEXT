@@ -10,3 +10,6 @@
 - Không thêm thư viện, mỗi file < 200 dòng.
 
 Chạy `npm run lint` và `npm test`. Lưu ý: đây là git worktree nên 1 test "Tệp lạ không được nằm ở gốc dự án: .git" đỏ và `npm run build` không chạy được (node_modules là junction); đó là bình thường, không sửa.
+
+## Quan trọng (ghi đè mọi dặn dò về lệnh)
+KHÔNG chạy bất kỳ lệnh shell nào (kể cả git, npm, ls, cat). Lệnh ngoài danh sách làm cả lượt bị hủy. Chỉ dùng công cụ đọc, tìm, sửa file. Người review sẽ tự chạy lint và test.
