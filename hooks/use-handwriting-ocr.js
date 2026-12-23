@@ -4,12 +4,11 @@
 // Nhận { caseId, onFileAccepted, onFileCleared, onRecognized, onNotify }; lưu File trên RAM theo mã ca và tự hủy khi đổi ca.
 
 import { useCallback, useEffect, useRef, useState } from "react";
+import { getReadHandwritingFile, rememberHandwritingRead } from "@/lib/agents/agent-run-request";
 import { pickOcrFiles } from "@/lib/ocr/pick-files";
 import { buildOcrNotice, readFilesWithOcr, summarizeOcrResults } from "@/lib/ocr/read-files-client";
 
 const REDACTED_REQUIRED_ERROR = "Vui lòng xác nhận ảnh đã được che họ tên và số điện thoại trước khi gửi.";
-// Khóa so sánh danh sách tệp theo tên + cỡ
-const toFileListKey = (files) => JSON.stringify(files.map((file) => [file.name, file.size]));
 
 // Hook điều phối chọn tệp, kiểm tra nhanh phía trình duyệt và gọi OCR theo từng mã ca
 export function useHandwritingOcr({ caseId, onFileAccepted, onFileCleared, onRecognized, onNotify }) {
@@ -21,8 +20,8 @@ export function useHandwritingOcr({ caseId, onFileAccepted, onFileCleared, onRec
 
   // Giữ đối tượng File trên RAM theo từng mã ca; không lưu base64 vào state React
   const filesByCaseIdRef = useRef(new Map());
-  // Danh sách tệp ở lần đọc thành công gần nhất của mỗi ca
-  const readKeyByCaseIdRef = useRef(new Map());
+  // Lần đọc thành công gần nhất của mỗi ca: đúng mảng tệp đã đọc + tệp 1 nếu ra chữ
+  const readByCaseIdRef = useRef(new Map());
   const abortControllerRef = useRef(null);
   const requestIdRef = useRef(0);
   const isReadingRef = useRef(false);
@@ -52,9 +51,10 @@ export function useHandwritingOcr({ caseId, onFileAccepted, onFileCleared, onRec
 
   // Xóa sạch bộ nhớ tạm lưu các tệp khi rời khỏi màn hình làm việc
   useEffect(() => {
-    const filesMap = filesByCaseIdRef.current;
+    const [filesMap, readMap] = [filesByCaseIdRef.current, readByCaseIdRef.current];
     return () => {
       filesMap.clear();
+      readMap.clear();
       redactedByCaseIdRef.current = {};
     };
   }, []);
@@ -62,10 +62,10 @@ export function useHandwritingOcr({ caseId, onFileAccepted, onFileCleared, onRec
   const clearError = useCallback(() => setErrorMessage(""), []);
   const resetOcrMeta = useCallback(() => setOcrMeta(null), []);
   // Chỉ đưa ảnh đi đối chiếu khi danh sách tệp còn đúng như lúc đọc ra chữ, tránh so ảnh cũ với chữ tệp khác
-  const getFirstFile = useCallback(() => {
-    const files = filesByCaseIdRef.current.get(caseId) ?? [];
-    return readKeyByCaseIdRef.current.get(caseId) === toFileListKey(files) ? (files[0] ?? null) : null;
-  }, [caseId]);
+  const getFirstFile = useCallback(
+    () => getReadHandwritingFile(filesByCaseIdRef.current.get(caseId), readByCaseIdRef.current.get(caseId)),
+    [caseId]
+  );
   const hasUnreadFile = () => Boolean(filesByCaseIdRef.current.get(caseId)?.length) && !getFirstFile();
 
   // Cập nhật trạng thái tick xác nhận đã che họ tên và SĐT cho ca khám hiện tại
@@ -171,7 +171,7 @@ export function useHandwritingOcr({ caseId, onFileAccepted, onFileCleared, onRec
       return;
     }
     const { text, meta, warnings } = summary;
-    readKeyByCaseIdRef.current.set(targetCaseId, toFileListKey(files));
+    readByCaseIdRef.current.set(targetCaseId, rememberHandwritingRead(files, results));
     setOcrMeta(meta);
     setErrorMessage(warnings.join(" · "));
     latestRef.current.onRecognized?.(targetCaseId, text, meta);
