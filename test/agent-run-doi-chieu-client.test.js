@@ -6,12 +6,19 @@ import {
   buildMergeRequest,
   getCompareWarnings,
   sanitizeCompareWarnings,
-  withCompareWarnings,
+  withExtraRunFields,
 } from "../lib/agents/agent-run-request.js";
 
-const payload = { caseId: "CA-001", speechText: "ho", handwritingText: "", labItems: [], doctorNote: "" };
+const payload = {
+  caseId: "CA-001",
+  speechText: "ho",
+  handwritingText: "chữ giả",
+  labItems: [{ name: "Glucose", value: "5.6" }],
+  doctorNote: "",
+};
 const imageFile = () => new File(["anh-gia"], "anh.png", { type: "image/png" });
-const build = (images, endpoint = "/api/agent-runs") => buildMergeRequest({ endpoint, payload, images });
+const build = (images, endpoint = "/api/agent-runs", data = payload) =>
+  buildMergeRequest({ endpoint, payload: data, images });
 
 function assertJson(request) {
   assert.deepEqual(request.headers, { "Content-Type": "application/json" });
@@ -60,10 +67,21 @@ describe("T36 — client đối chiếu ảnh", () => {
     assert.equal(long[0].length, 200);
   });
 
-  test("FormData gửi labFileCount, không có thì là 0", () => {
-    const images = { handwritingFile: imageFile(), handwritingRedacted: true };
-    assert.equal(build(images).body.get("labFileCount"), "0");
-    assert.equal(build({ ...images, labFileCount: 2 }).body.get("labFileCount"), "2");
+  test("Nguồn trống thì không gửi ảnh tương ứng", () => {
+    const images = {
+      handwritingFile: imageFile(),
+      handwritingRedacted: true,
+      labFile: imageFile(),
+      labRedacted: true,
+    };
+    const noText = build(images, undefined, { ...payload, handwritingText: "  " }).body;
+    assert.equal(noText.has("handwritingImage"), false);
+    assert.equal(noText.has("labFile"), true);
+    const noLab = build(images, undefined, { ...payload, labItems: [] }).body;
+    assert.equal(noLab.has("handwritingImage"), true);
+    assert.equal(noLab.has("labFile"), false);
+    const empty = build(images, undefined, { ...payload, handwritingText: "", labItems: [] });
+    assert.deepEqual(empty.headers, { "Content-Type": "application/json" });
   });
 
   test("Chỉ đọc compareWarnings trên step, chỉ cho A2/A3", () => {
@@ -77,14 +95,14 @@ describe("T36 — client đối chiếu ảnh", () => {
     assert.deepEqual(getCompareWarnings(null, "A2"), []);
   });
 
-  test("withCompareWarnings gắn vào step đã lọc, không kéo theo trường lạ", () => {
+  test("withExtraRunFields gắn vào step đã lọc, không kéo theo trường lạ", () => {
     const safeRun = { status: "ok", degraded: false, steps: [{ agentId: "A2" }, { agentId: "A3" }] };
     const raw = { rawText: "bỏ", steps: [{ agentId: "A3", compareWarnings: ["khác số", 5] }] };
-    assert.deepEqual(withCompareWarnings(safeRun, raw), {
+    assert.deepEqual(withExtraRunFields(safeRun, raw), {
       status: "ok",
       degraded: false,
       steps: [{ agentId: "A2" }, { agentId: "A3", compareWarnings: ["khác số"] }],
     });
-    assert.equal(withCompareWarnings(null, raw), null);
+    assert.equal(withExtraRunFields(null, raw), null);
   });
 });

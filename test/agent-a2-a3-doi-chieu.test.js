@@ -94,7 +94,24 @@ describe("T36 — A2/A3 đối chiếu ảnh", () => {
   test("nhiều tệp: chỉ so với phần Tệp 1", () => {
     assert.equal(firstFileText("HA 120/80"), "HA 120/80");
     assert.equal(firstFileText("=== Tệp 1 ===\nmột\n\n=== Tệp 2 ===\nhai"), "một");
-    assert.equal(firstFileText("=== Tệp 2 ===\nhai"), "");
+    assert.equal(firstFileText("=== Tệp 2 ===\nhai"), null);
+    assert.equal(firstFileText("ghi thêm\n=== Tệp 2 ===\nhai"), null);
+  });
+
+  test("văn bản duyệt không có phần Tệp 1: cảnh báo, không gọi model", async () => {
+    const result = await compare({
+      env: liveEnv,
+      payload: { computedLabs: [], handwritingText: "=== Tệp 2 ===\nMạch 80" },
+    });
+    assert.deepEqual(result, { A3: ["Chưa đối chiếu được: văn bản duyệt không có phần của tệp 1."] });
+  });
+
+  test("không gửi ảnh viết tay thì không cảnh báo thiếu Tệp 1", async () => {
+    const result = await compare({
+      files: {},
+      payload: { computedLabs: [], handwritingText: "=== Tệp 2 ===\nMạch 80" },
+    });
+    assert.deepEqual(result, {});
   });
 
   test("lỗi đọc ảnh: thành cảnh báo, chuỗi vẫn ok, A4 nhận bản duyệt, run-recorder không nhận cảnh báo", async () => {
@@ -167,7 +184,6 @@ describe("T36 — A2/A3 đối chiếu ảnh", () => {
     assert.ok(ok.files.handwritingImage.size > 0);
     assert.equal(ok.files.labFile, undefined);
     assert.equal(ok.files.redactedConfirmed, "true");
-    assert.equal(ok.files.labFileCount, null);
     assert.equal((await readAgentRunForm(request({ labFile: png() }))).status, 400);
     const big = JSON.stringify({ speechText: "a".repeat(129 * 1024) });
     assert.equal((await readAgentRunForm(request({ payload: big }))).status, 400);
