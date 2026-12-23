@@ -3,6 +3,7 @@
 // Bảng hiển thị trạng thái 5 bước A1..A5 của chuỗi agent thử nghiệm ngay trong MergePanel.
 // Thiết kế gọn, co giãn min-w-0 + flex-wrap + break-words và chữ tối thiểu 11px để không tràn ngang ở màn hình 360px.
 
+import { getCompareWarnings } from "@/lib/agents/agent-run-request";
 import { describeAgentRun } from "@/lib/agents/agent-run-view";
 
 const TONE_CLASSES = {
@@ -33,6 +34,7 @@ export default function AgentRunSteps({ agentRun }) {
       <ul className="mt-2 flex min-w-0 flex-col gap-1.5">
         {steps.map((step) => {
           const chipClass = TONE_CLASSES[step.tone] ?? TONE_CLASSES.muted;
+          const compareWarnings = getCompareWarnings(agentRun, step.id);
           return (
             <li
               key={step.id}
@@ -64,6 +66,17 @@ export default function AgentRunSteps({ agentRun }) {
                     <li key={reason}>{reason}</li>
                   ))}
                 </ul>
+              ) : null}
+
+              {compareWarnings.length > 0 ? (
+                <div className="basis-full min-w-0 break-words rounded-md border border-alert-line bg-alert-soft px-2 py-1 text-[11px] leading-relaxed text-alert-ink">
+                  <p className="font-semibold">Đối chiếu ảnh:</p>
+                  <ul className="min-w-0 list-disc break-words pl-4 [overflow-wrap:anywhere]">
+                    {compareWarnings.map((warning, index) => (
+                      <li key={index}>{warning}</li>
+                    ))}
+                  </ul>
+                </div>
               ) : null}
             </li>
           );
