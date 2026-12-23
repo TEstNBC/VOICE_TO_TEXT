@@ -13,6 +13,7 @@ import {
   runAgentChainForUser,
 } from "@/lib/agents/agent-run-service";
 import { buildAgentRunRows, saveAgentRun } from "@/lib/agents/run-recorder";
+import { tryAcquireRun } from "@/lib/agents/run-limit";
 import { db } from "@/lib/db";
 
 const NO_STORE_HEADERS = { "Cache-Control": "no-store" };
@@ -28,7 +29,7 @@ async function persistAgentRunMetadata({ userId, caseRef, result, startedAt, fin
   await saveAgentRun(db, rows);
 }
 
-// Xử lý POST /api/agent-runs: cờ bật -> header/CSRF -> xác thực -> đọc JSON <= 128KB -> chạy chuỗi agent
+// Xử lý POST /api/agent-runs: cờ bật -> header/CSRF -> xác thực -> đọc JSON <= 128KB -> khóa 1 lượt/bác sĩ -> chạy chuỗi agent
 export async function POST(request) {
   // Kiểm tra cờ bật đầu tiên để route coi như không tồn tại (404) khi đang tắt
   if (!isAgentChainEnabled(process.env)) {
@@ -52,11 +53,25 @@ export async function POST(request) {
     return jsonNoStore(bodyCheck.body, bodyCheck.status);
   }
 
-  const result = await runAgentChainForUser({
-    user,
-    body: bodyCheck.body,
-    recordRun: persistAgentRunMetadata,
-  });
+  // Mỗi bác sĩ chỉ được 1 lượt chuỗi agent đang chạy (mỗi lượt tốn tiền gọi model)
+  const release = tryAcquireRun(user.id, Date.now());
+  if (!release) {
+    return jsonNoStore(
+      { error: "Đang có một lượt chạy chuỗi agent, hãy đợi xong.", code: "AGENT_BUSY" },
+      429
+    );
+  }
 
-  return jsonNoStore(result.body, result.status);
+  try {
+    const result = await runAgentChainForUser({
+      user,
+      body: bodyCheck.body,
+      recordRun: persistAgentRunMetadata,
+    });
+
+    return jsonNoStore(result.body, result.status);
+  } finally {
+    // Luôn nhả khóa kể cả khi chuỗi agent ném lỗi
+    release();
+  }
 }
