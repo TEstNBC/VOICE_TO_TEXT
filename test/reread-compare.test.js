@@ -123,3 +123,12 @@ describe("compareLabItems", () => {
     assert.ok(Date.now() - start < 1000);
   });
 });
+
+// Người duyệt thêm (soát T37): "1.500" dấu chấm có thể là một nghìn năm trăm, không được coi bằng "1,5"
+describe("T37: a.b00 dấu chấm coi là hàng nghìn", () => {
+  test("1.500 khác 1,5; 3,500 (dấu phẩy) vẫn bằng 3,5; 7.450 vẫn bằng 7.45", () => {
+    assert.ok(compareHandwriting("Tiểu cầu 1.500", "Tiểu cầu 1,5").length > 0);
+    assert.deepEqual(compareHandwriting("Kali 3,500", "Kali 3,5"), []);
+    assert.deepEqual(compareHandwriting("pH 7.45", "pH 7.450"), []);
+  });
+});
