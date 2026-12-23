@@ -41,6 +41,6 @@ describe("T37 — lý do A5 chặn phía client", () => {
   test("use-merge-draft dùng withExtraRunFields trên agentRun đã lọc", async () => {
     const { readFile } = await import("node:fs/promises");
     const code = await readFile(new URL("../hooks/use-merge-draft.js", import.meta.url), "utf8");
-    assert.match(code, /withExtraRunFields\(sanitizeAgentRun\(data\.agentRun\), data\.agentRun\)/);
+    assert.match(code, /withExtraRunFields\(sanitizeAgentRun\(data\.agentRun\), data\.agentRun[,)]/);
   });
 });
