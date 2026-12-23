@@ -1,5 +1,6 @@
 // API chạy chuỗi agent thử nghiệm A1 -> (A2, A3) -> A4 -> A5 và trả kết quả cùng hình dạng /api/gop-ho-so.
-// Kiểm tra cờ AGENT_CHAIN_ENABLED đầu tiên (trước cả header/CSRF), sau đó chặn CSRF, xác thực bác sĩ, đọc JSON <= 128KB.
+// Kiểm tra cờ AGENT_CHAIN_ENABLED đầu tiên (trước cả header/CSRF), sau đó chặn CSRF, xác thực bác sĩ,
+// đọc JSON <= 128KB hoặc multipart <= 11MB (kèm ảnh để đối chiếu, không lưu).
 
 import { NextResponse } from "next/server";
 import { getSessionUser } from "@/lib/session";
@@ -14,6 +15,10 @@ import {
 } from "@/lib/agents/agent-run-service";
 import { buildAgentRunRows, saveAgentRun } from "@/lib/agents/run-recorder";
 import { tryAcquireRun } from "@/lib/agents/run-limit";
+import {
+  AGENT_RUN_MAX_MULTIPART_BYTES,
+  readAgentRunForm,
+} from "@/lib/agents/agent-run-form";
 import { db } from "@/lib/db";
 
 const NO_STORE_HEADERS = { "Cache-Control": "no-store" };
@@ -29,14 +34,16 @@ async function persistAgentRunMetadata({ userId, caseRef, result, startedAt, fin
   await saveAgentRun(db, rows);
 }
 
-// Xử lý POST /api/agent-runs: cờ bật -> header/CSRF -> xác thực -> đọc JSON <= 128KB -> khóa 1 lượt/bác sĩ -> chạy chuỗi agent
+// Xử lý POST /api/agent-runs: cờ bật -> header/CSRF -> xác thực -> đọc JSON/multipart -> khóa 1 lượt/bác sĩ -> chạy chuỗi agent
 export async function POST(request) {
   // Kiểm tra cờ bật đầu tiên để route coi như không tồn tại (404) khi đang tắt
   if (!isAgentChainEnabled(process.env)) {
     return jsonNoStore({ error: "Không tìm thấy." }, 404);
   }
 
-  const headerCheck = validateMergeRequestHeaders(request);
+  const headerCheck = validateMergeRequestHeaders(request, {
+    multipartMaxBytes: AGENT_RUN_MAX_MULTIPART_BYTES,
+  });
   if (!headerCheck.ok) {
     return jsonNoStore(headerCheck.body, headerCheck.status);
   }
@@ -48,7 +55,10 @@ export async function POST(request) {
     return jsonNoStore(authError.body, authError.status);
   }
 
-  const bodyCheck = await readBoundedJsonBody(request);
+  const contentType = request.headers.get("content-type")?.toLowerCase() ?? "";
+  const bodyCheck = contentType.startsWith("multipart/form-data")
+    ? await readAgentRunForm(request)
+    : await readBoundedJsonBody(request);
   if (!bodyCheck.ok) {
     return jsonNoStore(bodyCheck.body, bodyCheck.status);
   }
@@ -66,6 +76,7 @@ export async function POST(request) {
     const result = await runAgentChainForUser({
       user,
       body: bodyCheck.body,
+      files: bodyCheck.files,
       recordRun: persistAgentRunMetadata,
     });
 

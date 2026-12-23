@@ -4,6 +4,7 @@
 // Chặn bấm đúp đồng bộ qua ref, khóa theo targetCaseId, giữ nguyên bản nháp cũ khi lỗi và tự hủy khi đổi ca/unmount.
 
 import { useCallback, useEffect, useRef, useState } from "react";
+import { buildMergeRequest, withCompareWarnings } from "@/lib/agents/agent-run-request";
 
 const DEFAULT_MERGE_ENDPOINT = "/api/gop-ho-so";
 const AGENT_CHAIN_ENDPOINT = "/api/agent-runs";
@@ -43,7 +44,7 @@ function sanitizeAgentRun(raw) {
 }
 
 // Hook điều phối trạng thái gộp hồ sơ, metadata Demo/Live, agentRun và xử lý lỗi cho khối MergePanel
-export function useMergeDraft({ caseId, endpoint = DEFAULT_MERGE_ENDPOINT, onMerged, onNotify }) {
+export function useMergeDraft({ caseId, endpoint = DEFAULT_MERGE_ENDPOINT, onMerged, onNotify, getCompareImages }) {
   const [isMerging, setIsMerging] = useState(false);
   const [errorMessage, setErrorMessage] = useState("");
   const [mergeMeta, setMergeMeta] = useState(null);
@@ -56,7 +57,7 @@ export function useMergeDraft({ caseId, endpoint = DEFAULT_MERGE_ENDPOINT, onMer
 
   // Đồng bộ callback mới nhất vào ref sau mỗi lần render
   useEffect(() => {
-    latestRef.current = { onMerged, onNotify };
+    latestRef.current = { onMerged, onNotify, getCompareImages };
   });
 
   // Hủy request gộp hồ sơ đang chạy và đặt lại trạng thái hiển thị
@@ -109,16 +110,18 @@ export function useMergeDraft({ caseId, endpoint = DEFAULT_MERGE_ENDPOINT, onMer
       setIsMerging(true);
 
       try {
+        const payload = {
+          caseId: targetCaseId,
+          speechText: String(speechText ?? ""),
+          handwritingText: String(handwritingText ?? ""),
+          labItems: Array.isArray(labItems) ? labItems : [],
+          doctorNote: String(doctorNote ?? ""),
+        };
+        // Chuỗi agent có ảnh đã che thì gửi FormData để A2/A3 đối chiếu; còn lại gửi JSON
+        const images = latestRef.current.getCompareImages?.();
         const response = await fetch(endpoint, {
           method: "POST",
-          headers: { "Content-Type": "application/json" },
-          body: JSON.stringify({
-            caseId: targetCaseId,
-            speechText: String(speechText ?? ""),
-            handwritingText: String(handwritingText ?? ""),
-            labItems: Array.isArray(labItems) ? labItems : [],
-            doctorNote: String(doctorNote ?? ""),
-          }),
+          ...buildMergeRequest({ endpoint, payload, images }),
           signal: controller.signal,
         });
         const data = await response.json().catch(() => ({}));
@@ -130,7 +133,9 @@ export function useMergeDraft({ caseId, endpoint = DEFAULT_MERGE_ENDPOINT, onMer
           return;
         }
 
-        const safeAgentRun = data?.agentRun ? sanitizeAgentRun(data.agentRun) : null;
+        const safeAgentRun = data?.agentRun
+          ? withCompareWarnings(sanitizeAgentRun(data.agentRun), data.agentRun)
+          : null;
 
         if (!response.ok) {
           isMergingRef.current = false;
