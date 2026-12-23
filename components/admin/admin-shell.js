@@ -11,6 +11,7 @@ const NAV_ITEMS = [
   { id: "accounts", icon: "◉", label: "Tài khoản & Phiên" },
   { id: "permissions", icon: "▣", label: "Ma trận quyền" },
   { id: "logs", icon: "◷", label: "Nhật ký truy cập" },
+  { id: "agents", icon: "◈", label: "Giám sát agent" },
 ];
 
 // Lấy tối đa 2 chữ cái đầu từ tên tài khoản để hiển thị trong avatar
