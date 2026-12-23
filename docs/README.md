@@ -79,6 +79,7 @@ Mở một tệp này là thấy toàn bộ tài liệu và sơ đồ/prototype 
 | `giao-viec/t37-ly-do-a5-va-don-t36.md` | Brief giao việc T37: hiện lý do A5 chặn, dọn 4 mục nhẹ T36. |
 | `giao-viec/t39-phieu-xn-doi-chieu-tep-cu.md` | Brief T39: phiếu xét nghiệm không so ảnh mới với chỉ số cũ. |
 | `giao-viec/t40-bao-chua-doi-chieu.md` | Brief T40: báo "chưa đối chiếu" khi tệp đã đổi mà chưa đọc lại. |
+| `giao-viec/t41-doi-chieu-anh-viet-tay.md` | Brief T41: đối chiếu đúng ảnh viết tay đã đọc, báo khi chưa tick "đã che". |
 | `giao-viec/t32-gioi-han-agent-run.md` | Brief giao việc T32: giới hạn mỗi bác sĩ 1 lượt chuỗi agent. |
 | `giao-viec/t31-chuoi-agent-tu-chuyen.md` | Brief giao việc T31: hai chuỗi agent (Claude, agy) tự chuyển qua lại khi hết token. |
 | `giao-viec/t30-doc-phieu-bo-tu-chuan.md` | Brief giao việc T30: sửa hàm đọc phiếu Bộ tứ chuẩn KCB Việt Y (áp huyết không lấy số tham chiếu, glucose thập phân, nhiệt, PI, mạch). |
