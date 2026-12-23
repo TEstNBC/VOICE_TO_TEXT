@@ -4,7 +4,7 @@
 // Chặn bấm đúp đồng bộ qua ref, khóa theo targetCaseId, giữ nguyên bản nháp cũ khi lỗi và tự hủy khi đổi ca/unmount.
 
 import { useCallback, useEffect, useRef, useState } from "react";
-import { buildMergeRequest, withExtraRunFields } from "@/lib/agents/agent-run-request";
+import { buildMergeRequest, buildUnreadFileWarnings, withExtraRunFields } from "@/lib/agents/agent-run-request";
 
 const DEFAULT_MERGE_ENDPOINT = "/api/gop-ho-so";
 const AGENT_CHAIN_ENDPOINT = "/api/agent-runs";
@@ -134,7 +134,7 @@ export function useMergeDraft({ caseId, endpoint = DEFAULT_MERGE_ENDPOINT, onMer
         }
 
         const safeAgentRun = data?.agentRun
-          ? withExtraRunFields(sanitizeAgentRun(data.agentRun), data.agentRun)
+          ? withExtraRunFields(sanitizeAgentRun(data.agentRun), data.agentRun, buildUnreadFileWarnings({ payload, images }))
           : null;
 
         if (!response.ok) {

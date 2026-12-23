@@ -55,7 +55,7 @@ export default function DoctorWorkspace({ doctor, cases = [], agentChainEnabled 
 
   const mergeDraft = useMergeDraft({ caseId: currentCaseId, onMerged: drafts.handleMergedDraftApplied, onNotify: showToast });
   // Ảnh đầu tiên mỗi loại (chỉ nằm trên RAM) để A2/A3 đọc lại đối chiếu
-  const getCompareImages = () => ({ handwritingFile: handwritingOcr.getFirstFile(), handwritingRedacted: handwritingOcr.isRedactedConfirmed, labFile: labOcr.getFirstFile(), labRedacted: labOcr.isRedactedConfirmed });
+  const getCompareImages = () => ({ handwritingFile: handwritingOcr.getFirstFile(), handwritingRedacted: handwritingOcr.isRedactedConfirmed, handwritingUnread: handwritingOcr.hasUnreadFile(), labFile: labOcr.getFirstFile(), labRedacted: labOcr.isRedactedConfirmed, labUnread: labOcr.hasUnreadFile() });
   const agentChain = useMergeDraft({ caseId: currentCaseId, endpoint: "/api/agent-runs", onMerged: drafts.handleMergedDraftApplied, onNotify: showToast, getCompareImages });
   const wordExport = useWordExport({ caseId: currentCaseId, onExported: drafts.markWordExported, onNotify: showToast });
   const isSourceBusy = recorder.isBusy || handwritingOcr.isReading || labOcr.isReading;

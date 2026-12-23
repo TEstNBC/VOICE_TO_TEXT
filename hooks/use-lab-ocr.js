@@ -60,6 +60,7 @@ export function useLabOcr({ caseId, onFileAccepted, onFileCleared, onRecognized,
     () => onlyIfReadFile(filesByCaseIdRef.current.get(caseId) ?? null, readFileByCaseIdRef.current.get(caseId)),
     [caseId]
   );
+  const hasUnreadFile = () => filesByCaseIdRef.current.has(caseId) && !getFirstFile();
 
   // Đặt lại trạng thái xác nhận che thông tin cá nhân cho một mã ca cụ thể
   const resetRedactedForCase = useCallback((targetCaseId) => {
@@ -185,7 +186,7 @@ export function useLabOcr({ caseId, onFileAccepted, onFileCleared, onRecognized,
     errorMessage,
     ocrMeta,
     isRedactedConfirmed: Boolean(caseId && redactedByCaseId[caseId]),
-    selectFile, getFirstFile,
+    selectFile, getFirstFile, hasUnreadFile,
     setRedactedConfirmed,
     readLab,
     clearLabFile,

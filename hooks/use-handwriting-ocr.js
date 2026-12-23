@@ -66,6 +66,7 @@ export function useHandwritingOcr({ caseId, onFileAccepted, onFileCleared, onRec
     const files = filesByCaseIdRef.current.get(caseId) ?? [];
     return readKeyByCaseIdRef.current.get(caseId) === toFileListKey(files) ? (files[0] ?? null) : null;
   }, [caseId]);
+  const hasUnreadFile = () => Boolean(filesByCaseIdRef.current.get(caseId)?.length) && !getFirstFile();
 
   // Cập nhật trạng thái tick xác nhận đã che họ tên và SĐT cho ca khám hiện tại
   const setRedactedConfirmed = useCallback(
@@ -183,7 +184,7 @@ export function useHandwritingOcr({ caseId, onFileAccepted, onFileCleared, onRec
     ocrMeta,
     fileItems: (caseId && fileItemsByCaseId[caseId]) || [],
     isRedactedConfirmed: Boolean(caseId && redactedByCaseId[caseId]),
-    selectFiles, getFirstFile,
+    selectFiles, getFirstFile, hasUnreadFile,
     removeFile,
     setRedactedConfirmed,
     readHandwriting,
