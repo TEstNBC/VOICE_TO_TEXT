@@ -40,32 +40,39 @@ describe("isQuotaError", () => {
 });
 
 describe("buildChain", () => {
-  test("mặc định: claude trước, vai trò code", () => {
+  test("mặc định: chỉ claude (cả vai trò code và test)", () => {
     const chain = buildChain({});
-    assert.deepEqual(keys(chain), [
+    assert.deepEqual(keys(chain), ["claude:sonnet", "claude:haiku"]);
+    assert.deepEqual(keys(buildChain({ role: "test" })), ["claude:sonnet", "claude:haiku"]);
+    assert.deepEqual(chain[0], { engine: "claude", model: "sonnet", key: "claude:sonnet" });
+  });
+  test("withAgy: claude trước rồi agy, đủ 4", () => {
+    assert.deepEqual(keys(buildChain({ withAgy: true })), [
       "claude:sonnet",
       "claude:haiku",
       "agy:gemini-4-neon-medium",
       "agy:gemini-4-carbon-medium",
     ]);
-    assert.deepEqual(chain[0], { engine: "claude", model: "sonnet", key: "claude:sonnet" });
   });
   test("không truyền tham số vẫn dùng mặc định", () => {
     assert.deepEqual(keys(buildChain()), keys(buildChain({})));
   });
   test("vai trò test đảo hai model agy", () => {
-    assert.deepEqual(keys(buildChain({ role: "test" })).slice(2), [
+    assert.deepEqual(keys(buildChain({ role: "test", withAgy: true })).slice(2), [
       "agy:gemini-4-carbon-medium",
       "agy:gemini-4-neon-medium",
     ]);
   });
   test("prefer agy đặt agy trước", () => {
-    assert.deepEqual(keys(buildChain({ prefer: "agy" })), [
+    assert.deepEqual(keys(buildChain({ prefer: "agy", withAgy: true })), [
       "agy:gemini-4-neon-medium",
       "agy:gemini-4-carbon-medium",
       "claude:sonnet",
       "claude:haiku",
     ]);
+  });
+  test("prefer agy mà không có withAgy thì ném lỗi", () => {
+    assert.throws(() => buildChain({ prefer: "agy" }), /Uu tien agy can --co-agy/);
   });
   test("role hoặc prefer sai thì ném lỗi", () => {
     assert.throws(() => buildChain({ role: "khac" }));

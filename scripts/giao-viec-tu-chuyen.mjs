@@ -1,6 +1,7 @@
-// Giao việc cho chuỗi agent (Claude, agy), tự chuyển khi hết hạn mức.
+// Giao việc cho chuỗi agent (mặc định chỉ Claude), tự chuyển khi hết hạn mức.
 // Cách dùng: node scripts/giao-viec-tu-chuyen.mjs --brief docs/giao-viec/<viec>.md --branch <nhanh>
-//            [--vai-tro code|test] [--uu-tien claude|agy] [--thu] [--tiep-tuc]
+//            [--vai-tro code|test] [--co-agy] [--uu-tien claude|agy] [--thu] [--tiep-tuc]
+// --co-agy: thêm các model agy vào chuỗi (--uu-tien agy bắt buộc phải kèm cờ này).
 // --tiep-tuc: bỏ qua kiểm tra thay đổi chưa commit, để chạy tiếp phần sửa dở.
 // Không commit, không push, không đọc .env. Chỉ in trạng thái chạy, không in nội dung khám.
 import { spawn, spawnSync } from "node:child_process";
@@ -19,13 +20,14 @@ const TIMEOUT_MS = 30 * 60 * 1000;
 const IS_WIN = process.platform === "win32";
 
 function parseArgs(argv) {
-  const o = { role: "code", prefer: "claude", thu: false, tiepTuc: false };
+  const o = { role: "code", prefer: "claude", withAgy: false, thu: false, tiepTuc: false };
   for (let i = 0; i < argv.length; i++) {
     const a = argv[i];
     if (a === "--brief") o.brief = argv[++i];
     else if (a === "--branch") o.branch = argv[++i];
     else if (a === "--vai-tro") o.role = argv[++i];
     else if (a === "--uu-tien") o.prefer = argv[++i];
+    else if (a === "--co-agy") o.withAgy = true;
     else if (a === "--thu") o.thu = true;
     else if (a === "--tiep-tuc") o.tiepTuc = true;
   }
@@ -119,7 +121,7 @@ async function main() {
   if (!fs.existsSync(path.resolve(ROOT, o.brief))) die(`Khong tim thay brief: ${o.brief}`);
   if (["main", "master"].includes(o.branch)) die("Khong duoc lam viec truc tiep tren nhanh main.");
   let chain;
-  try { chain = buildChain({ role: o.role, prefer: o.prefer }); } catch (e) { die(e.message); }
+  try { chain = buildChain({ role: o.role, prefer: o.prefer, withAgy: o.withAgy }); } catch (e) { die(e.message); }
 
   let state = loadCooldown(COOLDOWN_FILE);
   if (o.thu) {

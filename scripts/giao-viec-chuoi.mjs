@@ -22,16 +22,19 @@ export function isQuotaError(text) {
 const ROLES = ["code", "test"];
 const PREFERS = ["claude", "agy"];
 
-export function buildChain({ role = "code", prefer = "claude" } = {}) {
+// Mặc định chỉ dùng Claude; agy chỉ được thêm vào chuỗi khi bật withAgy (cờ --co-agy)
+export function buildChain({ role = "code", prefer = "claude", withAgy = false } = {}) {
   if (!ROLES.includes(role)) throw new Error(`Vai tro khong hop le: ${role}`);
   if (!PREFERS.includes(prefer)) throw new Error(`Uu tien khong hop le: ${prefer}`);
+  if (prefer === "agy" && !withAgy) throw new Error("Uu tien agy can --co-agy");
   const claude = ["sonnet", "haiku"].map((model) => ({ engine: "claude", model }));
   const agyModels =
     role === "code"
       ? ["gemini-4-neon-medium", "gemini-4-carbon-medium"]
       : ["gemini-4-carbon-medium", "gemini-4-neon-medium"];
   const agy = agyModels.map((model) => ({ engine: "agy", model }));
-  const ordered = prefer === "claude" ? [...claude, ...agy] : [...agy, ...claude];
+  let ordered = claude;
+  if (withAgy) ordered = prefer === "claude" ? [...claude, ...agy] : [...agy, ...claude];
   return ordered.map((x) => ({ ...x, key: `${x.engine}:${x.model}` }));
 }
 
