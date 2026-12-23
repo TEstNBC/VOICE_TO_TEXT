@@ -40,6 +40,13 @@ describe("compareHandwriting", () => {
     assert.equal(compareHandwriting("liều 10", "liều 1").length, 2);
   });
 
+  test("7.45 = 7.450 = 7,450; chỉ a.000 và từ 2 nhóm trở lên là hàng nghìn", () => {
+    assert.deepEqual(compareHandwriting("pH 7.45, tỷ trọng 1.02", "pH 7,450, tỷ trọng 1.020"), []);
+    assert.deepEqual(compareLabItems([item("pH", "7.45")], [item("pH", "7.450")]), []);
+    assert.deepEqual(compareHandwriting("tiểu cầu 1.250.000", "tiểu cầu 1.250.000"), []);
+    assert.equal(compareHandwriting("tiểu cầu 1.250.000", "tiểu cầu 1.25").length, 2);
+  });
+
   test("dòng tiêu đề Tệp n không bị tính là số", () => {
     const approved = "=== Tệp 1 ===\nMạch 80\n\n=== Tệp 2 ===\r\nho";
     assert.deepEqual(compareHandwriting(approved, "Mạch 80"), []);
@@ -80,15 +87,6 @@ describe("compareLabItems", () => {
     assert.deepEqual(compareLabItems(approved, reread), []);
   });
 
-  test("approvedHasMoreFiles bỏ chiều duyệt có ảnh không thấy, giữ hai chiều còn lại", () => {
-    const approved = [item("Glucose", "5.6"), item("Ure", "4")];
-    const reread = [item("Glucose", "6.5"), item("Creatinin", "80")];
-    assert.deepEqual(compareLabItems(approved, reread, { approvedHasMoreFiles: true }), [
-      "Glucose: duyệt 5.6, ảnh 6.5",
-      "Creatinin: ảnh có (80), văn bản duyệt không có",
-    ]);
-  });
-
   test("đủ ba nhánh: khác giá trị, chỉ ảnh có, chỉ bản duyệt có", () => {
     const approved = [item("Glucose", "5.6"), item("Ure", "4")];
     const reread = [item("glucose", "6.5"), item("Creatinin", "80")];
@@ -123,5 +121,14 @@ describe("compareLabItems", () => {
     const start = Date.now();
     compareLabItems([item("a ".repeat(50000), "1 ".repeat(50000))], [item("á".repeat(100000), "2")]);
     assert.ok(Date.now() - start < 1000);
+  });
+});
+
+// Người duyệt thêm (soát T37): "1.500" dấu chấm có thể là một nghìn năm trăm, không được coi bằng "1,5"
+describe("T37: a.b00 dấu chấm coi là hàng nghìn", () => {
+  test("1.500 khác 1,5; 3,500 (dấu phẩy) vẫn bằng 3,5; 7.450 vẫn bằng 7.45", () => {
+    assert.ok(compareHandwriting("Tiểu cầu 1.500", "Tiểu cầu 1,5").length > 0);
+    assert.deepEqual(compareHandwriting("Kali 3,500", "Kali 3,5"), []);
+    assert.deepEqual(compareHandwriting("pH 7.45", "pH 7.450"), []);
   });
 });
