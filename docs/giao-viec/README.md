@@ -29,11 +29,12 @@ Người review (Claude Code) làm các bước sau, agy không làm:
 3. Rebase lên `origin/main` nếu cần, thử trên database thật nếu việc liên quan.
 4. Chạy reviewer độc lập, rồi mới commit, push và mở Pull Request. Người dùng tự bấm merge.
 
-## Giao việc tự chuyển chuỗi (Claude ↔ agy)
+## Giao việc tự chuyển chuỗi (mặc định chỉ Claude)
 ```bash
-node scripts/giao-viec-tu-chuyen.mjs --brief docs/giao-viec/<viec>.md --branch <nhanh> [--vai-tro code|test] [--uu-tien claude|agy] [--thu] [--tiep-tuc]
+node scripts/giao-viec-tu-chuyen.mjs --brief docs/giao-viec/<viec>.md --branch <nhanh> [--vai-tro code|test] [--co-agy] [--uu-tien claude|agy] [--thu] [--tiep-tuc]
 ```
-- Chuỗi claude: `sonnet` → `haiku`. Chuỗi agy: vai trò `code` = neon → carbon; vai trò `test` = carbon → neon. Mặc định chuỗi claude chạy trước (`--uu-tien agy` để đảo).
+- Mặc định chỉ dùng Claude: `sonnet` → `haiku`. Thêm `--co-agy` để bật agy, chạy sau claude: vai trò `code` = neon → carbon; vai trò `test` = carbon → neon.
+- `--uu-tien agy` để agy chạy trước, bắt buộc kèm `--co-agy` (thiếu thì script báo lỗi).
 - `--thu` chỉ in chuỗi sẽ chạy, không chạy agent nào.
 - `--tiep-tuc` bỏ qua kiểm tra "còn thay đổi chưa commit" để chạy tiếp phần sửa dở (ví dụ sau khi hết chuỗi). Nên đứng sẵn trên đúng nhánh `--branch`; nếu không dùng cờ này thì commit/stash trước.
 - Hết hạn mức được nhận ra qua chữ trong output (rate limit, quota exceeded, HTTP 429, resource_exhausted, hết token...; chỉ soi 4000 ký tự cuối). Model đó bị nghỉ 120 phút rồi thử model kế.
