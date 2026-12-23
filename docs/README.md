@@ -63,6 +63,11 @@ Mở một tệp này là thấy toàn bộ tài liệu và sơ đồ/prototype 
 | `giao-viec/t29-orchestrator-test-bo-sung.md` | Brief giao việc T29 bước 2c: bổ sung test orchestrator sau soát PR #37 (retry, thiếu agent, degraded, rò rỉ nội dung). |
 | `giao-viec/t33-ly-do-a5-chan.md` | Brief giao việc T33: hiện lý do A5 chặn bản nháp. |
 | `giao-viec/t34-chuoi-mac-dinh-chi-claude.md` | Brief giao việc T34: chuỗi tự chuyển mặc định chỉ dùng Claude. |
+| `giao-viec/t35a-glucose-hai-gia-tri.md` | Brief giao việc T35a: glucose hai giá trị, giữ đơn vị mg/dL. |
+| `giao-viec/t35b-che-ten-va-chan-lieu.md` | Brief giao việc T35b: che tên sau từ xưng hô, chặn liều không có động từ kê. |
+| `giao-viec/t35-sua-sau-soat.md` | Brief giao việc T35: sửa glucose, che tên, liều sau soát. |
+| `giao-viec/t35-sua-sau-soat-2.md` | Brief giao việc T35: sửa sau soát lần 2 (tự khai, che tên, glucose). |
+| `giao-viec/t35-sua-sau-soat-3.md` | Brief giao việc T35: sửa sau soát lần 3 (không lỏng hơn main). |
 | `giao-viec/t32-gioi-han-agent-run.md` | Brief giao việc T32: giới hạn mỗi bác sĩ 1 lượt chuỗi agent. |
 | `giao-viec/t31-chuoi-agent-tu-chuyen.md` | Brief giao việc T31: hai chuỗi agent (Claude, agy) tự chuyển qua lại khi hết token. |
 | `giao-viec/t30-doc-phieu-bo-tu-chuan.md` | Brief giao việc T30: sửa hàm đọc phiếu Bộ tứ chuẩn KCB Việt Y (áp huyết không lấy số tham chiếu, glucose thập phân, nhiệt, PI, mạch). |
