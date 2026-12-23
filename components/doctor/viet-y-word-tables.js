@@ -57,7 +57,7 @@ export function WordPersonalInfoTable({ currentCase, metrics }) {
 }
 
 // Bảng 4(d) Nhiệt Lưu chuẩn 3 hàng và Bảng 4(e) PI 8 kinh × 5 cột với ô hồng ngoài ngưỡng & ô vàng trống
-export function WordThermalAndPiTables({ tempRows = [], piRows = [] }) {
+export function WordThermalAndPiTables({ tempRows = [], piRows = [], tempReferenceLines = [] }) {
   return (
     <div className="space-y-3">
       <div>
@@ -77,6 +77,12 @@ export function WordThermalAndPiTables({ tempRows = [], piRows = [] }) {
             </tbody>
           </table>
         </div>
+        {/* Nằm ngoài vùng cuộn ngang của bảng để chữ tự xuống dòng ở màn hình 360px */}
+        {tempReferenceLines.length > 0 ? (
+          <div className="mt-1 break-words rounded border border-slate-300 bg-slate-50 px-2.5 py-1.5 text-[11px] leading-relaxed text-slate-700">
+            {tempReferenceLines.map((line, idx) => <p key={idx}>{line}</p>)}
+          </div>
+        ) : null}
       </div>
 
       <div>

@@ -118,7 +118,7 @@ export default function VietYWordSheet({
                 <DraftSectionBox title="(b) pH nước tiểu & pH nước bọt" blockKey="sec4b" value={blocks.sec4b ?? ""} rows={2} readOnly={readOnly} onEdit={handleEditBlock} />
                 <DraftSectionBox title="(c) Glucose huyết" blockKey="sec4c" value={blocks.sec4c ?? ""} rows={2} readOnly={readOnly} onEdit={handleEditBlock} />
               </div>
-              <WordThermalAndPiTables tempRows={parsed.tempRows} piRows={parsed.piRows} />
+              <WordThermalAndPiTables tempRows={parsed.tempRows} piRows={parsed.piRows} tempReferenceLines={parsed.tempReferenceLines} />
               <div className="grid grid-cols-1 gap-2 sm:grid-cols-2">
                 <DraftSectionBox title="(d) Sửa số liệu Nhiệt lưu 3 vùng" blockKey="sec4d" value={blocks.sec4d ?? ""} rows={3} readOnly={readOnly} onEdit={handleEditBlock} />
                 <DraftSectionBox title="(e) Sửa số liệu PI 8 kinh" blockKey="sec4e" value={blocks.sec4e ?? ""} rows={4} readOnly={readOnly} onEdit={handleEditBlock} />
