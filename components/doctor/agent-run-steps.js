@@ -57,6 +57,14 @@ export default function AgentRunSteps({ agentRun }) {
                   </span>
                 ) : null}
               </div>
+
+              {step.reasons?.length > 0 ? (
+                <ul className="basis-full min-w-0 list-disc break-words pl-4 text-[11px] leading-relaxed text-alert-ink">
+                  {step.reasons.map((reason) => (
+                    <li key={reason}>{reason}</li>
+                  ))}
+                </ul>
+              ) : null}
             </li>
           );
         })}
