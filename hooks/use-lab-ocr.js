@@ -4,6 +4,7 @@
 // Lưu File trên RAM theo từng mã ca, chặn bấm đúp và tự hủy request khi đổi ca, xóa phiếu hoặc unmount.
 
 import { useCallback, useEffect, useRef, useState } from "react";
+import { onlyIfReadFile } from "@/lib/agents/agent-run-request";
 import { validateLabFileMeta } from "@/lib/labs/lab-file-validator";
 
 const REDACTED_REQUIRED_ERROR =
@@ -17,6 +18,8 @@ export function useLabOcr({ caseId, onFileAccepted, onFileCleared, onRecognized,
   const [redactedByCaseId, setRedactedByCaseId] = useState({});
 
   const filesByCaseIdRef = useRef(new Map());
+  // Tệp đã đọc thành công gần nhất của mỗi ca: chỉ tệp này mới được gửi đi đối chiếu
+  const readFileByCaseIdRef = useRef(new Map());
   const abortControllerRef = useRef(null);
   const requestIdRef = useRef(0);
   const isReadingRef = useRef(false);
@@ -46,16 +49,17 @@ export function useLabOcr({ caseId, onFileAccepted, onFileCleared, onRecognized,
 
   // Dọn sạch bộ nhớ tạm lưu File khi rời khỏi màn hình làm việc
   useEffect(() => {
-    const filesMap = filesByCaseIdRef.current;
-    return () => {
-      filesMap.clear();
-      redactedByCaseIdRef.current = {};
-    };
+    const [filesMap, readMap] = [filesByCaseIdRef.current, readFileByCaseIdRef.current];
+    return () => { filesMap.clear(); readMap.clear(); redactedByCaseIdRef.current = {}; };
   }, []);
 
   const clearError = useCallback(() => setErrorMessage(""), []);
   const resetOcrMeta = useCallback(() => setOcrMeta(null), []);
-  const getFirstFile = useCallback(() => filesByCaseIdRef.current.get(caseId) ?? null, [caseId]);
+  // Chọn tệp mới mà chưa đọc thì không gửi đi, tránh so ảnh mới với chỉ số của tệp cũ
+  const getFirstFile = useCallback(
+    () => onlyIfReadFile(filesByCaseIdRef.current.get(caseId) ?? null, readFileByCaseIdRef.current.get(caseId)),
+    [caseId]
+  );
 
   // Đặt lại trạng thái xác nhận che thông tin cá nhân cho một mã ca cụ thể
   const resetRedactedForCase = useCallback((targetCaseId) => {
@@ -140,11 +144,7 @@ export function useLabOcr({ caseId, onFileAccepted, onFileCleared, onRecognized,
     formData.append("redactedConfirmed", "true");
 
     try {
-      const response = await fetch("/api/doc-phieu-xn", {
-        method: "POST",
-        body: formData,
-        signal: controller.signal,
-      });
+      const response = await fetch("/api/doc-phieu-xn", { method: "POST", body: formData, signal: controller.signal });
       const data = await response.json().catch(() => ({}));
 
       if (abortControllerRef.current === controller) abortControllerRef.current = null;
@@ -166,12 +166,10 @@ export function useLabOcr({ caseId, onFileAccepted, onFileCleared, onRecognized,
       isReadingRef.current = false;
       setOcrMeta(meta);
       setIsReading(false);
+      readFileByCaseIdRef.current.set(targetCaseId, file);
       latestRef.current.onRecognized?.(targetCaseId, items, meta);
-      latestRef.current.onNotify?.(
-        meta.mode === "demo"
-          ? "Đã đọc phiếu xét nghiệm mẫu (Chế độ Demo)."
-          : "Đã trích xuất các chỉ số xét nghiệm để đối chiếu."
-      );
+      const doneMsg = meta.mode === "demo" ? "Đã đọc phiếu xét nghiệm mẫu (Chế độ Demo)." : "Đã trích xuất các chỉ số xét nghiệm để đối chiếu.";
+      latestRef.current.onNotify?.(doneMsg);
     } catch {
       if (abortControllerRef.current === controller) abortControllerRef.current = null;
       if (!controller.signal.aborted && requestIdRef.current === myRequestId) {
