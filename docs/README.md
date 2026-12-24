@@ -35,6 +35,7 @@ Mở một tệp này là thấy toàn bộ tài liệu và sơ đồ/prototype 
 | `06-design/ban-bac-si.html` | Prototype HTML gốc của màn hình bàn làm việc bác sĩ (4 nguồn thông tin & duyệt 5 bước). |
 | `06-design/phong-kham-demo.html` | Prototype HTML gốc của màn hình khu quản trị `/admin` (tài khoản, ma trận quyền, nhật ký). |
 | `99-ghi-chu/README.md` | Ngăn lưu nháp, ghi chú họp và tài liệu chưa chắc nhóm phân loại. |
+| `99-ghi-chu/2026-12-24-soat-tong-the.md` | Báo cáo soát tổng thể dự án T50c đối chiếu `AGENTS.md` (chỉ đọc, không sửa mã). |
 | `ke-hoach.md` | *(Cố định cho `/giao-viec`)* Kế hoạch chi tiết và tiêu chí nghiệm thu của việc đang thực hiện. |
 | `nhat-ky.md` | *(Cố định cho `/giao-viec`)* Nhật ký lịch sử hoàn thành lũy kế các hạng mục `T0..T23`. |
 | `giao-viec/README.md` | *(Cố định cho `agy-giao-viec.ps1`)* Quy trình viết brief và giao việc tự động cho Antigravity CLI. |
@@ -85,6 +86,8 @@ Mở một tệp này là thấy toàn bộ tài liệu và sơ đồ/prototype 
 | `giao-viec/t40-bao-chua-doi-chieu.md` | Brief T40: báo "chưa đối chiếu" khi tệp đã đổi mà chưa đọc lại. |
 | `giao-viec/t41-doi-chieu-anh-viet-tay.md` | Brief T41: đối chiếu đúng ảnh viết tay đã đọc, báo khi chưa tick "đã che". |
 | `giao-viec/t42-giu-so-tham-chieu.md` | Brief T42: giữ số có nhãn "(tham chiếu)" để so sánh, không lấy làm số đo. |
+| `giao-viec/t50b-ha-can-dat-va-lan-truoc.md` | Brief T50b: số đích, số cũ còn bị ghi thành số đo. |
+| `giao-viec/t50c-soat-tong-the.md` | Brief T50c: soát lại T50b và soát tổng thể dự án. |
 | `giao-viec/t43-tham-chieu-con-lai.md` | Brief T43: các dạng nhãn tham chiếu còn lại và hiện tham chiếu nhiệt lưu trong bảng, Word. |
 | `giao-viec/t45-sua-file-word.md` | Brief T45: sửa file Word (mạch lý, khung tham chiếu nhiệt, ghi chú nhiệt, ngày, chiều cao, cảnh báo Mục 7). |
 | `giao-viec/t46-chia-doi-man-hinh.md` | Thiết kế T46: chia đôi màn hình bác sĩ, tự ghép nháp mẫu Word và luật giữ chữ bác sĩ đã sửa. |
