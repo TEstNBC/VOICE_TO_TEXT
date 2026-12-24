@@ -1,6 +1,6 @@
 # T44: đọc đúng khi nhiều chỉ số nằm chung một dòng
 
-Trạng thái: người dùng đã duyệt (23/12/2026), chưa bắt đầu code.
+Trạng thái: đã làm xong (24/12/2026), reviewer độc lập QUA ở lần soát thứ ba.
 
 ## Lỗi trên `main` (b6ead8f, đã chạy thử)
 | Nguồn | Bản nháp hiện ghi | Đúng |
@@ -26,3 +26,8 @@ Trạng thái: người dùng đã duyệt (23/12/2026), chưa bắt đầu code
 
 ## Nghiệm thu
 Test mọi câu ở bảng trên; so ngẫu nhiên với bản cũ trên phiếu chuẩn phải giống hệt; reviewer độc lập; lint, test, build đạt.
+
+## Quy tắc đã chốt khi làm
+- Số của tay kia trên cùng dòng chỉ được nhận khi từ đầu dòng tới mục đó toàn thành phần đã biết (danh sách cho phép ở `viet-y-vitals-trust.js`). Có chữ lạ thì để trống.
+- Phần đuôi dòng có chữ chỉ số cũ hoặc số đích (lần trước, hôm qua, đích, tiền sử...) thì tay kia cũng để trống.
+- Dòng có cả hai tay và một nhịp tim không ghi bên: ghi vào nhịp tim chung.
