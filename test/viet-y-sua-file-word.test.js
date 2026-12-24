@@ -75,7 +75,7 @@ describe("T45 — khung tham chiếu nhiệt", () => {
     assert.ok(title > xml.indexOf("</w:tbl>", xml.indexOf('w14:paraId="3970DBBA"')));
     assert.ok(body > title && body < xml.indexOf('w14:paraId="5FABB27B"'));
     assert.ok(!xml.slice(title, body).includes("<w:tbl>"));
-    assert.match(tableOf(xml, "3CE86C37"), /tblpPr/); // bảng PI giữ nguyên
+    assert.doesNotMatch(tableOf(xml, "3CE86C37"), /tblpPr/); // T52b: bảng PI cũng nằm trong dòng
   });
 
   test("không có tham chiếu: không có khung, bảng nhiệt giữ kiểu của mẫu", async () => {
@@ -131,7 +131,9 @@ describe("T45 — cảnh báo Mục 7", () => {
       const xml = await exportXml(draft);
       assert.equal(textOf(xml).split(GUIDANCE_WARNING).length, 2);
       const from = (x) => x.indexOf('<w:p w14:paraId="60BBFA76"');
-      const tail = TEMPLATE_XML.slice(from(TEMPLATE_XML), TEMPLATE_XML.lastIndexOf("<w:sectPr"));
+      // T52b: đoạn rỗng ở cuối mẫu bị bỏ (gây trang trắng); so đến hết đoạn có chữ cuối cùng
+      const lastText = TEMPLATE_XML.indexOf("</w:p>", TEMPLATE_XML.indexOf('w14:paraId="5401CF76"')) + 6;
+      const tail = TEMPLATE_XML.slice(from(TEMPLATE_XML), lastText);
       assert.ok(xml.slice(from(xml)).startsWith(tail));
       const before = xml.slice(xml.lastIndexOf("<w:p>", from(xml)), from(xml));
       assert.equal(textOf(before), GUIDANCE_WARNING);
