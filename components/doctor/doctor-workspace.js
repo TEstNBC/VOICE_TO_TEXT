@@ -140,7 +140,7 @@ export default function DoctorWorkspace({ doctor, cases = [], agentChainEnabled 
   }
 
   return (
-    <div className="mx-auto w-full max-w-[1600px] min-w-0 px-3 py-4 sm:px-6 sm:py-7">
+    <div className="mx-auto w-full max-w-[1920px] min-w-0 px-3 py-4 sm:px-6 sm:py-7">
       <WorkspaceHeader doctor={doctor} />
       {!currentCase ? (
         <section className="rounded-xl border border-line bg-paper p-4 text-base text-muted">
@@ -150,7 +150,7 @@ export default function DoctorWorkspace({ doctor, cases = [], agentChainEnabled 
         <>
           <CaseCard currentCase={currentCase} cases={cases} onSelectCase={handleSelectCase} />
           {/* Từ 1024px chia đôi: trái là 4 nguồn, phải là nháp đứng yên khi cuộn. Màn nhỏ hơn xếp một cột */}
-          <div className="grid grid-cols-1 gap-4 lg:grid-cols-2 lg:items-start">
+          <div className="grid grid-cols-1 gap-4 lg:grid-cols-[minmax(0,2fr)_minmax(0,3fr)] lg:items-start">
             <SourcesGrid
               caseId={currentCase.id} currentDraft={currentDraft} isLocked={isLocked}
               speechStatusLabel={speechStatusLabel} recorder={recorder} handwritingOcr={handwritingOcr} labOcr={labOcr}

@@ -1,15 +1,17 @@
 // Test T43 phần B: tham chiếu nhiệt lưu (mục 4d) hiện trên tờ mẫu và trong file Word. Chỉ dùng dữ liệu giả.
 import assert from "node:assert/strict";
-import fs from "node:fs";
-import { createRequire } from "node:module";
 import { describe, test } from "node:test";
-import { pathToFileURL } from "node:url";
 
 import { composeVietYDraft } from "../lib/merge/viet-y-draft-composer.js";
 import { extractEditableBlocksFromDraft, replaceEditableBlockInDraft } from "../lib/merge/viet-y-editor-sync.js";
 import { parseDraftForVietYTemplate } from "../lib/word-export/viet-y-draft-parser.js";
 import { exportApprovedCaseDocx } from "../lib/word-export/export-service.js";
 import { readZipEntries } from "../lib/word-export/ooxml-zip.js";
+import { fillVietYTemplateXml } from "../lib/word-export/viet-y-template-fill.js";
+import { attachEditRegions } from "../lib/word-preview/edit-regions.js";
+import { buildPreviewData } from "../lib/word-preview/preview-data.js";
+import { buildSheetModel } from "../lib/word-preview/sheet-model.js";
+import { getTemplateParts } from "../lib/word-preview/template-parts.js";
 
 const LABEL = "Tham chiếu ghi trong nguồn (để so sánh, không phải số đo): ";
 const DOCTOR = { id: "user_bacsi1_demo", role: "doctor", name: "BS. Phụ trách Việt Y", email: "bs1@viety.local" };
@@ -26,20 +28,14 @@ async function documentXml(mergedDraft) {
 }
 const textOf = (xml) => [...xml.matchAll(/<w:t(?: [^>]*)?>([^<]*)<\/w:t>/g)].map((m) => m[1]).join("");
 
-// Dịch JSX bằng SWC có sẵn của Next rồi render thật ra HTML (không thêm thư viện)
-async function renderTables(props) {
-  const require = createRequire(import.meta.url);
-  const { loadBindings, transform } = require("next/dist/build/swc");
-  await loadBindings();
-  const source = fs.readFileSync("components/doctor/viet-y-word-tables.js", "utf8");
-  const { code } = await transform(source, { jsc: { parser: { syntax: "ecmascript", jsx: true }, transform: { react: { runtime: "automatic" } }, target: "es2022" } });
-  const linked = code
-    .replace(/"react\/jsx-runtime"/g, JSON.stringify(pathToFileURL(require.resolve("react/jsx-runtime")).href))
-    .replace(/"@\/lib\/labs\/lab-priority"/g, JSON.stringify(pathToFileURL("lib/labs/lab-priority.js").href));
-  const mod = await import(`data:text/javascript;base64,${Buffer.from(linked).toString("base64")}`);
-  const { createElement } = require("react");
-  return require("react-dom/server").renderToStaticMarkup(createElement(mod.WordThermalAndPiTables, props));
+// Dựng đúng các khối mà tờ giấy trên màn hình vẽ ra (T49: dùng chung file mẫu và hàm điền với bản xuất Word)
+async function paperBlocks(mergedDraft) {
+  const parts = await getTemplateParts();
+  const data = buildPreviewData({ mergedDraft, currentCase: { id: "CA-002" }, labItems: [] });
+  const sheet = buildSheetModel({ ...parts, documentXml: fillVietYTemplateXml(parts.documentXml, data) });
+  return attachEditRegions(sheet.blocks, mergedDraft);
 }
+const blockText = (value) => (Array.isArray(value) ? value.map(blockText).join("") : value && typeof value === "object" ? (value.type === "text" ? value.text : blockText(value.inlines ?? value.blocks ?? value.rows ?? value.cells)) : "");
 
 describe("T43-B: parser", () => {
   test("tách dòng tham chiếu nhiệt lưu, giữ số đo", () => {
@@ -87,23 +83,21 @@ describe("T43-B: file Word", () => {
 });
 
 describe("T43-B: màn hình", () => {
-  test("hiện dưới bảng nhiệt, ngoài vùng cuộn ngang và tự xuống dòng", async () => {
-    const parsed = parse(WITH_REF);
-    const html = await renderTables({ tempRows: parsed.tempRows, piRows: parsed.piRows, tempReferenceLines: parsed.tempReferenceLines });
-    for (const line of parsed.tempReferenceLines) assert.equal(html.split(line).length, 2, line);
-    assert.match(html, /<\/table><\/div><div class="[^"]*break-words[^"]*"><p>Tham chiếu/);
+  test("hiện ngay dưới bảng nhiệt, ngoài các ô số đo, mỗi dòng đúng một lần", async () => {
+    const blocks = await paperBlocks(WITH_REF);
+    const at = blocks.findIndex((block) => block.key === "sec4d");
+    assert.equal(blocks[at - 1].type, "table");
+    assert.ok(!blockText(blocks[at - 1]).includes(LABEL));
+    for (const line of parse(WITH_REF).tempReferenceLines) {
+      assert.ok(blockText(blocks[at]).includes(line), line);
+      assert.equal(blockText(blocks).split(line).length, 2, line);
+    }
   });
 
-  test("không có tham chiếu thì HTML y hệt khi không truyền gì", async () => {
-    const { tempRows, piRows } = parse(withoutRef(WITH_REF));
-    const html = await renderTables({ tempRows, piRows, tempReferenceLines: [] });
-    assert.equal(html, await renderTables({ tempRows, piRows }));
-    assert.ok(!html.includes("break-words"));
-  });
-
-  test("tờ mẫu truyền dòng tham chiếu xuống bảng", () => {
-    const sheet = fs.readFileSync("components/doctor/viet-y-word-sheet.js", "utf8");
-    assert.match(sheet, /tempReferenceLines=\{parsed\.tempReferenceLines\}/);
+  test("không có tham chiếu thì khung trống, không hiện nhãn tham chiếu", async () => {
+    const blocks = await paperBlocks(withoutRef(WITH_REF));
+    assert.equal(blocks.find((block) => block.key === "sec4d").isEmpty, true);
+    assert.ok(!blockText(blocks).includes(LABEL));
   });
 });
 
