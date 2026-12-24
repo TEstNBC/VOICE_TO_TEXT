@@ -4,6 +4,7 @@
 // Chỉ hiển thị metadata vận hành (không userId, không email bác sĩ, không nội dung khám).
 
 import { useEffect, useState } from "react";
+import AgentPerformanceList from "@/components/admin/agent-performance-list";
 
 const RUN_STATUS_META = {
   done: { label: "Thành công", cls: "bg-ok-soft text-ok-ink" },
@@ -129,33 +130,7 @@ export default function AgentMonitorPanel() {
 
           <div className="min-w-0">
             <h2 className="text-xs font-semibold text-ink">Hiệu năng từng agent</h2>
-            <div className="mt-2 overflow-x-auto rounded-xl border border-line">
-              <table className="w-full min-w-[460px] border-collapse text-left text-xs">
-                <thead className="bg-page text-[11px] text-muted">
-                  <tr className="border-b border-line">
-                    <th className="px-3 py-2 font-semibold">Agent</th>
-                    <th className="px-3 py-2 font-semibold">Lỗi %</th>
-                    <th className="px-3 py-2 font-semibold">TB (ms)</th>
-                    <th className="px-3 py-2 font-semibold">Tối đa (ms)</th>
-                    <th className="px-3 py-2 font-semibold">Thử lại</th>
-                  </tr>
-                </thead>
-                <tbody className="divide-y divide-line">
-                  {perAgent.map((row) => (
-                    <tr key={row.agentId} className="bg-paper">
-                      <td className="px-3 py-2 text-ink">
-                        <span className="font-semibold">{row.agentId}</span>
-                        <span className="text-muted"> · {row.label}</span>
-                      </td>
-                      <td className="px-3 py-2 font-medium text-ink">{row.errorRatePercent}%</td>
-                      <td className="px-3 py-2 text-ink">{row.avgMs}</td>
-                      <td className="px-3 py-2 text-ink">{row.maxMs}</td>
-                      <td className="px-3 py-2 text-ink">{row.retries}</td>
-                    </tr>
-                  ))}
-                </tbody>
-              </table>
-            </div>
+            <AgentPerformanceList rows={perAgent} />
           </div>
 
           <div className="min-w-0">

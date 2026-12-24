@@ -155,9 +155,9 @@ export default function AdminShell({ currentUser, activeTab, onSelectTab, stats,
           <section className="mb-5 grid grid-cols-2 gap-3 xl:grid-cols-4">
             {statCards.map((card) => (
               <div key={card.label} className="min-w-0 rounded-2xl border border-line bg-paper p-3.5 sm:p-4">
-                <p className="truncate text-[11px] font-medium text-muted">{card.label}</p>
+                <p className="text-[11px] font-medium break-words text-muted sm:truncate">{card.label}</p>
                 <p className="mt-2 text-2xl font-bold text-ink">{card.value}</p>
-                <p className="mt-1 truncate text-[11px] text-muted">{card.note}</p>
+                <p className="mt-1 text-[11px] break-words text-muted sm:truncate">{card.note}</p>
               </div>
             ))}
           </section>
