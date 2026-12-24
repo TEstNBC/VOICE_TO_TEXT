@@ -77,6 +77,7 @@ Mở một tệp này là thấy toàn bộ tài liệu và sơ đồ/prototype 
 | `giao-viec/t36-a2-a3-doc-anh-doi-chieu.md` | Brief giao việc T36 (T29 nhóm 5d): A2/A3 đọc lại ảnh để đối chiếu, không ghi đè. |
 | `giao-viec/t44-doc-nhieu-chi-so-mot-dong.md` | Brief T44: đọc đúng khi nhiều chỉ số nằm chung một dòng. |
 | `giao-viec/t36-sua-sau-soat.md` | Brief giao việc T36: tách đối chiếu khỏi ngân sách chuỗi, sửa nhiều tệp. |
+| `giao-viec/t47-doc-hai-tay-va-ngay-kham.md` | Brief T47: đọc huyết áp hai tay viết gọn, chặn số đích, tự điền ngày khám. |
 | `giao-viec/t37-ly-do-a5-va-don-t36.md` | Brief giao việc T37: hiện lý do A5 chặn, dọn 4 mục nhẹ T36. |
 | `giao-viec/t39-phieu-xn-doi-chieu-tep-cu.md` | Brief T39: phiếu xét nghiệm không so ảnh mới với chỉ số cũ. |
 | `giao-viec/t40-bao-chua-doi-chieu.md` | Brief T40: báo "chưa đối chiếu" khi tệp đã đổi mà chưa đọc lại. |
@@ -84,7 +85,6 @@ Mở một tệp này là thấy toàn bộ tài liệu và sơ đồ/prototype 
 | `giao-viec/t42-giu-so-tham-chieu.md` | Brief T42: giữ số có nhãn "(tham chiếu)" để so sánh, không lấy làm số đo. |
 | `giao-viec/t43-tham-chieu-con-lai.md` | Brief T43: các dạng nhãn tham chiếu còn lại và hiện tham chiếu nhiệt lưu trong bảng, Word. |
 | `giao-viec/t45-sua-file-word.md` | Brief T45: sửa file Word (mạch lý, khung tham chiếu nhiệt, ghi chú nhiệt, ngày, chiều cao, cảnh báo Mục 7). |
-| `giao-viec/t47-doc-hai-tay-va-ngay-kham.md` | Brief T47: đọc huyết áp hai tay viết gọn, chặn số đích, tự điền ngày khám. |
 | `giao-viec/t32-gioi-han-agent-run.md` | Brief giao việc T32: giới hạn mỗi bác sĩ 1 lượt chuỗi agent. |
 | `giao-viec/t31-chuoi-agent-tu-chuyen.md` | Brief giao việc T31: hai chuỗi agent (Claude, agy) tự chuyển qua lại khi hết token. |
 | `giao-viec/t30-doc-phieu-bo-tu-chuan.md` | Brief giao việc T30: sửa hàm đọc phiếu Bộ tứ chuẩn KCB Việt Y (áp huyết không lấy số tham chiếu, glucose thập phân, nhiệt, PI, mạch). |
