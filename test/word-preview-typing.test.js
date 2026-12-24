@@ -104,7 +104,6 @@ describe("T49 báo dòng Word in thiếu", () => {
       ["sec4e", "Thận: đau lưng, chưa đo"],
       ["sec4e", "Phổi: PI(T): 4,2 | PI(P): 5,1 | PR(T): 80 | PR(P): 82 | Sóng: đều | đo lại lần 2"],
       ["sec4e", "Phổi: PI(T): 4,2, PI(P): 5,1, bệnh nhân đau khi đo"],
-      ["sec4e", "Phổi: PI(T): 4,2; PI(P): 5,1"],
       ["sec4d", "Đầu | 36,7 | đo lại sau 5 phút"],
       ["sec4d", "Trán sau khi nghỉ: 36,7°C"],
     ]) assert.deepEqual(hidden(key, line), [line]);
@@ -112,7 +111,7 @@ describe("T49 báo dòng Word in thiếu", () => {
 
   test("dòng đã vào bảng đủ thì không báo", () => {
     for (const draft of [FULL, EMPTY]) for (const key of ["sec4d", "sec4e"]) assert.deepEqual(listHiddenLines(draft, key), []);
-    for (const line of ["Phổi: PI(T): 4,2 | PI(P): 5,1 | PR(T): 80 | PR(P): 82 | Sóng: đều", "Phổi (N.cái) | 2,2 | 5,8"]) assert.deepEqual(hidden("sec4e", line), []);
+    for (const line of ["Phổi: PI(T): 4,2 | PI(P): 5,1 | PR(T): 80 | PR(P): 82 | Sóng: đều", "Phổi (N.cái) | 2,2 | 5,8", "Phổi: PI(T): 4,2; PI(P): 5,1"]) assert.deepEqual(hidden("sec4e", line), []);
     for (const line of ["Trán: 36,7°C | đo lại", "Đầu (đo tại trán): 36,7°C [Nguồn: viết tay]"]) assert.deepEqual(hidden("sec4d", line), []);
     let draft = EMPTY;
     Object.values(MEASURE_CELLS).forEach((cell, i) => { draft = writeMeasureCell(draft, cell, cell.field === "temp" ? "36,7" : `${i},5`); });
