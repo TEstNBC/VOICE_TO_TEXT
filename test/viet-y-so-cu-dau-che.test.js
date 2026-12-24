@@ -64,6 +64,29 @@ describe("T52a sau số đã che chỉ nhận số của đường huyết", () 
     "Đường huyết đích 6,0 mmol/L, Glucose: 8,4 mmol/L", "Lần khám trước glucose 9,0, lần này 8,4 mmol/L", "Đường huyết lần trước 9,0 mmol/L, đường huyết hiện tại là 8,4 mmol/L",
   ];
   for (const text of kept) test(text, () => assert.equal(glucose(text)[0], "8,4"));
+
+  const gaps = [
+    "đo lại", "hôm nay đo lại", "sáng nay", "chiều nay", "kiểm tra lại", "lúc khám", "lần này đo tại phòng khám", "lần khám này",
+    "hiện giảm còn", "nay giảm xuống", "hiện tăng lên", "mao mạch", "kết quả", "kết quả đo lại hôm nay là", "sáng nay đói",
+    "xét nghiệm lại", "bây giờ", "mới đo", "tuần này", "test nhanh", "lúc 7h", "lúc 7h30", "lúc 7h:", "sau ăn 2h", "sau ăn sáng 2 giờ",
+  ];
+  for (const gap of gaps) {
+    for (const old of ["lần trước 9,0", "đích 6,0", "hôm qua 11,0 mmol/L"]) {
+      const text = `Đường huyết ${old}, ${gap} 8,4 mmol/L`;
+      test(text, () => assert.equal(glucose(text)[0], "8,4"));
+    }
+  }
+  const stillBlank = [
+    "Đường huyết lần trước 9,0, giảm 1,2 mmol/L", "Đường huyết hôm qua 9,0, chiều 11,0 mmol/L",
+    "Đường huyết đích 6,0, đo lại kali 4,1 mmol/L", "Đường huyết đích 6,0, kết quả magie 0,9 mmol/L",
+  ];
+  for (const text of stillBlank) test(text, () => assert.equal(glucose(text)[0], ""));
+
+  test("câu lặp dài không làm chậm", () => {
+    const started = Date.now();
+    glucose(`Đường huyết đích 6,0, ${"đo được sau ăn sáng nay lúc đói sau ăn sáng 2h lúc 7h30 ".repeat(300)}kali 4,1 mmol/L`);
+    assert.ok(Date.now() - started < 1000);
+  });
 });
 
 describe("T52a PI / PR có ngoặc", () => {
