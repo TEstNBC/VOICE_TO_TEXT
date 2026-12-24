@@ -77,6 +77,20 @@ describe("T49 sửa ô số không che số khác", () => {
     const next = writeMeasureCell(draft, cellBy("phoi", "prLeft"), "80");
     assert.deepEqual(["piLeft", "piRight", "prLeft"].map((field) => read(next, "phoi", field)), ["4,2", "5,1", "80"]);
   });
+
+  test("số nguyên đúng ở một cột không bị thay bằng số thập phân của chỗ khác trong câu", () => {
+    for (const [line, field, typed, expected] of [
+      ["Phổi: PI(T): 4; PI(P): 4,2", "prLeft", "80", { piLeft: "4", piRight: "4,2" }],
+      ["Phổi: PI(T): 4,2; PI(P): 4", "prLeft", "80", { piLeft: "4,2", piRight: "4" }],
+      ["Phổi: PI(T): 5; PI(P): 5,8; PR(T): 80", "prRight", "82", { piLeft: "5", piRight: "5,8", prLeft: "80" }],
+      ["Phổi và Tâm bào: 4 | 4,5", "prLeft", "80", { piLeft: "4", piRight: "4,5" }],
+      ["Phổi, Thận: 5 | 5,5 | 80 | 82", "prRight", "84", { piLeft: "5", piRight: "5,5", prLeft: "80" }],
+      ["Phổi: PI(T): 4; PI(P): 5 đo lại sau 4,5 giờ", "prLeft", "80", { piLeft: "4", piRight: "5" }],
+    ]) {
+      const next = writeMeasureCell(replaceEditableBlockInDraft(EMPTY, "sec4e", line), cellBy("phoi", field), typed);
+      for (const [other, value] of Object.entries({ ...expected, [field]: typed })) assert.equal(read(next, "phoi", other), value, `${line} -> ${other}`);
+    }
+  });
 });
 
 describe("T49 báo dòng Word in thiếu", () => {
