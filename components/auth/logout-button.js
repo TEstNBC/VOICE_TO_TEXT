@@ -41,7 +41,7 @@ export default function LogoutButton() {
   return (
     <div className="flex min-w-0 max-w-full flex-wrap items-center justify-end gap-2">
       {errorMessage ? (
-        <span role="alert" className="text-xs text-alert-ink">
+        <span role="alert" className="text-sm text-alert-ink">
           {errorMessage}
         </span>
       ) : null}
@@ -49,7 +49,7 @@ export default function LogoutButton() {
         type="button"
         onClick={handleLogout}
         disabled={isLoading}
-        className="shrink-0 rounded-xl border border-line bg-paper px-3 py-2 text-xs font-semibold text-ink transition-opacity disabled:opacity-60"
+        className="shrink-0 rounded-xl border border-line bg-paper px-3 py-2 text-sm font-semibold text-ink transition-opacity disabled:opacity-60"
       >
         {isLoading ? "Đang thoát..." : "Đăng xuất"}
       </button>

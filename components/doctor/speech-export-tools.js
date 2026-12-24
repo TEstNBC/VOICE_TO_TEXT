@@ -55,19 +55,19 @@ export default function SpeechExportTools({ text }) {
         <button
           type="button"
           onClick={handleCopy}
-          className="rounded-lg border border-line bg-paper px-2.5 py-1.5 text-xs font-semibold text-ink hover:border-brand"
+          className="rounded-lg border border-line bg-paper px-2.5 py-1.5 text-sm font-semibold text-ink hover:border-brand"
         >
           Sao chép
         </button>
         <button
           type="button"
           onClick={() => downloadTxt(text)}
-          className="rounded-lg border border-line bg-paper px-2.5 py-1.5 text-xs font-semibold text-ink hover:border-brand"
+          className="rounded-lg border border-line bg-paper px-2.5 py-1.5 text-sm font-semibold text-ink hover:border-brand"
         >
           Tải xuống .txt
         </button>
         {copyState && (
-          <span role="status" className="text-[11px] text-muted">
+          <span role="status" className="text-sm text-muted">
             {copyState}
           </span>
         )}
@@ -75,17 +75,17 @@ export default function SpeechExportTools({ text }) {
 
       {speakerCount > 0 && (
         <div className="rounded-lg border border-line bg-page p-2.5">
-          <p className="text-[11px] font-semibold text-ink">
+          <p className="text-sm font-semibold text-ink">
             Phát hiện {speakerCount} người nói
           </p>
           <ul className="mt-1 space-y-0.5">
             {speakerStats.map((s) => (
-              <li key={s.label} className="break-words text-[11px] text-muted">
+              <li key={s.label} className="break-words text-sm text-muted">
                 Người nói {s.label}: {s.turns} lượt · {s.words} từ
               </li>
             ))}
           </ul>
-          <p className="mt-1 text-[10px] text-muted">
+          <p className="mt-1 text-sm text-muted">
             Nhãn người nói do máy tự tách, bác sĩ nên đối chiếu lại trước khi dùng.
           </p>
         </div>

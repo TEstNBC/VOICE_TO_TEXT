@@ -10,7 +10,7 @@ export default function Toast({ message }) {
     <div
       role="status"
       aria-live="polite"
-      className="fixed bottom-4 left-3 right-3 z-50 rounded-lg bg-ink px-3.5 py-2.5 text-xs font-medium text-paper shadow-md sm:left-auto sm:right-5 sm:max-w-sm"
+      className="fixed bottom-4 left-3 right-3 z-50 rounded-lg bg-ink px-3.5 py-2.5 text-sm font-medium text-paper shadow-md sm:left-auto sm:right-5 lg:left-5 lg:right-auto sm:max-w-sm"
     >
       {message}
     </div>

@@ -151,11 +151,11 @@ describe("T29 bước 5c — Giao diện chuỗi agent (ca 1..9)", () => {
 
   test("7. Tĩnh merge-panel.js: giữ nút cũ, chỉ render nút chuỗi khi agentChainEnabled, khóa chéo cả hai nút", () => {
     const code = stripJsComments(readProjectFile("components/doctor/merge-panel.js"));
-    assert.ok(code.includes("✦ Gộp vào mẫu Word"));
+    assert.ok(code.includes("✦ Gộp bằng AI"));
     assert.ok(code.includes("Đang chạy chuỗi agent..."));
     assert.match(code, /const\s+isBusyMerging\s*=\s*isMerging\s*\|\|\s*isAgentRunning/);
     assert.match(code, /const\s+disableMerge\s*=\s*isBusyMerging\s*\|\|\s*isSourceBusy\s*\|\|\s*isLocked/);
-    assert.match(code, /onClick=\{handleClickMerge\}[\s\S]*?disabled=\{disableMerge\}[\s\S]*?✦ Gộp vào mẫu Word/);
+    assert.match(code, /onClick=\{handleClickMerge\}[\s\S]*?disabled=\{disableMerge\}[\s\S]*?✦ Gộp bằng AI/);
     assert.match(code, /\{agentChainEnabled\s*\?\s*\(\s*<button[\s\S]*?onClick=\{handleClickRunAgentChain\}[\s\S]*?disabled=\{disableMerge\}/);
   });
 

@@ -6,7 +6,7 @@
 import { useHandwritingNote } from "@/hooks/use-handwriting-note";
 
 const BUTTON_CLASS =
-  "min-h-9 rounded-lg border border-line bg-paper px-3 text-xs font-semibold text-ink hover:border-brand disabled:cursor-not-allowed disabled:opacity-60 disabled:hover:border-line";
+  "min-h-9 rounded-lg border border-line bg-paper px-3 text-sm font-semibold text-ink hover:border-brand disabled:cursor-not-allowed disabled:opacity-60 disabled:hover:border-line";
 
 // Định dạng mốc thời gian lưu theo giờ Việt Nam để bác sĩ biết bản lưu mới đến đâu
 function formatSavedAt(iso) {
@@ -58,7 +58,7 @@ export default function HandwritingNoteBar({
           Xóa bản lưu
         </button>
       </div>
-      <p role="status" className="break-words text-[11px] text-muted">
+      <p role="status" className="break-words text-sm text-muted">
         {note.message ||
           (note.savedAt
             ? `Đã lưu lúc ${formatSavedAt(note.savedAt)} (chỉ văn bản, không lưu ảnh/PDF). Chỉ dùng dữ liệu giả hoặc đã che thông tin.`

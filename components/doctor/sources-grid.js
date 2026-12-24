@@ -1,6 +1,6 @@
 "use client";
 
-// Lưới hiển thị 4 nguồn thông tin buổi khám (lời trao đổi, ghi chú viết tay, phiếu xét nghiệm, ghi chú bác sĩ).
+// Cột hiển thị 4 nguồn thông tin buổi khám (lời trao đổi, ghi chú viết tay, phiếu xét nghiệm, ghi chú bác sĩ).
 // Truyền thống nhất cờ isLocked xuống từng nguồn để đảm bảo dữ liệu không bị thay đổi khi hồ sơ chờ duyệt hoặc đã ký.
 
 import SpeechSource from "./speech-source";
@@ -9,7 +9,7 @@ import HandwritingNoteBar from "./handwriting-note-bar";
 import LabSource from "./lab-source";
 import DoctorNoteSource from "./doctor-note-source";
 
-// Hiển thị lưới 2 cột (1 cột trên 360px) gồm 4 nguồn thông tin và khóa thao tác khi isLocked = true
+// Xếp dọc 4 nguồn theo thứ tự 1, 2, 3, 4 và khóa thao tác khi isLocked = true
 export default function SourcesGrid({
   caseId,
   currentDraft,
@@ -25,7 +25,7 @@ export default function SourcesGrid({
   onClearLab,
 }) {
   return (
-    <div className="grid grid-cols-1 gap-3.5 md:grid-cols-2">
+    <div className="grid min-w-0 grid-cols-1 gap-4">
       <SpeechSource
         speechText={currentDraft.speechText}
         phase={recorder.phase}

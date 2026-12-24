@@ -18,14 +18,14 @@ export function WordHeaderBanner({ currentCase }) {
     <header className="border-b-2 border-blue-900 pb-3">
       <div className="flex flex-wrap items-start justify-between gap-2">
         <div className="min-w-0">
-          <p className="text-[11px] font-bold uppercase tracking-wide text-blue-900">CÔNG TY CỔ PHẦN ĐẦU TƯ VIỆT Y — PHÒNG KHÁM VIỆT Y</p>
-          <p className="mt-0.5 text-[10px] text-slate-600">Số 61 đường Phạm Thị Tánh, Phường Chánh Hưng, TP. Hồ Chí Minh · phongkhamviety.com</p>
+          <p className="text-sm font-bold uppercase tracking-wide text-blue-900">CÔNG TY CỔ PHẦN ĐẦU TƯ VIỆT Y — PHÒNG KHÁM VIỆT Y</p>
+          <p className="mt-0.5 text-sm text-slate-600">Số 61 đường Phạm Thị Tánh, Phường Chánh Hưng, TP. Hồ Chí Minh · phongkhamviety.com</p>
         </div>
-        {currentCase?.id ? <span className="rounded border border-blue-300 bg-blue-50 px-2 py-0.5 text-[10px] font-bold text-blue-900">Mã ca: {currentCase.id}</span> : null}
+        {currentCase?.id ? <span className="rounded border border-blue-300 bg-blue-50 px-2 py-0.5 text-sm font-bold text-blue-900">Mã ca: {currentCase.id}</span> : null}
       </div>
-      <h4 className="mt-2 text-center text-sm font-extrabold uppercase tracking-wide text-red-700 sm:text-base">BỆNH ÁN VÀ HƯỚNG DẪN ĐIỀU TRỊ</h4>
-      <p className="mt-2 rounded border border-amber-300 bg-amber-50 px-2.5 py-1.5 text-[11px] leading-relaxed text-amber-900">
-        Khung xanh = AI điền nháp (BS bấm vào sửa trực tiếp) · Nền vàng = chữ chưa chắc / chờ BS điền · Ô hồng = chỉ số ngoài chuẩn
+      <h4 className="mt-2 text-center text-base font-extrabold uppercase tracking-wide text-red-700">BỆNH ÁN VÀ HƯỚNG DẪN ĐIỀU TRỊ</h4>
+      <p className="mt-2 rounded border border-amber-300 bg-amber-50 px-2.5 py-1.5 text-sm leading-relaxed text-amber-900">
+        Khung xanh = nháp điền tự động (BS bấm vào sửa trực tiếp) · Nền vàng = chữ chưa chắc / chờ BS điền · Ô hồng = chỉ số ngoài chuẩn
       </p>
     </header>
   );
@@ -40,7 +40,7 @@ export function WordPersonalInfoTable({ currentCase, metrics }) {
   ];
   return (
     <div className="overflow-x-auto rounded border border-slate-300">
-      <table className="w-full min-w-[460px] border-collapse text-[11px]">
+      <table className="w-full min-w-[460px] border-collapse text-sm">
         <tbody>
           {rows.map(([l1, v1, l2, v2]) => (
             <tr key={l1} className="border-b border-slate-200 last:border-b-0">
@@ -61,9 +61,9 @@ export function WordThermalAndPiTables({ tempRows = [], piRows = [], tempReferen
   return (
     <div className="space-y-3">
       <div>
-        <p className="mb-1 text-[11px] font-bold text-blue-900">(d) Bảng Nhiệt Lưu chuẩn 3 vùng</p>
+        <p className="mb-1 text-sm font-bold text-blue-900">(d) Bảng Nhiệt Lưu chuẩn 3 vùng</p>
         <div className="overflow-x-auto rounded border border-slate-300">
-          <table className="w-full min-w-[480px] border-collapse text-[11px]">
+          <table className="w-full min-w-[480px] border-collapse text-sm">
             <thead><tr className="border-b border-slate-300 bg-slate-100 text-left text-slate-700"><th className="px-2 py-1.5">Vùng đo</th><th className="px-2 py-1.5">Chuẩn bình thường</th><th className="px-2 py-1.5">Kết quả đo</th><th className="px-2 py-1.5">YBS nhận xét</th></tr></thead>
             <tbody>
               {tempRows.map((row) => (
@@ -79,21 +79,21 @@ export function WordThermalAndPiTables({ tempRows = [], piRows = [], tempReferen
         </div>
         {/* Nằm ngoài vùng cuộn ngang của bảng để chữ tự xuống dòng ở màn hình 360px */}
         {tempReferenceLines.length > 0 ? (
-          <div className="mt-1 break-words rounded border border-slate-300 bg-slate-50 px-2.5 py-1.5 text-[11px] leading-relaxed text-slate-700">
+          <div className="mt-1 break-words rounded border border-slate-300 bg-slate-50 px-2.5 py-1.5 text-sm leading-relaxed text-slate-700">
             {tempReferenceLines.map((line, idx) => <p key={idx}>{line}</p>)}
           </div>
         ) : null}
       </div>
 
       <div>
-        <p className="mb-1 text-[11px] font-bold text-blue-900">(e) Bảng Lưu lượng thẩm thấu máu nuôi tế bào PI (8 kinh × 5 cột)</p>
+        <p className="mb-1 text-sm font-bold text-blue-900">(e) Bảng Lưu lượng thẩm thấu máu nuôi tế bào PI (8 kinh × 5 cột)</p>
         <div className="overflow-x-auto rounded border border-slate-300">
-          <table className="w-full min-w-[520px] border-collapse text-[11px]">
+          <table className="w-full min-w-[520px] border-collapse text-sm">
             <thead><tr className="border-b border-slate-300 bg-slate-100 text-left text-slate-700"><th className="px-2 py-1.5">Kinh (Ngưỡng)</th><th className="px-2 py-1.5">PI (T)</th><th className="px-2 py-1.5">PI (P)</th><th className="px-2 py-1.5">PR (T)</th><th className="px-2 py-1.5">PR (P)</th><th className="px-2 py-1.5">Sóng</th></tr></thead>
             <tbody>
               {piRows.map((row) => (
                 <tr key={row.key} className="border-b border-slate-200 last:border-b-0">
-                  <td className="px-2 py-1 text-slate-800"><span className="font-semibold">{row.label}</span> <span className="text-[10px] text-slate-500">· {row.group}</span></td>
+                  <td className="px-2 py-1 text-slate-800"><span className="font-semibold">{row.label}</span> <span className="text-sm text-slate-500">· {row.group}</span></td>
                   <td className={`px-2 py-1 ${getCellTone(row.piLeftOut, row.piLeft)}`}>{row.piLeft}</td>
                   <td className={`px-2 py-1 ${getCellTone(row.piRightOut, row.piRight)}`}>{row.piRight}</td>
                   <td className={`px-2 py-1 ${getCellTone(false, row.prLeft)}`}>{row.prLeft}</td>
@@ -118,10 +118,10 @@ export function WordTopLabsAndAppendices({ labItems = [], uncertainItems = [], s
     <div className="space-y-3">
       {section !== "appendices" ? (
         <div className="space-y-1.5">
-          <p className="text-[11px] text-slate-700">Tổng quan: <strong>{counts.total}</strong> chỉ số ({counts.abnormalCount} bất thường, {counts.borderlineCount} sát biên, {counts.normalHiddenCount} bình thường).</p>
+          <p className="text-sm text-slate-700">Tổng quan: <strong>{counts.total}</strong> chỉ số ({counts.abnormalCount} bất thường, {counts.borderlineCount} sát biên, {counts.normalHiddenCount} bình thường).</p>
           {topLabs.length > 0 ? (
             <div className="overflow-x-auto rounded border border-slate-300">
-              <table className="w-full min-w-[460px] border-collapse text-[11px]">
+              <table className="w-full min-w-[460px] border-collapse text-sm">
                 <thead><tr className="border-b border-slate-300 bg-slate-100 text-left text-slate-700"><th className="px-2 py-1.5">Top chỉ số (lệch mạnh nhất)</th><th className="px-2 py-1.5">Kết quả</th><th className="px-2 py-1.5">Tham chiếu</th><th className="px-2 py-1.5">Mức độ</th></tr></thead>
                 <tbody>
                   {topLabs.map(({ item, flag, deviationPercent, isBorderline }, idx) => {
@@ -140,12 +140,12 @@ export function WordTopLabsAndAppendices({ labItems = [], uncertainItems = [], s
                 </tbody>
               </table>
             </div>
-          ) : <p className="rounded border border-slate-200 bg-slate-50 px-2.5 py-2 text-[11px] text-slate-600">Chưa đính kèm phiếu xét nghiệm / thẻ máy phân tích.</p>}
+          ) : <p className="rounded border border-slate-200 bg-slate-50 px-2.5 py-2 text-sm text-slate-600">Chưa đính kèm phiếu xét nghiệm / thẻ máy phân tích.</p>}
         </div>
       ) : null}
 
       {section !== "labs" ? (
-        <div className="space-y-2 border-t border-slate-300 pt-3 text-[11px]">
+        <div className="space-y-2 border-t border-slate-300 pt-3 text-sm">
           <div className="rounded border border-amber-300 bg-amber-50/70 p-2.5">
             <p className="font-bold text-amber-900">PHỤ LỤC A — CHỖ CHỮ VIẾT TAY CHƯA CHẮC ({uncertainItems.length})</p>
             {uncertainItems.length > 0 ? (

@@ -18,14 +18,14 @@ export default function AgentRunSteps({ agentRun }) {
 
   return (
     <div className="mt-2.5 min-w-0 rounded-lg border border-line bg-page p-2.5">
-      <p className="text-[11px] font-semibold text-muted">
+      <p className="text-sm font-semibold text-muted">
         Trạng thái chuỗi agent (thử nghiệm)
       </p>
 
       {degraded && summary ? (
         <div
           role="status"
-          className="mt-1.5 min-w-0 break-words rounded-md border border-alert-line bg-alert-soft px-2 py-1.5 text-[11px] leading-relaxed text-alert-ink"
+          className="mt-1.5 min-w-0 break-words rounded-md border border-alert-line bg-alert-soft px-2 py-1.5 text-sm leading-relaxed text-alert-ink"
         >
           {summary}
         </div>
@@ -40,28 +40,28 @@ export default function AgentRunSteps({ agentRun }) {
               key={step.id}
               className="flex min-w-0 flex-wrap items-center justify-between gap-x-2 gap-y-1 rounded-md border border-line bg-paper px-2 py-1.5"
             >
-              <span className="min-w-0 break-words text-[11px] font-medium text-ink">
+              <span className="min-w-0 break-words text-sm font-medium text-ink">
                 <span className="font-semibold text-brand-ink">{step.id}</span> · {step.label}
               </span>
 
               <div className="flex min-w-0 flex-wrap items-center gap-1.5">
-                <span className={`inline-flex items-center rounded-full px-2 py-0.5 text-[11px] font-semibold ${chipClass}`}>
+                <span className={`inline-flex items-center rounded-full px-2 py-0.5 text-sm font-semibold ${chipClass}`}>
                   {step.statusLabel}
                 </span>
                 {step.seconds !== null ? (
-                  <span className="text-[11px] text-muted tabular-nums">
+                  <span className="text-sm text-muted tabular-nums">
                     {step.seconds.toFixed(1)}s
                   </span>
                 ) : null}
                 {step.retried ? (
-                  <span className="inline-flex items-center rounded-full border border-brand-soft-line bg-brand-soft px-1.5 py-0.5 text-[11px] font-medium text-brand-ink">
+                  <span className="inline-flex items-center rounded-full border border-brand-soft-line bg-brand-soft px-1.5 py-0.5 text-sm font-medium text-brand-ink">
                     thử lại
                   </span>
                 ) : null}
               </div>
 
               {step.reasons?.length > 0 ? (
-                <ul className="basis-full min-w-0 list-disc break-words pl-4 text-[11px] leading-relaxed text-alert-ink">
+                <ul className="basis-full min-w-0 list-disc break-words pl-4 text-sm leading-relaxed text-alert-ink">
                   {step.reasons.map((reason) => (
                     <li key={reason}>{reason}</li>
                   ))}
@@ -69,7 +69,7 @@ export default function AgentRunSteps({ agentRun }) {
               ) : null}
 
               {compareWarnings.length > 0 ? (
-                <div className="basis-full min-w-0 break-words rounded-md border border-alert-line bg-alert-soft px-2 py-1 text-[11px] leading-relaxed text-alert-ink">
+                <div className="basis-full min-w-0 break-words rounded-md border border-alert-line bg-alert-soft px-2 py-1 text-sm leading-relaxed text-alert-ink">
                   <p className="font-semibold">Đối chiếu ảnh:</p>
                   <ul className="min-w-0 list-disc break-words pl-4 [overflow-wrap:anywhere]">
                     {compareWarnings.map((warning, index) => (

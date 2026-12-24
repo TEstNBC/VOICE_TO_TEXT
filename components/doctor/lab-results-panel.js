@@ -46,7 +46,7 @@ function LabNameCell({ rawName, strong = false }) {
   return (
     <>
       {systemLabel ? (
-        <span className="block break-words text-[10px] font-medium text-muted">{systemLabel}</span>
+        <span className="block break-words text-sm font-medium text-muted">{systemLabel}</span>
       ) : null}
       <span className={`block break-words ${strong ? "font-semibold" : "font-medium"} text-ink`}>
         {metricName || rawName}
@@ -72,7 +72,7 @@ export default function LabResultsPanel({ labItems = EMPTY_LAB_ITEMS, labNote = 
   return (
     <>
       <div className="flex flex-wrap items-center justify-between gap-2">
-        <div className="flex flex-wrap items-center gap-x-1.5 gap-y-0.5 text-[11px]">
+        <div className="flex flex-wrap items-center gap-x-1.5 gap-y-0.5 text-sm">
           <span className="font-semibold text-ink">{counts.total} chỉ số:</span>
           <span className="font-semibold text-alert-ink">{counts.highCount} Cao</span>
           <span className="text-muted">·</span>
@@ -97,21 +97,21 @@ export default function LabResultsPanel({ labItems = EMPTY_LAB_ITEMS, labNote = 
           <button
             type="button"
             onClick={() => setShowNormal((prev) => !prev)}
-            className="min-h-9 rounded-md border border-line bg-paper px-3 py-1.5 text-[11px] font-semibold text-ink hover:border-brand"
+            className="min-h-9 rounded-md border border-line bg-paper px-3 py-1.5 text-sm font-semibold text-ink hover:border-brand"
           >
             {showNormal
               ? `Ẩn ${normalItems.length} chỉ số bình thường`
               : `Hiển thị ${normalItems.length} chỉ số bình thường`}
           </button>
         ) : (
-          <p className="text-[11px] font-medium text-alert-ink">
+          <p className="text-sm font-medium text-alert-ink">
             0 chỉ số bình thường — đang hiển thị toàn bộ {counts.total} chỉ số cần chú ý
           </p>
         )}
       </div>
 
       {visibleItems.length === 0 ? (
-        <p className="mt-2.5 rounded-lg border border-line bg-paper px-2.5 py-2 text-[11px] text-muted">
+        <p className="mt-2.5 rounded-lg border border-line bg-paper px-2.5 py-2 text-sm text-muted">
           Tất cả chỉ số đều nằm trong khoảng tham chiếu bình thường. Bấm nút ở trên để xem chi tiết.
         </p>
       ) : (
@@ -128,7 +128,7 @@ export default function LabResultsPanel({ labItems = EMPTY_LAB_ITEMS, labNote = 
                     {formatPriorityFlagLabel(entry)}
                   </StatusBadge>
                 </div>
-                <div className="mt-1 flex flex-wrap items-center justify-between gap-x-3 gap-y-0.5 text-[11px] text-muted">
+                <div className="mt-1 flex flex-wrap items-center justify-between gap-x-3 gap-y-0.5 text-sm text-muted">
                   <span className="min-w-0 break-words font-semibold text-ink">
                     {formatValueWithUnit(entry.item?.value, entry.item?.unit)}
                   </span>
@@ -142,9 +142,9 @@ export default function LabResultsPanel({ labItems = EMPTY_LAB_ITEMS, labNote = 
 
           {/* Từ màn hình sm trở lên: hiển thị bảng 4 cột */}
           <div className="mt-2.5 hidden overflow-x-auto sm:block">
-            <table className="w-full border-collapse text-left text-xs">
+            <table className="w-full border-collapse text-left text-sm">
               <thead>
-                <tr className="border-b border-line text-[11px] text-muted">
+                <tr className="border-b border-line text-sm text-muted">
                   <th className="py-1.5 pr-2 font-semibold">Chỉ số</th>
                   <th className="px-2 py-1.5 font-semibold">Kết quả</th>
                   <th className="px-2 py-1.5 font-semibold">Tham chiếu</th>
@@ -174,7 +174,7 @@ export default function LabResultsPanel({ labItems = EMPTY_LAB_ITEMS, labNote = 
         </>
       )}
 
-      <p className="mt-2.5 text-[11px] leading-relaxed text-muted">{labNote || LAB_DEFAULT_NOTE}</p>
+      <p className="mt-2.5 text-sm leading-relaxed text-muted">{labNote || LAB_DEFAULT_NOTE}</p>
     </>
   );
 }

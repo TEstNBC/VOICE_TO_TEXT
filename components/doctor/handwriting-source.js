@@ -61,7 +61,7 @@ export default function HandwritingSource({
 
   return (
     <SourceCard
-      title="02 · Ghi chú viết tay"
+      title="2 · Ghi chú viết tay"
       description="Chụp hoặc chọn ảnh/PDF ghi chú (tối đa 5 tệp). Trích xuất chữ để bác sĩ rà soát."
       statusText={statusText}
     >
@@ -82,10 +82,10 @@ export default function HandwritingSource({
           onChange={handleFileInputChange}
           className="sr-only"
         />
-        <span className="block text-xs font-semibold text-ink">
+        <span className="block text-sm font-semibold text-ink">
           Chụp / chọn ảnh hoặc PDF ghi chú
         </span>
-        <span className="mt-0.5 block break-words text-[11px] text-muted">
+        <span className="mt-0.5 block break-words text-sm text-muted">
           JPG, PNG, WebP hoặc PDF · tối đa 5 tệp, mỗi tệp 5MB · không lưu tệp trên máy chủ
         </span>
       </label>
@@ -95,7 +95,7 @@ export default function HandwritingSource({
           {fileItems.map((item, index) => (
             <li
               key={`${item.name}-${item.size}-${index}`}
-              className="flex items-center justify-between gap-2 text-[11px] text-muted"
+              className="flex items-center justify-between gap-2 text-sm text-muted"
             >
               <span className="min-w-0 break-all">
                 Tệp {index + 1}: {item.name}
@@ -116,7 +116,7 @@ export default function HandwritingSource({
 
       <label
         htmlFor={`handwriting-redacted-${caseId}`}
-        className={`mt-2.5 flex items-start gap-2 rounded-lg border border-line bg-page px-2.5 py-2 text-xs leading-snug text-ink ${
+        className={`mt-2.5 flex items-start gap-2 rounded-lg border border-line bg-page px-2.5 py-2 text-sm leading-snug text-ink ${
           isDisabled ? "cursor-not-allowed opacity-70" : "cursor-pointer"
         }`}
       >
@@ -138,7 +138,7 @@ export default function HandwritingSource({
           type="button"
           onClick={onReadHandwriting}
           disabled={isDisabled}
-          className={`rounded-lg border border-line bg-paper px-3 py-1.5 text-xs font-semibold ${isDisabled ? "cursor-not-allowed text-muted opacity-60" : "text-ink hover:border-brand"}`}
+          className={`rounded-lg border border-line bg-paper px-3 py-1.5 text-sm font-semibold ${isDisabled ? "cursor-not-allowed text-muted opacity-60" : "text-ink hover:border-brand"}`}
         >
           {isReading ? "Đang đọc chữ..." : "✦ Đọc chữ trong ảnh/PDF"}
         </button>
@@ -146,7 +146,7 @@ export default function HandwritingSource({
           type="button"
           onClick={onFillSample}
           disabled={isDisabled}
-          className={`rounded-lg border border-line bg-paper px-3 py-1.5 text-xs font-semibold ${isDisabled ? "cursor-not-allowed text-muted opacity-60" : "text-ink hover:border-brand"}`}
+          className={`rounded-lg border border-line bg-paper px-3 py-1.5 text-sm font-semibold ${isDisabled ? "cursor-not-allowed text-muted opacity-60" : "text-ink hover:border-brand"}`}
         >
           Điền mẫu
         </button>
@@ -154,13 +154,13 @@ export default function HandwritingSource({
       </div>
 
       {errorMessage ? (
-        <div role="alert" className="mt-2.5 break-words rounded-lg border border-alert-line bg-alert-soft px-2.5 py-2 text-xs leading-relaxed text-alert-ink">
+        <div role="alert" className="mt-2.5 break-words rounded-lg border border-alert-line bg-alert-soft px-2.5 py-2 text-sm leading-relaxed text-alert-ink">
           {errorMessage}
         </div>
       ) : null}
 
       <div className="mt-3 flex min-w-0 flex-1 flex-col gap-1.5">
-        <label htmlFor="handwriting-text" className="text-[11px] font-semibold text-muted">
+        <label htmlFor="handwriting-text" className="text-sm font-semibold text-muted">
           VĂN BẢN NHẬN DIỆN · CÓ THỂ SỬA
         </label>
         <textarea
@@ -170,7 +170,7 @@ export default function HandwritingSource({
           readOnly={isLocked}
           onChange={(event) => onChangeText(event.target.value)}
           placeholder="Văn bản nhận dạng từ ghi chú viết tay..."
-          className={`min-h-[148px] w-full flex-1 resize-y rounded-lg border border-line p-2.5 text-xs leading-relaxed text-ink placeholder:text-muted focus:border-brand focus:outline-none ${isLocked ? "bg-page" : "bg-paper"}`}
+          className={`min-h-[148px] w-full flex-1 resize-y rounded-lg border border-line p-2.5 text-base leading-relaxed text-ink placeholder:text-muted focus:border-brand focus:outline-none ${isLocked ? "bg-page" : "bg-paper"}`}
         />
         <HandwritingReviewHint text={text} maxChars={NOTE_MAX_TEXT_LENGTH} onSelectMarker={handleJumpToMarker} disabled={isReading} />
       </div>

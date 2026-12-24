@@ -14,13 +14,13 @@ export default function SourceCard({
     <section className="flex min-w-0 flex-col rounded-xl border border-line bg-paper p-3.5 sm:p-4">
       <div className="flex items-start justify-between gap-2">
         <div className="min-w-0">
-          <h3 className="text-sm font-bold text-ink">{title}</h3>
-          <p className="mt-1 text-xs leading-relaxed text-muted">
+          <h3 className="text-lg font-bold text-ink">{title}</h3>
+          <p className="mt-1 text-sm leading-relaxed text-muted">
             {description}
           </p>
         </div>
         <span
-          className={`shrink-0 whitespace-nowrap text-[11px] font-semibold ${getSourceStatusToneClass(statusText)}`}
+          className={`shrink-0 whitespace-nowrap text-sm font-semibold ${getSourceStatusToneClass(statusText)}`}
         >
           {statusText}
         </span>
