@@ -41,7 +41,9 @@ describe("T27 — điền trực tiếp mẫu Word gốc Việt Y", () => {
     }
     const [outXml, tplXml] = [out.get("word/document.xml").toString("utf8"), tpl.get("word/document.xml").toString("utf8")];
     const from = tplXml.indexOf("7/ Phương pháp hỗ trợ");
-    assert.ok(outXml.includes(tplXml.slice(from - 300, tplXml.lastIndexOf("<w:sectPr"))), "Mục 7/ → 12/ gốc bị sửa");
+    // T52b: đoạn rỗng ở cuối mẫu bị bỏ (gây trang trắng); so đến hết đoạn có chữ cuối cùng
+    const lastText = tplXml.indexOf("</w:p>", tplXml.indexOf('w14:paraId="5401CF76"')) + 6;
+    assert.ok(outXml.includes(tplXml.slice(from - 300, lastText)), "Mục 7/ → 12/ gốc bị sửa");
   });
 
   test("3. điền đúng ô: mã ca ẩn danh, cân nặng + BMI, PI ngoài ngưỡng tô hồng, ô trống tô vàng", async () => {
