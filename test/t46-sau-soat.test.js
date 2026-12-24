@@ -108,4 +108,27 @@ describe("T46 sau soát: xuất Word giữ đủ dòng, đúng mục", () => {
       assertSameTables(edit(MEASURED, "sec4d", `${note}\n${blocks(MEASURED).sec4d}`));
     }
   });
+
+  test("gõ thêm dòng (d), (e)... ở ô khác: chữ ở nguyên ô, bảng nhiệt và PI không đổi", () => {
+    const before = blocks(MEASURED);
+    for (const key of ["sec2a", "sec4a", "sec4b", "sec4c", "sec4d", "sec4fg"]) {
+      for (const line of ["(b) ghi thêm", "(d) xem", "(e) đo lại", "(g) hỏi thêm"]) {
+        const text = `${before[key]}\n${line}`;
+        const draft = edit(MEASURED, key, text);
+        assert.deepEqual(blocks(draft), { ...before, [key]: text }, `${key} ${line}`);
+        const after = wordParse(draft);
+        const expected = parseDraftForVietYTemplate(MEASURED.split("\n"));
+        for (const table of ["tempRows", "piRows", "sec5"]) assert.deepEqual(after[table], expected[table], `${key} ${line} ${table}`);
+      }
+    }
+  });
+
+  test("đổi tên mục 4 và có dòng 4/... phía trước vẫn không mất số đo", () => {
+    for (const line of ["4/12 bắt đầu sốt", "4/ mất ngủ"]) {
+      const draft = edit(MEASURED, "sec2a", line).replace(/^4\/ TỔNG HỢP.*$/m, "4/ BỘ TỨ CHUẨN");
+      const after = wordParse(draft);
+      assert.equal(after.tempRows[0].tempRaw, "36,7°C");
+      assert.equal(after.piRows[0].piLeft, "4,2");
+    }
+  });
 });
