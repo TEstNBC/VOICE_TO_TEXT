@@ -185,3 +185,11 @@
 - Xóa 6 tệp dựng tài liệu từ đầu bằng thư viện `docx` (`docx-primitives`, `sections-*`, `section-4-*`, `standard-guidance-*`, `viet-y-guidance-data`); `docx-builder.js` viết lại. Gói `docx` còn trong `package.json` nhưng không còn được import.
 - Giao diện (Antigravity): `components/doctor/viet-y-word-sheet.js`, `viet-y-word-tables.js`, `lib/merge/viet-y-editor-sync.js`, chỉnh `merge-panel.js` / `review-panel.js` theo luồng Bước 1 gộp & sửa trên tờ mẫu → Bước 2 duyệt → Bước 3 tải `.docx`.
 - Kiểm thử: thêm `test/word-template-fill.test.js`, cập nhật mã màu/từ khóa mới ở 2 test T26; `npm run lint` đạt, `npm test` 302/302, `npm run build` đạt, mọi file `< 200` dòng. Chưa mở thử file bằng Microsoft Word thật (máy không có Word/LibreOffice) — chỉ kiểm ZIP/XML hợp lệ.
+
+## 2026-12-24 - T45: sửa file Word xuất ra theo lỗi thấy trên hồ sơ giả CA-001
+- Nhánh: `t45-sua-file-word`.
+- Mạch lý: ô không có nguồn (kể cả 6 ô thốn/quan/xích) thành `[BS điền]`, không còn chữ mạch in sẵn của mẫu.
+- Khung tham chiếu nhiệt bị tách vì bảng nhiệt là bảng nổi (`w:tblpPr`); khi có khung thì đưa bảng về trong dòng.
+- Ghi chú `NHÁP:` bị cắt vì đoạn trong ô có thụt lề phải âm; đặt về 0 khi có ghi chú.
+- Ô `Ngày:` chỉ nhận ngày thật, chiều cao trống thì `[BS điền]`; thêm một dòng cảnh báo trên Mục 7/.
+- Soát bố cục bằng Microsoft Word (xuất PDF, hồ sơ giả đủ và thiếu dữ liệu); thêm `test/viet-y-sua-file-word.test.js`.

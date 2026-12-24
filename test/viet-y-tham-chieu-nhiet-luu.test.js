@@ -79,7 +79,10 @@ describe("T43-B: file Word", () => {
     const start = a.lastIndexOf("</w:tbl>", end) + "</w:tbl>".length;
     const endB = b.indexOf('<w:p w14:paraId="5FABB27B"');
     const startB = b.lastIndexOf("</w:tbl>", endB) + "</w:tbl>".length;
-    assert.equal(a.slice(0, start) + a.slice(end), b.slice(0, startB) + b.slice(endB));
+    // T45: khi có khung tham chiếu, bảng nhiệt được đưa từ bảng nổi về trong dòng (chỉ khác đúng thẻ tblpPr này)
+    const at = b.lastIndexOf("<w:tblpPr", startB);
+    const inlineHead = b.slice(0, at) + b.slice(b.indexOf("/>", at) + 2, startB);
+    assert.equal(a.slice(0, start) + a.slice(end), inlineHead + b.slice(endB));
   });
 });
 
