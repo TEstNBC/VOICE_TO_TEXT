@@ -1,4 +1,4 @@
-# T50b (vòng 2): dọn lại parsePiRows cho dễ đọc, KHÔNG đổi kết quả
+# T50d (vòng 2): dọn lại parsePiRows cho dễ đọc, KHÔNG đổi kết quả
 
 Bản vừa rồi đúng nhưng `parsePiRows` trong `lib/word-export/viet-y-draft-parser.js` bị dồn nhiều lệnh vào một dòng rất dài, người sau không đọc nổi.
 

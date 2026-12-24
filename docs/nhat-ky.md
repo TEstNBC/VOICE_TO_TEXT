@@ -202,3 +202,9 @@
 - Màn hình cố ý khác file tải về ở 3 chỗ: tên bác sĩ ký, giờ duyệt, câu "đã được bác sĩ kiểm tra, ký xác nhận" (vì chưa duyệt).
 - Khi Word chỉ in một phần (hoặc không in) một dòng ở 4(d), 4(e), tờ giấy hiện nguyên dòng đó kèm lời báo.
 - Giới hạn: không ngắt trang, không hiện chân trang, chỗ xuống dòng có thể lệch chút so với Word.
+
+## 2026-12-24 - T50d: số PI giữ đủ phần thập phân và không bị gán nhầm giữa các kinh khi ra file Word
+- Nhánh: `t50d-pi-thap-phan-nhieu-kinh`. Code do agy viết theo brief `docs/giao-viec/t50d-pi-thap-phan-nhieu-kinh.md`, Claude chỉ soát, chạy lại lint/test/build và gọi reviewer độc lập.
+- `parsePiRows` tách dòng 4e theo đoạn của từng kinh (`lib/word-export/viet-y-pi-segments.js`): mỗi kinh chỉ nhận số trong đoạn của mình, giữ `4,2`, `4.2`, `4,2?`; không có đoạn riêng thì `[trống]`.
+- Đã so kết quả với bản agy đầu tiên trên 469.618 dòng ngẫu nhiên, 0 khác biệt sau khi dọn code.
+- Test T49 `word-preview-typing` sửa theo: dòng `Phổi: PI(T): 4,2; PI(P): 5,1` giờ in đủ nên không còn báo "in thiếu".

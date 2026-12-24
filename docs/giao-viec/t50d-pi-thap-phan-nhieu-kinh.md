@@ -1,4 +1,4 @@
-# T50b: số PI bị cắt phần thập phân và bị gán nhầm giữa các kinh khi ra file Word
+# T50d: số PI bị cắt phần thập phân và bị gán nhầm giữa các kinh khi ra file Word
 
 Làm SAU khi T50a (`t50-o-song-sai-cot`, cùng sửa `parsePiRows`) đã merge vào `main`; nếu chưa merge thì dừng và báo lại, không tự gộp.
 

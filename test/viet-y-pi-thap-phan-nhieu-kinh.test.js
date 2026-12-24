@@ -1,4 +1,4 @@
-// Kiểm thử T50b: giữ đủ phần thập phân (',' hoặc '.'), dấu '?' và tách đúng đoạn của từng kinh khi ghi nhiều kinh trong một dòng.
+// Kiểm thử T50d: giữ đủ phần thập phân (',' hoặc '.'), dấu '?' và tách đúng đoạn của từng kinh khi ghi nhiều kinh trong một dòng.
 // Chỉ dùng dữ liệu giả.
 
 import { describe, test } from "node:test";
@@ -48,7 +48,7 @@ function getParaTextById(xml, paraId) {
   return Array.from(m[0].matchAll(/<w:t[^>]*>([\s\S]*?)<\/w:t>/g), (t) => t[1]).join("");
 }
 
-describe("T50b — Giữ phần thập phân, dấu '?' và tách đúng từng kinh trên cùng một dòng", () => {
+describe("T50d — Giữ phần thập phân, dấu '?' và tách đúng từng kinh trên cùng một dòng", () => {
   test("1. Dòng không có dấu '|': giữ đủ phần thập phân với dấu ',' và dấu '.'", () => {
     const commaRows = parseSec4e(["Phổi: PI(T): 4,2; PI(P): 5,1"]);
     const phoiComma = getRow(commaRows, "phoi");
