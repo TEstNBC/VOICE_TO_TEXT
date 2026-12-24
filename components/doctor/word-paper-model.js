@@ -1,6 +1,5 @@
-// Phần tính toán thuần của tờ Word trên màn hình: dựng model từ mẫu + nháp, và ghi một khung sửa về nháp.
+// Phần tính toán thuần của tờ Word trên màn hình: dựng model từ mẫu + nháp.
 
-import { extractEditableBlocksFromDraft, replaceEditableBlockInDraft } from "@/lib/merge/viet-y-editor-sync";
 import { fillVietYTemplateXml } from "@/lib/word-export/viet-y-template-fill";
 import { attachEditRegions, MEASURE_CELLS } from "@/lib/word-preview/edit-regions";
 import { buildPreviewData } from "@/lib/word-preview/preview-data";
@@ -38,20 +37,5 @@ export function buildPaperModel({ template, mergedDraft, currentCase, labItems }
     return { page: sheet.page, blocks, places: collectPlaces(blocks) };
   } catch {
     return null; // không log vì thông báo lỗi có thể chứa nội dung khám
-  }
-}
-
-// Ghi chữ của một khung vào nháp. Trả về nháp mới và chữ mà nháp thật sự giữ cho khung đó.
-// Dòng gõ trùng tiêu đề mẫu (ví dụ "(c) Bảng Stick") sẽ cắt khung làm đôi và nhân bản chữ ở lần gõ sau,
-// nên thêm dấu "–" đầu dòng đó để nó vẫn là nội dung.
-export function writeDraftBlock(draft, key, text) {
-  const lines = String(text ?? "").replace(/\r\n/g, "\n").split("\n");
-  for (let attempt = 0; ; attempt += 1) {
-    const content = lines.join("\n");
-    const nextDraft = replaceEditableBlockInDraft(draft, key, content);
-    const stored = extractEditableBlocksFromDraft(nextDraft).blocks[key] ?? "";
-    const cutAt = stored === "" && lines[0] !== "" ? 0 : stored.split("\n").length;
-    if (stored === content || !lines[cutAt]?.trim() || attempt >= lines.length) return { nextDraft, stored };
-    lines[cutAt] = `– ${lines[cutAt].trimStart()}`;
   }
 }

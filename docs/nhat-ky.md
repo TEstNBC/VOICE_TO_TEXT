@@ -200,4 +200,5 @@
 - Sửa ngay trên tờ giấy: khung xanh `BẢN NHÁP`, ô nhiệt 4(d), ô PI 4(e). Mục 7/ → 12/ và Phụ lục chỉ xem. Giữ luật tự ghép của T46.
 - Có phóng to, thu nhỏ, "Vừa khung"; từ 1024px chia 40/60, nhỏ hơn thì một cột.
 - Màn hình cố ý khác file tải về ở 3 chỗ: tên bác sĩ ký, giờ duyệt, câu "đã được bác sĩ kiểm tra, ký xác nhận" (vì chưa duyệt).
+- Khi Word chỉ in một phần (hoặc không in) một dòng ở 4(d), 4(e), tờ giấy hiện nguyên dòng đó kèm lời báo.
 - Giới hạn: không ngắt trang, không hiện chân trang, chỗ xuống dòng có thể lệch chút so với Word.

@@ -35,7 +35,7 @@ function EmptyHint({ title, value = "", hiddenLines = [], canEdit }) {
       <p className="italic">{title}: {canEdit ? action : value.trim() ? "đang khóa" : "chưa có dữ liệu"}</p>
       {hiddenLines.length > 0 ? (
         <div className="mt-1 text-alert-ink">
-          <p className="font-bold">Chữ trong nháp nhưng không in ra file Word:</p>
+          <p className="font-bold">Dòng không in ra, hoặc chỉ in một phần, trong file Word:</p>
           {hiddenLines.map((line, index) => <p key={index}>{line}</p>)}
         </div>
       ) : null}

@@ -5,7 +5,7 @@
 import { createContext, startTransition, useCallback, useContext, useEffect, useMemo, useRef, useState } from "react";
 import { extractEditableBlocksFromDraft } from "@/lib/merge/viet-y-editor-sync";
 import { readMeasureCell, writeMeasureCell } from "@/lib/word-preview/measure-cells";
-import { writeDraftBlock } from "./word-paper-model";
+import { writeDraftBlock } from "@/lib/word-preview/write-draft-block";
 
 const REPAINT_DELAY_MS = 400; // đang gõ thì đợi ngừng tay mới dựng lại cả tờ giấy
 // Khung 4(f) đổi chỗ trên tờ giấy khi từ trống thành có chữ; dời ô đang gõ sẽ mất focus và chữ của bộ gõ đang ghép,
