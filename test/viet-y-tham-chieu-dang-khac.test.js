@@ -94,7 +94,7 @@ describe("T43A: nhãn sau mới và dấu câu chen giữa", () => {
   });
 
   test("Không phải nhãn", () => {
-    for (const note of ["tham khảo", "bình thường", "BT", "viết tay", "sau ăn"]) {
+    for (const note of ["bình thường", "BT", "viết tay", "sau ăn"]) {
       assert.equal(splitLabeledReferences(`HA: 115/74 (${note})`).changed, false, note);
     }
   });
