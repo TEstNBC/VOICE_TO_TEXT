@@ -8,6 +8,7 @@ import { composeLocalDraft } from "@/lib/auto-draft/compose-local-draft";
 import { applyAiDraft, applyAutoDraft, isDraftStructureBroken, resolveOffer, restartDraft } from "@/lib/auto-draft/draft-sync";
 
 const IDLE_DELAY_MS = 600;
+const PLAIN_EDITOR_ID = "merged-draft";
 const MAX_WAIT_MS = 3000; // ghi âm liên tục vẫn cập nhật ít nhất mỗi 3 giây
 
 export function useAutoDraft({ currentCase, currentDraft, isLocked, applySyncedDraft }) {
@@ -32,7 +33,9 @@ export function useAutoDraft({ currentCase, currentDraft, isLocked, applySyncedD
     const now = Date.now();
     if (!firstChangeAtRef.current) firstChangeAtRef.current = now;
     const maxLeft = Math.max(0, firstChangeAtRef.current + MAX_WAIT_MS - now);
-    const timer = setTimeout(syncNow, Math.min(IDLE_DELAY_MS, maxLeft));
+    // Đang gõ ở ô Văn bản thuần thì hoãn để con trỏ không nhảy; rời ô sẽ ghép tiếp (onBlur gọi syncNow)
+    const runWhenNotTyping = () => { if (document.activeElement?.id !== PLAIN_EDITOR_ID) syncNow(); };
+    const timer = setTimeout(runWhenNotTyping, Math.min(IDLE_DELAY_MS, maxLeft));
     return () => clearTimeout(timer);
   }, [caseId, isLocked, speechText, handwritingText, labItems, doctorNote, syncNow]);
 

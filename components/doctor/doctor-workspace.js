@@ -13,6 +13,7 @@ import { useAutoDraft } from "@/hooks/use-auto-draft";
 import { useMergeDraft } from "@/hooks/use-merge-draft";
 import { useSourceActions } from "@/hooks/use-source-actions";
 import { useWordExport } from "@/hooks/use-word-export";
+import { toWordSafeDraft } from "@/lib/auto-draft/word-safe-draft";
 import { canExportWord } from "@/lib/review/case-workflow";
 import Toast from "@/components/ui/toast";
 import WorkspaceHeader from "./workspace-header";
@@ -135,7 +136,7 @@ export default function DoctorWorkspace({ doctor, cases = [], agentChainEnabled 
   // Gọi /api/xuat-word để tải file .docx của hồ sơ đã duyệt & ký
   function handleExportWord() {
     const { workflowStatus, approvalConfirmed, approvedAt, mergedDraft, labItems } = currentDraft;
-    wordExport.exportWord({ workflowStatus, approvalConfirmed, approvedAt, mergedDraft, labItems });
+    wordExport.exportWord({ workflowStatus, approvalConfirmed, approvedAt, mergedDraft: toWordSafeDraft(mergedDraft), labItems });
   }
 
   return (
@@ -169,7 +170,7 @@ export default function DoctorWorkspace({ doctor, cases = [], agentChainEnabled 
               onMergeDraft={handleMergeDraft} onRunAgentChain={handleRunAgentChain} onChangeMergedDraft={handleChangeMergedDraft}
               onSaveDraft={handleSaveDraft} onSubmitDraft={handleSubmitForReview}
               offers={autoDraft.offers} isAutoPaused={autoDraft.isPaused}
-              onResolveOffer={autoDraft.handleResolveOffer} onRestartDraft={autoDraft.handleRestart}
+              onResolveOffer={autoDraft.handleResolveOffer} onRestartDraft={autoDraft.handleRestart} onLeavePlainEditor={autoDraft.syncNow}
             />
           </div>
           <ReviewPanel

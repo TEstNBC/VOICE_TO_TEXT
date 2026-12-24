@@ -37,6 +37,7 @@ export default function MergePanel({
   isAutoPaused = false,
   onResolveOffer,
   onRestartDraft,
+  onLeavePlainEditor,
 }) {
   const [preferredMode, setPreferredMode] = useState("auto");
   const workflowMeta = getWorkflowBadgeMeta(workflowStatus, { savedAt, approvedAt });
@@ -148,6 +149,7 @@ export default function MergePanel({
             value={mergedDraft}
             readOnly={isLocked || isBusyMerging}
             onChange={(event) => onChangeMergedDraft(event.target.value)}
+            onBlur={onLeavePlainEditor}
             placeholder="Nhập mục 1–4 để nháp tự ghép, hoặc nhập văn bản tại đây..."
             className={`min-h-[420px] w-full resize-y rounded-lg border border-line p-2.5 text-base leading-relaxed text-ink placeholder:text-muted focus:border-brand focus:outline-none ${
               isLocked ? "bg-page" : "bg-paper"

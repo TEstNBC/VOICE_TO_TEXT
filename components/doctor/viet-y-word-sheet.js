@@ -3,6 +3,8 @@
 // Tờ giấy mẫu Word A4 trực quan theo form Bệnh án Phòng khám Việt Y, cho phép bác sĩ chỉnh sửa trực tiếp từng mục.
 // Đồng bộ hai chiều với chuỗi mergedDraft qua viet-y-editor-sync và tự động tô màu lại bảng theo viet-y-draft-parser.
 
+import { useMemo } from "react";
+import { toWordSafeDraft } from "@/lib/auto-draft/word-safe-draft";
 import { parseDraftForVietYTemplate } from "@/lib/word-export/viet-y-draft-parser";
 import { extractEditableBlocksFromDraft, replaceEditableBlockInDraft } from "@/lib/merge/viet-y-editor-sync";
 import {
@@ -61,7 +63,7 @@ export default function VietYWordSheet({
   offers = {},
   onResolveOffer,
 }) {
-  const parsed = parseDraftForVietYTemplate(String(mergedDraft || "").split(/\r?\n/));
+  const parsed = useMemo(() => parseDraftForVietYTemplate(toWordSafeDraft(mergedDraft).split(/\r?\n/)), [mergedDraft]);
   const { hasVietYBlocks, blocks } = extractEditableBlocksFromDraft(mergedDraft);
 
   // Cập nhật đúng một khối mục trong mergedDraft khi bác sĩ sửa trong ô tương ứng
