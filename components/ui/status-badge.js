@@ -2,8 +2,8 @@
 // Nhận props: children (nhãn hiển thị), variant ("pill" | "flag"), toneClassName (màu), className (bổ sung).
 
 const VARIANT_CLASSES = {
-  pill: "whitespace-nowrap rounded-full px-2.5 py-1 text-[11px] font-semibold",
-  flag: "whitespace-nowrap rounded-md px-2 py-0.5 text-[11px] font-semibold",
+  pill: "whitespace-nowrap rounded-full px-2.5 py-1 text-sm font-semibold",
+  flag: "whitespace-nowrap rounded-md px-2 py-0.5 text-sm font-semibold",
 };
 
 export default function StatusBadge({

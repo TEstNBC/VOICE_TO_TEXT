@@ -9,8 +9,11 @@ import { useCaseDrafts } from "@/hooks/use-case-drafts";
 import { useSonioxRecorder } from "@/hooks/use-soniox-recorder";
 import { useHandwritingOcr } from "@/hooks/use-handwriting-ocr";
 import { useLabOcr } from "@/hooks/use-lab-ocr";
+import { useAutoDraft } from "@/hooks/use-auto-draft";
 import { useMergeDraft } from "@/hooks/use-merge-draft";
+import { useSourceActions } from "@/hooks/use-source-actions";
 import { useWordExport } from "@/hooks/use-word-export";
+import { toWordSafeDraft } from "@/lib/auto-draft/word-safe-draft";
 import { canExportWord } from "@/lib/review/case-workflow";
 import Toast from "@/components/ui/toast";
 import WorkspaceHeader from "./workspace-header";
@@ -53,11 +56,13 @@ export default function DoctorWorkspace({ doctor, cases = [], agentChainEnabled 
     onFileCleared: drafts.handleLabFileCleared, onRecognized: drafts.handleLabRecognized, onNotify: showToast,
   });
 
-  const mergeDraft = useMergeDraft({ caseId: currentCaseId, onMerged: drafts.handleMergedDraftApplied, onNotify: showToast });
+  const autoDraft = useAutoDraft({ currentCase, currentDraft, isLocked, applySyncedDraft: drafts.applySyncedDraft });
+  const mergeDraft = useMergeDraft({ caseId: currentCaseId, onMerged: autoDraft.handleAiMerged, onNotify: showToast });
   // Ảnh đầu tiên mỗi loại (chỉ nằm trên RAM) để A2/A3 đọc lại đối chiếu
   const getCompareImages = () => ({ handwritingFile: handwritingOcr.getFirstFile(), handwritingRedacted: handwritingOcr.isRedactedConfirmed, handwritingUnread: handwritingOcr.hasUnreadFile(), labFile: labOcr.getFirstFile(), labRedacted: labOcr.isRedactedConfirmed, labUnread: labOcr.hasUnreadFile() });
-  const agentChain = useMergeDraft({ caseId: currentCaseId, endpoint: "/api/agent-runs", onMerged: drafts.handleMergedDraftApplied, onNotify: showToast, getCompareImages });
+  const agentChain = useMergeDraft({ caseId: currentCaseId, endpoint: "/api/agent-runs", onMerged: autoDraft.handleAiMerged, onNotify: showToast, getCompareImages });
   const wordExport = useWordExport({ caseId: currentCaseId, onExported: drafts.markWordExported, onNotify: showToast });
+  const { handleManualSpeechChange, handleFillSample, handleClearLab } = useSourceActions({ drafts, recorder, handwritingOcr, labOcr, setSpeechStatusLabel });
   const isSourceBusy = recorder.isBusy || handwritingOcr.isReading || labOcr.isReading;
 
   // Dừng mọi luồng bất đồng bộ đang chạy trên các nguồn/gộp hồ sơ
@@ -78,31 +83,6 @@ export default function DoctorWorkspace({ doctor, cases = [], agentChainEnabled 
     drafts.setActiveCaseId(nextCaseId);
   }
 
-  // Cập nhật ô lời trao đổi khi bác sĩ tự chỉnh sửa trực tiếp
-  function handleManualSpeechChange(speechText) {
-    drafts.updateCurrentCaseDraft({ speechText });
-    if (!recorder.isBusy && !speechText.trim()) setSpeechStatusLabel("");
-  }
-
-  // Điền dữ liệu mẫu cho từng khối nguồn khi ca chưa khóa và luồng tương ứng đang rảnh
-  function handleFillSample(kind) {
-    drafts.fillSample(kind, {
-      isRecorderBusy: recorder.isBusy,
-      isHandwritingReading: handwritingOcr.isReading,
-      isLabReading: labOcr.isReading,
-      onResetSpeechStatus: () => setSpeechStatusLabel(""),
-      onResetHandwriting: () => { handwritingOcr.clearError(); handwritingOcr.resetOcrMeta(); },
-      onResetLab: () => { labOcr.clearError(); labOcr.resetOcrMeta(); },
-    });
-  }
-
-  // Xóa dữ liệu phiếu xét nghiệm của ca đang mở nếu hồ sơ chưa bị khóa
-  function handleClearLab() {
-    if (isLocked) return;
-    labOcr.clearLabFile();
-    drafts.clearLabDraft();
-  }
-
   // Chặn thao tác với bản nháp khi ghi âm hoặc OCR đang chạy ngầm
   function blockIfSourceBusy() {
     if (!isSourceBusy) return false;
@@ -113,10 +93,11 @@ export default function DoctorWorkspace({ doctor, cases = [], agentChainEnabled 
   // Chạy gộp hồ sơ bằng hook được chọn (nút gộp cũ hoặc chuỗi agent) sau khi kiểm khóa/nguồn và xác nhận ghi đè
   function runMergeWithHook(targetHook, otherHook) {
     if (isLocked || blockIfSourceBusy()) return;
-    // Hỏi xác nhận trước khi ghi đè bản nháp bác sĩ đã có chữ (tránh mất phần đã sửa tay)
-    if (currentDraft.mergedDraft?.trim() && !window.confirm("Gộp lại sẽ thay thế bản nháp hiện có (kể cả phần bạn đã sửa). Tiếp tục?")) return;
+    // Ô bác sĩ đã sửa luôn được giữ; chỉ khi nháp mất cấu trúc mục mới phải thay cả bản nên cần hỏi trước
+    if (autoDraft.isPaused && !window.confirm("Gộp lại sẽ thay thế bản nháp hiện có (kể cả phần bạn đã sửa). Tiếp tục?")) return;
     otherHook.abortMerge(); // xóa lỗi, badge và bảng bước của luồng kia để không hiện số liệu cũ
     const { speechText, handwritingText, labItems, doctorNote } = currentDraft;
+    autoDraft.rememberAiSources({ speechText, handwritingText, labItems, doctorNote });
     targetHook.mergeDraft({ speechText, handwritingText, labItems, doctorNote });
   }
 
@@ -131,11 +112,19 @@ export default function DoctorWorkspace({ doctor, cases = [], agentChainEnabled 
   }
 
   // Lưu bản nháp hiện tại nếu các nguồn đang rảnh
-  function handleSaveDraft() { if (!blockIfSourceBusy()) drafts.saveDraft(); }
+  function handleSaveDraft() {
+    if (blockIfSourceBusy()) return;
+    autoDraft.syncNow();
+    drafts.saveDraft();
+  }
 
   // Gửi hồ sơ sang Chờ bác sĩ duyệt; chỉ dừng các luồng nếu đang thực sự chạy để giữ badge ocrMeta/mergeMeta
   function handleSubmitForReview() {
-    if (blockIfSourceBusy() || !drafts.submitForReview()) return;
+    if (blockIfSourceBusy()) return;
+    // Ghép nốt phần vừa nhập, rồi nhắc nếu còn ô có bản mới bác sĩ chưa xem
+    const pendingCount = Object.keys(autoDraft.syncNow()?.sync?.offers ?? {}).length;
+    if (pendingCount > 0 && !window.confirm(`Còn ${pendingCount} mục có bản mới từ nguồn mà bạn chưa chọn. Vẫn chốt và giữ chữ hiện có?`)) return;
+    if (!drafts.submitForReview()) return;
     if (recorder.isBusy) recorder.abortRecording();
     if (handwritingOcr.isReading) handwritingOcr.abortOcr();
     if (labOcr.isReading) labOcr.abortOcr();
@@ -147,38 +136,43 @@ export default function DoctorWorkspace({ doctor, cases = [], agentChainEnabled 
   // Gọi /api/xuat-word để tải file .docx của hồ sơ đã duyệt & ký
   function handleExportWord() {
     const { workflowStatus, approvalConfirmed, approvedAt, mergedDraft, labItems } = currentDraft;
-    wordExport.exportWord({ workflowStatus, approvalConfirmed, approvedAt, mergedDraft, labItems });
+    wordExport.exportWord({ workflowStatus, approvalConfirmed, approvedAt, mergedDraft: toWordSafeDraft(mergedDraft), labItems });
   }
 
   return (
-    <div className="mx-auto w-full max-w-[1050px] min-w-0 px-3 py-4 sm:px-6 sm:py-7">
+    <div className="mx-auto w-full max-w-[1600px] min-w-0 px-3 py-4 sm:px-6 sm:py-7">
       <WorkspaceHeader doctor={doctor} />
       {!currentCase ? (
-        <section className="rounded-xl border border-line bg-paper p-4 text-sm text-muted">
+        <section className="rounded-xl border border-line bg-paper p-4 text-base text-muted">
           Chưa có ca khám nào được phân công cho tài khoản này.
         </section>
       ) : (
         <>
           <CaseCard currentCase={currentCase} cases={cases} onSelectCase={handleSelectCase} />
-          <SourcesGrid
-            caseId={currentCase.id} currentDraft={currentDraft} isLocked={isLocked}
-            speechStatusLabel={speechStatusLabel} recorder={recorder} handwritingOcr={handwritingOcr} labOcr={labOcr}
-            onManualSpeechChange={handleManualSpeechChange}
-            onChangeHandwritingText={(handwritingText) => drafts.updateCurrentCaseDraft({ handwritingText })}
-            onChangeDoctorNote={(doctorNote) => drafts.updateCurrentCaseDraft({ doctorNote })}
-            onFillSample={handleFillSample} onClearLab={handleClearLab}
-          />
-          <MergePanel
-            currentCase={currentCase} labItems={currentDraft.labItems}
-            mergedDraft={currentDraft.mergedDraft} workflowStatus={currentDraft.workflowStatus}
-            savedAt={currentDraft.savedAt} approvedAt={currentDraft.approvedAt}
-            isLocked={isLocked} isSourceBusy={isSourceBusy}
-            isMerging={mergeDraft.isMerging || agentChain.isMerging}
-            agentChainEnabled={agentChainEnabled} isAgentRunning={agentChain.isMerging} agentRun={agentChain.agentRun}
-            mergeMeta={agentChain.mergeMeta || mergeDraft.mergeMeta} errorMessage={agentChain.errorMessage || mergeDraft.errorMessage}
-            onMergeDraft={handleMergeDraft} onRunAgentChain={handleRunAgentChain} onChangeMergedDraft={handleChangeMergedDraft}
-            onSaveDraft={handleSaveDraft} onSubmitDraft={handleSubmitForReview}
-          />
+          {/* Từ 1024px chia đôi: trái là 4 nguồn, phải là nháp đứng yên khi cuộn. Màn nhỏ hơn xếp một cột */}
+          <div className="grid grid-cols-1 gap-4 lg:grid-cols-2 lg:items-start">
+            <SourcesGrid
+              caseId={currentCase.id} currentDraft={currentDraft} isLocked={isLocked}
+              speechStatusLabel={speechStatusLabel} recorder={recorder} handwritingOcr={handwritingOcr} labOcr={labOcr}
+              onManualSpeechChange={handleManualSpeechChange}
+              onChangeHandwritingText={(handwritingText) => drafts.updateCurrentCaseDraft({ handwritingText })}
+              onChangeDoctorNote={(doctorNote) => drafts.updateCurrentCaseDraft({ doctorNote })}
+              onFillSample={handleFillSample} onClearLab={handleClearLab}
+            />
+            <MergePanel
+              currentCase={currentCase} labItems={currentDraft.labItems}
+              mergedDraft={currentDraft.mergedDraft} workflowStatus={currentDraft.workflowStatus}
+              savedAt={currentDraft.savedAt} approvedAt={currentDraft.approvedAt}
+              isLocked={isLocked} isSourceBusy={isSourceBusy}
+              isMerging={mergeDraft.isMerging || agentChain.isMerging}
+              agentChainEnabled={agentChainEnabled} isAgentRunning={agentChain.isMerging} agentRun={agentChain.agentRun}
+              mergeMeta={agentChain.mergeMeta || mergeDraft.mergeMeta} errorMessage={agentChain.errorMessage || mergeDraft.errorMessage}
+              onMergeDraft={handleMergeDraft} onRunAgentChain={handleRunAgentChain} onChangeMergedDraft={handleChangeMergedDraft}
+              onSaveDraft={handleSaveDraft} onSubmitDraft={handleSubmitForReview}
+              offers={autoDraft.offers} isAutoPaused={autoDraft.isPaused}
+              onResolveOffer={autoDraft.handleResolveOffer} onRestartDraft={autoDraft.handleRestart} onLeavePlainEditor={autoDraft.syncNow}
+            />
+          </div>
           <ReviewPanel
             caseId={currentCase.id} workflowStatus={currentDraft.workflowStatus} savedAt={currentDraft.savedAt}
             approvalConfirmed={currentDraft.approvalConfirmed} approvedAt={currentDraft.approvedAt}

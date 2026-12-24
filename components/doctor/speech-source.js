@@ -17,7 +17,7 @@ function getRecordButtonMeta(phase) {
       label: "Đang kết nối...",
       disabled: true,
       className:
-        "cursor-not-allowed rounded-lg border border-line bg-paper px-3 py-1.5 text-xs font-semibold text-muted",
+        "cursor-not-allowed rounded-lg border border-line bg-paper px-3 py-1.5 text-sm font-semibold text-muted",
     };
   }
   if (phase === "recording") {
@@ -25,7 +25,7 @@ function getRecordButtonMeta(phase) {
       label: "■ Dừng",
       disabled: false,
       className:
-        "rounded-lg border border-danger bg-danger px-3 py-1.5 text-xs font-semibold text-paper",
+        "rounded-lg border border-danger bg-danger px-3 py-1.5 text-sm font-semibold text-paper",
     };
   }
   if (phase === "stopping") {
@@ -33,14 +33,14 @@ function getRecordButtonMeta(phase) {
       label: "Đang chốt chữ...",
       disabled: true,
       className:
-        "cursor-not-allowed rounded-lg border border-line bg-paper px-3 py-1.5 text-xs font-semibold text-muted",
+        "cursor-not-allowed rounded-lg border border-line bg-paper px-3 py-1.5 text-sm font-semibold text-muted",
     };
   }
   return {
     label: "● Bắt đầu",
     disabled: false,
     className:
-      "rounded-lg border border-danger bg-danger px-3 py-1.5 text-xs font-semibold text-paper",
+      "rounded-lg border border-danger bg-danger px-3 py-1.5 text-sm font-semibold text-paper",
   };
 }
 
@@ -85,7 +85,7 @@ export default function SpeechSource({
   const buttonMeta = getRecordButtonMeta(phase);
   const recordDisabled = buttonMeta.disabled || isLocked;
   const recordClassName = isLocked
-    ? "cursor-not-allowed rounded-lg border border-line bg-paper px-3 py-1.5 text-xs font-semibold text-muted opacity-60"
+    ? "cursor-not-allowed rounded-lg border border-line bg-paper px-3 py-1.5 text-sm font-semibold text-muted opacity-60"
     : buttonMeta.className;
 
   const cardStatusText = statusLabel
@@ -109,7 +109,7 @@ export default function SpeechSource({
 
   return (
     <SourceCard
-      title="01 · Lời trao đổi"
+      title="1 · Lời trao đổi"
       description="Ghi âm cuộc trò chuyện và chuyển thành văn bản. Không lưu tệp âm thanh."
       statusText={cardStatusText}
     >
@@ -117,11 +117,11 @@ export default function SpeechSource({
         <div className="flex flex-wrap items-center justify-between gap-2">
           <div className="min-w-[145px] flex-1">
             <div className="flex flex-wrap items-center gap-1.5">
-              <p className="text-xs font-semibold text-ink">Ghi âm cuộc khám</p>
+              <p className="text-sm font-semibold text-ink">Ghi âm cuộc khám</p>
               {mode === "demo" && <ModeBadge mode="demo" label="Chế độ Demo" />}
               {mode === "live" && <ModeBadge mode="live" label="Soniox Live" />}
             </div>
-            <p className="mt-0.5 break-words text-[11px] text-muted">
+            <p className="mt-0.5 break-words text-sm text-muted">
               {getRecorderSubtitle(phase, mode, recordingSeconds)}
             </p>
           </div>
@@ -139,7 +139,7 @@ export default function SpeechSource({
               type="button"
               onClick={onFillSample}
               disabled={isActionDisabled}
-              className={`rounded-lg border border-line bg-paper px-2.5 py-1.5 text-xs font-semibold ${
+              className={`rounded-lg border border-line bg-paper px-2.5 py-1.5 text-sm font-semibold ${
                 isActionDisabled
                   ? "cursor-not-allowed text-muted opacity-60"
                   : "text-ink hover:border-brand"
@@ -162,7 +162,7 @@ export default function SpeechSource({
         {errorMessage && (
           <div
             role="alert"
-            className="mt-2.5 break-words rounded-lg border border-alert-line bg-alert-soft px-2.5 py-2 text-xs leading-relaxed text-alert-ink"
+            className="mt-2.5 break-words rounded-lg border border-alert-line bg-alert-soft px-2.5 py-2 text-sm leading-relaxed text-alert-ink"
           >
             {errorMessage}
           </div>
@@ -172,7 +172,7 @@ export default function SpeechSource({
       <div className="mt-3 flex min-w-0 flex-1 flex-col gap-1.5">
         <label
           htmlFor="speech-text"
-          className="text-[11px] font-semibold text-muted"
+          className="text-sm font-semibold text-muted"
         >
           VĂN BẢN TỪ LỜI TRAO ĐỔI
         </label>
@@ -182,7 +182,7 @@ export default function SpeechSource({
           readOnly={isLocked}
           onChange={(event) => onChangeText(event.target.value)}
           placeholder="Văn bản nhận dạng hiện tại đây; bác sĩ có thể sửa..."
-          className={`min-h-[104px] w-full flex-1 resize-y rounded-lg border border-line p-2.5 text-xs leading-relaxed text-ink placeholder:text-muted focus:border-brand focus:outline-none ${
+          className={`min-h-[104px] w-full flex-1 resize-y rounded-lg border border-line p-2.5 text-base leading-relaxed text-ink placeholder:text-muted focus:border-brand focus:outline-none ${
             isLocked ? "bg-page" : "bg-paper"
           }`}
         />

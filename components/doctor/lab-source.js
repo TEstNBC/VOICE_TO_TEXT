@@ -24,7 +24,7 @@ export default function LabSource({
 
   return (
     <SourceCard
-      title="03 · Phiếu xét nghiệm máu"
+      title="3 · Phiếu xét nghiệm máu"
       description="Tùy chọn. Đọc phiếu ngay tại đây để tiết kiệm thao tác."
       statusText={statusText}
     >
@@ -42,17 +42,17 @@ export default function LabSource({
           onChange={handleFileInputChange}
           className="sr-only"
         />
-        <span className="block text-xs font-semibold text-ink">Chọn ảnh / PDF phiếu xét nghiệm</span>
-        <span className="mt-0.5 block break-words text-[11px] text-muted">
+        <span className="block text-sm font-semibold text-ink">Chọn ảnh / PDF phiếu xét nghiệm</span>
+        <span className="mt-0.5 block break-words text-sm text-muted">
           JPG, PNG, WebP hoặc PDF · tối đa 5MB · không lưu tệp trên máy chủ
         </span>
       </label>
 
-      {fileName ? <p className="mt-2 break-all text-[11px] text-muted">Tệp đã chọn: {fileName}</p> : null}
+      {fileName ? <p className="mt-2 break-all text-sm text-muted">Tệp đã chọn: {fileName}</p> : null}
 
       <label
         htmlFor={`lab-redacted-${caseId}`}
-        className={`mt-2.5 flex items-start gap-2 rounded-lg border border-line bg-page px-2.5 py-2 text-xs leading-snug text-ink ${
+        className={`mt-2.5 flex items-start gap-2 rounded-lg border border-line bg-page px-2.5 py-2 text-sm leading-snug text-ink ${
           isDisabled ? "cursor-not-allowed opacity-70" : "cursor-pointer"
         }`}
       >
@@ -74,7 +74,7 @@ export default function LabSource({
           type="button"
           onClick={onReadLab}
           disabled={isDisabled}
-          className={`rounded-lg border border-line bg-paper px-3 py-1.5 text-xs font-semibold ${
+          className={`rounded-lg border border-line bg-paper px-3 py-1.5 text-sm font-semibold ${
             isDisabled ? "cursor-not-allowed text-muted opacity-60" : "text-ink hover:border-brand"
           }`}
         >
@@ -84,7 +84,7 @@ export default function LabSource({
           type="button"
           onClick={onFillSample}
           disabled={isDisabled}
-          className={`rounded-lg border border-line bg-paper px-3 py-1.5 text-xs font-semibold ${
+          className={`rounded-lg border border-line bg-paper px-3 py-1.5 text-sm font-semibold ${
             isDisabled ? "cursor-not-allowed text-muted opacity-60" : "text-ink hover:border-brand"
           }`}
         >
@@ -94,7 +94,7 @@ export default function LabSource({
           type="button"
           onClick={onClearLab}
           disabled={isDisabled}
-          className={`rounded-lg border border-line bg-paper px-3 py-1.5 text-xs font-semibold ${
+          className={`rounded-lg border border-line bg-paper px-3 py-1.5 text-sm font-semibold ${
             isDisabled ? "cursor-not-allowed text-muted opacity-60" : "text-muted hover:border-brand hover:text-ink"
           }`}
         >
@@ -111,13 +111,13 @@ export default function LabSource({
       {errorMessage ? (
         <div
           role="alert"
-          className="mt-2.5 break-words rounded-lg border border-alert-line bg-alert-soft px-2.5 py-2 text-xs leading-relaxed text-alert-ink"
+          className="mt-2.5 break-words rounded-lg border border-alert-line bg-alert-soft px-2.5 py-2 text-sm leading-relaxed text-alert-ink"
         >
           {errorMessage}
         </div>
       ) : null}
 
-      <div className="mt-3 flex-1 rounded-lg border border-line bg-page p-3 text-xs">
+      <div className="mt-3 flex-1 rounded-lg border border-line bg-page p-3 text-sm">
         {labItems.length === 0 ? (
           <p className="leading-relaxed text-muted">
             Chưa có phiếu xét nghiệm. Kết quả sẽ hiển thị chỉ số, đơn vị và khoảng tham chiếu để đối chiếu với phiếu gốc.

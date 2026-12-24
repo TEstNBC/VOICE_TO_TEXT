@@ -12,15 +12,15 @@ export default function CaseCard({ currentCase, cases, onSelectCase }) {
       <div className="flex min-w-0 items-center gap-3">
         <div
           aria-hidden="true"
-          className="flex size-10 shrink-0 items-center justify-center rounded-full bg-avatar-bg text-xs font-bold text-avatar-ink sm:size-11 sm:text-sm"
+          className="flex size-10 shrink-0 items-center justify-center rounded-full bg-avatar-bg text-sm font-bold text-avatar-ink sm:size-11 sm:text-base"
         >
           {getShortCaseCode(currentCase.id)}
         </div>
         <div className="min-w-0">
-          <h2 className="text-sm font-bold text-ink sm:text-base">
+          <h2 className="text-base font-bold text-ink">
             {currentCase.id} · {currentCase.age} tuổi · {currentCase.gender}
           </h2>
-          <p className="mt-0.5 text-xs leading-relaxed text-muted">
+          <p className="mt-0.5 text-sm leading-relaxed text-muted">
             {currentCase.recordCode} · {currentCase.room} ·{" "}
             {currentCase.visitType} · {currentCase.visitTime} ·{" "}
             {currentCase.department}
@@ -31,7 +31,7 @@ export default function CaseCard({ currentCase, cases, onSelectCase }) {
       <div className="flex w-full min-w-0 flex-col gap-1 sm:w-auto sm:items-end">
         <label
           htmlFor="case-switcher"
-          className="text-[11px] font-semibold text-muted"
+          className="text-sm font-semibold text-muted"
         >
           Đổi ca khám
         </label>
@@ -39,7 +39,7 @@ export default function CaseCard({ currentCase, cases, onSelectCase }) {
           id="case-switcher"
           value={currentCase.id}
           onChange={(event) => onSelectCase(event.target.value)}
-          className="w-full min-w-0 rounded-lg border border-line bg-paper px-3 py-2 text-xs font-semibold text-ink focus:border-brand focus:outline-none sm:w-auto"
+          className="w-full min-w-0 rounded-lg border border-line bg-paper px-3 py-2 text-sm font-semibold text-ink focus:border-brand focus:outline-none sm:w-auto"
         >
           {cases.map((item) => (
             <option key={item.id} value={item.id}>

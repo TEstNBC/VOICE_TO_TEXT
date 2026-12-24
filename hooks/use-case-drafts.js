@@ -97,8 +97,15 @@ export function useCaseDrafts({ cases = [], onNotify }) {
   );
   const handleLabRecognized = useCallback((id, labItems) => updateUnlockedDraftById(id, { labItems, labStatus: "Chờ bác sĩ xác nhận", labNote: LAB_DEFAULT_NOTE }), [updateUnlockedDraftById]);
 
-  // Cập nhật bản nháp tổng hợp qua workflow khi gộp AI xong hoặc khi bác sĩ sửa trực tiếp
-  const handleMergedDraftApplied = useCallback((id, mergedDraft) => dispatchWorkflow(id, { type: "EDIT_DRAFT", text: mergedDraft }), [dispatchWorkflow]);
+  // Cập nhật nháp cùng trạng thái tự ghép: compute nhận dữ liệu mới nhất của ca; chỉ ghi khi có thay đổi, bỏ qua khi ca khóa
+  const applySyncedDraft = useCallback((id, compute) => {
+    const latest = draftStateRef.current[id] ?? createEmptyCaseDraft();
+    if (!id || isCaseLockedForEditing(latest.workflowStatus)) return null;
+    const { draft, sync } = compute(latest);
+    if ((sync ?? null) !== (latest.draftSync ?? null)) updateUnlockedDraftById(id, { draftSync: sync });
+    if (draft !== latest.mergedDraft) dispatchWorkflow(id, { type: "EDIT_DRAFT", text: draft });
+    return { draft, sync };
+  }, [dispatchWorkflow, updateUnlockedDraftById]);
   const handleMergedDraftChange = useCallback((value) => dispatchWorkflow(currentCaseId, { type: "EDIT_DRAFT", text: value }), [currentCaseId, dispatchWorkflow]);
 
   // Điền dữ liệu mẫu cho từng khối nguồn nếu ca chưa khóa và luồng tương ứng đang rảnh
@@ -183,7 +190,7 @@ export function useCaseDrafts({ cases = [], onNotify }) {
     getCurrentSpeechText, updateCurrentCaseDraft, handleTranscriptChange,
     handleHandwritingFileAccepted, handleHandwritingFileCleared, handleHandwritingRecognized,
     handleLabFileAccepted, handleLabFileCleared, handleLabRecognized,
-    handleMergedDraftApplied, handleMergedDraftChange, fillSample, clearLabDraft,
+    applySyncedDraft, handleMergedDraftChange, fillSample, clearLabDraft,
     saveDraft, submitForReview, toggleApprovalConfirm, returnForRevision, approveAndSign, markWordExported,
   };
 }
