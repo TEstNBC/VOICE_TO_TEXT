@@ -87,6 +87,7 @@ Mở một tệp này là thấy toàn bộ tài liệu và sơ đồ/prototype 
 | `giao-viec/t43-tham-chieu-con-lai.md` | Brief T43: các dạng nhãn tham chiếu còn lại và hiện tham chiếu nhiệt lưu trong bảng, Word. |
 | `giao-viec/t45-sua-file-word.md` | Brief T45: sửa file Word (mạch lý, khung tham chiếu nhiệt, ghi chú nhiệt, ngày, chiều cao, cảnh báo Mục 7). |
 | `giao-viec/t46-chia-doi-man-hinh.md` | Thiết kế T46: chia đôi màn hình bác sĩ, tự ghép nháp mẫu Word và luật giữ chữ bác sĩ đã sửa. |
+| `giao-viec/t49-to-word-dung-mau.md` | Thiết kế T49: tờ Word trên màn hình dựng từ đúng file mẫu của phòng khám, sửa ngay trên tờ giấy. |
 | `giao-viec/t32-gioi-han-agent-run.md` | Brief giao việc T32: giới hạn mỗi bác sĩ 1 lượt chuỗi agent. |
 | `giao-viec/t31-chuoi-agent-tu-chuyen.md` | Brief giao việc T31: hai chuỗi agent (Claude, agy) tự chuyển qua lại khi hết token. |
 | `giao-viec/t30-doc-phieu-bo-tu-chuan.md` | Brief giao việc T30: sửa hàm đọc phiếu Bộ tứ chuẩn KCB Việt Y (áp huyết không lấy số tham chiếu, glucose thập phân, nhiệt, PI, mạch). |

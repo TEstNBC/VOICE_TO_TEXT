@@ -1,13 +1,13 @@
 "use client";
 
 // Khối bản nháp mẫu Word Phòng khám Việt Y: tự ghép từ 4 nguồn, sửa trực tiếp, và gộp bằng AI khi bác sĩ bấm nút.
-// Hỗ trợ chuyển qua lại giữa Tờ mẫu Word Việt Y trực quan và chế độ Văn bản thuần; khóa readOnly khi chờ duyệt/đã ký.
+// Hỗ trợ chuyển qua lại giữa tờ A4 dựng từ file Word mẫu của phòng khám và chế độ Văn bản thuần; khóa readOnly khi chờ duyệt/đã ký.
 
 import { useState } from "react";
 import { getWorkflowBadgeMeta } from "@/lib/review/case-workflow";
 import { extractEditableBlocksFromDraft } from "@/lib/merge/viet-y-editor-sync";
 import StatusBadge from "@/components/ui/status-badge";
-import VietYWordSheet from "./viet-y-word-sheet";
+import WordPaper from "./word-paper";
 import AgentRunSteps from "./agent-run-steps";
 import DraftModeTabs from "./draft-mode-tabs";
 import { DraftOfferList } from "./draft-offer";
@@ -134,7 +134,7 @@ export default function MergePanel({
         {activeMode === "plain" && !isLocked ? <DraftOfferList offers={offers} disabled={isBusyMerging} onResolve={onResolveOffer} /> : null}
 
         {activeMode === "word" ? (
-          <VietYWordSheet
+          <WordPaper
             mergedDraft={mergedDraft}
             currentCase={currentCase}
             labItems={labItems}

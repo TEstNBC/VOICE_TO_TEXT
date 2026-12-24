@@ -193,3 +193,12 @@
 - Ghi chú `NHÁP:` bị cắt vì đoạn trong ô có thụt lề phải âm; đặt về 0 khi có ghi chú.
 - Ô `Ngày:` chỉ nhận ngày thật, chiều cao trống thì `[BS điền]`; thêm một dòng cảnh báo trên Mục 7/.
 - Soát bố cục bằng Microsoft Word (xuất PDF, hồ sơ giả đủ và thiếu dữ liệu); thêm `test/viet-y-sua-file-word.test.js`.
+
+## 2026-12-24 - T49: tờ Word trên màn hình dựng từ đúng file mẫu của phòng khám
+- Nhánh: `t49-to-word-dung-mau`. Ba agent làm song song (đọc mẫu, dữ liệu và ghi ngược, giao diện), phiên chính ghép và thử.
+- Bỏ khung tự vẽ (`viet-y-word-sheet.js`, `viet-y-word-tables.js`). `GET /api/mau-word` trả file mẫu trống cho bác sĩ đã đăng nhập; trình duyệt điền bằng chính `fillVietYTemplateXml` của bản xuất Word rồi vẽ tờ A4 (`lib/word-preview/`, `components/doctor/word-paper*.js`).
+- Sửa ngay trên tờ giấy: khung xanh `BẢN NHÁP`, ô nhiệt 4(d), ô PI 4(e). Mục 7/ → 12/ và Phụ lục chỉ xem. Giữ luật tự ghép của T46.
+- Có phóng to, thu nhỏ, "Vừa khung"; từ 1024px chia 40/60, nhỏ hơn thì một cột.
+- Màn hình cố ý khác file tải về ở 3 chỗ: tên bác sĩ ký, giờ duyệt, câu "đã được bác sĩ kiểm tra, ký xác nhận" (vì chưa duyệt).
+- Khi Word chỉ in một phần (hoặc không in) một dòng ở 4(d), 4(e), tờ giấy hiện nguyên dòng đó kèm lời báo.
+- Giới hạn: không ngắt trang, không hiện chân trang, chỗ xuống dòng có thể lệch chút so với Word.
