@@ -44,7 +44,7 @@ export default function LabSource({
         />
         <span className="block text-sm font-semibold text-ink">Chọn ảnh / PDF phiếu xét nghiệm</span>
         <span className="mt-0.5 block break-words text-sm text-muted">
-          JPG, PNG, WebP hoặc PDF · tối đa 5MB · không lưu tệp trên máy chủ
+          JPG, PNG, WebP hoặc PDF · tối đa 5MB · chỉ lưu trên máy chủ khi bạn bấm Lưu tạm cho Claude
         </span>
       </label>
 

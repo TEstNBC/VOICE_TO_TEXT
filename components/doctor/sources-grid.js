@@ -8,7 +8,9 @@ import SymptomPicker from "./symptom-picker";
 import HandwritingSource from "./handwriting-source";
 import HandwritingNoteBar from "./handwriting-note-bar";
 import LabSource from "./lab-source";
+import TempSourceBar from "./temp-source-bar";
 import DoctorNoteSource from "./doctor-note-source";
+import { useTempSources } from "@/hooks/use-temp-sources";
 
 // Xếp dọc 4 nguồn theo thứ tự 1, 2, 3, 4 và khóa thao tác khi isLocked = true
 export default function SourcesGrid({
@@ -28,6 +30,10 @@ export default function SourcesGrid({
   onFillSample,
   onClearLab,
 }) {
+  // Đặt hook tại đây để giữ trạng thái gửi/đếm phiên bản xuyên qua lúc đổi ca khám
+  const temp = useTempSources({ caseId });
+  const isSourceFileLocked = isLocked || Boolean(temp.busy);
+
   return (
     <div className="grid min-w-0 grid-cols-1 gap-4">
       <SpeechSource
@@ -63,7 +69,7 @@ export default function SourcesGrid({
         statusText={currentDraft.handwritingStatus}
         text={currentDraft.handwritingText}
         isReading={handwritingOcr.isReading}
-        isLocked={isLocked}
+        isLocked={isSourceFileLocked}
         errorMessage={handwritingOcr.errorMessage}
         ocrMeta={handwritingOcr.ocrMeta}
         isRedactedConfirmed={handwritingOcr.isRedactedConfirmed}
@@ -95,7 +101,7 @@ export default function SourcesGrid({
         labItems={currentDraft.labItems}
         labNote={currentDraft.labNote}
         isReading={labOcr.isReading}
-        isLocked={isLocked}
+        isLocked={isSourceFileLocked}
         errorMessage={labOcr.errorMessage}
         ocrMeta={labOcr.ocrMeta}
         isRedactedConfirmed={labOcr.isRedactedConfirmed}
@@ -104,6 +110,26 @@ export default function SourcesGrid({
         onReadLab={labOcr.readLab}
         onFillSample={() => onFillSample("lab")}
         onClearLab={onClearLab}
+      />
+      <TempSourceBar
+        key={caseId}
+        files={handwritingOcr.selectedFiles}
+        handwritingRedacted={handwritingOcr.isRedactedConfirmed}
+        labFile={labOcr.selectedFile}
+        labRedacted={labOcr.isRedactedConfirmed}
+        text={currentDraft.speechText}
+        isRecordingBusy={recorder.isBusy}
+        isLocked={isLocked}
+        sources={temp.sources}
+        loadStatus={temp.loadStatus}
+        snapshot={temp.snapshot}
+        busy={temp.busy}
+        progress={temp.progress}
+        message={temp.message}
+        errorMessage={temp.errorMessage}
+        onSave={temp.save}
+        onRemove={temp.remove}
+        onReload={temp.reload}
       />
       <DoctorNoteSource
         doctorNote={currentDraft.doctorNote}
