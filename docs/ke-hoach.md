@@ -1,210 +1,185 @@
-# Kế hoạch T68: gửi ảnh, phiếu XN và lời thoại vào kho tạm 72 giờ
+# Kế hoạch T69: bản nháp HSBA từ Claude
 
-Người dùng duyệt ngày 25/12/2026. Brief gốc là `docs/giao-viec/t68-gui-nguon-vao-kho-tam.md`; chỗ nào khác brief thì theo kế hoạch này.
+  Người dùng duyệt ngày 25/12/2026, đồng ý cả ba đề xuất. Nền: `main` đã có T68 (PR #94). Brief gốc: `docs/giao-viec/t69-nhap-tu-claude-va-an-nut-cu.md`; chỗ nào khác brief thì theo kế hoạch này.
+  
+  ## Mục tiêu
+  Có chỗ lưu mã hoá 72 giờ cho bản nháp do Claude lập. Bác sĩ xem ở tab riêng, đưa vào bản nháp mà không mất chữ đang có. Duyệt xong thì xoá cả nguồn tạm lẫn nháp Claude. T69 chỉ có hàm ghi ở service; connector gọi ở T71.
 
-## Mục tiêu
-Bác sĩ bấm một nút "Lưu tạm cho Claude" để đưa ảnh ghi chú, phiếu XN và lời trao đổi của ca đang mở vào `case_source_temp`. Bác sĩ thấy hạn xoá, biết khi bản lưu đã cũ và tự xoá được. Không làm bản nháp Claude (T69), OAuth (T70) hay MCP (T71).
+  ## Điểm khác brief và lý do
 
-## Điểm khác brief và lý do
+  | Brief | Kế hoạch | Lý do (đã thấy trong code) |
+  | --- | --- | --- |
+  | `SHOW_API_AI_BUTTONS` | Không làm | T66 đã đủ: 5 route AI đều gọi `checkAiApiMode`; 4 nút và chuỗi agent đều theo cờ. `DEMO_MODE=true` vẫn làm nút hiện. |
+  | `isBlockedSectionHeading` cho từng dòng | Chỉ áp cho dòng IN HOA lạ | Hàm chặn mọi dòng có `:` và mọi tiêu đề ngoài danh sách, nên sẽ xoá gần hết nháp, kể cả `1/ THÔNG TIN...`. |
+  | `containsUnauthorisedDiagnosisOrRx` cho từng dòng | Bỏ qua dòng khung khớp nguyên văn | Hàm chặn cả dòng của mẫu: `6/ ĐỊNH HƯỚNG ĐIỀU TRỊ`, `YBS kết luận: [BS điền]`, `Mục 7/–12/ Phác đồ...`. |
+  | `banNhap` ≤ 60.000 ký tự | Đầu vào ≤ 60.000, sau khi lọc ≤ 11.000 | `WORD_MAX_DRAFT_LEN = 12000`: Word cắt phần dư mà không báo. |
+  | NFKC | Lưu bản NFC, chỉ soát an toàn trên bản sao NFKC | Giữ `10⁹`, `m²`. |
+  | `EDIT_DRAFT` với cả văn bản | Ghép từng ô bằng `applyAiDraft` | `EDIT_DRAFT` ghi đè hết. `applySyncedDraft` vẫn gọi `EDIT_DRAFT` bên trong. |
+  | Mỗi dòng bị bỏ một cảnh báo | Gộp theo mục: "Đã bỏ 2 dòng không an toàn ở Mục 2(a)..." | Tránh hàng chục dòng giống nhau. |
+  | Trạng thái `bo` | Bỏ trạng thái này; nút "Bỏ" xoá hẳn bản nháp | Người dùng chọn: không để dữ liệu nằm lại tới 72 giờ. |
+| `PATCH` theo ca | `PATCH` kèm `id` bản nháp | Claude có thể ghi bản mới khi bác sĩ đang xem bản cũ. |
 
-| Brief | Kế hoạch | Lý do |
-| --- | --- | --- |
-| Tự gửi khi vừa tích ô; lời thoại có nút riêng | Một nút cho cả ca | Ô tích chỉ ghi "đã được che họ tên và số điện thoại... trước khi gửi", không nói lưu lên máy chủ. Nút kèm câu giải thích mới là đồng ý lưu. |
-| Không nói về yêu cầu đến muộn | Xoá bản cũ, gửi tuần tự, lỗi hoặc dừng thì xoá phần dở | Ảnh đã bỏ không quay lại kho. |
-| POST không có `fileCount` | Bắt buộc `fileCount` | `saveTempSource` cần tham số này. |
-| "Dùng lại `readBoundedMultipartFormData`" | Phải mở rộng hàm | Hàm chỉ trả `caseId`, `file`, `redactedConfirmed`. Trường tệp mặc định là `image`, nên phải truyền `{ fileField: "file" }`. |
-| NFKC toàn bộ lời thoại | NFC, chỉ đổi ký tự fullwidth | NFKC biến `10⁹` thành `109`, `m²` thành `m2`. |
-| PUT "≤ 128 KB" | Văn bản sau chuẩn hoá ≤ 128 KB, body JSON ≤ 260 KB | JSON có phần bọc và ký tự thoát. |
-| Sửa `speech-source.js`; hook và thanh chưa rõ đặt đâu | Không sửa `speech-source.js`, `doctor-workspace.js`, `use-lab-ocr.js`; đặt ở `sources-grid.js` (116 dòng) | Các tệp kia đã 195 đến 197 dòng. `sources-grid.js` có sẵn mọi dữ liệu cần. |
+  ## Định dạng `banNhap`: kết quả kiểm giả định
+  - **Đọc được** nếu cùng dạng `composeVietYDraft`: đủ 6 mục lớn, các mục con 2(a)-(c), 4(a)-(g), và Phụ lục A.
+  - `parseDraftForVietYTemplate` nhận **mảng dòng**. Truyền chuỗi thì ra rỗng, nên phải `split(/\r?\n/)`.
+  - Thiếu một tiêu đề thì `isDraftStructureBroken` đúng và tự ghép dừng.
+  - Dòng kết thúc đúng `[Nguồn: xét nghiệm]` **bị Word bỏ qua**, vì Word lấy bảng từ `labItems` trên trình duyệt. Sau F5 `labItems` rỗng nên số liệu mất khỏi Word. Khi lưu, đổi nhãn thành `[Nguồn: phiếu xét nghiệm, Claude đọc]`.
+  - Khung lấy từ `composeVietYDraft({ caseRecord })` không nguồn, không viết tay lại. T71 dùng cùng hàm này.
 
-## Cách chống yêu cầu cũ đến muộn
-Mỗi ca chỉ có một thao tác tại một thời điểm, chặn bấm đúp bằng ref. Một lần lưu chạy như sau:
-1. Chụp lại `{ caseId, files, labFile, text }` lúc bấm nút.
-2. `DELETE` cả ca. Lỗi thì dừng, chưa gửi gì.
-3. `POST` từng ảnh ghi chú, **từ seq lớn nhất về 1**, rồi tới phiếu XN, `PUT` lời thoại nếu có, và **ảnh seq 0 gửi sau cùng** (đổi khi chạy thử: F5 lúc đã gửi hết ảnh thì bộ thiếu phiếu vẫn trông như đủ).
-4. Luôn chờ yêu cầu đang bay kết thúc. KHÔNG `abort` fetch, vì trình duyệt huỷ không chắc server đã dừng.
-5. Lỗi hoặc bác sĩ dừng: `DELETE` phần gửi dở.
-6. `GET` lại, và chỉ hiện trạng thái theo kết quả này.
+  ## Việc từng tệp
 
-Gửi ngược seq để bộ dở luôn thiếu seq 0. Nhờ vậy nhận ra bộ chưa đủ mà không cần đổi bảng; T71 dùng lại được hàm kiểm này.
+  ### PHẦN A: server
+  **1. Tách schema.** Không đổi `drizzle.config.js` hay nơi import nào.
+  - `lib/db/schema-auth.js` (mới): `user`, `session`, `account`, `verification`.
+  - `lib/db/schema-temp.js` (mới): `bytea`, `caseSourceTemp`, `hsbaDraft`; import `user` từ `schema-auth.js`.
+  - `lib/db/schema.js`: `export *` từ hai tệp trên, import `user`; giữ `adminAuditLog`, `handwritingNote`, `agentRun`, `agentStep` (test đang đọc bảng `handwriting_note` ở đây).
+  - `hsba_draft`: các cột như brief; unique (`user_id`, `case_id`); index `expires_at`; check `status` chỉ gồm `cho_duyet`, `da_nhan`. Giờ do Node đặt.
 
-| Tình huống | Kho tạm |
-| --- | --- |
-| Đang gửi | Khoá chọn/bỏ tệp và ô tích của mục 2, 3 ở ca đó. Nút Xoá đổi thành "Dừng và xoá". |
-| Bỏ một tệp, bỏ hết tệp, bỏ tích sau khi đã lưu | Không tự xoá. Hiện cảnh báo bản lưu đã khác, vẫn còn trên máy chủ, hãy lưu lại hoặc xoá. |
-| Lưu lại khi đã bỏ hết ảnh | `DELETE` đầu lượt làm ảnh cũ biến mất. |
-| Đổi ca khi đang gửi | Gửi tiếp cho đúng ca cũ, kết quả ghi theo mã ca. |
-| Rời màn hình trong app | Dừng trước tệp kế tiếp và cố xoá phần dở. |
-| Đóng tab hoặc F5 | Có thể còn bộ dở, đã mã hoá, tối đa 72 giờ. Lần mở sau báo "chưa đủ". |
+  **2. `lib/temp-sources/transcript-text.js` (sửa).** Tách `normalizeForStore(text)` (NFC, fullwidth, ký tự vô hình, gạch nối). `prepareTranscriptForStore` gọi lại, kết quả không đổi.
 
-**Còn hở:**
-- Ca chỉ có 0 hoặc 1 ảnh: gửi dở không nhận ra được từ kho; đã thêm hộp hỏi của trình duyệt khi rời trang lúc đang gửi.
-- Hai tab hoặc hai máy của cùng bác sĩ lưu cùng ca một lúc có thể trộn tệp.
-- Mất mạng hoặc proxy hết giờ sau khi server đã nhận đủ body thì bản ghi có thể tới sau lệnh xoá.
+  **3. `lib/claude-draft/draft-format.js` (mới)**
+  - `buildDraftSkeleton(caseRecord)`: chuỗi khung chuẩn.
+  - `sanitizeClaudeDraft({ banNhap, caseRecord })` trả `{ ok, text, removed, error }`:
+    1. Tách ô bằng `extractEditableBlocksFromDraft`. Thiếu ô thì báo lỗi kèm tên từ `DRAFT_BLOCK_TITLES`.
+    2. Lọc từng dòng; dòng trùng nguyên văn khung thì giữ.
+    3. Che PII **theo dòng**, vì mẫu "Họ tên:" có thể nuốt dòng kế tiếp.
+    4. Bỏ gạch đầu dòng và nhãn nguồn, rồi soát trên bản NFKC như A5. Bản NFKC còn PII thì bỏ dòng.
+    5. Ghép các ô vào khung bằng `replaceEditableBlockInDraft`, nên tiêu đề luôn là của mẫu. Chữ ngoài các ô bị bỏ và tính vào cảnh báo.
+  - `removed`: `[{ section, count }]`, không kèm nội dung.
 
-Muốn kín hẳn phải có mã lượt gửi trong DB. Để việc đó thành việc riêng trước khi dùng dữ liệu thật.
+  **4. `lib/claude-draft/draft-queries.js` (mới)**, export `claudeDraftStore`:
+  - `upsertDraft({ userId, caseId, payload })`: ghi đè thì **đổi cả `id`**, `status` về `cho_duyet`, đặt hạn mới.
+  - `readDraft({ userId, caseId })`, `deleteDraft({ userId, caseId, id })`: khoá theo user và ca; có `id` thì chỉ xoá đúng bản đó, trả số dòng. `purgeExpiredDrafts()`.
+  - `updateStatus({ userId, caseId, id, status })`: chỉ `UPDATE` khi đúng `id`, còn hạn, đang `cho_duyet` hoặc `da_nhan`. Trả số dòng.
+  - AAD riêng: `JSON.stringify(["hsba_draft", userId, caseId, id])`.
 
-## Việc từng tệp
+  **5. `lib/claude-draft/draft-service.js` (mới)**, nhận `store`, không import DB. Quyền: `checkOcrDoctorAuth(user, "xem bản nháp từ Claude")` rồi `getCaseForUser`.
+  - `saveClaudeDraft({ user, caseId, banNhap, choChuaChac = [], canhBao = [], store })` trả `{ saved: true, expiresAt, removed }`. Hai mảng ≤ 50 mục, mỗi mục ≤ 500 ký tự, cũng che PII và lọc.
+  - `loadClaudeDraft` trả `{ draft: null | { id, status, banNhap, choChuaChac, canhBao, createdAt, expiresAt } }`. Dọn quá hạn trước. Trả cả bản `da_nhan`.
+  - `markClaudeDraft({ user, caseId, id, status, store })`: `status` chỉ nhận `da_nhan`.
+- `deleteClaudeDraft({ user, caseId, id, store })`: không có `id` thì xoá bản của ca (dùng khi duyệt), không có dòng nào vẫn là thành công. Có `id` (dùng cho nút "Bỏ") mà không xoá được dòng nào thì trả 409, để không xoá nhầm bản mới Claude vừa ghi.
 
-### 1. `lib/ocr/request-validator.js` (sửa)
-Thêm vào object trả về của `readBoundedMultipartFormData`: `kind`, `seq`, `fileCount`, lấy bằng `formData.get(...)`. Không đổi các trường cũ.
+  | Mã | Câu báo |
+  | --- | --- |
+  | 400 | "Bản nháp đang trống." |
+  | 400 | "Bản nháp quá dài, hãy rút gọn dưới 11.000 ký tự." |
+  | 400 | "Bản nháp thiếu mục: {tên mục}. Hãy giữ đủ tiêu đề của mẫu." |
+  | 400 | "Bản nháp ghi mã ca khác với ca đang lưu." (so dòng "Mã ca khám:") |
+  | 400 | "Danh sách chỗ chưa chắc hoặc cảnh báo không hợp lệ." |
+  | 400 | "Mã hoặc trạng thái bản nháp không hợp lệ." |
+  | 409 | "Bản nháp này đã được thay, đã xoá hoặc hết hạn. Hãy tải lại." |
+  | 503 | "Chưa xử lý được bản nháp từ Claude lúc này, vui lòng thử lại." |
 
-### 2. `lib/temp-sources/transcript-text.js` (mới)
-`prepareTranscriptForStore(text)`:
-- Không phải chuỗi thì trả `""`.
-- `normalize("NFC")`; đổi riêng `/[\uFF01-\uFF5E]/g` bằng NFKC; bỏ `/[\u200B-\u200D\u2060\uFEFF]/g`.
-- Sau đó `maskResidualPii` (từ `../merge/pii-and-rx-guard.js`) rồi `trim()`.
+  **6. `app/api/nhap-claude/route.js` (mới)**, theo mẫu `app/api/nguon-tam/route.js`: `GET ?caseId=`, `PATCH { caseId, id, status }`, `DELETE { caseId, id? }`. Có `no-store`, `try/catch` không dùng biến lỗi. KHÔNG có `POST`/`PUT`, không import `saveClaudeDraft`, không gọi `checkAiApiMode`.
 
-### 3. `lib/temp-sources/upload-service.js` (mới)
-Không import DB hay `temp-queries.js`; nhận `store`; import tương đối có đuôi `.js`.
+  **7. `scripts/xoa-nguon-tam.mjs` (sửa).** Chạy cả hai hàm dọn bằng `Promise.allSettled`, để thiếu một bảng vẫn dọn được bảng kia. Có lỗi thì thoát mã 1. In: "Đã xoá X bản nguồn tạm và Y bản nháp Claude quá hạn."
 
-`saveTempFile({ user, form, store })`:
-- `checkOcrDoctorAuth(user, "lưu tạm nguồn ca khám")`.
-- `kind` chỉ nhận `ghi_chu` hoặc `phieu_xn`. `loi_thoai` qua POST trả 400, để không né bước che.
-- `redactedConfirmed !== "true"` trả 400.
-- `seq` khớp `/^[0-4]$/`, `fileCount` khớp `/^[1-5]$/`, rồi mới `Number()` (tránh `Number("")` và `Number(null)` ra 0).
-- `file` phải có `arrayBuffer`. Kiểm `file.size` trước, rồi đọc `new Uint8Array(await file.arrayBuffer())` trong `try/catch`.
-- Kiểm bằng `validateHandwritingImage({ bytes, declaredMime: file.type })` hoặc `validateLabFile({ bytes, declaredMime: file.type })`. Cả hai trả `{ ok, mime, size }` hoặc `{ ok: false, status, error }`.
-- Gọi `saveTempSource` với `mime: check.mime` (từ magic bytes), KHÔNG dùng `file.type`. Không truyền tên tệp.
+  **8. Test và tài liệu**
+  - `test/claude-draft.test.js` (service, định dạng), `test/claude-draft-queries.test.js` (pool giả như `temp-queries.test.js`, kiểm tĩnh route).
+  - `test/e2e-flow-audit.test.js`: thêm route vào `API_ROUTES` trên cùng dòng.
+  - `docs/02-ky-thuat/dinh-dang-nhap-claude.md` (mới) và 1 dòng ở `docs/README.md`.
+  - `README.md`, `scripts/README.md`, `trien-khai-vps.md`: nhắc bảng mới và `npm run db:push`.
+  - `huong-dan-khoi-tao.md`: đổi khoá thì xoá thêm `DELETE FROM hsba_draft;`.
+  - `sao-luu-va-khoi-phuc.md`: **đã đúng, không sửa**. Cả 2 lệnh `pg_dump` và lệnh `DROP TABLE` đều có `hsba_draft`.
 
-`saveTempTranscript({ user, body, store })`:
-- `text` không phải chuỗi, hoặc rỗng sau chuẩn hoá, trả 400 "Lời trao đổi đang trống."
-- Lưu bằng `new TextEncoder().encode(...)`, `kind: "loi_thoai"`, `seq: 0`, `fileCount: 1`, `mime: "text/plain"`.
+  ### PHẦN B: logic trình duyệt
+  **9. `lib/claude-draft/client.js` (mới).** `fetchClaudeDraft({ caseId, fetchImpl })`, `patchClaudeDraft({ caseId, id, status, fetchImpl })`, `removeClaudeDraft({ caseId, id, fetchImpl })`, trả `{ ok, status, data }` (mẫu: `lib/temp-sources/client-sync.js`). `splitUncertainParts(text)` dùng `extractUncertainOcrItems` để tách đoạn cần tô vàng.
 
-### 4. `lib/temp-sources/constants.js` (sửa)
-Thêm `TEMP_SOURCE_MAX_JSON_BYTES = 260 * 1024`.
+  **10. `lib/claude-draft/accept-plan.js` (mới).** `planClaudeDraft({ draft, sync, fresh, skeleton, claudeText, allowReplace })` trả `{ result, next }`:
+  - `invalid`: nháp Claude rỗng hoặc sai mẫu.
+  - `pending`: còn `offers` chưa chọn, vì `applyAiDraft` sẽ xoá chúng.
+  - `needs_confirm`: nháp hiện có mất tiêu đề và chưa `allowReplace`.
+  - `applied`: gọi `applyAiDraft` với `sync.base` là **các ô của khung trống**. Ô trống được điền; ô đã có chữ thì giữ và đưa bản Claude vào `offers`.
 
-### 5. `app/api/nguon-tam/route.js` (mới, mẫu `app/api/ghi-chu-viet-tay/route.js`)
-- Hàm `jsonNoStore` có đúng chuỗi `"Cache-Control": "no-store"`. Dùng `tempSourceStore` từ `@/lib/temp-sources/temp-queries`.
-- `POST`: `validateOcrRequestHeaders(request)`, `getSessionUser`, `checkOcrDoctorAuth`, `readBoundedMultipartFormData(request, { fileField: "file" })`, `saveTempFile`. Giới hạn sẵn có: request 6 MB, tệp 5 MB.
-- `PUT` và `DELETE`: `validateAdminMutationHeaders(request, max)`, đăng nhập và vai, `readBoundedAdminJsonBody(request, max)`, rồi xử lý. PUT dùng `TEMP_SOURCE_MAX_JSON_BYTES`; DELETE dùng mặc định 16 KB và gọi `deleteTempSources({ user, caseId: body.caseId, store })`. KHÔNG dùng `validateMergeRequestHeaders`/`readBoundedJsonBody`: chặn cứng Content-Length 128 KB và lỗi nói về "gộp hồ sơ".
-- `GET`: đăng nhập rồi `listTempSources`. Không cần CSRF, vì không đổi dữ liệu của bác sĩ và trang khác nguồn không đọc được phản hồi.
-- Bọc cả 4 phương thức trong `try/catch` không dùng biến lỗi, trả 503 câu cố định, vì `getSessionUser` ném lỗi khi DB hỏng.
-- KHÔNG gọi `checkAiApiMode`, KHÔNG import `readTempSources`.
-- Chưa cần giới hạn tốc độ: phải đăng nhập và ghi đè theo khoá, tối đa 11 dòng mỗi ca. Xem lại trước dữ liệu thật.
+  Không gọi thẳng `handleAiMerged`: hàm này coi ô tự ghép là "chưa sửa" và thay luôn. Ghi chú bác sĩ ở mục 4(g) không được gửi cho Claude, nên sẽ biến mất.
 
-### 6. `lib/temp-sources/source-summary.js` (mới, hàm thuần, T71 dùng lại)
-- `isCompleteSet(rows)`: seq liên tục từ 0, không thiếu.
-- `summarizeTempSources(sources)`: số tệp từng loại, `hasTranscript`, `isIncomplete`, `earliestExpiresAt` (mỗi dòng có hạn riêng nên lấy hạn sớm nhất).
-- `formatExpiry(iso)`: tự ghép `HH:mm dd/MM` bằng `padStart` theo giờ máy, không dùng `toLocaleString`.
-- `isSnapshotStale(snapshot, current)`: so tham chiếu từng `File` và so nguyên văn lời thoại. Không so tên hay dung lượng (sửa 82 thành 83 vẫn cùng số byte).
-- `needsReplaceConfirm(summary, current)`: đúng khi lần lưu mới thiếu loại hoặc ít tệp hơn bản đang lưu. Cần vì F5 làm mất tệp trên RAM.
-- `getSaveBlockReason({ files, handwritingRedacted, labFile, labRedacted, text, isLocked, isRecordingBusy })`: trả câu lý do hoặc `""`. Có tệp chưa tích thì chặn cả lần lưu, không lặng lẽ bỏ qua. Lời thoại quá 128 KB cũng chặn.
+  **11. `hooks/use-auto-draft.js` (sửa).** Thêm `acceptClaudeDraft(targetCaseId, text, { allowReplace })` chạy trong `applySyncedDraft`. Trả `result` ở trên, hoặc `"locked"`.
 
-### 7. `lib/temp-sources/client-sync.js` (mới, test được bằng `fetchImpl` giả)
-- `fetchTempSources({ caseId, fetchImpl = fetch })` và `clearTempSources(...)`, trả `{ ok, status, data }`; lỗi mạng trả câu cố định.
-- `sendCaseSources({ caseId, files, labFile, text, shouldStop, onProgress, fetchImpl })` theo trình tự ở trên, trả `{ ok, stopped, cleaned, error, status }`. Kiểm `shouldStop()` trước và sau mỗi yêu cầu, kể cả yêu cầu cuối. Phiếu XN gửi `seq=0`, `fileCount=1`.
+  **12. `hooks/use-just-approved.js` (mới).** `useJustApproved({ caseId, workflowStatus, onApproved })`: chỉ gọi khi **cùng một ca** chuyển từ khác `approved` sang `approved`. Tách hàm thuần `isJustApproved(prev, next)` để test.
 
-### 8. `hooks/use-temp-sources.js` (mới)
-- `useTempSources({ caseId })` trả `{ sources, loadStatus, snapshot, busy, progress, message, errorMessage, save, remove, reload }`. Mọi state lưu theo mã ca, giống `filesByCaseId` trong `use-handwriting-ocr.js`.
-- `busy` là `""`, `"saving"`, `"stopping"` hoặc `"deleting"`. `remove()` khi đang lưu thì chỉ bật cờ dừng.
-- `GET` khi đổi ca. Bỏ kết quả nếu ca đó đã có thao tác mới (đếm phiên bản bằng ref).
-- Có hẹn giờ `GET` lại khi tới hạn sớm nhất, chờ ít nhất 60 giây để không lặp liên tục khi lệch giờ.
-- Effect rời trang bật cờ dừng; phần setup phải đặt lại cờ (StrictMode chạy effect 2 lần). Chỉ ghi ref trong effect hoặc hàm sự kiện.
+  **13. `hooks/use-claude-draft.js` (mới).** `useClaudeDraft({ caseId, workflowStatus })` trả `{ draft, busy, errorMessage, needsAck, reload, markReceived, discard, remove }`. `busy` là `""`, `"marking"` hoặc `"deleting"`. `markReceived()` gọi `PATCH da_nhan`; lỗi mạng hoặc 503 thì `needsAck = true` để nút "Thử lại" gọi lại; 409 thì tải lại. `discard()` xoá đúng `id` đang xem; `remove()` xoá cả ca (khi duyệt).
+  - State theo mã ca, có đếm phiên bản như `use-temp-sources.js`.
+  - `GET` khi đổi ca và khi cửa sổ được focus lại; không hỏi liên tục. Dùng `useJustApproved` để gọi `remove`.
 
-### 9. `components/doctor/temp-source-bar.js` (mới)
-Chữ cố định:
-- Tiêu đề: "Lưu tạm cho Claude".
-- Giải thích: "Bấm lưu là đồng ý gửi ảnh, phiếu xét nghiệm và lời trao đổi của ca này lên máy chủ. Bản lưu được mã hoá, hết hạn sau tối đa 72 giờ. Lần lưu mới thay toàn bộ bản cũ."
-- Cảnh báo: "Chỉ dùng dữ liệu giả. Lời trao đổi được tự che số điện thoại, CCCD, email; tên người, ngày sinh có thể không được che hết. Hãy tự xoá trước khi lưu."
+  **14.** `test/claude-draft-client.test.js`.
 
-Trạng thái:
-- Đang gửi: "Đang gửi 2/4..."
-- Đã lưu: "Đã lưu tạm cho Claude đến 10:15 28/12: 2 tệp ghi chú, 1 phiếu xét nghiệm, lời trao đổi."
-- Đã cũ: "Nội dung đang mở khác bản lưu. Bản cũ vẫn còn trên máy chủ; hãy lưu lại hoặc xoá."
-- Sau F5, có bản lưu nhưng không có snapshot: "Không so được bản lưu với nội dung đang mở; hãy lưu lại nếu đã sửa."
-- Chưa đủ: "Bản lưu chưa đủ tệp, hãy lưu lại."
-- Dọn phần dở thất bại: "Có thể còn phần gửi dở trên máy chủ, hãy bấm Xoá bản lưu tạm."
-- 503 (thiếu `TEMP_SOURCE_KEY`, chưa có bảng, DB hỏng): "Kho lưu tạm chưa dùng được. Thử lại sau; nếu vẫn lỗi, báo người quản trị kiểm tra cấu hình." Không nêu tên biến môi trường.
+  ### PHẦN C: giao diện
+  **15. `components/doctor/sources-grid.js`.** Cách nối đơn giản nhất, không phải đưa hook lên `doctor-workspace.js`: `useJustApproved({ caseId, workflowStatus: currentDraft.workflowStatus, onApproved: temp.remove })`. Nếu đang gửi, `remove()` tự bật cờ dừng rồi dọn.
 
-Hành vi:
-- Tải trạng thái lỗi thì tắt nút Lưu và hiện "Thử lại"; nút Xoá vẫn dùng được.
-- Hỏi thay thế ngay trong thanh bằng 2 nút "Thay bản cũ" và "Giữ bản cũ", không `window.confirm`.
-- Nút `min-h-11`, `w-full sm:w-auto`; khung `min-w-0`, `flex-wrap`, `break-words`; `role="status"` và `role="alert"`.
-- **Ca khoá (chờ duyệt hoặc đã ký): không cho lưu, vẫn cho xoá.** Trạng thái duyệt chỉ nằm ở trình duyệt nên server không chặn được.
+  **16. `components/doctor/draft-actions.js` (mới).** Chuyển phần chân của `merge-panel.js` (2 nút Lưu, Chốt) sang đây. `merge-panel.js` đang 194 dòng, không đủ chỗ thêm.
 
-### 10. `components/doctor/sources-grid.js` (sửa)
-- Gọi `const temp = useTempSources({ caseId })` tại đây, để hook sống qua lúc đổi ca.
-- Đặt `<TempSourceBar key={caseId} ... />` sau `LabSource`, trước `DoctorNoteSource` (ghi chú bác sĩ không được gửi).
-- Truyền `handwritingOcr.selectedFiles`, `handwritingOcr.isRedactedConfirmed`, `labOcr.selectedFile`, `labOcr.isRedactedConfirmed`, `currentDraft.speechText`, `recorder.isBusy`, `isLocked`.
-- Chỉ với `HandwritingSource` và `LabSource`: `isLocked={isLocked || Boolean(temp.busy)}`. Giữ nguyên `isLocked` của `HandwritingNoteBar`.
+  **17. `components/doctor/merge-panel.js`.** Gọi `useClaudeDraft`, thêm prop `onAcceptClaudeDraft`. Mất nháp Claude thì về chế độ `auto`. Lỗi của nháp Claude hiện dưới hàng tab, kể cả khi đang ở tab khác.
 
-### 11. `handwriting-source.js` (dòng 90) và `lab-source.js` (dòng 47)
-Thay ngay trên dòng cũ, không thêm dòng: "không lưu tệp trên máy chủ" thành "chỉ lưu trên máy chủ khi bạn bấm Lưu tạm cho Claude". Các câu khác vẫn đúng, giữ nguyên: âm thanh (`speech-source.js`), file Word (`review-panel.js`), "Lưu văn bản" (`handwriting-note-bar.js`).
+  **18. `components/doctor/draft-mode-tabs.js`.** Thêm prop `showClaude`, nhãn "🤖 Nháp từ Claude", nút `min-h-11`.
 
-### 12. Test và tài liệu
-- `test/nguon-tam-route.test.js` (service và kiểm tĩnh) và `test/nguon-tam-client.test.js` (hàm thuần, `sendCaseSources`), mỗi tệp dưới 200 dòng. Mẫu `makeStore` lấy từ `test/temp-sources.test.js`.
-- `test/e2e-flow-audit.test.js` dòng 28: thêm `"app/api/nguon-tam/route.js"` vào `API_ROUTES`, trên cùng dòng (tệp đang 193 dòng).
-- `README.md` dòng 57: thêm `/api/nguon-tam` vào danh sách route.
-- Tôi không thấy test hiện có nào chắc chắn hỏng: không test nào kiểm câu "không lưu tệp trên máy chủ", và danh sách no-store là cố định nên không tự bắt route mới. Các test đếm dòng (`t64`, `t66`, `ocr-bo-tu-chuan`, `agent-run-ui`) vẫn áp dụng.
+  **19. `components/doctor/claude-draft-panel.js` (mới)**, gắn `key={draft.id}`:
+  - Trạng thái `da_nhan`: tab vẫn hiện tới khi duyệt hoặc hết hạn, ghi "Đã đưa vào bản nháp."; nút đổi thành "Đưa vào lần nữa" (cần vì F5 làm mất bản nháp trên trình duyệt).
+- Nút "Bỏ" hỏi lại ngay trong khung: "Xoá hẳn bản nháp này khỏi máy chủ?" với hai nút "Xoá hẳn" và "Giữ lại". Không `window.confirm`.
+- Khung đỏ nhạt cho `canhBao`, danh sách `choChuaChac`, mã ca và hạn xoá (`formatExpiry`). Chữ nháp dùng `<mark>`, không `dangerouslySetInnerHTML`.
+  - Giải thích: "Ô trống sẽ được điền. Ô đã có chữ được giữ nguyên, bản của Claude hiện bên cạnh để bạn chọn."
+  - `needs_confirm`: "Bản nháp hiện có thiếu tiêu đề mục nên không ghép từng ô được. Tiếp tục sẽ thay toàn bộ chữ hiện có." với hai nút "Thay toàn bộ" và "Giữ bản hiện có".
+  - `pending`: "Còn ô đang chờ chọn bản mới. Hãy chọn xong rồi đưa nháp Claude vào."
+  - `invalid`: "Bản nháp từ Claude sai mẫu nên chưa đưa vào."
+  - Ca khoá, đang ghi âm hoặc đang gộp: tắt nút đưa vào, vẫn cho "Bỏ".
 
-## Thứ tự làm
-1. Tệp 1 đến 5 và `nguon-tam-route.test.js`.
-2. Tệp 6, 7 và `nguon-tam-client.test.js`.
-3. Tệp 8 đến 11.
-4. `e2e-flow-audit.test.js` và README.
-5. Claude chạy lint, test, build và phần chạy tay.
+  **20. `components/doctor/doctor-workspace.js`.** Thêm `onAcceptClaudeDraft={autoDraft.acceptClaudeDraft}` vào dòng 180 có sẵn. Tệp đang 197 dòng, không thêm dòng nào.
 
-## `maskResidualPii` che được gì
-- **Che được:** CCCD 12 số, SĐT Việt Nam viết bằng chữ số, email, phần sau nhãn "Họ tên:", "SĐT:", "Địa chỉ:"; tên viết hoa chữ đầu từ 2 từ ngay sau "Bệnh nhân" hoặc "tên là".
-- **Không che được:** "chị Lan", tên IN HOA, tên đứng một mình, số đọc bằng chữ, ngày sinh, số BHYT.
-- Không gắn `maskHonorificNames`: comment trong tệp đó ghi rõ không áp dụng diện rộng vì che nhầm.
-- Không đọc hay che chữ trong ảnh/PDF. EXIF và metadata PDF được lưu nguyên, có thể chứa tên.
+  **21.** `test/claude-draft-giao-dien.test.js` (kiểm tĩnh).
 
-## Rủi ro
-- Nút Lưu xoá bản cũ trước. Gửi lỗi thì mất bản cũ, nhưng tệp đang mở vẫn còn trên RAM để lưu lại.
-- Ô "đã che" chỉ là lời xác nhận; server không kiểm được ảnh đã che thật chưa.
-- Gửi tuần tự 5 tệp 5 MB qua mạng chậm sẽ lâu, nên cần tiến độ và nút dừng.
+  ## Tranh chấp và trạng thái
 
-## Tiêu chí nghiệm thu
+  | Tình huống | Xử lý |
+  | --- | --- |
+  | Claude ghi bản mới khi đang xem bản cũ | `PATCH` trả 409, tải lại, không đánh dấu nhầm bản mới |
+  | Đưa vào xong nhưng `PATCH` lỗi | "Đã đưa vào bản nháp nhưng chưa ghi được trạng thái." Nút "Thử lại" chỉ gọi `PATCH`, không ghép lần hai |
+  | Duyệt khi `PATCH` đang bay | `PATCH` chỉ `UPDATE`, không tạo lại dòng đã xoá |
+  | `DELETE` lỗi khi duyệt | Không chặn việc duyệt; hiện lỗi và nút "Xoá nháp Claude" |
+  | Đổi ca khi đang gọi | Kết quả ghi đúng ca cũ |
+  | 503 khi tải | "Chưa kiểm tra được nháp từ Claude." và nút "Thử lại" |
 
-**Tự động**
-1. `redactedConfirmed` thiếu hoặc `"false"`: 400, store không được gọi.
-2. Tệp sai magic bytes, hoặc khai `image/png` nhưng là JPEG: 400. Tệp đúng: `mime` xuống store là mime thật, đối số không có tên tệp.
-3. POST `kind=loi_thoai`, `seq` là `""`, `"1.5"`, `"5"`, hoặc `fileCount` thiếu, `"0"`, `"6"`: 400.
-4. Lời thoại có `0912 345 678`, bản fullwidth và email: bytes xuống store không còn các giá trị đó. `10⁹/L` và `m²` giữ nguyên.
-5. Lời thoại rỗng, toàn khoảng trắng, không phải chuỗi: 400. Sau chuẩn hoá quá 128 KB: 400.
-6. CA-004 là 403, CA-999 là 404, admin 403, chưa đăng nhập 401, với cả tệp và lời thoại; store không được gọi.
-7. `sendCaseSources` với 3 ảnh, 1 phiếu và lời thoại gọi đúng thứ tự DELETE, seq 2, 1, phiếu, PUT, seq 0; không có hai yêu cầu cùng lúc.
-8. Lỗi hoặc dừng giữa chừng: không gửi tệp kế tiếp, có DELETE cuối, không báo `ok`. DELETE cuối lỗi thì `cleaned: false`. DELETE đầu lỗi thì không gửi gì.
-9. `isCompleteSet` đúng với `[0,1,2]`, sai với `[1,2]` và `[0,2]`. Hạn hiển thị là hạn sớm nhất, dạng `HH:mm dd/MM`.
-10. `isSnapshotStale` đúng khi đổi tệp cùng tên và cỡ, bỏ tệp, hoặc sửa lời 82 thành 83.
-11. `getSaveBlockReason` chặn khi ca khoá, đang ghi âm, có tệp chưa tích, hoặc không có gì để lưu.
-12. Tĩnh: route có no-store, kiểm header rồi đăng nhập rồi đọc body; không có `checkAiApiMode` và `readTempSources`.
-13. Tĩnh: hook và thanh không có `localStorage`, `sessionStorage`, `process.env`, `window.confirm`, `file.name`; thanh có `min-h-11`; hai câu "không lưu tệp trên máy chủ" đã được thay.
+  ## Chia phần chạy song song
+  A, B, C không sửa trùng tệp và chạy cùng lúc được, vì chữ ký hàm đã chốt ở trên. C chỉ chạy thử được sau khi có A và B. Lint, test, build chạy một lần khi đủ ba phần.
 
-**Chạy tay (Claude, PostgreSQL riêng, dữ liệu giả, `AI_API_ENABLED` tắt)**
+  ## Rủi ro
+  - Claude ghi nháp **sau khi** đã duyệt: server không biết ca đã duyệt (trạng thái chỉ ở trình duyệt), nên bản đó còn tối đa 72 giờ.
+  - Bộ lọc không có nguồn để đối chiếu nên sẽ bỏ cả câu tiền sử có liều, ví dụ "Đang uống metformin 500 mg". Cảnh báo phải nói rõ mục nào bị bỏ.
+  - Tên người đứng một mình vẫn không che được, như T68.
+  - Tôi chưa chạy `drizzle-kit` với schema đã tách. Phải thử trên DB riêng, xem lệnh có đòi xoá bảng nào không.
+  - Đường dẫn `?ca=...&tab=claude` trong brief T71 chưa có ở trang; để T71 làm.
 
-14. lint, test, build đạt; mọi tệp code tạo hoặc sửa dưới 200 dòng; không có dependency mới.
-15. `bacsi1`, CA-001: 2 ảnh, 1 PDF, lời thoại demo. Hiện hạn xoá; DB có đúng 4 dòng, cột `data` không đọc được.
-16. Lưu 5 ảnh, bỏ còn 2, lưu lại: DB còn đúng 2 dòng `ghi_chu`. Bỏ hết ảnh rồi lưu: còn 0 dòng.
-17. Mạng chậm, bấm "Dừng và xoá" khi đang gửi: DB về 0 dòng.
-18. Đổi sang CA-002 khi CA-001 đang gửi: mọi dòng đều thuộc CA-001.
-19. F5 khi đang gửi: lần mở sau báo chưa đủ, hoặc không có bản lưu; không báo "đã lưu" sai.
-20. Xoá xong `GET` trả `sources: []`. Ca chờ duyệt: nút lưu tắt, nút xoá chạy.
-21. Bỏ `TEMP_SOURCE_KEY`, rồi thử DB chưa có bảng: 503, đúng câu báo, không lộ SQL hay tên biến.
-22. Origin lạ với POST, PUT, DELETE: 403. Chưa đăng nhập với cả 4 phương thức: 401.
-23. Màn hình 360px không cuộn ngang, nút cao ít nhất 44px. `TEMP_SOURCE_TTL_MINUTES=2`: quá hạn thì trạng thái tự mất.
+  ## Tiêu chí nghiệm thu
+  **Tự động**
+  1. Khung chuẩn qua `sanitizeClaudeDraft` giữ nguyên, `removed` rỗng, `isDraftStructureBroken` là sai.
+  2. Khung có số đo, đọc bằng `parseDraftForVietYTemplate(text.split("\n"))`: đúng huyết áp, nhiệt, PI.
+  3. "Kê đơn: Paracetamol" (cả dạng fullwidth) bị bỏ, có cảnh báo đúng mục, không lặp lại nội dung.
+  4. SĐT giả bị che ở cả 3 trường; `10⁹/L` và `m²` giữ nguyên.
+  5. Thiếu mục 5, sai mã ca, quá dài, mảng 51 mục: 400, store không được gọi.
+  6. Dòng `[Nguồn: xét nghiệm]` sau khi lưu nằm trong `sec3Notes`.
+  7. `bacsi1` với CA-004: 403; admin: 403; chưa đăng nhập: 401; CA-999: 404.
+  8. Nháp quá hạn: `draft: null`; bản `da_nhan` vẫn trả ra. `PATCH` hoặc `DELETE` kèm `id` sai: 409; `DELETE` không `id` khi không có nháp: 200.
+  9. SQL đọc, sửa, xoá đều khoá theo user và ca; `draft` xuống DB đã mã hoá; ghi đè đổi `id`.
+  10. Route không có `POST`/`PUT`, có `no-store`, kiểm header rồi đăng nhập rồi đọc body.
+  11. `planClaudeDraft`: ô trống được điền; ô tự ghép, ô bác sĩ sửa và ghi chú 4(g) giữ nguyên, có `offers`.
+  12. `isJustApproved` sai khi đổi sang một ca đã duyệt sẵn, đúng khi duyệt ca đang mở.
+  13. Mọi tệp code dưới 200 dòng; `package.json` không có thư viện mới; các test cũ vẫn đạt.
 
-## Để lại cho việc sau
-- **T69:** không thêm `SHOW_API_AI_BUTTONS`; T66 đã ẩn nút và chặn route bằng `AI_API_ENABLED`. Route `nguon-tam` độc lập với cờ này. Khi duyệt xong thì gọi `temp.remove()` trong `sources-grid.js`; nếu gọi thẳng `DELETE` thì lượt đang gửi có thể ghi lại sau khi xoá.
-- **T71:** coi cả ca là hết hạn theo hạn SỚM nhất, vì ảnh seq 0 gửi sau cùng nên hết hạn sau cùng và một mình nó trông như bộ đủ. Dùng `isCompleteSet` trước khi trả ảnh. `escapeAngles` có chạy NFKC nên sẽ làm hỏng `10⁹`, cần xử lý ở T71.
-- **Trước dữ liệu thật:** mã lượt gửi trong DB, giới hạn tốc độ, xoá EXIF và metadata PDF.
+  **Chạy tay (DB riêng, dữ liệu giả, `AI_API_ENABLED` và `DEMO_MODE` tắt)**
+
+  14. lint, test, build đạt. `npm run db:push` chỉ thêm `hsba_draft`, không đòi xoá bảng nào.
+  15. Script tạm trong `tmp/` gọi `saveClaudeDraft` cho CA-001; focus lại cửa sổ thì tab hiện.
+  16. Nháp trống: đưa vào thì tờ Word có nội dung, gồm cả xét nghiệm; tệp .docx cũng có.
+  17. Đã sửa một ô: chữ giữ nguyên, bản Claude hiện bên cạnh.
+  18. Duyệt xong: `GET /api/nguon-tam` trả `sources: []`, `GET /api/nhap-claude` trả `draft: null`. Lặp lại với mạng chậm khi đang gửi nguồn: vẫn rỗng.
+  19. `TEMP_SOURCE_TTL_MINUTES=1`, chờ hết hạn, `npm run temp:purge`: cả hai bảng về 0 dòng.
+  20. Màn 360px không cuộn ngang, nút mới cao ít nhất 44px, nút AI cũ không hiện.
 
 ## Quyết định của người dùng
-
-- Một nút "Lưu tạm cho Claude" cho cả ca, bấm mới gửi.
-- Hiện nút ngay từ T68. Thanh có thêm dòng "Claude chưa đọc được bản lưu này cho tới khi kết nối xong." (bỏ ở T71).
-
-## Chia phần
-
-- **PHẦN A (server):** mục 1 đến 5, `test/nguon-tam-route.test.js` (trừ phần kiểm tĩnh hook và thanh ở tiêu chí 13), mục 12 phần `e2e-flow-audit.test.js` và `README.md`.
-- **PHẦN B (hàm phía trình duyệt):** mục 6, 7 và `test/nguon-tam-client.test.js`.
-- **PHẦN C (giao diện, làm sau khi A và B xong):** mục 8 đến 11 và `test/nguon-tam-giao-dien.test.js` (kiểm tĩnh, tiêu chí 13).
-
-Mỗi lượt chỉ làm đúng phần được giao và chỉ sửa tệp của phần đó; phần khác có người khác đang làm cùng lúc trong thư mục này.
+1. Ô đã có chữ thì luôn giữ, hiện bản của Claude bên cạnh để chọn từng ô.
+2. Đưa vào xong vẫn giữ tab, ghi "Đã đưa vào", tới khi duyệt hoặc hết hạn.
+3. Bấm "Bỏ" thì xoá hẳn khỏi máy chủ.
 
 ## Luật cho người viết code
-
-- Chỉ sửa file, làm liền một mạch tới khi xong, không dừng sau câu báo tiến độ. Không đọc `.env*` (trừ `.env.example`), không đọc `node_modules`, không đọc ngoài thư mục này. Không gọi `codex_delegate`. Không commit, push.
-- Mỗi tệp dưới 200 dòng. Comment tiếng Việt ở chỗ quan trọng. Không `console.*` trong app, components, hooks, lib. Không thêm thư viện.
+- Mỗi lượt chỉ làm đúng PHẦN được giao và chỉ sửa tệp của phần đó; phần khác có người đang làm cùng lúc trong thư mục này. Gọi hàm của phần khác theo đúng tên và chữ ký ghi ở trên, kể cả khi tệp chưa có.
+- Chỉ sửa file, làm liền một mạch tới khi xong. Không đọc `.env*` (trừ `.env.example`), `node_modules`, hay ngoài thư mục này. Không gọi `codex_delegate`. Không commit, push.
+- Mỗi tệp code dưới 200 dòng, comment tiếng Việt ở chỗ quan trọng, không `console.*` trong app, components, hooks, lib. Không thêm thư viện. Không `setState` ngay trong thân effect (lint chặn).
+- Không ghi các từ bị test tĩnh cấm (như `window.confirm`, `localStorage`) kể cả trong comment.
