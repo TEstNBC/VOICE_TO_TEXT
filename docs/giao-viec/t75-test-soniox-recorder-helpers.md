@@ -1,4 +1,4 @@
-# T67: test cho `hooks/soniox-recorder-helpers.js` (xin khóa tạm và chốt chặn phiên ghi âm)
+# T75: test cho `hooks/soniox-recorder-helpers.js` (xin khóa tạm và chốt chặn phiên ghi âm)
 
 ## Vì sao
 File này chưa có test nào. Nó xin khóa tạm Soniox qua `/api/soniox-key` và có chốt chặn "không ghi nhầm văn bản sang ca khác". Đọc kỹ `hooks/soniox-recorder-helpers.js` (139 dòng) trước khi viết.
