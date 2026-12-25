@@ -16,7 +16,7 @@ export function useHandwritingOcr({ caseId, onFileAccepted, onFileCleared, onRec
   const [errorMessage, setErrorMessage] = useState("");
   const [ocrMeta, setOcrMeta] = useState(null);
   const [redactedByCaseId, setRedactedByCaseId] = useState({});
-  const [fileItemsByCaseId, setFileItemsByCaseId] = useState({});
+  const [filesByCaseId, setFilesByCaseId] = useState({});
 
   // Giữ đối tượng File trên RAM theo từng mã ca; không lưu base64 vào state React
   const filesByCaseIdRef = useRef(new Map());
@@ -89,10 +89,7 @@ export function useHandwritingOcr({ caseId, onFileAccepted, onFileCleared, onRec
       redactedByCaseIdRef.current = { ...redactedByCaseIdRef.current, [caseId]: false };
       setRedactedByCaseId((prev) => ({ ...prev, [caseId]: false }));
       filesByCaseIdRef.current.set(caseId, files);
-      setFileItemsByCaseId((prev) => ({
-        ...prev,
-        [caseId]: files.map((file) => ({ name: file.name, size: file.size })),
-      }));
+      setFilesByCaseId((prev) => ({ ...prev, [caseId]: files }));
       if (files.length === 0) latestRef.current.onFileCleared?.(caseId);
       else latestRef.current.onFileAccepted?.(caseId, files);
     },
@@ -178,18 +175,12 @@ export function useHandwritingOcr({ caseId, onFileAccepted, onFileCleared, onRec
     latestRef.current.onNotify?.(buildOcrNotice(summary));
   }, [caseId]);
 
+  const selectedFiles = (caseId && filesByCaseId[caseId]) || [];
   return {
-    isReading,
-    errorMessage,
-    ocrMeta,
-    fileItems: (caseId && fileItemsByCaseId[caseId]) || [],
+    isReading, errorMessage, ocrMeta, selectedFiles,
+    fileItems: selectedFiles.map((file) => ({ name: file.name, size: file.size })),
     isRedactedConfirmed: Boolean(caseId && redactedByCaseId[caseId]),
-    selectFiles, getFirstFile, hasUnreadFile,
-    removeFile,
-    setRedactedConfirmed,
-    readHandwriting,
-    abortOcr,
-    clearError,
-    resetOcrMeta,
+    selectFiles, getFirstFile, hasUnreadFile, removeFile, setRedactedConfirmed,
+    readHandwriting, abortOcr, clearError, resetOcrMeta,
   };
 }

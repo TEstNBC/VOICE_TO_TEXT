@@ -18,6 +18,7 @@ export default function HandwritingSource({
   text,
   isReading = false,
   isLocked = false,
+  aiApiEnabled = false,
   errorMessage = "",
   ocrMeta = null,
   isRedactedConfirmed = false,
@@ -62,7 +63,7 @@ export default function HandwritingSource({
   return (
     <SourceCard
       title="2 · Ghi chú viết tay"
-      description="Chụp hoặc chọn ảnh/PDF ghi chú (tối đa 5 tệp). Trích xuất chữ để bác sĩ rà soát."
+      description={aiApiEnabled ? "Chụp hoặc chọn ảnh/PDF ghi chú (tối đa 5 tệp). Trích xuất chữ để bác sĩ rà soát." : "Chọn ảnh, tích xác nhận, rồi dùng Khu vực cho Claude ở đầu trang."}
       statusText={statusText}
     >
       <label
@@ -134,14 +135,16 @@ export default function HandwritingSource({
       </label>
 
       <div className="mt-2.5 flex flex-wrap items-center gap-2">
-        <button
-          type="button"
-          onClick={onReadHandwriting}
-          disabled={isDisabled}
-          className={`rounded-lg border border-line bg-paper px-3 py-1.5 text-sm font-semibold ${isDisabled ? "cursor-not-allowed text-muted opacity-60" : "text-ink hover:border-brand"}`}
-        >
-          {isReading ? "Đang đọc chữ..." : "✦ Đọc chữ trong ảnh/PDF"}
-        </button>
+        {aiApiEnabled ? (
+          <button
+            type="button"
+            onClick={onReadHandwriting}
+            disabled={isDisabled}
+            className={`rounded-lg border border-line bg-paper px-3 py-1.5 text-sm font-semibold ${isDisabled ? "cursor-not-allowed text-muted opacity-60" : "text-ink hover:border-brand"}`}
+          >
+            {isReading ? "Đang đọc chữ..." : "✦ Đọc chữ trong ảnh/PDF"}
+          </button>
+        ) : null}
         <button
           type="button"
           onClick={onFillSample}
