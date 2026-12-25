@@ -80,6 +80,7 @@ Mở một tệp này là thấy toàn bộ tài liệu và sơ đồ/prototype 
 | `giao-viec/t36-sua-sau-soat.md` | Brief giao việc T36: tách đối chiếu khỏi ngân sách chuỗi, sửa nhiều tệp. |
 | `giao-viec/t47-doc-hai-tay-va-ngay-kham.md` | Brief T47: đọc huyết áp hai tay viết gọn, chặn số đích, tự điền ngày khám. |
 | `giao-viec/t48-tham-khao-va-so-cu.md` | Brief T48: "(tham khảo)" là tham chiếu, chặn nốt số đích và số cũ. |
+| `giao-viec/t59-duong-huyet-nham-kali.md` | Brief T59: đường huyết không nhận nhầm kali và nhãn của số cũ. |
 | `giao-viec/t37-ly-do-a5-va-don-t36.md` | Brief giao việc T37: hiện lý do A5 chặn, dọn 4 mục nhẹ T36. |
 | `giao-viec/t52b-trinh-bay-word.md` | Brief T52b: bảng PI chen giữa câu, trang trắng, ô thiếu trong file Word. |
 | `giao-viec/t39-phieu-xn-doi-chieu-tep-cu.md` | Brief T39: phiếu xét nghiệm không so ảnh mới với chỉ số cũ. |
@@ -90,11 +91,13 @@ Mở một tệp này là thấy toàn bộ tài liệu và sơ đồ/prototype 
 | `giao-viec/t50b-ha-can-dat-va-lan-truoc.md` | Brief T50b: số đích, số cũ còn bị ghi thành số đo. |
 | `giao-viec/t50c-soat-tong-the.md` | Brief T50c: soát lại T50b và soát tổng thể dự án. |
 | `giao-viec/t51-admin-360px-va-chay-thu.md` | Brief T51: trang admin ở 360px, chạy thử một ca giả tới file Word. |
+| `giao-viec/t58-eslint-no-undef.md` | Brief T58: bật ESLint no-undef, tách hook ghi âm quá 200 dòng. |
 | `giao-viec/t52a-doc-so-ca-gia.md` | Brief T52a: đường huyết, PI, nhiệt đọc sai khi chạy thử ca giả. |
 | `giao-viec/t53-nhan-khong-ten-nguoi.md` | Brief T53: phụ lục "chưa chắc" không hiện tên người. |
 | `giao-viec/t54-duong-huyet-cach-viet.md` | Brief T54: đọc thêm các cách viết đường huyết sau số cũ. |
 | `giao-viec/t60-cau-theo-doi-dinh-ky.md` | Brief T60: bộ lọc cho qua câu theo dõi chỉ số kèm tần suất. |
 | `giao-viec/t61-chan-thuoc-khong-lieu.md` | Brief T61: bộ lọc chặn câu dùng thuốc không ghi liều. |
+| `giao-viec/t61-o-so-do-rong-hon.md` | Brief T61: mở rộng vùng chạm ngang của ô số đo (nhiệt, PI) trên tờ Word khi dùng điện thoại. |
 | `giao-viec/t43-tham-chieu-con-lai.md` | Brief T43: các dạng nhãn tham chiếu còn lại và hiện tham chiếu nhiệt lưu trong bảng, Word. |
 | `giao-viec/t45-sua-file-word.md` | Brief T45: sửa file Word (mạch lý, khung tham chiếu nhiệt, ghi chú nhiệt, ngày, chiều cao, cảnh báo Mục 7). |
 | `giao-viec/t46-chia-doi-man-hinh.md` | Thiết kế T46: chia đôi màn hình bác sĩ, tự ghép nháp mẫu Word và luật giữ chữ bác sĩ đã sửa. |
