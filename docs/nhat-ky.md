@@ -254,3 +254,8 @@
 - Hai tệp mới: `test/admin-helpers.test.js` (19 ca: DTO tài khoản không lọt `password/token`, nhật ký phiên che IP và không lộ token, làm sạch chuỗi, mốc thời gian, khóa chống trùng không nhập nhằng) và `test/ocr-helpers.test.js` (12 ca: lỗi thiếu khóa không lộ tên biến/giá trị khóa, lỗi upstream cố định, nhãn lạ giống tên người bị loại, giới hạn 60 ký tự, `nearestLabel`). Không đổi code sản phẩm.
 - Thử gây lỗi (đã khôi phục): thêm `token` vào DTO, không che IP, lộ tên biến trong lỗi thiếu khóa, giữ ký tự điều khiển, khóa chống trùng nối bằng `|`, bỏ kiểm khóa rỗng, nới giới hạn 60 lên 600 → mỗi lần test đều đỏ.
 - Đã chạy: lint, build đạt; test 1694/1695 (chỉ lỗi `.git` của worktree); reviewer ĐẠT.
+
+## 2026-12-25 - T77: siết kiểm nguồn yêu cầu về same-origin, bỏ tên tệp khỏi thông báo chọn tệp
+- Nhánh: `t77-csrf-same-origin`, theo brief `docs/giao-viec/t77-csrf-same-origin.md` (nguồn: lượt soát chỉ đọc 25/12). Agent Claude viết; Claude soát và tự thử lại.
+- Sửa: `lib/soniox/key-service.js` và `lib/admin/request-validator.js` (header `sec-fetch-site` có mặt thì chỉ nhận `same-origin` hoặc `none`, `same-site` giờ bị 403, giống các route OCR và gộp), `lib/ocr/pick-files.js` (thông báo lỗi "Tệp N: ...", không còn tên tệp). Thêm `test/csrf-same-origin.test.js` (13 ca); sửa 1 ca cũ ở `test/ocr-nhieu-tep-pdf.test.js` đang khẳng định thông báo bắt đầu bằng tên tệp.
+- Thử gây lỗi (đã khôi phục): đưa kiểm về kiểu cũ (chỉ chặn `cross-site`) → test mới đỏ; trả tên tệp lại vào thông báo → test đỏ.
