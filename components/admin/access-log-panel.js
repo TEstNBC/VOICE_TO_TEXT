@@ -55,7 +55,7 @@ export default function AccessLogPanel({ logs }) {
             Tổng hợp 30 phiên đăng nhập gần nhất và thao tác quản trị mới nhất trên hệ thống.
           </p>
         </div>
-        <span className="rounded-full bg-brand-soft px-2.5 py-1 text-[11px] font-semibold text-brand-ink">
+        <span className="rounded-full bg-brand-soft px-2.5 py-1 text-xs font-semibold text-brand-ink">
           {filteredLogs.length} bản ghi
         </span>
       </div>
@@ -71,7 +71,7 @@ export default function AccessLogPanel({ logs }) {
             key={item.id}
             type="button"
             onClick={() => setCategoryFilter(item.id)}
-            className={`rounded-xl px-3 py-1.5 text-xs font-medium ${
+            className={`min-h-10 rounded-xl px-3 py-1.5 text-xs font-medium ${
               categoryFilter === item.id
                 ? "bg-brand text-paper"
                 : "border border-line bg-page text-ink"
@@ -106,19 +106,19 @@ export default function AccessLogPanel({ logs }) {
                 <div className="rounded-xl border border-line bg-page p-3">
                   <div className="flex flex-wrap items-center justify-between gap-2">
                     <p className="text-xs font-semibold text-ink">{entry.action}</p>
-                    <span className={`rounded-full px-2 py-0.5 text-[10px] font-semibold ${badgeClass}`}>
+                    <span className={`rounded-full px-2 py-0.5 text-xs font-semibold ${badgeClass}`}>
                       {CATEGORY_LABELS[entry.category] ?? "Hệ thống"}
                     </span>
                   </div>
 
-                  <p className="mt-1 break-all text-[11px] text-muted">
+                  <p className="mt-1 break-all text-xs text-muted">
                     <span className="font-medium text-ink">{entry.actorEmail}</span>
                     <span> · {roleText}</span>
                     <span> · {formatTime(entry.createdAt)}</span>
                   </p>
 
                   {entry.targetLabel || entry.detail ? (
-                    <p className="mt-1 break-words text-[11px] text-muted">
+                    <p className="mt-1 break-words text-xs text-muted">
                       {[entry.targetLabel, entry.detail].filter(Boolean).join(" · ")}
                     </p>
                   ) : null}

@@ -125,7 +125,7 @@ export default function AdminWorkspace({ currentUser, initialOverview, initialEr
             <button
               type="button"
               onClick={() => refreshOverview({ silent: false })}
-              className="rounded-lg border border-alert-line bg-paper px-2.5 py-1 font-semibold text-alert-ink"
+              className="min-h-10 rounded-lg border border-alert-line bg-paper px-2.5 py-1 font-semibold text-alert-ink"
             >
               Thử lại
             </button>
