@@ -98,6 +98,7 @@ Mở một tệp này là thấy toàn bộ tài liệu và sơ đồ/prototype 
 | `giao-viec/t60-cau-theo-doi-dinh-ky.md` | Brief T60: bộ lọc cho qua câu theo dõi chỉ số kèm tần suất. |
 | `giao-viec/t61-chan-thuoc-khong-lieu.md` | Brief T61: bộ lọc chặn câu dùng thuốc không ghi liều. |
 | `giao-viec/t61-o-so-do-rong-hon.md` | Brief T61: mở rộng vùng chạm ngang của ô số đo (nhiệt, PI) trên tờ Word khi dùng điện thoại. |
+| `giao-viec/t64-van-hanh-trien-khai-sao-luu.md` | Brief T64: viết sổ tay triển khai VPS và sao lưu/khôi phục PostgreSQL (chỉ tài liệu). |
 | `giao-viec/t43-tham-chieu-con-lai.md` | Brief T43: các dạng nhãn tham chiếu còn lại và hiện tham chiếu nhiệt lưu trong bảng, Word. |
 | `giao-viec/t45-sua-file-word.md` | Brief T45: sửa file Word (mạch lý, khung tham chiếu nhiệt, ghi chú nhiệt, ngày, chiều cao, cảnh báo Mục 7). |
 | `giao-viec/t46-chia-doi-man-hinh.md` | Thiết kế T46: chia đôi màn hình bác sĩ, tự ghép nháp mẫu Word và luật giữ chữ bác sĩ đã sửa. |
