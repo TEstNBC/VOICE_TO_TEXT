@@ -299,6 +299,17 @@
 - Giữ nguyên hướng cắt thận trọng: `Nhịp tim T: 72 sáng nay P: 74` giờ cũng để trống tay phải, giống huyết áp.
 - Giới hạn (reviewer ĐẠT, mất số theo hướng an toàn): hai tay viết cạnh nhau bằng chữ hoặc ký hiệu mà không có dấu ngăn (`Nhịp tim T: 72 lần P: 74 lần`, `... đều P: ...`, `... → P: ...`) cũng để trống tay phải, vì "lần", "đều", "→" không được coi là dấu ngăn. Có dấu phẩy, `|`, `;`, đơn vị bpm/mmHg thì đọc đủ. Nếu muốn đọc cả các dạng này, thêm chúng vào `ANCHOR_RE`.
 
+## 2026-12-25 - T84: test trực tiếp cho các hàm đọc số đo, nhãn tham chiếu và nhiệt độ
+- Nhánh: `t84-test-helper-doc-so-do-tham-chieu`. Agy (`gemini-4-neon-medium`) viết theo brief `t84` và `t84b` (sửa các ca còn lọt) trong `docs/giao-viec/`; Claude soát.
+- Thêm 4 tệp test (42 ca, không đổi code sản phẩm): `test/viet-y-labeled-reference.test.js` và `...-more.test.js` (nhãn tham chiếu, `findReferenceHits`, `VALUE_RE`, `resolveKind`), `test/viet-y-measured-thermal.test.js` (`combineReadings`, `mergeMeasured`, `toThermal`), `test/viet-y-arm-text.test.js` (`normalizeArmLine`, `DROPPED`).
+- Reviewer độc lập gây khoảng 60 lỗi cố ý trên bản sao: lần đầu 13 lỗi lọt (biên nhiệt độ 25/45, palm/sole, NFD, "nhịp tim T/P: 88/80", Natri/Kali/Canxi, ghép cặp khác dạng/đơn vị/cùng bên, số dính số, đơn vị ℃); sau khi bổ sung, tất cả đều bị test bắt (cả mmHg không có dấu gạch chéo).
+
+## 2026-12-25 - T85: test trực tiếp cho cờ xét nghiệm, câu triệu chứng và hàm phụ của bộ đọc nháp
+- Nhánh: `t85-test-helper-xet-nghiem-trieu-chung` (xếp chồng trên T84). Agy (`gemini-4-neon-medium`) viết theo brief `t85` trong `docs/giao-viec/`; Claude soát.
+- Thêm 3 tệp test (31 ca, không đổi code sản phẩm): `test/lab-computed-flags.test.js` (`attachComputedLabFlags`), `test/symptom-phrase-speech.test.js` (`NEGATION_WORDS`, `isTextFaithful`, `normalizeSpeechText`, `prepareSpeechForAi`), `test/viet-y-draft-parser-helpers.test.js` (mẫu tiêu đề mục, `detectSubBucket`, mẫu bỏ dòng, `PI_MATCHERS`, mẫu ô không rõ).
+- Reviewer độc lập gây 34 lỗi cố ý trên bản sao: 31 bị bắt; 3 lọt (tên riêng "Phế", "Mật", "Đởm" của kinh mạch và tiêu đề "Tiền sử") nên đã thêm ca, nay bị bắt.
+- Ghi nhận hành vi thật có comment "Lưu ý": `normalizeSpeechText` không cắt khoảng trắng đầu/cuối; mục xét nghiệm có `flag` sẵn bị bỏ qua và tính lại.
+
 ## 2026-12-25 - T70: đăng nhập OAuth cho connector Claude
 - Nhánh: `t70-oauth-connector`. Thư viện đã duyệt: better-auth 1.7.32, `@better-auth/mcp`, `@better-auth/cimd`, `@better-auth/oauth-provider`, `@modelcontextprotocol/server`, zod. Phần A do agy (`gemini-4-neon-medium`) viết, B1 agy Neon, B2 agent Claude (agy hết hạn mức); Claude soát, sửa, chạy thử.
 - Tệp mới: `lib/oauth/{config,consent-policy,consent-guard,login-redirect}.js`, `lib/db/schema-oauth.js`, `lib/db/schema-oauth-token.js`, `app/.well-known/[...path]/route.js`, `app/oauth/dong-y/page.js`, `components/oauth/consent-form.js`, `scripts/tao-client-oauth-dev.mjs`, `docs/02-ky-thuat/2026-12-25-connector-oauth.md`, 4 tệp `test/oauth-*.test.js`. Sửa: `lib/auth.js`, `proxy.js`, `app/login/page.js`, `drizzle.config.js`, `lib/admin/{admin-queries,audit-persist,audit-merge}.js`, `components/admin/access-log-panel.js`.
