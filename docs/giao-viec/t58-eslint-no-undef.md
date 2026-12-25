@@ -18,3 +18,4 @@
 - Comment tiếng Việt ở chỗ quan trọng, tệp dưới 200 dòng, không thêm thư viện, không `console.*`. Giữ kiểu xuống dòng sẵn có.
 - Đang chạy trong git worktree: `npm run build` không chạy được (bỏ qua), và test "Thư mục gốc chỉ chứa tệp cấu hình khung bắt buộc" luôn trượt. Mọi test khác phải đạt.
 - Báo cáo thật: test nào trượt thì ghi rõ, không sửa test cũ cho đạt nếu brief không cho phép.
+- KHÔNG đọc tệp nào trong `node_modules` hay ngoài thư mục đang làm: công cụ đọc sẽ bị từ chối và cả lượt bị huỷ. Cách dùng API: `import { ESLint } from "eslint"; const [r] = await new ESLint().lintText(code, { filePath: "lib/gia.js" })`, xem `r.messages[].ruleId`.
