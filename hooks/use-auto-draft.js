@@ -13,7 +13,7 @@ const MAX_WAIT_MS = 3000; // ghi âm liên tục vẫn cập nhật ít nhất m
 
 export function useAutoDraft({ currentCase, currentDraft, isLocked, applySyncedDraft }) {
   const caseId = currentCase?.id ?? "";
-  const { speechText, handwritingText, labItems, doctorNote, mergedDraft, draftSync } = currentDraft;
+  const { speechText, handwritingText, labItems, doctorNote, symptoms, mergedDraft, draftSync } = currentDraft;
   const firstChangeAtRef = useRef(0);
   const aiSourcesRef = useRef(null);
 
@@ -37,7 +37,7 @@ export function useAutoDraft({ currentCase, currentDraft, isLocked, applySyncedD
     const runWhenNotTyping = () => { if (document.activeElement?.id !== PLAIN_EDITOR_ID) syncNow(); };
     const timer = setTimeout(runWhenNotTyping, Math.min(IDLE_DELAY_MS, maxLeft));
     return () => clearTimeout(timer);
-  }, [caseId, isLocked, speechText, handwritingText, labItems, doctorNote, syncNow]);
+  }, [caseId, isLocked, speechText, handwritingText, labItems, doctorNote, symptoms, syncNow]);
 
   // Ghi nhớ đúng các nguồn đã gửi đi gộp để khi có kết quả thì so sánh cho đúng
   const rememberAiSources = useCallback((sources) => { aiSourcesRef.current = sources; }, []);

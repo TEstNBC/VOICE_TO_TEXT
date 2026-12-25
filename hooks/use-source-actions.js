@@ -1,21 +1,31 @@
 "use client";
 
-// Thao tác của bác sĩ trên các khối nguồn: tự sửa lời trao đổi, điền mẫu và xóa phiếu xét nghiệm.
+// Thao tác của bác sĩ trên các khối nguồn: tự sửa lời trao đổi, tích chọn triệu chứng, điền mẫu và xóa phiếu xét nghiệm.
 
-export function useSourceActions({ drafts, recorder, handwritingOcr, labOcr, setSpeechStatusLabel }) {
+import { toggleSymptomKeep } from "@/lib/symptoms/symptom-selection";
+
+export function useSourceActions({ drafts, recorder, handwritingOcr, labOcr, symptoms, setSpeechStatusLabel }) {
   // Cập nhật ô lời trao đổi khi bác sĩ tự chỉnh sửa trực tiếp
   function handleManualSpeechChange(speechText) {
     drafts.updateCurrentCaseDraft({ speechText });
-    if (!recorder.isBusy && !speechText.trim()) setSpeechStatusLabel("");
+    if (!speechText.trim()) {
+      if (!recorder.isBusy) setSpeechStatusLabel("");
+      symptoms?.clearMessages?.();
+    }
+  }
+
+  // Đảo trạng thái giữ/bỏ của một dòng triệu chứng trong ca đang mở
+  function handleToggleSymptom(itemId) {
+    drafts.updateCurrentCaseDraft((prev) => ({ ...prev, symptoms: toggleSymptomKeep(prev.symptoms, itemId) }));
   }
 
   // Điền dữ liệu mẫu cho từng khối nguồn khi ca chưa khóa và luồng tương ứng đang rảnh
   function handleFillSample(kind) {
     drafts.fillSample(kind, {
-      isRecorderBusy: recorder.isBusy,
+      isRecorderBusy: recorder.isBusy || symptoms?.isExtracting,
       isHandwritingReading: handwritingOcr.isReading,
       isLabReading: labOcr.isReading,
-      onResetSpeechStatus: () => setSpeechStatusLabel(""),
+      onResetSpeechStatus: () => { setSpeechStatusLabel(""); symptoms?.clearMessages?.(); },
       onResetHandwriting: () => { handwritingOcr.clearError(); handwritingOcr.resetOcrMeta(); },
       onResetLab: () => { labOcr.clearError(); labOcr.resetOcrMeta(); },
     });
@@ -28,5 +38,5 @@ export function useSourceActions({ drafts, recorder, handwritingOcr, labOcr, set
     drafts.clearLabDraft();
   }
 
-  return { handleManualSpeechChange, handleFillSample, handleClearLab };
+  return { handleManualSpeechChange, handleToggleSymptom, handleFillSample, handleClearLab };
 }

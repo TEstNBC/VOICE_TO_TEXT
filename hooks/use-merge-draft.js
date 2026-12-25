@@ -81,7 +81,7 @@ export function useMergeDraft({ caseId, endpoint = DEFAULT_MERGE_ENDPOINT, onMer
 
   // Gửi 4 nguồn lên POST /api/gop-ho-so và chỉ cập nhật bản nháp nếu vẫn thuộc đúng ca đã gửi
   const mergeDraft = useCallback(
-    async ({ speechText, handwritingText, labItems, doctorNote }) => {
+    async ({ speechText, handwritingText, labItems, doctorNote, keptSymptoms = null }) => {
       if (!caseId || isMergingRef.current) return;
 
       const hasAnySource =
@@ -116,6 +116,7 @@ export function useMergeDraft({ caseId, endpoint = DEFAULT_MERGE_ENDPOINT, onMer
           handwritingText: String(handwritingText ?? ""),
           labItems: Array.isArray(labItems) ? labItems : [],
           doctorNote: String(doctorNote ?? ""),
+          ...(keptSymptoms !== null && keptSymptoms !== undefined ? { keptSymptoms } : {}),
         };
         // Chuỗi agent có ảnh đã che thì gửi FormData để A2/A3 đối chiếu; còn lại gửi JSON
         const images = latestRef.current.getCompareImages?.();

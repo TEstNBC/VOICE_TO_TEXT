@@ -11,10 +11,12 @@ import { useHandwritingOcr } from "@/hooks/use-handwriting-ocr";
 import { useLabOcr } from "@/hooks/use-lab-ocr";
 import { useAutoDraft } from "@/hooks/use-auto-draft";
 import { useMergeDraft } from "@/hooks/use-merge-draft";
+import { useSymptoms } from "@/hooks/use-symptoms";
 import { useSourceActions } from "@/hooks/use-source-actions";
 import { useWordExport } from "@/hooks/use-word-export";
 import { toWordSafeDraft } from "@/lib/auto-draft/word-safe-draft";
 import { canExportWord } from "@/lib/review/case-workflow";
+import { getKeptSymptoms } from "@/lib/symptoms/symptom-selection";
 import Toast from "@/components/ui/toast";
 import WorkspaceHeader from "./workspace-header";
 import CaseCard from "./case-card";
@@ -56,18 +58,20 @@ export default function DoctorWorkspace({ doctor, cases = [], agentChainEnabled 
     onFileCleared: drafts.handleLabFileCleared, onRecognized: drafts.handleLabRecognized, onNotify: showToast,
   });
 
+  const symptomsHook = useSymptoms({ caseId: currentCaseId, onExtracted: (id, symptoms) => drafts.updateUnlockedDraftById(id, { symptoms }), onNotify: showToast });
   const autoDraft = useAutoDraft({ currentCase, currentDraft, isLocked, applySyncedDraft: drafts.applySyncedDraft });
   const mergeDraft = useMergeDraft({ caseId: currentCaseId, onMerged: autoDraft.handleAiMerged, onNotify: showToast });
   // Ảnh đầu tiên mỗi loại (chỉ nằm trên RAM) để A2/A3 đọc lại đối chiếu
   const getCompareImages = () => ({ handwritingFile: handwritingOcr.getFirstFile(), handwritingRedacted: handwritingOcr.isRedactedConfirmed, handwritingUnread: handwritingOcr.hasUnreadFile(), labFile: labOcr.getFirstFile(), labRedacted: labOcr.isRedactedConfirmed, labUnread: labOcr.hasUnreadFile() });
   const agentChain = useMergeDraft({ caseId: currentCaseId, endpoint: "/api/agent-runs", onMerged: autoDraft.handleAiMerged, onNotify: showToast, getCompareImages });
   const wordExport = useWordExport({ caseId: currentCaseId, onExported: drafts.markWordExported, onNotify: showToast });
-  const { handleManualSpeechChange, handleFillSample, handleClearLab } = useSourceActions({ drafts, recorder, handwritingOcr, labOcr, setSpeechStatusLabel });
-  const isSourceBusy = recorder.isBusy || handwritingOcr.isReading || labOcr.isReading;
+  const { handleManualSpeechChange, handleToggleSymptom, handleFillSample, handleClearLab } = useSourceActions({ drafts, recorder, handwritingOcr, labOcr, symptoms: symptomsHook, setSpeechStatusLabel });
+  const isSourceBusy = recorder.isBusy || handwritingOcr.isReading || labOcr.isReading || symptomsHook.isExtracting;
 
   // Dừng mọi luồng bất đồng bộ đang chạy trên các nguồn/gộp hồ sơ
   function abortEditingStreams() {
     recorder.abortRecording();
+    symptomsHook.abortSymptoms();
     handwritingOcr.abortOcr();
     labOcr.abortOcr();
     mergeDraft.abortMerge();
@@ -96,9 +100,9 @@ export default function DoctorWorkspace({ doctor, cases = [], agentChainEnabled 
     // Ô bác sĩ đã sửa luôn được giữ; chỉ khi nháp mất cấu trúc mục mới phải thay cả bản nên cần hỏi trước
     if (autoDraft.isPaused && !window.confirm("Gộp lại sẽ thay thế bản nháp hiện có (kể cả phần bạn đã sửa). Tiếp tục?")) return;
     otherHook.abortMerge(); // xóa lỗi, badge và bảng bước của luồng kia để không hiện số liệu cũ
-    const { speechText, handwritingText, labItems, doctorNote } = currentDraft;
-    autoDraft.rememberAiSources({ speechText, handwritingText, labItems, doctorNote });
-    targetHook.mergeDraft({ speechText, handwritingText, labItems, doctorNote });
+    const { speechText, handwritingText, labItems, doctorNote, symptoms } = currentDraft;
+    autoDraft.rememberAiSources({ speechText, handwritingText, labItems, doctorNote, symptoms });
+    targetHook.mergeDraft({ speechText, handwritingText, labItems, doctorNote, keptSymptoms: getKeptSymptoms({ symptoms, speechText }) });
   }
 
   function handleMergeDraft() { runMergeWithHook(mergeDraft, agentChain); }
@@ -126,6 +130,7 @@ export default function DoctorWorkspace({ doctor, cases = [], agentChainEnabled 
     if (pendingCount > 0 && !window.confirm(`Còn ${pendingCount} mục có bản mới từ nguồn mà bạn chưa chọn. Vẫn chốt và giữ chữ hiện có?`)) return;
     if (!drafts.submitForReview()) return;
     if (recorder.isBusy) recorder.abortRecording();
+    if (symptomsHook.isExtracting) symptomsHook.abortSymptoms();
     if (handwritingOcr.isReading) handwritingOcr.abortOcr();
     if (labOcr.isReading) labOcr.abortOcr();
     if (mergeDraft.isMerging) mergeDraft.abortMerge();
@@ -153,8 +158,8 @@ export default function DoctorWorkspace({ doctor, cases = [], agentChainEnabled 
           <div className="grid grid-cols-1 gap-4 lg:grid-cols-[minmax(0,2fr)_minmax(0,3fr)] lg:items-start">
             <SourcesGrid
               caseId={currentCase.id} currentDraft={currentDraft} isLocked={isLocked}
-              speechStatusLabel={speechStatusLabel} recorder={recorder} handwritingOcr={handwritingOcr} labOcr={labOcr}
-              onManualSpeechChange={handleManualSpeechChange}
+              speechStatusLabel={speechStatusLabel} recorder={recorder} symptomsHook={symptomsHook} handwritingOcr={handwritingOcr} labOcr={labOcr}
+              onManualSpeechChange={handleManualSpeechChange} onToggleSymptom={handleToggleSymptom}
               onChangeHandwritingText={(handwritingText) => drafts.updateCurrentCaseDraft({ handwritingText })}
               onChangeDoctorNote={(doctorNote) => drafts.updateCurrentCaseDraft({ doctorNote })}
               onFillSample={handleFillSample} onClearLab={handleClearLab}
