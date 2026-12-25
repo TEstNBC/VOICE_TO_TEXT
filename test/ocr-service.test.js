@@ -375,7 +375,7 @@ describe("recognizeHandwriting", () => {
         DEMO_MODE: "false",
         OCR_PROVIDER: "gemini",
         GEMINI_API_KEY: secretKey,
-        GEMINI_OCR_MODEL: "gemini-2.5-flash",
+        GEMINI_OCR_MODEL: "gemini-3.8-flash",
       },
       fetchImpl: async (url, options) => {
         capturedUrl = url;
@@ -397,7 +397,7 @@ describe("recognizeHandwriting", () => {
     assert.equal(res.body.text, "Mạch 78 lần/phút.");
     assert.equal(
       capturedUrl,
-      "https://generativelanguage.googleapis.com/v1beta/models/gemini-2.5-flash:generateContent"
+      "https://generativelanguage.googleapis.com/v1beta/models/gemini-3.8-flash:generateContent"
     );
     assert.equal(capturedUrl.includes("key="), false);
     assert.equal(capturedUrl.includes(secretKey), false);
@@ -414,7 +414,7 @@ describe("recognizeHandwriting", () => {
         DEMO_MODE: "false",
         OCR_PROVIDER: "gemini",
         GEMINI_API_KEY: secretKey,
-        GEMINI_OCR_MODEL: "gemini-2.5-flash?key=leaked",
+        GEMINI_OCR_MODEL: "gemini-3.8-flash?key=leaked",
       },
       fetchImpl: async () => {
         badModelFetchCalled = true;
