@@ -310,6 +310,14 @@
 - Reviewer độc lập gây 34 lỗi cố ý trên bản sao: 31 bị bắt; 3 lọt (tên riêng "Phế", "Mật", "Đởm" của kinh mạch và tiêu đề "Tiền sử") nên đã thêm ca, nay bị bắt.
 - Ghi nhận hành vi thật có comment "Lưu ý": `normalizeSpeechText` không cắt khoảng trắng đầu/cuối; mục xét nghiệm có `flag` sẵn bị bỏ qua và tính lại.
 
+## 2026-12-25 - T70: đăng nhập OAuth cho connector Claude
+- Nhánh: `t70-oauth-connector`. Thư viện đã duyệt: better-auth 1.7.32, `@better-auth/mcp`, `@better-auth/cimd`, `@better-auth/oauth-provider`, `@modelcontextprotocol/server`, zod. Phần A do agy (`gemini-4-neon-medium`) viết, B1 agy Neon, B2 agent Claude (agy hết hạn mức); Claude soát, sửa, chạy thử.
+- Tệp mới: `lib/oauth/{config,consent-policy,consent-guard,login-redirect}.js`, `lib/db/schema-oauth.js`, `lib/db/schema-oauth-token.js`, `app/.well-known/[...path]/route.js`, `app/oauth/dong-y/page.js`, `components/oauth/consent-form.js`, `scripts/tao-client-oauth-dev.mjs`, `docs/02-ky-thuat/2026-12-25-connector-oauth.md`, 4 tệp `test/oauth-*.test.js`. Sửa: `lib/auth.js`, `proxy.js`, `app/login/page.js`, `drizzle.config.js`, `lib/admin/{admin-queries,audit-persist,audit-merge}.js`, `components/admin/access-log-panel.js`.
+- Chốt: chỉ nhận client CIMD từ `https://claude.ai` (redirect cùng origin), DCR tắt, `clientPrivileges` luôn từ chối, access token 15 phút, refresh 30 ngày dùng một lần; chỉ vai `doctor` được đồng ý, vai khác bị ép từ chối và ghi nhật ký "Connector Claude"; admin đổi vai/thu hồi phiên xoá token + consent.
+- Claude sửa khi chạy thử: `package-lock.json` chưa đồng bộ; API tạo client bị `clientPrivileges` chặn cả đường admin nên script dev ghi thẳng `oauth_client` kèm liên kết tài nguyên `/api/mcp` (thiếu liên kết thì `invalid_target`); trang login cho về `http://localhost` khi thử Inspector.
+- Reviewer nêu, đã sửa: chưa đăng nhập vẫn ghi được dòng nhật ký giả; CIMD chưa bắt `redirect_uris` cùng origin; liên kết OAuth quá 10 phút bị báo nhầm "sai mật khẩu"; script dev chỉ dựa vào `NODE_ENV`.
+- Đã thử bằng script với PostgreSQL riêng: metadata `/.well-known`, bác sĩ tạo client qua HTTP bị 401, luồng authorize → /login → /oauth/dong-y → token (PKCE, JWT `aud` = `/api/mcp`), admin bị `access_denied`, từ chối không tạo consent, refresh cũ bị từ chối, thu hồi phiên xoá sạch token; trang đồng ý ở 360px.
+- Còn lại: vai chỉ kiểm ở bước đồng ý (T71 phải kiểm lại vai của `sub` mỗi request); `seed-demo` đổi vai không xoá token; trang đồng ý chưa có `frame-ancestors`; chưa thử với Claude thật (T73, cần HTTPS công khai).
 
 ## 2026-12-25 - T69: bản nháp HSBA từ Claude (bảng `hsba_draft`, tab duyệt, tự xoá khi duyệt)
 - Nhánh: `t69-nhap-tu-claude`. Code do agy viết theo `docs/ke-hoach.md`: lõi server (`gemini-4-neon-medium`), hàm trình duyệt (`gemini-4-carbon-medium`), giao diện (`gemini-4-hydrogen-medium`), sửa vòng 1 (Carbon); vòng 3 do agent Claude (agy hết hạn mức). Claude soát, sửa, chạy thử.

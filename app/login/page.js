@@ -4,6 +4,12 @@
 // Không nhận props; giữ nguyên quy trình đăng nhập qua cookie phiên ở server.
 
 import { useState } from "react";
+import {
+  extractOAuthQuery,
+  isExpiredOAuthLink,
+  pageAllowsLocalHttp,
+  resolvePostLoginUrl,
+} from "@/lib/oauth/login-redirect";
 
 export default function LoginPage() {
   const [email, setEmail] = useState("");
@@ -26,20 +32,33 @@ export default function LoginPage() {
 
     setIsSubmitting(true);
     let isLoggedIn = false;
+    let redirectUrl = "/";
+    // Khi đi từ luồng OAuth (có sig= trong query), gửi kèm oauth_query để máy chủ điều hướng tiếp
+    const oauthQuery = extractOAuthQuery(window.location.search);
+    const requestBody = oauthQuery
+      ? { email: trimmedEmail, password, oauth_query: oauthQuery }
+      : { email: trimmedEmail, password };
+
     try {
       const response = await fetch("/api/auth/sign-in/email", {
         method: "POST",
         headers: {
           "Content-Type": "application/json",
         },
-        body: JSON.stringify({
-          email: trimmedEmail,
-          password,
-        }),
+        body: JSON.stringify(requestBody),
       });
 
       if (response.ok) {
         isLoggedIn = true;
+        if (oauthQuery) {
+          const data = await response.json().catch(() => null);
+          redirectUrl = resolvePostLoginUrl(data, true, {
+            allowLocalHttp: pageAllowsLocalHttp(window.location.hostname),
+          });
+        }
+      } else if (oauthQuery && isExpiredOAuthLink(response.status, await response.clone().json().catch(() => null))) {
+        // Không báo nhầm "sai mật khẩu" khi chỉ là liên kết cấp quyền quá 10 phút
+        setErrorMessage("Liên kết đã hết hạn, hãy bấm Connect lại trong Claude.");
       } else if (response.status === 401 || response.status === 400) {
         setErrorMessage("Email hoặc mật khẩu chưa đúng.");
       } else {
@@ -53,7 +72,7 @@ export default function LoginPage() {
       // Tải lại toàn bộ trang (không dùng router.push) để ô mật khẩu của trang đăng nhập
       // không còn nằm ẩn trong bộ nhớ trình duyệt sau khi vào trang chính.
       // Dùng replace để nút Back không quay lại trang đăng nhập còn mật khẩu. Giữ isSubmitting = true cho tới khi chuyển trang.
-      window.location.replace("/");
+      window.location.replace(redirectUrl);
       return;
     }
     // Đăng nhập chưa thành công: ẩn lại mật khẩu để không lộ trên màn hình khi báo lỗi
