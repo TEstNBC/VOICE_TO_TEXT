@@ -46,6 +46,7 @@ export default function SourcesGrid({
         isLocked={isLocked}
         onStartRecording={recorder.startRecording}
         onStopRecording={recorder.stopRecording}
+        onCancelConnecting={recorder.cancelConnecting}
         onFillSample={() => onFillSample("speech")}
         onChangeText={onManualSpeechChange}
         footer={
