@@ -221,3 +221,9 @@
 - Nhánh: `t57-tach-file-sat-200`. Ba agent Claude làm song song, mỗi agent một cặp file; Claude soát diff, chạy lại lint/test/build và gọi reviewer độc lập.
 - Tách helper sang file mới cùng thư mục, file gốc giữ nguyên export: `lib/admin/audit-memory.js` (198→130) + `audit-memory-helpers.js`; `admin-service.js` (198→161) + `admin-service-helpers.js`; `lib/merge/bullet-sanitizer.js` (197→143) + `bullet-demo-builder.js`; `pii-and-rx-guard.js` (198→166) + `pii-guard-patterns.js`; `lib/word-export/viet-y-draft-parser.js` (198→145) + `viet-y-draft-parser-helpers.js`; `lib/soniox/live-client.js` (197→176) + `live-client-helpers.js`.
 - Bài học: bản agent đầu của `live-client.js` quên `import` từ file helpers, lint/build/test vẫn lọt (ESLint của dự án không bật `no-undef`). Đã thêm import và kiểm bằng `eslint --rule no-undef` trên cả 12 file; nên kiểm kiểu này mỗi lần tách file.
+
+## 2026-12-25 - T61: ô số đo (nhiệt, PI) có vùng chạm ngang rộng hơn trên điện thoại
+- Nhánh: `t61-o-so-do-rong-hon`. Code do agy (`gemini-4-neon-medium`) viết theo brief `docs/giao-viec/t61-o-so-do-rong-hon.md`; Claude soát diff, chạy lại lint/test/build, đo bằng Chrome và gọi reviewer độc lập.
+- `components/doctor/word-paper-cell.js`: thêm phần tử ẩn phủ rộng ra hai bên (chỉ khi `pointer:coarse`), bù theo độ thu nhỏ của tờ (`--cell-touch-x`); không đổi bề rộng thật nên bảng không lệch.
+- Đo ở 360px: vùng chạm 38–55px (trước 18–34px); bấm ngoài mép ô vẫn mở ô sửa; máy tính không đổi; trang không tràn ngang.
+- Test tĩnh `test/word-paper-cell-touch.test.js`.
