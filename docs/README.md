@@ -91,6 +91,7 @@ Mở một tệp này là thấy toàn bộ tài liệu và sơ đồ/prototype 
 | `giao-viec/t50b-ha-can-dat-va-lan-truoc.md` | Brief T50b: số đích, số cũ còn bị ghi thành số đo. |
 | `giao-viec/t50c-soat-tong-the.md` | Brief T50c: soát lại T50b và soát tổng thể dự án. |
 | `giao-viec/t51-admin-360px-va-chay-thu.md` | Brief T51: trang admin ở 360px, chạy thử một ca giả tới file Word. |
+| `giao-viec/t58-eslint-no-undef.md` | Brief T58: bật ESLint no-undef, tách hook ghi âm quá 200 dòng. |
 | `giao-viec/t52a-doc-so-ca-gia.md` | Brief T52a: đường huyết, PI, nhiệt đọc sai khi chạy thử ca giả. |
 | `giao-viec/t53-nhan-khong-ten-nguoi.md` | Brief T53: phụ lục "chưa chắc" không hiện tên người. |
 | `giao-viec/t54-duong-huyet-cach-viet.md` | Brief T54: đọc thêm các cách viết đường huyết sau số cũ. |

@@ -5,18 +5,13 @@
 // Khóa phiên theo từng mã ca (sessionId + targetCaseId) để không ghi nhầm văn bản giữa các ca.
 
 import { useCallback, useEffect, useRef, useState } from "react";
-import { DEMO_STREAM_INTERVAL_MS, splitDemoSpeechChunks } from "@/lib/soniox/demo-stream";
-import { openSonioxLiveSession } from "@/lib/soniox/live-client";
+import {
+  RECORDER_LABELS, abortActiveLiveSession, abortPendingKeyFetch,
+  requestSonioxSessionKey, resetRecorderTimers, startDemoTranscriptTimer, startGuardedLiveSession,
+} from "./soniox-recorder-helpers.js";
 
 // Hook điều phối vòng đời ghi âm cho khối 01 · Lời trao đổi
-export function useSonioxRecorder({
-  caseId,
-  sampleSpeech,
-  getCurrentText,
-  onTranscriptChange,
-  onStatusLabelChange,
-  onNotify,
-}) {
+export function useSonioxRecorder({ caseId, sampleSpeech, getCurrentText, onTranscriptChange, onStatusLabelChange, onNotify }) {
   const [phase, setPhase] = useState("idle");
   const [mode, setMode] = useState(null);
   const [recordingSeconds, setRecordingSeconds] = useState(0);
@@ -43,11 +38,7 @@ export function useSonioxRecorder({
   }, []);
 
   // Xóa đồng hồ đếm giây và bộ phát từng cụm từ ở chế độ Demo
-  const clearTimers = useCallback(() => {
-    clearInterval(timersRef.current.seconds);
-    clearInterval(timersRef.current.demo);
-    timersRef.current = { seconds: null, demo: null };
-  }, []);
+  const clearTimers = useCallback(() => resetRecorderTimers(timersRef), []);
 
   // Bật đồng hồ đếm giây cho phiên ghi âm hiện tại
   const startSecondsTimer = useCallback((mySessionId) => {
@@ -71,17 +62,9 @@ export function useSonioxRecorder({
 
   // Hủy ngay phiên ghi đang chạy (gồm request fetch, micro, socket, timer) và giữ nguyên chữ của ca cũ
   const abortRecording = useCallback(() => {
-    if (fetchAbortRef.current) {
-      fetchAbortRef.current.abort();
-      fetchAbortRef.current = null;
-    }
+    abortPendingKeyFetch(fetchAbortRef);
     clearTimers();
-    if (liveSessionRef.current) {
-      const activeLive = liveSessionRef.current;
-      liveSessionRef.current = null;
-      // Gọi abort trước khi tăng sessionId để chốt kịp phần chữ đang nói dở vào đúng ca cũ
-      activeLive.abort();
-    }
+    abortActiveLiveSession(liveSessionRef);
     sessionIdRef.current += 1;
     modeRef.current = null;
     setMode(null);
@@ -106,26 +89,19 @@ export function useSonioxRecorder({
       modeRef.current = "demo";
       setMode("demo");
       updatePhase("recording");
-      latestRef.current.onStatusLabelChange?.("Đang ghi (Demo)");
+      latestRef.current.onStatusLabelChange?.(RECORDER_LABELS.recordingDemo);
       startSecondsTimer(mySessionId);
 
-      const baseText = (latestRef.current.getCurrentText?.() ?? "").trimEnd();
-      const chunks = splitDemoSpeechChunks(latestRef.current.sampleSpeech);
-      const spoken = [];
-      let index = 0;
-
-      timersRef.current.demo = setInterval(() => {
-        if (sessionIdRef.current !== mySessionId) return;
-        if (index >= chunks.length) {
-          resetToIdle("", "Đã hoàn tất (Demo)");
-          latestRef.current.onNotify?.("Đã hoàn tất ghi âm mô phỏng (Chế độ Demo).");
-          return;
-        }
-        spoken.push(chunks[index]);
-        index += 1;
-        const streamed = spoken.join(" ");
-        latestRef.current.onTranscriptChange?.(targetCaseId, baseText ? `${baseText}\n${streamed}` : streamed);
-      }, DEMO_STREAM_INTERVAL_MS);
+      timersRef.current.demo = startDemoTranscriptTimer({
+        initialText: latestRef.current.getCurrentText?.(),
+        sampleSpeech: latestRef.current.sampleSpeech,
+        isActive: () => sessionIdRef.current === mySessionId,
+        onChunk: (nextText) => latestRef.current.onTranscriptChange?.(targetCaseId, nextText),
+        onComplete: () => {
+          resetToIdle("", RECORDER_LABELS.doneDemo);
+          latestRef.current.onNotify?.(RECORDER_LABELS.notifyDoneDemo);
+        },
+      });
     },
     [resetToIdle, startSecondsTimer, updatePhase]
   );
@@ -140,62 +116,36 @@ export function useSonioxRecorder({
     setErrorMessage("");
     setRecordingSeconds(0);
     updatePhase("connecting");
-    latestRef.current.onStatusLabelChange?.("Đang kết nối...");
+    latestRef.current.onStatusLabelChange?.(RECORDER_LABELS.connecting);
 
     fetchAbortRef.current?.abort();
     const fetchController = new AbortController();
     fetchAbortRef.current = fetchController;
 
-    let response;
-    let data = {};
-    try {
-      response = await fetch("/api/soniox-key", {
-        method: "POST",
-        headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({ caseId: targetCaseId }),
-        signal: fetchController.signal,
-      });
-      data = await response.json().catch(() => ({}));
-    } catch {
-      if (fetchAbortRef.current === fetchController) fetchAbortRef.current = null;
-      if (!fetchController.signal.aborted && sessionIdRef.current === mySessionId) {
-        resetToIdle("Không kết nối được tới máy chủ để khởi tạo phiên ghi âm.", "");
-      }
-      return;
-    }
-
+    const keyResult = await requestSonioxSessionKey(targetCaseId, fetchController.signal);
     if (fetchAbortRef.current === fetchController) fetchAbortRef.current = null;
-
     if (sessionIdRef.current !== mySessionId) return;
-    if (!response.ok) return resetToIdle(data?.error || "Không thể bắt đầu ghi âm lúc này.", "");
-    if (data?.mode === "demo") return runDemoStream(mySessionId, targetCaseId);
-
-    if (data?.mode === "live" && typeof data?.temporaryApiKey === "string") {
-      modeRef.current = "live";
-      setMode("live");
-      liveSessionRef.current = openSonioxLiveSession({
-        temporaryApiKey: data.temporaryApiKey,
-        initialText: latestRef.current.getCurrentText?.() ?? "",
-        onOpen: () => {
-          if (sessionIdRef.current !== mySessionId) return;
-          startSecondsTimer(mySessionId);
-          updatePhase("recording");
-          latestRef.current.onStatusLabelChange?.("Đang ghi (Soniox Live)");
-        },
-        onTranscript: (text) => {
-          if (sessionIdRef.current === mySessionId) latestRef.current.onTranscriptChange?.(targetCaseId, text);
-        },
-        onFinish: () => {
-          if (sessionIdRef.current === mySessionId) resetToIdle("", "Đã chốt văn bản");
-        },
-        onError: (message) => {
-          if (sessionIdRef.current === mySessionId) resetToIdle(message, "");
-        },
-      });
+    if (!keyResult.ok) {
+      if (!keyResult.aborted) resetToIdle(keyResult.error, "");
       return;
     }
+    if (keyResult.mode === "demo") return runDemoStream(mySessionId, targetCaseId);
 
-    resetToIdle("Phản hồi cấu hình nhận dạng giọng nói không hợp lệ.", "");
+    modeRef.current = "live";
+    setMode("live");
+    liveSessionRef.current = startGuardedLiveSession({
+      temporaryApiKey: keyResult.temporaryApiKey,
+      initialText: latestRef.current.getCurrentText?.(),
+      isActive: () => sessionIdRef.current === mySessionId,
+      onActiveOpen: () => {
+        startSecondsTimer(mySessionId);
+        updatePhase("recording");
+        latestRef.current.onStatusLabelChange?.(RECORDER_LABELS.recordingLive);
+      },
+      onActiveTranscript: (text) => latestRef.current.onTranscriptChange?.(targetCaseId, text),
+      onActiveFinish: () => resetToIdle("", RECORDER_LABELS.finalizedLive),
+      onActiveError: (message) => resetToIdle(message, ""),
+    });
   }, [caseId, resetToIdle, runDemoStream, startSecondsTimer, updatePhase]);
 
   // Dừng ghi âm: dừng tức thì với Demo; tắt micro ngay và chờ Soniox chốt chữ với Live
@@ -203,15 +153,15 @@ export function useSonioxRecorder({
     if (phaseRef.current !== "recording") return;
     if (modeRef.current === "demo") {
       sessionIdRef.current += 1;
-      resetToIdle("", "Đã dừng (Demo)");
-      latestRef.current.onNotify?.("Đã dừng ghi âm mô phỏng.");
+      resetToIdle("", RECORDER_LABELS.stoppedDemo);
+      latestRef.current.onNotify?.(RECORDER_LABELS.notifyStoppedDemo);
       return;
     }
     clearTimers();
     updatePhase("stopping");
-    latestRef.current.onStatusLabelChange?.("Đang chốt chữ...");
+    latestRef.current.onStatusLabelChange?.(RECORDER_LABELS.stoppingLive);
     if (liveSessionRef.current) liveSessionRef.current.requestStop();
-    else resetToIdle("", "Đã chốt văn bản");
+    else resetToIdle("", RECORDER_LABELS.finalizedLive);
   }, [clearTimers, resetToIdle, updatePhase]);
 
   return {
