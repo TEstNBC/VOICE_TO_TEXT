@@ -318,3 +318,9 @@
 - Reviewer nêu, đã sửa: chưa đăng nhập vẫn ghi được dòng nhật ký giả; CIMD chưa bắt `redirect_uris` cùng origin; liên kết OAuth quá 10 phút bị báo nhầm "sai mật khẩu"; script dev chỉ dựa vào `NODE_ENV`.
 - Đã thử bằng script với PostgreSQL riêng: metadata `/.well-known`, bác sĩ tạo client qua HTTP bị 401, luồng authorize → /login → /oauth/dong-y → token (PKCE, JWT `aud` = `/api/mcp`), admin bị `access_denied`, từ chối không tạo consent, refresh cũ bị từ chối, thu hồi phiên xoá sạch token; trang đồng ý ở 360px.
 - Còn lại: vai chỉ kiểm ở bước đồng ý (T71 phải kiểm lại vai của `sub` mỗi request); `seed-demo` đổi vai không xoá token; trang đồng ý chưa có `frame-ancestors`; chưa thử với Claude thật (T73, cần HTTPS công khai).
+
+## 2026-12-26 - T90: ghi âm Live không treo khi kết nối, có nút Huỷ kết nối
+- Việc: theo góp ý soát repo (mục 2.2). Chờ quyền micro và WebSocket CONNECTING mỗi bước tối đa 15 giây, quá hạn thì báo câu cố định và dọn track/socket; quyền micro đến muộn bị tắt ngay; nút "Huỷ kết nối" (cao 44px) chỉ hiện lúc đang kết nối, huỷ không hiện lỗi đỏ; nút Bắt đầu/Dừng/Điền mẫu thêm `min-h-11`.
+- File: `lib/soniox/constants.js`, `lib/soniox/live-client.js`, `lib/soniox/live-client-helpers.js`, `hooks/use-soniox-recorder.js`, `components/doctor/speech-source.js`, `components/doctor/speech-source-helpers.js` (mới), `components/doctor/sources-grid.js`, `test/t90-ghi-am-khong-treo.test.js`, brief `docs/giao-viec/t90-ghi-am-khong-treo.md`.
+- Kiểm: lint 0, test và build đạt; reviewer ĐẠT (đã sửa test dễ chập chờn và chiều cao nút).
+- Còn lại: hook React chỉ kiểm tĩnh (dự án chưa có thư viện test React); chưa thử hộp xin quyền micro thật trên trình duyệt.

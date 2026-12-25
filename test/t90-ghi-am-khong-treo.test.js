@@ -161,11 +161,13 @@ describe("T90 — ghi âm Live có hạn kết nối và huỷ được", () => 
     const env = setupFakeEnv();
     const { log, handlers } = trackCallbacks();
     const session = openSonioxLiveSession({
-      temporaryApiKey: "khoa-tam-gia", micTimeoutMs: 20, connectTimeoutMs: 20, ...handlers,
+      temporaryApiKey: "khoa-tam-gia", micTimeoutMs: 200, connectTimeoutMs: 200, ...handlers,
     });
-    await wait(5);
+    // Chờ tới khi socket được tạo (không chờ cố định) để máy chậm không làm test chập chờn
+    for (let i = 0; i < 100 && env.sockets.length === 0; i += 1) await wait(2);
     env.sockets[0].emitOpen();
-    await wait(60);
+    // Chờ quá hạn 200ms: nếu timer kết nối không được xoá khi mở thì sẽ báo lỗi ở đây
+    await wait(260);
     assert.equal(log.opened, 1);
     assert.deepEqual(log.errors, []);
     assert.equal(env.tracks[0].stopped, false);

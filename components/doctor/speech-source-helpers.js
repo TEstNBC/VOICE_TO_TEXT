@@ -8,7 +8,7 @@ export function getRecordButtonMeta(phase) {
       label: "Đang kết nối...",
       disabled: true,
       className:
-        "cursor-not-allowed rounded-lg border border-line bg-paper px-3 py-1.5 text-sm font-semibold text-muted",
+        "cursor-not-allowed min-h-11 rounded-lg border border-line bg-paper px-3 py-1.5 text-sm font-semibold text-muted",
     };
   }
   if (phase === "recording") {
@@ -16,7 +16,7 @@ export function getRecordButtonMeta(phase) {
       label: "■ Dừng",
       disabled: false,
       className:
-        "rounded-lg border border-danger bg-danger px-3 py-1.5 text-sm font-semibold text-paper",
+        "min-h-11 rounded-lg border border-danger bg-danger px-3 py-1.5 text-sm font-semibold text-paper",
     };
   }
   if (phase === "stopping") {
@@ -24,14 +24,14 @@ export function getRecordButtonMeta(phase) {
       label: "Đang chốt chữ...",
       disabled: true,
       className:
-        "cursor-not-allowed rounded-lg border border-line bg-paper px-3 py-1.5 text-sm font-semibold text-muted",
+        "cursor-not-allowed min-h-11 rounded-lg border border-line bg-paper px-3 py-1.5 text-sm font-semibold text-muted",
     };
   }
   return {
     label: "● Bắt đầu",
     disabled: false,
     className:
-      "rounded-lg border border-danger bg-danger px-3 py-1.5 text-sm font-semibold text-paper",
+      "min-h-11 rounded-lg border border-danger bg-danger px-3 py-1.5 text-sm font-semibold text-paper",
   };
 }
 

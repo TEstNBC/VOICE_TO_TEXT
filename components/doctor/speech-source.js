@@ -94,7 +94,7 @@ export default function SpeechSource({
               type="button"
               onClick={onFillSample}
               disabled={isActionDisabled}
-              className={`rounded-lg border border-line bg-paper px-2.5 py-1.5 text-sm font-semibold ${
+              className={`min-h-11 rounded-lg border border-line bg-paper px-2.5 py-1.5 text-sm font-semibold ${
                 isActionDisabled
                   ? "cursor-not-allowed text-muted opacity-60"
                   : "text-ink hover:border-brand"
