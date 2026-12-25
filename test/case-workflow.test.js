@@ -149,7 +149,8 @@ describe("case-workflow (5 trạng thái duyệt hồ sơ)", () => {
     assert.equal(resBlank.ok, false);
   });
 
-  test("6. khi đang returned mà xóa hết chữ thì chuyển về empty và không thể gửi duyệt", () => {
+  // T89: hành vi cũ (về empty) đã đổi — xóa hết chữ khi đang returned thì GIỮ returned, vẫn không gửi duyệt được
+  test("6. khi đang returned mà xóa hết chữ thì vẫn giữ returned và không thể gửi duyệt", () => {
     const returned = {
       ...createEmptyCaseDraft(),
       workflowStatus: "returned",
@@ -157,7 +158,7 @@ describe("case-workflow (5 trạng thái duyệt hồ sơ)", () => {
     };
     const cleared = transitionCaseWorkflow(returned, { type: "EDIT_DRAFT", text: "   " });
     assert.equal(cleared.ok, true);
-    assert.equal(cleared.state.workflowStatus, "empty");
+    assert.equal(cleared.state.workflowStatus, "returned");
 
     const submitRes = transitionCaseWorkflow(cleared.state, { type: "SUBMIT_REVIEW" });
     assert.equal(submitRes.ok, false);
