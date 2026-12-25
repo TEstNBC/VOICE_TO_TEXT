@@ -7,8 +7,9 @@ const PLAIN_CLASS = "border-line bg-paper text-ink hover:border-brand";
 
 export default function WordPaperToolbar({ zoomState, readOnly = false }) {
   const { zoom, isFit, canZoomIn, canZoomOut, zoomIn, zoomOut, resetZoom, fitToFrame } = zoomState;
+  // Dính đầu khung cuộn của cột phải: cửa sổ thấp có cuộn lồng nhau thì dòng thu phóng vẫn thấy
   return (
-    <div className="flex flex-wrap items-center justify-between gap-2">
+    <div className="flex flex-wrap items-center justify-between gap-2 bg-paper py-1 lg:sticky lg:top-0 lg:z-30">
       <p className="text-sm text-muted">{readOnly ? "Chỉ xem, đang khóa sửa" : "Bấm khung xanh hoặc ô số đo để sửa"}</p>
       <div role="group" aria-label="Thu phóng tờ Word" className="flex items-center gap-1">
         <button type="button" id="word-zoom-out" aria-label="Thu nhỏ" disabled={!canZoomOut} onClick={zoomOut} className={`${BUTTON_CLASS} ${PLAIN_CLASS}`}>−</button>

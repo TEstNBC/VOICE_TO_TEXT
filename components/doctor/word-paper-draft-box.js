@@ -6,10 +6,14 @@ import { useLayoutEffect, useRef } from "react";
 import DraftOffer from "./draft-offer";
 import { closeWithKeyboard, useCloseOnBlur, useLiveText, usePaper } from "./word-paper-editing";
 
-const FIELD_CLASS = "[grid-area:1/1] w-full whitespace-pre-wrap break-words px-2 py-1.5 text-lg leading-relaxed";
+// overflow-wrap:anywhere (không phải break-words) để chuỗi dài không dấu cách không kéo giãn cột lưới
+const FIELD_CLASS = "[grid-area:1/1] w-full min-w-0 whitespace-pre-wrap [overflow-wrap:anywhere] px-2 py-1.5 text-lg leading-relaxed";
 
 // Phần nhập liệu phóng ngược lại khi tờ giấy bị thu nhỏ, để chữ trên màn hình thật không dưới 16px
 export const counterZoom = (zoom) => ({ zoom: zoom < 1 ? 1 / zoom : 1 });
+
+// Lề của tờ giấy quy ra đơn vị của phần đã phóng ngược; khung sửa mượn lề này để rộng gần hết bề ngang tờ
+const borrowMargin = (padding, zoom) => Math.max(0, (zoom < 1 ? padding * zoom : padding) - 8);
 
 // Lời nhắc của một ô, đặt ngay cạnh khung hoặc bảng của ô đó
 export function PaperOffer({ blockKey }) {
@@ -44,7 +48,7 @@ function EmptyHint({ title, value = "", hiddenLines = [], canEdit }) {
 }
 
 function DraftEditor({ blockKey, title, openButtonId }) {
-  const { blocks, zoom, writeBlock, close } = usePaper();
+  const { blocks, zoom, page, writeBlock, close } = usePaper();
   const fieldRef = useRef(null);
   const [text, setText] = useLiveText(blocks[blockKey], (next) => writeBlock(blockKey, next));
   const closeThis = () => close(blockKey);
@@ -57,12 +61,15 @@ function DraftEditor({ blockKey, title, openButtonId }) {
   }, []);
 
   return (
-    <div className="my-1 border-l-4 border-brand bg-brand-soft p-2 text-ink" style={counterZoom(zoom)}>
+    <div
+      className="my-1 border-l-4 border-brand bg-brand-soft p-2 text-ink"
+      style={{ ...counterZoom(zoom), marginLeft: -borrowMargin(page.paddingLeft, zoom), marginRight: -borrowMargin(page.paddingRight, zoom) }}
+    >
       <label htmlFor={`word-block-${blockKey}`} className="mb-1 block text-sm font-bold text-brand-ink">
         {title} · đang sửa (Esc để đóng)
       </label>
       {/* Bản chữ ẩn nằm chung ô lưới với textarea nên khung tự giãn theo chữ, không cần đo bằng JavaScript */}
-      <div className="grid">
+      <div className="grid grid-cols-[minmax(0,1fr)]">
         <div aria-hidden="true" className={`${FIELD_CLASS} invisible border border-transparent`}>{`${text}\n`}</div>
         <textarea
           ref={fieldRef}
@@ -107,7 +114,7 @@ export default function PaperDraftBox({ block, children }) {
     <>
       <div
         onClick={canEdit ? handleClick : undefined}
-        className={`relative my-0.5 ${canEdit ? "cursor-text outline outline-1 outline-brand-soft-line hover:outline-2 hover:outline-brand" : ""}`}
+        className={`group relative my-0.5 ${canEdit ? "cursor-text outline outline-1 outline-brand-soft-line hover:outline-2 hover:outline-brand" : ""}`}
       >
         {children}
         {isEmpty || block.hiddenLines?.length ? <EmptyHint title={title} value={blocks[key]} hiddenLines={block.hiddenLines} canEdit={canEdit} /> : null}
@@ -117,7 +124,8 @@ export default function PaperDraftBox({ block, children }) {
             id={openButtonId}
             aria-label={`Sửa ${title}`}
             style={counterZoom(zoom)}
-            className="absolute right-0 top-0 rounded-bl bg-brand px-1.5 py-0.5 font-sans text-xs font-semibold text-paper"
+            // Nút che chữ cuối dòng khi tờ bị thu nhỏ: chỉ hiện khi rê chuột hoặc dùng bàn phím; trên màn cảm ứng bấm thẳng vào khung
+            className="absolute right-0 top-0 rounded-bl bg-brand px-1.5 py-0.5 font-sans text-xs font-semibold text-paper opacity-0 transition-opacity focus:opacity-100 group-hover:opacity-100 [@media(pointer:coarse)]:pointer-events-none"
           >
             Sửa
           </button>
