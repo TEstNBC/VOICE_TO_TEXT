@@ -39,7 +39,7 @@ Mở một tệp này là thấy toàn bộ tài liệu và sơ đồ/prototype 
 | `99-ghi-chu/README.md` | Ngăn lưu nháp, ghi chú họp và tài liệu chưa chắc nhóm phân loại. |
 | `99-ghi-chu/2026-12-24-soat-tong-the.md` | Báo cáo soát tổng thể dự án T50c đối chiếu `AGENTS.md` (chỉ đọc, không sửa mã). |
 | `ke-hoach.md` | *(Cố định cho `/giao-viec`)* Kế hoạch chi tiết và tiêu chí nghiệm thu của việc đang thực hiện. |
-| `nhat-ky.md` | *(Cố định cho `/giao-viec`)* Nhật ký lịch sử hoàn thành lũy kế các hạng mục `T0..T23`. |
+| `nhat-ky.md` | *(Cố định cho `/giao-viec`)* Nhật ký lịch sử hoàn thành lũy kế các hạng mục `T0..` đã xong. |
 | `giao-viec/README.md` | *(Cố định cho `agy-giao-viec.ps1`)* Quy trình viết brief và giao việc tự động cho Antigravity CLI. |
 | `giao-viec/t14-nhat-ky-admin-vao-db.md` | Brief giao việc T14: lưu bền nhật ký khu quản trị vào bảng PostgreSQL `admin_audit_log`. |
 | `giao-viec/t15-het-ghi-doi-access-denied.md` | Brief giao việc T15: chống ghi đôi sự kiện từ chối truy cập `access_denied` trong 3 giây. |

@@ -1,7 +1,7 @@
 # Trợ lý bác sĩ – Lưu ý khi chạy dự án
 
 Dự án: Trợ lý bác sĩ, Phòng khám Việt Y.
-Cập nhật: 15/12/2026. Giá và quy định xem ngày 14–15/12/2026, cần kiểm tra lại trước khi thanh toán.
+Cập nhật: 25/12/2026. Giá và quy định xem ngày 14–15/12/2026, cần kiểm tra lại trước khi thanh toán.
 
 ## 1. Quyết định đã chốt
 
@@ -34,7 +34,7 @@ Cập nhật: 15/12/2026. Giá và quy định xem ngày 14–15/12/2026, cần 
 - [ ] Phiếu đồng ý ghi rõ: ghi âm, chụp ghi chú, gửi cho dịch vụ nào, ở đâu
 - [ ] Dùng mã ca thay tên bệnh nhân
 - [ ] Trang viết tay không ghi tên, số điện thoại, địa chỉ; nếu có thì cắt khỏi ảnh trước khi gửi
-- [ ] Không lưu file âm thanh ở bản đầu
+- [ ] Không lưu file âm thanh ở bản đầu (chỉ âm thanh; ảnh và lời thoại có thể được lưu mã hóa tối đa 72 giờ theo Ngoại lệ 2 trong `AGENTS.md`)
 - [ ] Đăng nhập bắt buộc, API key chỉ ở server
 
 ## 4. Dữ liệu bệnh nhân và pháp lý
@@ -76,7 +76,7 @@ Cập nhật: 15/12/2026. Giá và quy định xem ngày 14–15/12/2026, cần 
 
 ## 8. Tiến độ
 
-- Tháng đầu (15/12/2026–14/1/2027): demo đăng nhập, ghi âm, dịch, tách người nói, thử AI đọc chữ viết, gộp hồ sơ, xuất Word. Chưa lưu ca khám vào database.
+- Tháng đầu (15/12/2026–14/1/2027): demo đăng nhập, ghi âm, dịch, tách người nói, thử AI đọc chữ viết, gộp hồ sơ, xuất Word. Chưa lưu ca khám vào database, trừ 2 ngoại lệ trong `AGENTS.md`.
 - Cài đặt VPS thêm khoảng 1 tuần, kế hoạch tháng đầu rất sát.
 - Dấu hiệu trễ: hết tuần 2 mà ghi âm, dịch, tách người nói chưa ổn trên điện thoại thì lùi phần gộp hồ sơ sang tháng 2.
 
