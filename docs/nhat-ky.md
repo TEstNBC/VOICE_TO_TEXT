@@ -254,3 +254,11 @@
 - Hai tệp mới: `test/admin-helpers.test.js` (19 ca: DTO tài khoản không lọt `password/token`, nhật ký phiên che IP và không lộ token, làm sạch chuỗi, mốc thời gian, khóa chống trùng không nhập nhằng) và `test/ocr-helpers.test.js` (12 ca: lỗi thiếu khóa không lộ tên biến/giá trị khóa, lỗi upstream cố định, nhãn lạ giống tên người bị loại, giới hạn 60 ký tự, `nearestLabel`). Không đổi code sản phẩm.
 - Thử gây lỗi (đã khôi phục): thêm `token` vào DTO, không che IP, lộ tên biến trong lỗi thiếu khóa, giữ ký tự điều khiển, khóa chống trùng nối bằng `|`, bỏ kiểm khóa rỗng, nới giới hạn 60 lên 600 → mỗi lần test đều đỏ.
 - Đã chạy: lint, build đạt; test 1694/1695 (chỉ lỗi `.git` của worktree); reviewer ĐẠT.
+
+## 2026-12-25 - T68: gửi ảnh, phiếu xét nghiệm và lời thoại vào kho tạm 72 giờ
+- Nhánh: `t68-gui-nguon-vao-kho-tam`. Code do agy viết theo `docs/ke-hoach.md`: server và giao diện (`gemini-4-neon-medium`), hàm trình duyệt (`gemini-4-carbon-medium`). Claude soát, sửa lỗi, chạy thử; tester và reviewer độc lập kiểm.
+- Tệp mới: `app/api/nguon-tam/route.js`, `lib/temp-sources/{transcript-text,upload-service,source-summary,client-sync}.js`, `hooks/use-temp-sources.js`, `hooks/use-leave-warning.js`, `components/doctor/temp-source-bar.js`, 4 tệp `test/nguon-tam-*.test.js`. Sửa: `sources-grid.js`, `handwriting-source.js`, `lab-source.js`, `lib/ocr/request-validator.js`, `README.md`.
+- Lỗi Claude sửa khi chạy thử: mẫu email dùng chung chạy chậm bậc hai (chuỗi 128 KB mất khoảng 10 giây); "Dừng và xoá" lúc vừa gửi xong không xoá; F5 giữa chừng để lại bộ thiếu mà không báo (ảnh số 0 giờ gửi sau cùng, thêm hộp hỏi khi rời trang).
+- Lỗi reviewer nêu, đã sửa: đồng hồ máy bác sĩ chạy nhanh thì bản hết hạn vẫn hiện "Đã lưu"; lệnh xoá lỗi khi bấm dừng bị nuốt; số điện thoại chen ký tự ẩn hoặc gạch nối lạ chưa được che.
+- Đã thử bằng trình duyệt thật với PostgreSQL riêng: lưu, lưu lại, dừng, đổi ca, F5, hết hạn, mất bảng, thiếu khoá mã hoá, màn hình 360px.
+- Còn lại: SĐT/CCCD viết tách nhóm lạ (`09 12 34 56 78`, `001 099 012 345`), email có dấu cách chưa được che; ca có 0 hoặc 1 ảnh gửi dở chưa nhận ra được; hai tab lưu cùng lúc có thể trộn tệp. Trước dữ liệu thật cần mã lượt gửi trong DB, giới hạn tốc độ, xoá EXIF. Claude chưa đọc được bản lưu (T70, T71).

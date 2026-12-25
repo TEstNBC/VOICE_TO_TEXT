@@ -152,6 +152,15 @@ describe("client-sync: fetchTempSources, clearTempSources và sendCaseSources (t
     assert.equal(midErr.cleaned, false);
     assert.deepEqual(midErrCalls, ["DELETE", "POST:ghi_chu:2/3", "POST:ghi_chu:1/3", "DELETE"]);
 
+    // Mất mạng (fetch ném lỗi) ở yêu cầu cuối: vẫn phải dọn, không báo ok
+    const netCalls = [];
+    const netErr = await sendCaseSources({
+      caseId: "CA-001", files,
+      fetchImpl: async (_u, init) => { const tag = tagRequest(init); netCalls.push(tag); if (tag === "POST:ghi_chu:0/3") throw new Error("mất mạng"); return jsonRes(200, {}); },
+    });
+    assert.deepEqual([netErr.ok, netErr.stopped, netErr.cleaned], [false, false, true]);
+    assert.deepEqual(netCalls, ["DELETE", "POST:ghi_chu:2/3", "POST:ghi_chu:1/3", "POST:ghi_chu:0/3", "DELETE"]);
+
     let midStop = false;
     const midStopCalls = [];
     const stoppedMid = await sendCaseSources({

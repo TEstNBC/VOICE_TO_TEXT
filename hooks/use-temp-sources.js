@@ -78,16 +78,17 @@ export function useTempSources({ caseId } = {}) {
 
   const current = (caseId && byCaseId[caseId]) || EMPTY_CASE;
   useLeaveWarning(Object.values(byCaseId).some((item) => item.busy));
-  const { earliestExpiresAt } = summarizeTempSources(current.sources);
 
-  // Hẹn giờ GET lại khi tới hạn sớm nhất (chờ ít nhất 60 giây để tránh lặp liên tục khi lệch giờ)
+  // Hẹn giờ GET lại khi tới hạn sớm nhất (chờ ít nhất 60 giây). Phụ thuộc current.sources để mỗi lần GET
+  // xong đều hẹn lại: đồng hồ máy bác sĩ chạy nhanh hơn máy chủ thì lần GET đầu vẫn còn thấy bản chưa hết hạn
   useEffect(() => {
+    const { earliestExpiresAt } = summarizeTempSources(current.sources);
     if (!caseId || !earliestExpiresAt || current.busy) return undefined;
     const msLeft = new Date(earliestExpiresAt).getTime() - Date.now();
     if (!Number.isFinite(msLeft)) return undefined;
     const timer = setTimeout(() => { loadCase(caseId); }, Math.max(MIN_EXPIRY_REFRESH_MS, msLeft + 1000));
     return () => clearTimeout(timer);
-  }, [caseId, earliestExpiresAt, current.busy, loadCase]);
+  }, [caseId, current.sources, current.busy, loadCase]);
 
   // Chụp nội dung ca lúc bấm Lưu, gửi tuần tự rồi luôn GET lại và chỉ hiện trạng thái theo kết quả GET
   const save = useCallback(

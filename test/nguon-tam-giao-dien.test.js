@@ -71,6 +71,26 @@ describe("Kiểm tĩnh PHẦN C — hook và thanh Lưu tạm cho Claude", () =>
     }
   });
 
+  test("mọi nút của thanh cao ít nhất 44px (min-h-11)", () => {
+    const barSrc = read(BAR_PATH);
+    const styles = [...barSrc.matchAll(/const (BTN_\w+) =\s*"([^"]+)"/g)];
+    assert.equal(styles.length, 3);
+    for (const [, name, classes] of styles) assert.match(classes, /(^| )min-h-11 /, name);
+    const buttons = barSrc.match(/<button\b/g).length;
+    assert.equal(barSrc.match(/className=\{(BTN_\w+|busy === "saving" \? BTN_\w+ : BTN_\w+)\}/g).length, buttons);
+  });
+
+  test("ca khoá: nút Lưu tắt, nút Xoá không phụ thuộc isLocked (tiêu chí 20)", () => {
+    const barSrc = read(BAR_PATH).replace(/\r\n/g, "\n");
+    const barProps = read(GRID_PATH).match(/<TempSourceBar[\s\S]*?\/>/)[0];
+    assert.ok(barProps.includes("isLocked={isLocked}") && barProps.includes("onRemove={temp.remove}"));
+    assert.match(barSrc, /getSaveBlockReason\(\{ \.\.\.current, isLocked, isRecordingBusy \}\)/);
+    assert.match(barSrc, /const canSave = [^;]*&& !blockReason;/);
+    assert.ok(barSrc.includes("disabled={!canSave}") && barSrc.includes("disabled={!canRemove}"));
+    const canRemove = barSrc.match(/const canRemove =([^;]*);/)[1];
+    assert.equal(/isLocked|blockReason|canSave/.test(canRemove), false);
+  });
+
   test("sources-grid gắn đúng vị trí TempSourceBar và khóa đúng 2 khối nguồn tệp khi đang gửi", () => {
     const gridSrc = read(GRID_PATH);
     const labPos = gridSrc.indexOf("<LabSource");
@@ -79,7 +99,10 @@ describe("Kiểm tĩnh PHẦN C — hook và thanh Lưu tạm cho Claude", () =>
 
     assert.ok(gridSrc.includes("useTempSources({ caseId })"));
     assert.ok(labPos > -1 && barPos > labPos && doctorNotePos > barPos);
-    assert.ok(gridSrc.includes("<TempSourceBar\n        key={caseId}") || gridSrc.includes("key={caseId}"));
+    assert.match(gridSrc, /<TempSourceBar\s+key=\{caseId\}/);
+    for (const tag of ["HandwritingSource", "LabSource"]) {
+      assert.match(gridSrc.match(new RegExp(`<${tag}\\s[\\s\\S]*?/>`))[0], /isLocked=\{isSourceFileLocked\}/, tag);
+    }
     assert.ok(gridSrc.includes("isLocked || Boolean(temp.busy)"));
     assert.ok(gridSrc.includes("isLocked={isLocked}"), "Phải giữ nguyên isLocked cho HandwritingNoteBar và các khối khác");
   });

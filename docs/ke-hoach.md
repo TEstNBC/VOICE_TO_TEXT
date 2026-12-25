@@ -188,7 +188,7 @@ Thay ngay trên dòng cũ, không thêm dòng: "không lưu tệp trên máy ch�
 
 ## Để lại cho việc sau
 - **T69:** không thêm `SHOW_API_AI_BUTTONS`; T66 đã ẩn nút và chặn route bằng `AI_API_ENABLED`. Route `nguon-tam` độc lập với cờ này. Khi duyệt xong thì gọi `temp.remove()` trong `sources-grid.js`; nếu gọi thẳng `DELETE` thì lượt đang gửi có thể ghi lại sau khi xoá.
-- **T71:** dùng `isCompleteSet` trước khi trả ảnh. `escapeAngles` có chạy NFKC nên sẽ làm hỏng `10⁹`, cần xử lý ở T71.
+- **T71:** coi cả ca là hết hạn theo hạn SỚM nhất, vì ảnh seq 0 gửi sau cùng nên hết hạn sau cùng và một mình nó trông như bộ đủ. Dùng `isCompleteSet` trước khi trả ảnh. `escapeAngles` có chạy NFKC nên sẽ làm hỏng `10⁹`, cần xử lý ở T71.
 - **Trước dữ liệu thật:** mã lượt gửi trong DB, giới hạn tốc độ, xoá EXIF và metadata PDF.
 
 ## Quyết định của người dùng

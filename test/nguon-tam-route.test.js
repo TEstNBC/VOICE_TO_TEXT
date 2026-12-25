@@ -66,8 +66,11 @@ describe("saveTempFile — xác nhận che, magic bytes, tham số đầu vào v
 
     const okPdf = await saveTempFile({ user: DOCTOR1, form: { ...base, kind: "phieu_xn", file: makeMockFile(PDF_BYTES, "application/pdf", "lab-secret.pdf") }, store });
     assert.equal(okPdf.status, 200);
-    assert.equal(store.lastUpsert.mime, "application/pdf");
     assert.equal(JSON.stringify(store.lastUpsert).includes("lab-secret.pdf"), false);
+    assert.equal(store.lastUpsert.mime, "application/pdf");
+    // MIME khai chữ hoa: phải lưu MIME từ magic bytes, không lưu nguyên giá trị trình duyệt khai
+    assert.equal((await saveTempFile({ user: DOCTOR1, form: { ...base, file: makeMockFile(JPEG_BYTES, "IMAGE/JPEG") }, store })).status, 200);
+    assert.equal(store.lastUpsert.mime, "image/jpeg");
   });
 
   test("chặn POST kind=loi_thoai và các giá trị seq, fileCount không hợp lệ", async () => {
@@ -166,16 +169,17 @@ describe("saveTempTranscript, phân quyền ca khám và kiểm tĩnh route", ()
     const transcript = read("lib/temp-sources/transcript-text.js");
 
     const postBody = route.slice(route.indexOf("export async function POST"));
-    const jsonBody = route.slice(route.indexOf("async function handleJsonMutation"));
+    const jsonBody = route.slice(route.indexOf("async function handleJsonMutation"), route.indexOf("export async function GET"));
+    // Mỗi bước phải có thật (khác -1) và đúng thứ tự: thiếu bước kiểm header hoặc kiểm vai là trượt
+    const assertOrder = (src, steps) => {
+      const at = steps.map((step) => src.indexOf(step));
+      assert.ok(at.every((pos, i) => pos > (i ? at[i - 1] : -1)), `Thiếu bước hoặc sai thứ tự: ${steps} -> ${at}`);
+    };
     assert.ok(route.includes('"Cache-Control": "no-store"'));
-    assert.ok(
-      postBody.indexOf("validateOcrRequestHeaders(") < postBody.indexOf("getSessionUser(") &&
-      postBody.indexOf("getSessionUser(") < postBody.indexOf("readBoundedMultipartFormData(")
-    );
-    assert.ok(
-      jsonBody.indexOf("validateAdminMutationHeaders(") < jsonBody.indexOf("getSessionUser(") &&
-      jsonBody.indexOf("getSessionUser(") < jsonBody.indexOf("readBoundedAdminJsonBody(")
-    );
+    assert.equal(route.split("NextResponse.json(").length, 2, "Mọi phản hồi phải đi qua jsonNoStore");
+    assertOrder(postBody, ["validateOcrRequestHeaders(", "getSessionUser(", "checkOcrDoctorAuth(", "if (authError) return", "readBoundedMultipartFormData("]);
+    assertOrder(jsonBody, ["validateAdminMutationHeaders(", "getSessionUser(", "checkOcrDoctorAuth(", "if (authError) return", "readBoundedAdminJsonBody("]);
+    assert.equal(route.split("return handleJsonMutation(").length, 3, "PUT và DELETE phải dùng chung chuỗi bảo vệ");
     assert.equal(/checkAiApiMode|readTempSources|validateMergeRequestHeaders|readBoundedJsonBody/.test(route), false);
     assert.equal(/\.\.\/db|temp-queries/.test(service), false);
     for (const src of [route, service, transcript]) {
