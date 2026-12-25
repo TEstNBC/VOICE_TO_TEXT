@@ -56,6 +56,7 @@ export default function PaperMeasureCell({ paraId, cell, style, children }) {
 
   const openButtonId = `word-open-${paraId}`;
   const valueId = `word-value-${paraId}`;
+  const scale = Math.min(zoom, 1);
   function handleKeyDown(event) {
     if (event.key !== "Enter" && event.key !== " ") return;
     event.preventDefault();
@@ -72,10 +73,18 @@ export default function PaperMeasureCell({ paraId, cell, style, children }) {
         aria-describedby={valueId}
         onClick={() => open(paraId)}
         onKeyDown={handleKeyDown}
-        // Màn cảm ứng: tờ thu nhỏ làm hàng bảng chỉ cao vài pixel; nới chiều cao tối thiểu thành 28px trên màn hình thật
-        style={{ "--cell-touch": `${Math.round(28 / Math.min(zoom, 1))}px` }}
-        className="min-h-6 cursor-text outline-1 outline-dashed outline-brand hover:bg-brand-soft hover:outline-2 [@media(pointer:coarse)]:min-h-[var(--cell-touch)]"
+        // Màn cảm ứng: tờ thu nhỏ làm ô số đo rất hẹp; nới chiều cao tối thiểu 28px và bù vùng chạm ngang ~10px mỗi bên mà không làm giãn cột
+        style={{
+          "--cell-touch": `${Math.round(28 / scale)}px`,
+          "--cell-touch-x": `${Math.round(10 / scale)}px`,
+        }}
+        className="relative min-h-6 cursor-text outline-1 outline-dashed outline-brand hover:bg-brand-soft hover:outline-2 [@media(pointer:coarse)]:min-h-[var(--cell-touch)]"
       >
+        {/* Vùng chạm ngang ẩn: chỉ bật trên màn cảm ứng để tránh bấm nhầm ô bên cạnh, không đổi bố cục bảng */}
+        <span
+          aria-hidden="true"
+          className="hidden [@media(pointer:coarse)]:block [@media(pointer:coarse)]:absolute [@media(pointer:coarse)]:inset-y-0 [@media(pointer:coarse)]:inset-x-[calc(-1*var(--cell-touch-x))]"
+        />
         <div id={valueId} style={style}>{children}</div>
       </div>
       {activeId === paraId ? <CellEditor paraId={paraId} cell={cell} openButtonId={openButtonId} /> : null}
