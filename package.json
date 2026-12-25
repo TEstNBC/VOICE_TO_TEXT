@@ -18,13 +18,17 @@
     "ai:sync": "node scripts/sync-ai-config.mjs"
   },
   "dependencies": {
-    "better-auth": "^1.7.30",
+    "@better-auth/cimd": "^1.7.32",
+    "@better-auth/mcp": "^1.7.32",
+    "@modelcontextprotocol/server": "^2.6.0",
+    "better-auth": "^1.7.32",
     "docx": "^9.17.0",
     "drizzle-orm": "^0.45.4",
     "next": "16.5.2",
     "pg": "^8.23.1",
     "react": "19.3.1",
-    "react-dom": "19.3.1"
+    "react-dom": "19.3.1",
+    "zod": "^4.6.7"
   },
   "devDependencies": {
     "@tailwindcss/turbopack": "4.3.3",
