@@ -116,7 +116,7 @@ export default function LoginPage() {
                   type="button"
                   onClick={() => setShowPassword((current) => !current)}
                   aria-label={showPassword ? "Ẩn mật khẩu" : "Hiện mật khẩu"}
-                  className="absolute inset-y-0 right-0 rounded-r-xl px-3.5 text-xs font-medium text-brand-ink hover:text-brand"
+                  className="absolute inset-y-0 right-0 rounded-r-xl px-4 text-xs font-medium text-brand-ink hover:text-brand"
                 >
                   {showPassword ? "Ẩn" : "Hiện"}
                 </button>

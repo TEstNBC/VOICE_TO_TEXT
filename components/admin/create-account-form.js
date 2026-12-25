@@ -91,7 +91,7 @@ export default function CreateAccountForm({ isCreating, onCreateUser }) {
             <button
               type="button"
               onClick={() => setShowPassword((prev) => !prev)}
-              className="shrink-0 rounded-xl border border-line bg-page px-3 py-2 text-xs font-medium text-ink"
+              className="min-h-10 shrink-0 rounded-xl border border-line bg-page px-3 py-2 text-xs font-medium text-ink"
             >
               {showPassword ? "Ẩn" : "Hiện"}
             </button>
@@ -125,13 +125,13 @@ export default function CreateAccountForm({ isCreating, onCreateUser }) {
         <button
           type="submit"
           disabled={isCreating}
-          className="mt-1 rounded-xl bg-brand px-4 py-2.5 text-xs font-semibold text-paper transition-opacity hover:opacity-90 disabled:opacity-60"
+          className="min-h-10 mt-1 rounded-xl bg-brand px-4 py-2.5 text-xs font-semibold text-paper transition-opacity hover:opacity-90 disabled:opacity-60"
         >
           {isCreating ? "Đang tạo tài khoản..." : "＋ Cấp tài khoản nội bộ"}
         </button>
       </form>
 
-      <div className="mt-4 rounded-xl border border-alert-line bg-alert-soft p-3 text-[11px] leading-relaxed text-ink">
+      <div className="mt-4 rounded-xl border border-alert-line bg-alert-soft p-3 text-xs leading-relaxed text-ink">
         <p className="font-semibold text-alert-ink">Lưu ý phân tách quyền GĐ1</p>
         <p className="mt-1">
           Mật khẩu được băm trực tiếp qua Better Auth và không bao giờ lưu nhật ký. Bác sĩ chỉ xem

@@ -21,7 +21,7 @@ const PERM_FIELDS = [
 function PermissionBadge({ allowed, prefix = "" }) {
   return (
     <span
-      className={`inline-flex items-center gap-1 rounded-full px-2 py-0.5 text-[11px] font-semibold ${
+      className={`inline-flex items-center gap-1 rounded-full px-2 py-0.5 text-xs font-semibold ${
         allowed
           ? "bg-ok-soft text-ok-ink"
           : "border border-alert-line bg-alert-soft text-alert-ink"
@@ -57,7 +57,7 @@ export default function PermissionsMatrixPanel({ matrix }) {
             Khớp tuyệt đối với hàm kiểm quyền dùng chung canViewCase và canAccessAdmin trên máy chủ.
           </p>
         </div>
-        <span className="rounded-full bg-ok-soft px-2.5 py-1 text-[11px] font-semibold text-ok-ink">
+        <span className="rounded-full bg-ok-soft px-2.5 py-1 text-xs font-semibold text-ok-ink">
           Fail-closed · Khóa bảo mật GĐ1
         </span>
       </div>
@@ -68,7 +68,7 @@ export default function PermissionsMatrixPanel({ matrix }) {
             key={view.id}
             type="button"
             onClick={() => setRoleView(view.id)}
-            className={`rounded-xl px-3 py-1.5 text-xs font-medium ${
+            className={`min-h-10 rounded-xl px-3 py-1.5 text-xs font-medium ${
               roleView === view.id
                 ? "bg-brand text-paper"
                 : "border border-line bg-page text-ink"
@@ -83,8 +83,8 @@ export default function PermissionsMatrixPanel({ matrix }) {
         {matrix.map((row) => (
           <article key={row.id} className="rounded-xl border border-line bg-page p-3.5">
             <h2 className="text-xs font-semibold text-ink">{row.label}</h2>
-            <p className="mt-1 text-[11px] text-muted">{row.note}</p>
-            <div className="mt-3 grid gap-2 text-[11px]">
+            <p className="mt-1 text-xs text-muted">{row.note}</p>
+            <div className="mt-3 grid gap-2 text-xs">
               {PERM_FIELDS.map((item) => (
                 <div key={item.key} className="flex flex-wrap items-center justify-between gap-1">
                   <span className="font-medium text-muted">{item.label}:</span>
@@ -99,7 +99,7 @@ export default function PermissionsMatrixPanel({ matrix }) {
       <div className="mt-4 hidden sm:block">
         <table className="w-full table-fixed border-collapse text-left">
           <thead>
-            <tr className="border-b border-line bg-page text-[11px] text-muted">
+            <tr className="border-b border-line bg-page text-xs text-muted">
               <th className="w-[46%] px-3 py-2.5 font-semibold">Chức năng</th>
               {PERM_FIELDS.map((item) => (
                 <th key={item.key} className="w-[18%] px-3 py-2.5 font-semibold">
@@ -113,7 +113,7 @@ export default function PermissionsMatrixPanel({ matrix }) {
               <tr key={row.id} className="border-b border-line last:border-b-0">
                 <td className="px-3 py-3 align-top">
                   <p className="text-xs font-semibold text-ink">{row.label}</p>
-                  <p className="mt-0.5 text-[11px] text-muted">{row.note}</p>
+                  <p className="mt-0.5 text-xs text-muted">{row.note}</p>
                 </td>
                 {PERM_FIELDS.map((item) => (
                   <td key={item.key} className="px-3 py-3 align-top">

@@ -35,7 +35,7 @@ export default function AgentPerformanceList({ rows }) {
             <dl className="mt-2 grid grid-cols-2 gap-x-3 gap-y-2">
               {METRICS.map((metric) => (
                 <div key={metric.key} className="min-w-0">
-                  <dt className="text-[11px] text-muted">{metric.label}</dt>
+                  <dt className="text-xs text-muted">{metric.label}</dt>
                   <dd className={`break-words text-ink ${metric.cls ?? ""}`}>{formatMetric(row, metric)}</dd>
                 </div>
               ))}
@@ -46,7 +46,7 @@ export default function AgentPerformanceList({ rows }) {
 
       <div className="mt-2 hidden overflow-x-auto rounded-xl border border-line sm:block">
         <table className="w-full min-w-[460px] border-collapse text-left text-xs">
-          <thead className="bg-page text-[11px] text-muted">
+          <thead className="bg-page text-xs text-muted">
             <tr className="border-b border-line">
               <th className="px-3 py-2 font-semibold">Agent</th>
               {METRICS.map((metric) => (
