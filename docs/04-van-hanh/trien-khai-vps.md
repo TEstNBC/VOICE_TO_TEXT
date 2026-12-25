@@ -24,6 +24,7 @@ Tạo tệp `.env` trực tiếp trên VPS từ mẫu `.env.example`, phân quy�
 | `BETTER_AUTH_URL` | Địa chỉ HTTPS chính thức của ứng dụng, ví dụ `https://<ten-mien>`. |
 | `DEMO_PASSWORD` | Mật khẩu tài khoản mẫu cho `npm run db:seed` (tối thiểu 8 ký tự). Chỉ dùng ở môi trường thử. |
 | `SONIOX_API_KEY` | Khóa API Soniox chỉ dùng ở server để cấp khóa tạm qua `/api/soniox-key`. |
+| `AI_API_ENABLED` | `true` = cho phép các route AI (đọc chữ, đọc phiếu, lọc triệu chứng, gộp, chuỗi agent) gọi API ngoài khi `DEMO_MODE=false`; mặc định `false` (các route trả `403`). |
 | `OCR_PROVIDER` | Dịch vụ đọc chữ viết tay mặc định: `claude`, `gemini` hoặc `fpt`. |
 | `LAB_PROVIDER` | Dịch vụ đọc phiếu xét nghiệm: `claude` hoặc `gemini` (bỏ trống lấy theo `OCR_PROVIDER`; nếu là `fpt` tự dùng `claude`). |
 | `MERGE_PROVIDER` | Dịch vụ gộp hồ sơ: `claude` hoặc `gemini` (quy tắc mặc định giống `LAB_PROVIDER`). |

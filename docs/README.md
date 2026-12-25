@@ -39,7 +39,7 @@ Mở một tệp này là thấy toàn bộ tài liệu và sơ đồ/prototype 
 | `99-ghi-chu/README.md` | Ngăn lưu nháp, ghi chú họp và tài liệu chưa chắc nhóm phân loại. |
 | `99-ghi-chu/2026-12-24-soat-tong-the.md` | Báo cáo soát tổng thể dự án T50c đối chiếu `AGENTS.md` (chỉ đọc, không sửa mã). |
 | `ke-hoach.md` | *(Cố định cho `/giao-viec`)* Kế hoạch chi tiết và tiêu chí nghiệm thu của việc đang thực hiện. |
-| `nhat-ky.md` | *(Cố định cho `/giao-viec`)* Nhật ký lịch sử hoàn thành lũy kế các hạng mục `T0..T23`. |
+| `nhat-ky.md` | *(Cố định cho `/giao-viec`)* Nhật ký lịch sử hoàn thành lũy kế các hạng mục `T0..` đã xong. |
 | `giao-viec/README.md` | *(Cố định cho `agy-giao-viec.ps1`)* Quy trình viết brief và giao việc tự động cho Antigravity CLI. |
 | `giao-viec/t14-nhat-ky-admin-vao-db.md` | Brief giao việc T14: lưu bền nhật ký khu quản trị vào bảng PostgreSQL `admin_audit_log`. |
 | `giao-viec/t15-het-ghi-doi-access-denied.md` | Brief giao việc T15: chống ghi đôi sự kiện từ chối truy cập `access_denied` trong 3 giây. |
@@ -106,6 +106,9 @@ Mở một tệp này là thấy toàn bộ tài liệu và sơ đồ/prototype 
 | `giao-viec/t75-test-soniox-recorder-helpers.md` | Brief T75: test cho `hooks/soniox-recorder-helpers.js` (xin khóa tạm, hẹn giờ Demo, chốt chặn phiên Live). |
 | `giao-viec/t77-csrf-same-origin.md` | Brief T77: siết kiểm nguồn yêu cầu về same-origin, bỏ tên tệp khỏi thông báo lỗi chọn tệp. |
 | `giao-viec/t78-admin-360px.md` | Brief T78: khu quản trị dùng được ở 360px (vùng chạm 40px, chữ tối thiểu 12px). |
+| `giao-viec/t79-dong-bo-tai-lieu.md` | Brief T79: sửa tài liệu lệch mã (số bảng, route, script, biến môi trường, ngoại lệ lưu trữ). |
+| `giao-viec/t80-test-mau-pii-va-lieu-thuoc.md` | Brief T80: test trực tiếp cho các mẫu chặn PII và liều thuốc. |
+| `giao-viec/t81-test-bo-doc-chi-so-sinh-ton.md` | Brief T81: test trực tiếp cho bộ đọc chỉ số sinh tồn, đường huyết, số PI. |
 | `giao-viec/t76-test-admin-ocr-helpers.md` | Brief T76: test cho helper admin (DTO, nhật ký) và helper đọc chữ (khóa API, nhãn chưa chắc). |
 | `giao-viec/t43-tham-chieu-con-lai.md` | Brief T43: các dạng nhãn tham chiếu còn lại và hiện tham chiếu nhiệt lưu trong bảng, Word. |
 | `giao-viec/t45-sua-file-word.md` | Brief T45: sửa file Word (mạch lý, khung tham chiếu nhiệt, ghi chú nhiệt, ngày, chiều cao, cảnh báo Mục 7). |
