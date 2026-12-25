@@ -51,8 +51,8 @@ function Paper({ mergedDraft, currentCase, labItems, readOnly, onChangeMergedDra
 
   const places = model?.places;
   const context = useMemo(
-    () => ({ activeId, blocks, mergedDraft, open, close, writeBlock, writeCell, zoom, readOnly, offers, onResolveOffer, places }),
-    [activeId, blocks, mergedDraft, open, close, writeBlock, writeCell, zoom, readOnly, offers, onResolveOffer, places]
+    () => ({ activeId, blocks, mergedDraft, open, close, writeBlock, writeCell, zoom, page, readOnly, offers, onResolveOffer, places }),
+    [activeId, blocks, mergedDraft, open, close, writeBlock, writeCell, zoom, page, readOnly, offers, onResolveOffer, places]
   );
   // Giữ nguyên phần tử khi model không đổi để React bỏ qua cả tờ giấy trong lúc gõ
   const paperBody = useMemo(() => (model ? <PaperBlocks blocks={model.blocks} images={template.images} /> : null), [model, template]);
@@ -61,7 +61,7 @@ function Paper({ mergedDraft, currentCase, labItems, readOnly, onChangeMergedDra
   const unplacedOffers = readOnly ? [] : Object.entries(offers).filter(([key]) => !model?.places.drafts.has(key) && !model?.places.tables.has(key));
 
   return (
-    <div className="flex min-w-0 flex-col gap-2 lg:min-h-96 lg:flex-1">
+    <div className="flex min-w-0 flex-col gap-2 lg:min-h-64 lg:flex-1">
       <WordPaperToolbar zoomState={zoomState} readOnly={readOnly} />
       {hasBlocks ? null : (
         <p className="rounded-lg border border-alert-line bg-alert-soft p-2.5 text-sm leading-relaxed text-alert-ink">

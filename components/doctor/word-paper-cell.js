@@ -50,7 +50,7 @@ function CellEditor({ paraId, cell, openButtonId }) {
 
 // children là chữ của ô đã vẽ theo mẫu; vẫn giữ phía sau khi đang sửa để hàng bảng không đổi chiều cao
 export default function PaperMeasureCell({ paraId, cell, style, children }) {
-  const { activeId, blocks, readOnly, open } = usePaper();
+  const { activeId, blocks, readOnly, zoom, open } = usePaper();
   const canEdit = !readOnly && blocks[cell.blockKey] !== undefined;
   if (!canEdit) return <div style={style}>{children}</div>;
 
@@ -72,7 +72,9 @@ export default function PaperMeasureCell({ paraId, cell, style, children }) {
         aria-describedby={valueId}
         onClick={() => open(paraId)}
         onKeyDown={handleKeyDown}
-        className="min-h-6 cursor-text outline-1 outline-dashed outline-brand hover:bg-brand-soft hover:outline-2"
+        // Màn cảm ứng: tờ thu nhỏ làm hàng bảng chỉ cao vài pixel; nới chiều cao tối thiểu thành 28px trên màn hình thật
+        style={{ "--cell-touch": `${Math.round(28 / Math.min(zoom, 1))}px` }}
+        className="min-h-6 cursor-text outline-1 outline-dashed outline-brand hover:bg-brand-soft hover:outline-2 [@media(pointer:coarse)]:min-h-[var(--cell-touch)]"
       >
         <div id={valueId} style={style}>{children}</div>
       </div>

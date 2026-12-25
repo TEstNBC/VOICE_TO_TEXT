@@ -208,3 +208,11 @@
 - `parsePiRows` tách dòng 4e theo đoạn của từng kinh (`lib/word-export/viet-y-pi-segments.js`): mỗi kinh chỉ nhận số trong đoạn của mình, giữ `4,2`, `4.2`, `4,2?`; không có đoạn riêng thì `[trống]`.
 - Đã so kết quả với bản agy đầu tiên trên 469.618 dòng ngẫu nhiên, 0 khác biệt sau khi dọn code.
 - Test T49 `word-preview-typing` sửa theo: dòng `Phổi: PI(T): 4,2; PI(P): 5,1` giờ in đủ nên không còn báo "in thiếu".
+
+## 2026-12-25 - T55: soát màn hình chia đôi của bác sĩ và sửa 6 lỗi giao diện
+- Nhánh: `t55-kiem-chia-doi`. Hai agent Claude kiểm bằng Chrome trên ca giả ở 360, 390, 768, 1024, 1366, 1920px; không lỗi nặng, không lỗi console.
+- Khung sửa trên tờ không còn giãn ngang khi gõ chuỗi dài không dấu cách (cột `minmax(0,1fr)` và `overflow-wrap:anywhere`); khung sửa mượn lề tờ giấy nên ở 360px rộng 252px (trước 207px).
+- Màn cảm ứng: ô số đo nhiệt/PI cao tối thiểu 28px thật; nút "Sửa" chỉ hiện khi rê chuột hoặc dùng bàn phím, không đè chữ, bấm thẳng vào khung để sửa.
+- Thông báo (toast) hiện ở đầu màn hình điện thoại để không che nút "Tải file Word"; từ `sm:` trở lên giữ như cũ.
+- Cửa sổ thấp (650px): hạ chiều cao tối thiểu của tờ giấy (`lg:min-h-64`) nên khung hiện trọn, chỉ còn một thanh cuộn; thanh thu phóng dính đầu cột từ `lg:`.
+- Chưa kiểm: ghi âm Soniox thật, OCR ảnh/PDF thật, mở file Word bằng Microsoft Word, gõ trên điện thoại thật. Chữ lạ `gggood` nằm sẵn trong file mẫu Word của phòng khám, chờ người dùng quyết.
