@@ -91,6 +91,7 @@ Mở một tệp này là thấy toàn bộ tài liệu và sơ đồ/prototype 
 | `giao-viec/t50c-soat-tong-the.md` | Brief T50c: soát lại T50b và soát tổng thể dự án. |
 | `giao-viec/t51-admin-360px-va-chay-thu.md` | Brief T51: trang admin ở 360px, chạy thử một ca giả tới file Word. |
 | `giao-viec/t52a-doc-so-ca-gia.md` | Brief T52a: đường huyết, PI, nhiệt đọc sai khi chạy thử ca giả. |
+| `giao-viec/t54-duong-huyet-cach-viet.md` | Brief T54: đọc thêm các cách viết đường huyết sau số cũ. |
 | `giao-viec/t43-tham-chieu-con-lai.md` | Brief T43: các dạng nhãn tham chiếu còn lại và hiện tham chiếu nhiệt lưu trong bảng, Word. |
 | `giao-viec/t45-sua-file-word.md` | Brief T45: sửa file Word (mạch lý, khung tham chiếu nhiệt, ghi chú nhiệt, ngày, chiều cao, cảnh báo Mục 7). |
 | `giao-viec/t46-chia-doi-man-hinh.md` | Thiết kế T46: chia đôi màn hình bác sĩ, tự ghép nháp mẫu Word và luật giữ chữ bác sĩ đã sửa. |
