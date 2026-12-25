@@ -57,3 +57,14 @@ Công ty không cho dùng API trả phí ngoài. Bác sĩ dùng tiện ích chí
 - Tệp dưới 200 dòng (nhiều tệp đã sát mức này, hãy tách hàm nhỏ), JavaScript, comment tiếng Việt ở chỗ quan trọng, không thêm thư viện, không `console.*`, không `process.env` trong components/hooks.
 - Không đọc `.env*`, không đọc `node_modules`, không đọc ngoài thư mục này. Không gọi `codex_delegate`. Không gọi API thật. Không commit, không push.
 - Không chạy được build trong worktree. Test "Thư mục gốc chỉ chứa tệp cấu hình khung bắt buộc" luôn hỏng ở đây, bỏ qua. Test cũ khác phải vẫn đạt.
+
+## Lượt 2 (code lượt 1 đang có sẵn trong thư mục, chưa commit; giữ lại và làm tiếp)
+
+Lượt 1 dừng giữa chừng. Còn thiếu, làm hết theo thứ tự:
+
+1. `app/page.js`: đọc `isAiApiEnabled(process.env)` rồi truyền `aiApiEnabled` cho `DoctorWorkspace`.
+2. `components/doctor/doctor-workspace.js` (195 dòng, không vượt 200): đặt `<ClaudeChromePanel key={currentCase.id} ...>` ngay dưới `CaseCard`, nối `handwritingOcr.selectedFiles`, `labOcr.selectedFile`, `drafts.handleHandwritingRecognized`, `drafts.handleLabRecognized`, `drafts.updateUnlockedDraftById`; truyền `aiApiEnabled` xuống `SourcesGrid` và `MergePanel`. Thiếu chỗ thì gom prop vào một hàm nhỏ ở tệp khác.
+3. Khi `aiApiEnabled` là `false`, ẩn nút: "Đọc chữ trong ảnh/PDF" (`handwriting-source.js`), "Đọc phiếu xét nghiệm" (`lab-source.js`), "Tìm triệu chứng" (`symptom-picker.js`, vẫn hiện danh sách đã có), "Gộp bằng AI" và chuỗi agent (`merge-panel.js`). Mục 2 và 3 ghi "Chọn ảnh, tích xác nhận, rồi dùng Khu vực cho Claude ở đầu trang." Câu báo lời thoại đã đổi trong `symptom-picker.js` không được bảo bấm nút đang ẩn.
+4. `lib/claude-chrome/chrome-results.js`: kết quả có NHIỀU mảng JSON (phiếu hai trang, nhiều khối mã) thì phải GỘP tất cả các mảng theo thứ tự, không được lấy một mảng rồi lặng lẽ bỏ mảng sau. Một mảng hỏng hoặc cắt dở thì cả lần dán báo lỗi. Bỏ hàm `findMatchingBracket` trùng lặp: xuất `findMatchingBracketIndex` từ `lib/labs/ai-lab-parser.js` để dùng chung.
+5. `hooks/use-claude-chrome.js` đang 204 dòng: tách hai hàm định dạng thông báo sang `lib/claude-chrome/`, gom phần lặp của `applyBox` và `confirmReplace`.
+6. Viết toàn bộ test ở mục 4 vào `test/t66-claude-chrome.test.js` và `test/t66-ai-api-mode.test.js`, thêm ca hai mảng JSON.
