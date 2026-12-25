@@ -17,7 +17,7 @@ export async function GET(request) {
     // Lỗi bất ngờ (đọc phiên/DB): trả câu cố định, không lộ lỗi gốc và vẫn no-store
     return NextResponse.json(
       { error: "Không thể tải danh sách ca khám lúc này." },
-      { status: 503, headers: { "Cache-Control": "no-store" } }
+      { status: 503, headers: NO_STORE_HEADERS }
     );
   }
 }

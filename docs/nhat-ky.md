@@ -318,3 +318,9 @@
 - Reviewer nêu, đã sửa: chưa đăng nhập vẫn ghi được dòng nhật ký giả; CIMD chưa bắt `redirect_uris` cùng origin; liên kết OAuth quá 10 phút bị báo nhầm "sai mật khẩu"; script dev chỉ dựa vào `NODE_ENV`.
 - Đã thử bằng script với PostgreSQL riêng: metadata `/.well-known`, bác sĩ tạo client qua HTTP bị 401, luồng authorize → /login → /oauth/dong-y → token (PKCE, JWT `aud` = `/api/mcp`), admin bị `access_denied`, từ chối không tạo consent, refresh cũ bị từ chối, thu hồi phiên xoá sạch token; trang đồng ý ở 360px.
 - Còn lại: vai chỉ kiểm ở bước đồng ý (T71 phải kiểm lại vai của `sub` mỗi request); `seed-demo` đổi vai không xoá token; trang đồng ý chưa có `frame-ancestors`; chưa thử với Claude thật (T73, cần HTTPS công khai).
+
+## 2026-12-26 - T89: ẩn tên tệp, giữ "Cần chỉnh sửa", tải Word ổn định, route bọc lỗi, giới hạn giải nén
+- Việc: theo góp ý soát repo (mục 1.2, 1.4, 1.5, 2.1, 2.3). Nhãn tệp trung tính "Tệp N · dung lượng" thay tên gốc ở ảnh chữ viết tay và phiếu XN; lưu nháp hoặc xoá hết chữ khi đang "Cần chỉnh sửa" vẫn giữ trạng thái đó (badge hiện giờ lưu); thu hồi URL tải Word sau 1 giây; `/api/cases`, `/api/cases/[id]`, `/api/soniox-key` lỗi bất ngờ trả 503 no-store câu cố định; giải nén mẫu Word kiểm kích thước khai báo và `maxOutputLength`.
+- File: `lib/doctor-workspace-helpers.js`, `hooks/use-case-drafts.js`, `hooks/use-handwriting-ocr.js`, `hooks/use-word-export.js`, `components/doctor/handwriting-source.js`, `components/doctor/lab-source.js`, `lib/review/case-workflow.js`, `lib/word-export/ooxml-zip.js`, 3 route trên, `test/case-workflow.test.js`, `test/t89-an-ten-tep-va-trang-thai.test.js`, brief `docs/giao-viec/t89-an-ten-tep-va-trang-thai.md`.
+- Kiểm: lint 0, test và build đạt; reviewer ĐẠT (đã sửa 2 mục nhẹ).
+- Còn lại: trình duyệt vẫn gửi tên tệp gốc trong multipart về server của mình (server không đọc/lưu); có thể đổi tên khi append ở việc sau.

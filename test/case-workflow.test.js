@@ -48,6 +48,10 @@ describe("case-workflow (5 trạng thái duyệt hồ sơ)", () => {
       label: "Cần chỉnh sửa",
       toneClassName: "border border-alert-line bg-alert-soft text-alert-ink",
     });
+    assert.deepEqual(getWorkflowBadgeMeta("returned", { savedAt: "10:05" }), {
+      label: "Cần chỉnh sửa · Đã lưu 10:05",
+      toneClassName: "border border-alert-line bg-alert-soft text-alert-ink",
+    });
     assert.deepEqual(getWorkflowBadgeMeta("approved", { approvedAt: "09:30" }), {
       label: "Đã duyệt & ký · 09:30",
       toneClassName: "bg-ok-soft text-ok-ink",
