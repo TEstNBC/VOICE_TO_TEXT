@@ -56,7 +56,7 @@ npm run build
 
 ## 3. Cấu trúc thư mục đóng gói
 
-- `app/` — Các trang App Router (`/`, `/login`, `/admin`), `layout.js`, `globals.css` và các API route (`/api/auth/[...all]`, `/api/cases`, `/api/cases/[id]`, `/api/soniox-key`, `/api/doc-chu`, `/api/doc-phieu-xn`, `/api/loc-trieu-chung`, `/api/gop-ho-so`, `/api/ghi-chu-viet-tay`, `/api/mau-word`, `/api/xuat-word`, `/api/agent-runs`, `/api/admin/overview`, `/api/admin/users`, `/api/admin/agent-monitor`).
+- `app/` — Các trang App Router (`/`, `/login`, `/admin`), `layout.js`, `globals.css` và các API route (`/api/auth/[...all]`, `/api/cases`, `/api/cases/[id]`, `/api/soniox-key`, `/api/doc-chu`, `/api/doc-phieu-xn`, `/api/loc-trieu-chung`, `/api/gop-ho-so`, `/api/ghi-chu-viet-tay`, `/api/mau-word`, `/api/xuat-word`, `/api/nguon-tam`, `/api/agent-runs`, `/api/admin/overview`, `/api/admin/users`, `/api/admin/agent-monitor`).
 - `components/doctor/` — Bàn làm việc bác sĩ (danh sách ca, 4 khung nguồn, thanh duyệt 5 trạng thái, nút xuất Word).
 - `components/admin/` — Khu quản trị `/admin` (thống kê, quản lý tài khoản, ma trận phân quyền, nhật ký).
 - `components/ui/` & `components/auth/` — Thành phần giao diện dùng chung và nút đăng xuất.
@@ -103,7 +103,7 @@ npm run build
 ## 6. Nguyên tắc bảo mật & Lưu ý trước Giai đoạn 2
 
 - **Chỉ dùng mã ca giả**: Tuyệt đối không nhập tên thật, SĐT thật, CCCD thật hay dữ liệu bệnh nhân thật trong Giai đoạn 1.
-- **Không lưu tệp & không log nội dung khám**: Không lưu âm thanh, ảnh chụp, PDF hay tệp Word tạm ra ổ cứng; không dùng `console.log`/`localStorage` cho dữ liệu khám; toàn bộ API nghiệp vụ gắn `Cache-Control: no-store`.
+- **Không lưu tệp & không log nội dung khám**: Không lưu âm thanh, ảnh chụp, PDF hay tệp Word tạm ra ổ cứng (trừ bản mã hoá tối đa 72 giờ trong bảng `case_source_temp` khi bác sĩ bấm "Lưu tạm cho Claude"); không dùng `console.log`/`localStorage` cho dữ liệu khám; toàn bộ API nghiệp vụ gắn `Cache-Control: no-store`.
 - **Chốt chặn che PII & không tự chẩn đoán**: Bắt buộc bác sĩ xác nhận đã che họ tên & SĐT trước khi gửi ảnh/PDF; AI chỉ tóm tắt gắn nguồn, không tự chẩn đoán hay kê thuốc.
 - **Khóa cứng hạ tầng**: Cổng PostgreSQL trong `docker-compose.yml` chỉ lắng nghe `127.0.0.1:5432`; khóa API chỉ ở server `.env`.
 - **Điều kiện trước Giai đoạn 2**: Cần người phụ trách pháp lý của phòng khám duyệt phiếu đồng ý xử lý dữ liệu sức khỏe và hồ sơ đánh giá tác động chuyển dữ liệu ra nước ngoài (theo Luật BVDLCN 91/2025/QH15 & Nghị định 356/2025/NĐ-CP) trước khi bật lưu DB và dùng trên dữ liệu bệnh nhân thật. Xem thêm `docs/02-ky-thuat/bao-mat-va-rui-ro.md`.

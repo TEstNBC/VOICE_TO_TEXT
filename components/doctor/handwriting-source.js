@@ -87,7 +87,7 @@ export default function HandwritingSource({
           Chụp / chọn ảnh hoặc PDF ghi chú
         </span>
         <span className="mt-0.5 block break-words text-sm text-muted">
-          JPG, PNG, WebP hoặc PDF · tối đa 5 tệp, mỗi tệp 5MB · không lưu tệp trên máy chủ
+          JPG, PNG, WebP hoặc PDF · tối đa 5 tệp, mỗi tệp 5MB · chỉ lưu trên máy chủ khi bạn bấm Lưu tạm cho Claude
         </span>
       </label>
 

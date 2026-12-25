@@ -25,7 +25,7 @@ const BACSI1 = { id: "user_bacsi1_demo", role: "doctor", name: "BS. Demo 1", ema
 const ADMIN = { id: "user_admin_demo", role: "admin", name: "Quản trị Demo", email: "admin@demo.local" };
 const PNG_BYTES = new Uint8Array([0x89, 0x50, 0x4e, 0x47, 0x0d, 0x0a, 0x1a, 0x0a, 0x00, 0x00]);
 const PDF_BYTES = new TextEncoder().encode("%PDF-1.4\n1 0 obj\n<<>>\nendobj\n%%EOF");
-const API_ROUTES = ["app/api/cases/route.js", "app/api/cases/[id]/route.js", "app/api/soniox-key/route.js", "app/api/doc-chu/route.js", "app/api/doc-phieu-xn/route.js", "app/api/gop-ho-so/route.js", "app/api/xuat-word/route.js", "app/api/admin/overview/route.js", "app/api/admin/users/route.js"];
+const API_ROUTES = ["app/api/cases/route.js", "app/api/cases/[id]/route.js", "app/api/soniox-key/route.js", "app/api/doc-chu/route.js", "app/api/doc-phieu-xn/route.js", "app/api/gop-ho-so/route.js", "app/api/xuat-word/route.js", "app/api/nguon-tam/route.js", "app/api/admin/overview/route.js", "app/api/admin/users/route.js"];
 const T9_FILES = ["README.md", "proxy.js", "app/api/cases/route.js", "app/api/cases/[id]/route.js", "app/api/soniox-key/route.js", "lib/soniox/key-service.js", "lib/admin/audit-memory.js", "app/admin/page.js", "components/admin/accounts-panel.js", "docker-compose.yml", ".env.example", "test/e2e-flow-audit.test.js"];
 
 // Tạo đối tượng tệp giả lập tương thích Web File (size, type, arrayBuffer) cho OCR và phiếu xét nghiệm
