@@ -31,3 +31,9 @@ Mọi câu bắt đầu bằng "Đường huyết ". Cột "nay" đã chạy th�
 - Comment tiếng Việt ở chỗ quan trọng, tệp dưới 200 dòng, không thêm thư viện, không `console.*`. Giữ kiểu xuống dòng sẵn có.
 - Đang chạy trong git worktree: `npm run build` không chạy được (bỏ qua), và test "Thư mục gốc chỉ chứa tệp cấu hình khung bắt buộc" luôn trượt. Mọi test khác phải đạt.
 - Báo cáo thật: test nào trượt thì ghi rõ, không sửa test cũ cho đạt nếu brief không cho phép.
+
+## Lượt 2 (sửa tiếp phần đang dở, giữ code lượt 1)
+Đạt gần hết. Còn 3 test trượt, sửa ở `viet-y-glucose-gap.js` và `viet-y-glucose-parser.js`:
+1. `lần trước buổi sáng 9,0, buổi chiều 11,0` và `sáng qua 9,0, buổi chiều 11,0` vẫn ra 11,0. Nguyên nhân: tầng che số cũ KHÔNG che số 9,0 trong hai câu này, nên `mark === -1`, `gap` rỗng và `isValidGlucoseGap` trả true. Khi không có dấu che, hãy xét luật mơ hồ (`PAST_DAY_RE` + `BARE_PART_RE`, không có "nay") trên chính phần chữ đứng trước số. Không sửa `viet-y-old-metric.js`.
+2. `Đường huyết 8,4 mmol/L đói (đích 6,0)` phải giữ context `đích 6,0` như cũ (đừng sửa test). Chỉ ưu tiên nhãn ngoài ngoặc khi ngoặc chứa số cũ đứng TRƯỚC giá trị đang đọc, như `sau ăn (lần trước 12,0) 11,0`.
+3. KHÔNG đọc `node_modules`.
