@@ -104,6 +104,8 @@ Mở một tệp này là thấy toàn bộ tài liệu và sơ đồ/prototype 
 | `giao-viec/t65-test-live-client.md` | Brief T65: thêm test cho phiên ghi âm Soniox Live (`lib/soniox/live-client.js`) bằng đồ giả. |
 | `giao-viec/t65b-test-live-client-bien.md` | Brief T65b: bổ sung test các nhánh biên của phiên ghi âm Soniox Live (abort sớm, micro bị rút, hết thời gian chờ...). |
 | `giao-viec/t75-test-soniox-recorder-helpers.md` | Brief T75: test cho `hooks/soniox-recorder-helpers.js` (xin khóa tạm, hẹn giờ Demo, chốt chặn phiên Live). |
+| `giao-viec/t82a-so-trong-loi-ke-khong-vao-o-huyet-ap-code.md` | Brief T82A: số sau lời kể triệu chứng không lọt vào ô huyết áp (sửa code unclearArmAt). |
+| `giao-viec/t82b-so-trong-loi-ke-khong-vao-o-huyet-ap-test.md` | Brief T82B: test cho lỗi số trong lời kể lọt vào ô huyết áp. |
 | `giao-viec/t77-csrf-same-origin.md` | Brief T77: siết kiểm nguồn yêu cầu về same-origin, bỏ tên tệp khỏi thông báo lỗi chọn tệp. |
 | `giao-viec/t78-admin-360px.md` | Brief T78: khu quản trị dùng được ở 360px (vùng chạm 40px, chữ tối thiểu 12px). |
 | `giao-viec/t79-dong-bo-tai-lieu.md` | Brief T79: sửa tài liệu lệch mã (số bảng, route, script, biến môi trường, ngoại lệ lưu trữ). |
