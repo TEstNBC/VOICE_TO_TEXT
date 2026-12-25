@@ -333,3 +333,10 @@
 - Reviewer trả lại 2 lần (đủ 3 vòng sửa): vòng 1 thuốc/chẩn đoán lọt vào Mục 6, dòng giả tiêu đề làm Word xếp nhầm mục, đề xuất Claude mất sau lần tự ghép kế tiếp; vòng 2 bộ chặn dùng chung bị mở rộng làm AI gộp xoá nhầm tiền sử/dị ứng (đã trả về như main, mẫu mới chỉ dùng cho nháp Claude).
 - Đã thử bằng trình duyệt thật với PostgreSQL riêng: lưu nguồn → nháp Claude → tab hiện khi focus → đưa vào → tờ Word → duyệt (DB còn 0 dòng), Bỏ, 409 khi Claude ghi bản mới, hết hạn 72 giờ, màn 360px; `drizzle-kit push` chỉ thêm bảng `hsba_draft`.
 - Còn lại: tên thuốc viết tắt/tách chữ ("Amlo 5mg"), chẩn đoán không nhãn ("Tăng huyết áp độ 2") còn lọt; dòng tiền sử có liều thuốc bị bỏ cả dòng; nháp ghi sau khi duyệt có thể nằm tới 72 giờ.
+
+## 2026-12-25 - T87: test trực tiếp cho dựng đoạn văn và hình vẽ trong xem trước Word
+- Nhánh: `t87-test-docx-paragraph-drawing` (xếp chồng trên T86). Agy (`gemini-4-neon-medium`) viết theo brief `t87`; agy hết hạn mức (lỗi 429) nên phần bổ sung `t87b` do một agent Claude làm; Claude soát.
+- Thêm 4 tệp test (29 ca, không đổi code sản phẩm): `test/word-preview-paragraph.test.js` và `...-more.test.js` (`buildParagraph`: chữ, tab, liên kết kể cả lồng, căn lề, danh sách, hình neo), `test/word-preview-drawing.test.js` và `...-more.test.js` (`buildDrawing`: quy đổi EMU, vị trí, viền và bóng mặc định, thiếu kích thước).
+- Reviewer độc lập: ĐẠT, nhưng 12 lỗi cố ý lọt trong 64; đã bổ sung 14 ca và gây lại, tất cả đều bị bắt.
+- Ghi nhận hành vi thật có comment "Lưu ý": `buildDrawing` bỏ qua `wp:docPr` (không sinh `alt`, lớp render chịu trách nhiệm chống chèn thẻ); thiếu `cx/cy` thì ra 0x0 chứ không báo lỗi.
+
