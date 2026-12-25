@@ -134,7 +134,8 @@ Mở một tệp này là thấy toàn bộ tài liệu và sơ đồ/prototype 
 | `giao-viec/t69-nhap-tu-claude-va-an-nut-cu.md` | Brief T69: bản nháp HSBA từ Claude, tab duyệt, ẩn nút AI cũ. |
 | `giao-viec/t70-dang-nhap-oauth-connector.md` | Brief T70: đăng nhập OAuth cho connector Claude. |
 | `giao-viec/t70a-phan-a.md` | Brief T70 phần A: lõi OAuth server, bảng DB, test. |
-| `giao-viec/t70b-phan-b.md` | Brief T70 phần B: proxy, trang đăng nhập, trang đồng ý, tài liệu. |
+| `giao-viec/t70b1-proxy-dang-nhap.md` | Brief T70 B1: proxy cho qua `/.well-known`, trang đăng nhập nhận `oauth_query`. |
+| `giao-viec/t70b2-trang-dong-y.md` | Brief T70 B2: trang đồng ý cấp quyền, bộ lọc admin, tài liệu connector. |
 | `giao-viec/t71-mcp-route-6-cong-cu.md` | Brief T71: route `/api/mcp` và 6 công cụ cho Claude. |
 
 > **Mẹo mở nhanh trong 10 giây:** Nhấn `Ctrl + P` (Windows) / `Cmd + P` (Mac), gõ tên tệp rồi nhấn `Enter`; nhấn `Ctrl + Shift + V` để xem bản preview Markdown.
