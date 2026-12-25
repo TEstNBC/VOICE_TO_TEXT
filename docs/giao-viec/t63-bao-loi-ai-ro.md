@@ -15,7 +15,8 @@ Người dùng đã duyệt ngày 25/12/2026. Nhánh `t63-bao-loi-ai-ro`.
 2. Dùng ở `lib/ocr/providers/gemini.js`, `lib/ocr/providers/claude.js`, `lib/merge/providers.js` (cả Claude và Gemini). Kết quả lỗi là `{ ok: false, status: 502, error, reason }`. HTTP trả cho trình duyệt vẫn là 502.
 3. `lib/labs/lab-service.js` đang thay mọi lỗi bằng một câu chung: đổi sang `describeUpstreamError("Dịch vụ đọc phiếu xét nghiệm", result.reason)`. Nhánh 503 (thiếu khóa) giữ nguyên. Câu "quá dài vượt giới hạn" của Gemini cũng phải tới được bác sĩ ở phần phiếu xét nghiệm (mã `too_long`).
 4. Không sửa `fpt.js`, `lib/agents/**`, giao diện hay prompt.
-5. Đổi model Gemini mặc định: `DEFAULT_GEMINI_OCR_MODEL` thành `gemini-3.8-flash`, sửa cả `.env.example` và các tài liệu/test đang ghi `gemini-2.5-flash` như giá trị mặc định (không sửa nhật ký cũ). Lý do: Google ngừng `gemini-2.5-flash` từ 1/12/2026 và tự chuyển sang bản lite (tài liệu Google, xem ngày 25/12/2026).
+5. Đổi model Gemini mặc định từ `gemini-2.5-flash` thành `gemini-3.8-flash` ở `lib/ocr/constants.js`, `test/ocr-nhieu-tep-pdf.test.js`, `test/ocr-service.test.js` (đã tìm đủ, KHÔNG cần tìm thêm; `.env.example` do người soát tự sửa). Lý do: Google ngừng `gemini-2.5-flash` từ 1/12/2026 và tự chuyển sang bản lite (tài liệu Google, xem ngày 25/12/2026).
+6. `gemini-3.8-flash` mặc định có suy nghĩ, và phần này có thể tính chung vào giới hạn độ dài. Thêm `GEMINI_THINKING_HEADROOM = 8192` ở `lib/ocr/constants.js`, cộng vào `maxOutputTokens` của cả hai lời gọi Gemini (đọc tệp và gộp). Không gửi tham số thinking. Tăng `MERGE_TIMEOUT_MS` lên 60000. Gộp bằng Gemini mà `finishReason` là `MAX_TOKENS` thì trả lỗi `too_long`, không dùng bản nháp bị cắt dở.
 
 ## Bảng phân loại
 
@@ -43,6 +44,7 @@ Người dùng đã duyệt ngày 25/12/2026. Nhánh `t63-bao-loi-ai-ro`.
 
 ## Luật chung cho agy
 
+- Lệnh terminal chỉ được dùng: `git status --short`, `git diff`, `npm run lint`, `npm test`. Muốn tìm chữ thì dùng công cụ tìm tệp, không dùng lệnh terminal. Làm liền một mạch tới khi xong, không dừng sau câu báo tiến độ.
 - Chỉ sửa tệp trong phạm vi, tệp dưới 200 dòng, JavaScript, comment tiếng Việt ở chỗ quan trọng, không thêm thư viện.
 - Không đọc `.env*`, không đọc `node_modules`, không đọc ngoài thư mục này. Không gọi `codex_delegate`. Không gọi API thật.
 - Không commit, không push. Chạy `npm run lint` và `npm test`.
