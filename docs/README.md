@@ -24,6 +24,7 @@ Mở một tệp này là thấy toàn bộ tài liệu và sơ đồ/prototype 
 | `02-ky-thuat/bao-mat-va-rui-ro.md` | Quyết định công nghệ đã chốt, chốt chặn bảo mật, Luật BVDLCN 91/2025/QH15 và quản trị rủi ro. |
 | `02-ky-thuat/2026-12-21-he-thong-agent-nhieu-model.md` | Phương án (bản nháp, chưa triển khai) hệ thống agent nhiều model phía server, kèm ERD metadata và quy trình chạy. |
 | `02-ky-thuat/2026-12-21-buoc-5-noi-giao-dien-chuoi-agent.md` | Thiết kế chi tiết T29 bước 5: nối nút Gộp với chuỗi agent (quyết định, định dạng đầu ra A4, chia nhóm 5a-5d). |
+| `02-ky-thuat/2026-12-25-connector-oauth.md` | T70: máy chủ OAuth cho connector Claude (luồng cấp quyền, 3 scope, thu hồi, thử local với MCP Inspector). |
 | `02-ky-thuat/2026-12-17-graph-report.md` | Báo cáo phân tích đồ thị kết nối các module, nút trung tâm và kiểm tra vòng lặp import. |
 | `03-san-pham/README.md` | Chỉ dẫn ngăn tài liệu PRD, đặc tả sản phẩm, lộ trình và phân công hạng mục. |
 | `03-san-pham/chia-viec.md` | Lộ trình công việc Giai đoạn 1 (`T0..T9`), quy tắc chọn model AI và quyết định sản phẩm. |
@@ -136,6 +137,9 @@ Mở một tệp này là thấy toàn bộ tài liệu và sơ đồ/prototype 
 | `giao-viec/t68-gui-nguon-vao-kho-tam.md` | Brief T68: route và nút gửi ảnh, phiếu XN, lời thoại vào kho tạm. |
 | `giao-viec/t69-nhap-tu-claude-va-an-nut-cu.md` | Brief T69: bản nháp HSBA từ Claude, tab duyệt, ẩn nút AI cũ. |
 | `giao-viec/t70-dang-nhap-oauth-connector.md` | Brief T70: đăng nhập OAuth cho connector Claude. |
+| `giao-viec/t70a-phan-a.md` | Brief T70 phần A: lõi OAuth server, bảng DB, test. |
+| `giao-viec/t70b1-proxy-dang-nhap.md` | Brief T70 B1: proxy cho qua `/.well-known`, trang đăng nhập nhận `oauth_query`. |
+| `giao-viec/t70b2-trang-dong-y.md` | Brief T70 B2: trang đồng ý cấp quyền, bộ lọc admin, tài liệu connector. |
 | `giao-viec/t71-mcp-route-6-cong-cu.md` | Brief T71: route `/api/mcp` và 6 công cụ cho Claude. |
 
 > **Mẹo mở nhanh trong 10 giây:** Nhấn `Ctrl + P` (Windows) / `Cmd + P` (Mac), gõ tên tệp rồi nhấn `Enter`; nhấn `Ctrl + Shift + V` để xem bản preview Markdown.
