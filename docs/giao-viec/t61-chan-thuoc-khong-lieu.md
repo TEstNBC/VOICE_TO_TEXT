@@ -27,3 +27,14 @@ Tránh vòng import: `bare-drug-order.js` không import `pii-and-rx-guard.js`.
 - Comment tiếng Việt ở chỗ quan trọng, tệp dưới 200 dòng, không thêm thư viện, không `console.*`. Giữ kiểu xuống dòng sẵn có.
 - Đang chạy trong git worktree: bỏ qua `npm run build`; test "Thư mục gốc chỉ chứa tệp cấu hình khung bắt buộc" luôn trượt. Mọi test khác phải đạt.
 - Báo cáo thật: test nào trượt thì ghi rõ.
+
+## Lượt 2 (sửa tiếp phần đang dở, giữ code lượt 1)
+1. Còn lọt, phải chặn (không có nguồn): "Uống kháng sinh amoxicillin", "Dùng thuốc hạ áp amlodipin", "Insulin tiêm mỗi tối", "Uống Panadol khi đau".
+   - Cho phép tối đa 4 từ bất kỳ giữa động từ và TÊN THUỐC trong cùng mệnh đề, nhưng không chặn khi phần chen có "xet nghiem", "di ung", "chi so", "he so", "nong do".
+   - Nhận cả thứ tự tên thuốc đứng ngay trước "tiem / uong / dung" (tối đa 1 từ chen giữa).
+   - Thêm tên biệt dược thường gặp: panadol, efferalgan, hapacol, decolgen, tiffy, glucophage, diamicron, januvia, concor, coversyl, lipitor, crestor, nexium, voltaren, plavix, lantus, mixtard, ventolin, medrol. Biệt dược dưới 6 chữ (tiffy) vẫn phải nhận: chỉ áp ngưỡng 6 chữ cho luật ĐUÔI thuốc.
+2. Chặn nhầm: nguồn ghi "amlodipine" mà câu ghi "amlodipin" (và ngược lại) phải coi là một thuốc: bỏ chữ "e" cuối ở cả hai bên trước khi so. Thêm test hai chiều.
+3. Một câu có hai thuốc, một có trong nguồn, một không: phải chặn ("uống metformin, insulin mỗi tối" khi nguồn chỉ có metformin; "uống metformin với gliclazid").
+4. Tệp test đang 208 dòng: tách thành hai tệp dưới 200 dòng (`test/chan-thuoc-khong-lieu.test.js` và `test/chan-thuoc-khong-lieu-2.test.js`).
+5. Thêm vào danh sách không chặn: "Hẹn xét nghiệm insulin", "Dùng bữa sáng rồi xét nghiệm insulin", "Dị ứng aspirin", "Uống nhiều nước khi đau đầu".
+6. Vẫn giữ: chuỗi 20.000 ký tự dưới 1 giây.
