@@ -1,107 +1,209 @@
-# Kế hoạch T67: kho lưu tạm 72 giờ (chỉ tầng server)
+# Kế hoạch T68: gửi ảnh, phiếu XN và lời thoại vào kho tạm 72 giờ
 
-Người dùng duyệt ngày 25/12/2026. Brief gốc: `docs/giao-viec/t67-kho-tam-72-gio.md`. Chỗ nào khác brief thì theo tệp này.
+Người dùng duyệt ngày 25/12/2026. Brief gốc là `docs/giao-viec/t68-gui-nguon-vao-kho-tam.md`; chỗ nào khác brief thì theo kế hoạch này.
 
 ## Mục tiêu
+Bác sĩ bấm một nút "Lưu tạm cho Claude" để đưa ảnh ghi chú, phiếu XN và lời trao đổi của ca đang mở vào `case_source_temp`. Bác sĩ thấy hạn xoá, biết khi bản lưu đã cũ và tự xoá được. Không làm bản nháp Claude (T69), OAuth (T70) hay MCP (T71).
 
-Bảng `case_source_temp` (mã hoá AES-256-GCM), service kiểm quyền theo bác sĩ và ca, script dọn bản quá hạn, tài liệu vận hành. Không có route, giao diện hay thư viện mới.
+## Điểm khác brief và lý do
 
-## Luật cho người viết code
+| Brief | Kế hoạch | Lý do |
+| --- | --- | --- |
+| Tự gửi khi vừa tích ô; lời thoại có nút riêng | Một nút cho cả ca | Ô tích chỉ ghi "đã được che họ tên và số điện thoại... trước khi gửi", không nói lưu lên máy chủ. Nút kèm câu giải thích mới là đồng ý lưu. |
+| Không nói về yêu cầu đến muộn | Xoá bản cũ, gửi tuần tự, lỗi hoặc dừng thì xoá phần dở | Ảnh đã bỏ không quay lại kho. |
+| POST không có `fileCount` | Bắt buộc `fileCount` | `saveTempSource` cần tham số này. |
+| "Dùng lại `readBoundedMultipartFormData`" | Phải mở rộng hàm | Hàm chỉ trả `caseId`, `file`, `redactedConfirmed`. Trường tệp mặc định là `image`, nên phải truyền `{ fileField: "file" }`. |
+| NFKC toàn bộ lời thoại | NFC, chỉ đổi ký tự fullwidth | NFKC biến `10⁹` thành `109`, `m²` thành `m2`. |
+| PUT "≤ 128 KB" | Văn bản sau chuẩn hoá ≤ 128 KB, body JSON ≤ 260 KB | JSON có phần bọc và ký tự thoát. |
+| Sửa `speech-source.js`; hook và thanh chưa rõ đặt đâu | Không sửa `speech-source.js`, `doctor-workspace.js`, `use-lab-ocr.js`; đặt ở `sources-grid.js` (116 dòng) | Các tệp kia đã 195 đến 197 dòng. `sources-grid.js` có sẵn mọi dữ liệu cần. |
 
-- Chỉ sửa file, làm liền một mạch tới khi xong. Không đọc `.env*` (trừ `.env.example`), không đọc `node_modules`, không đọc ngoài thư mục này. Không gọi `codex_delegate`. Không commit, push.
-- Import trong `lib/temp-sources/` và script là đường dẫn tương đối có đuôi `.js`; node thuần không hiểu alias `@/`.
-- Mỗi tệp code dưới 200 dòng. Comment tiếng Việt ở chỗ quan trọng. Trong `lib/` không có `console.*`, `writeFile`, `createWriteStream`.
+## Cách chống yêu cầu cũ đến muộn
+Mỗi ca chỉ có một thao tác tại một thời điểm, chặn bấm đúp bằng ref. Một lần lưu chạy như sau:
+1. Chụp lại `{ caseId, files, labFile, text }` lúc bấm nút.
+2. `DELETE` cả ca. Lỗi thì dừng, chưa gửi gì.
+3. `POST` từng ảnh ghi chú, **từ seq lớn nhất về 0**, rồi tới phiếu XN. Sau đó `PUT` lời thoại nếu có.
+4. Luôn chờ yêu cầu đang bay kết thúc. KHÔNG `abort` fetch, vì trình duyệt huỷ không chắc server đã dừng.
+5. Lỗi hoặc bác sĩ dừng: `DELETE` phần gửi dở.
+6. `GET` lại, và chỉ hiện trạng thái theo kết quả này.
+
+Gửi ngược seq để bộ dở luôn thiếu seq 0. Nhờ vậy nhận ra bộ chưa đủ mà không cần đổi bảng; T71 dùng lại được hàm kiểm này.
+
+| Tình huống | Kho tạm |
+| --- | --- |
+| Đang gửi | Khoá chọn/bỏ tệp và ô tích của mục 2, 3 ở ca đó. Nút Xoá đổi thành "Dừng và xoá". |
+| Bỏ một tệp, bỏ hết tệp, bỏ tích sau khi đã lưu | Không tự xoá. Hiện cảnh báo bản lưu đã khác, vẫn còn trên máy chủ, hãy lưu lại hoặc xoá. |
+| Lưu lại khi đã bỏ hết ảnh | `DELETE` đầu lượt làm ảnh cũ biến mất. |
+| Đổi ca khi đang gửi | Gửi tiếp cho đúng ca cũ, kết quả ghi theo mã ca. |
+| Rời màn hình trong app | Dừng trước tệp kế tiếp và cố xoá phần dở. |
+| Đóng tab hoặc F5 | Có thể còn bộ dở, đã mã hoá, tối đa 72 giờ. Lần mở sau báo "chưa đủ". |
+
+**Còn hở:**
+- Hai tab hoặc hai máy của cùng bác sĩ lưu cùng ca một lúc có thể trộn tệp.
+- Mất mạng hoặc proxy hết giờ sau khi server đã nhận đủ body thì bản ghi có thể tới sau lệnh xoá.
+
+Muốn kín hẳn phải có mã lượt gửi trong DB. Để việc đó thành việc riêng trước khi dùng dữ liệu thật.
 
 ## Việc từng tệp
 
-### 1. `lib/db/schema.js` (sửa)
-- Thêm `customType` vào import; `const bytea = customType({ dataType() { return "bytea"; } });`.
-- Thêm `caseSourceTemp` ở CUỐI tệp: `id` text khoá chính; `user_id` khoá ngoại tới `user.id`, `onDelete: "cascade"`; `case_id`, `kind`, `mime` text; `seq`, `byte_size` integer; `data` bytea; `created_at`, `expires_at` timestamp. Tất cả `notNull()`, không `defaultNow()` (Node đặt giờ).
-- Unique index `case_source_temp_user_case_kind_seq_idx` (`user_id`, `case_id`, `kind`, `seq`); index `case_source_temp_expires_at_idx`.
-- Check theo mẫu `agentRun`: `case_source_temp_kind_check` (`ghi_chu`, `phieu_xn`, `loi_thoai`); `case_source_temp_seq_check` (`seq between 0 and 4 and (kind <> 'loi_thoai' or seq = 0)`).
-- Cập nhật comment đầu tệp đang liệt kê các bảng.
+### 1. `lib/ocr/request-validator.js` (sửa)
+Thêm vào object trả về của `readBoundedMultipartFormData`: `kind`, `seq`, `fileCount`, lấy bằng `formData.get(...)`. Không đổi các trường cũ.
 
-### 2. `lib/temp-sources/constants.js` (mới)
-- `TEMP_SOURCE_TTL_HOURS = 72`, `TEMP_SOURCE_KINDS`; `TEMP_SOURCE_MAX_FILES = OCR_MAX_FILES`, `TEMP_SOURCE_MAX_FILE_BYTES = OCR_MAX_FILE_BYTES` (từ `../ocr/constants.js`); `TEMP_SOURCE_MAX_TRANSCRIPT_BYTES = 128 * 1024`.
-- Mime theo loại: `ghi_chu`, `phieu_xn` dùng `OCR_ALLOWED_MIME_TYPES`; `loi_thoai` chỉ `text/plain`.
-- `resolveTempSourceTtlMs(env)`: production luôn 72 giờ. Ngoài production chỉ nhận chuỗi số nguyên 1 đến 4320 phút ở `TEMP_SOURCE_TTL_MINUTES`; giá trị khác đều về 72 giờ.
+### 2. `lib/temp-sources/transcript-text.js` (mới)
+`prepareTranscriptForStore(text)`:
+- Không phải chuỗi thì trả `""`.
+- `normalize("NFC")`; đổi riêng `/[\uFF01-\uFF5E]/g` bằng NFKC; bỏ `/[\u200B-\u200D\u2060\uFEFF]/g`.
+- Sau đó `maskResidualPii` (từ `../merge/pii-and-rx-guard.js`) rồi `trim()`.
 
-### 3. `lib/temp-sources/crypto.js` (mới, T69 dùng lại)
-- `encryptBytes(bytes, { env, aad })` trả Buffer `iv(12) | tag(16) | ciphertext`; `decryptBytes(data, { env, aad })` trả Buffer. IV ngẫu nhiên mỗi lần, `authTagLength: 16`, `data` dưới 28 byte thì báo lỗi.
-- `aad` là chuỗi bắt buộc. Một hàm chung dựng AAD cho cả ghi và đọc: `JSON.stringify(["case_source_temp", userId, caseId, kind, seq, mime])`.
-- Khoá `env.TEMP_SOURCE_KEY`: trim, khớp `/^[A-Za-z0-9+/]{43}=$/`, giải ra đúng 32 byte.
-- Mọi lỗi ném `Error` thông điệp cố định, không gắn lỗi gốc, không lộ khoá.
+### 3. `lib/temp-sources/upload-service.js` (mới)
+Không import DB hay `temp-queries.js`; nhận `store`; import tương đối có đuôi `.js`.
 
-### 4. `lib/temp-sources/temp-queries.js` (mới, mẫu `lib/handwriting-notes/notes-queries.js`)
-- `upsertSource({ userId, caseId, kind, seq, fileCount, mime, bytes })` trả `{ expiresAt }`. Mã hoá trước, rồi trong `db.transaction`: (a) insert kèm `onConflictDoUpdate` theo 4 cột unique, set `mime, byteSize, data, createdAt, expiresAt` (tính lại 72 giờ từ lần lưu mới nhất); (b) xoá dòng cùng user, ca, loại có `seq >= fileCount` để ảnh cũ thừa không sót lại.
-- `byteSize` là kích thước trước mã hoá; `id` là `cst_${randomUUID()}`.
-- `listSources({ userId, caseId })`: không select `data`, lọc hạn, sắp theo kind, seq.
-- `readSources({ userId, caseId, kind })`: lọc hạn, sắp theo seq, trả `{ kind, seq, mime, byteSize, expiresAt, bytes }`.
-- `deleteSourcesForCase({ userId, caseId })` và `purgeExpired()` trả số dòng qua `.returning({ id })`. `purgeExpired` là hàm duy nhất không khoá theo user và ca.
-- So hạn bằng `gt`/`lte` với `new Date()` của Node, KHÔNG dùng `now()` của SQL (cột không timezone, sẽ lệch múi giờ).
-- Xuất `tempSourceStore` gom 5 hàm.
+`saveTempFile({ user, form, store })`:
+- `checkOcrDoctorAuth(user, "lưu tạm nguồn ca khám")`.
+- `kind` chỉ nhận `ghi_chu` hoặc `phieu_xn`. `loi_thoai` qua POST trả 400, để không né bước che.
+- `redactedConfirmed !== "true"` trả 400.
+- `seq` khớp `/^[0-4]$/`, `fileCount` khớp `/^[1-5]$/`, rồi mới `Number()` (tránh `Number("")` và `Number(null)` ra 0).
+- `file` phải có `arrayBuffer`. Kiểm `file.size` trước, rồi đọc `new Uint8Array(await file.arrayBuffer())` trong `try/catch`.
+- Kiểm bằng `validateHandwritingImage({ bytes, declaredMime: file.type })` hoặc `validateLabFile({ bytes, declaredMime: file.type })`. Cả hai trả `{ ok, mime, size }` hoặc `{ ok: false, status, error }`.
+- Gọi `saveTempSource` với `mime: check.mime` (từ magic bytes), KHÔNG dùng `file.type`. Không truyền tên tệp.
 
-### 5. `lib/temp-sources/temp-service.js` (mới, mẫu `lib/handwriting-notes/notes-service.js`)
-- Không import `temp-queries.js` hay `lib/db`; `store` luôn được truyền vào.
-- Guard như `notes-service.js`: `checkOcrDoctorAuth(user, "lưu tạm nguồn ca khám")` rồi `getCaseForUser(user, caseId)`.
-- Bốn hàm trả `{ status, body }`: `saveTempSource({ user, caseId, kind, seq, fileCount, mime, bytes, store })` → `{ saved: true, expiresAt }`; `listTempSources({ user, caseId, store })` → `{ sources }` chỉ metadata; `readTempSources({ user, caseId, kind, store })` → `{ sources }` có `bytes`, chỉ dùng trong server; `deleteTempSources({ user, caseId, store })` → `{ deletedCount }`.
-- 400 khi loại lạ, mime không hợp loại, `bytes` không phải `Uint8Array` hoặc rỗng, quá dung lượng, `fileCount` ngoài 1 đến 5, `seq` không phải số nguyên trong `0..fileCount-1`. Lời thoại bắt buộc `seq = 0`, `fileCount = 1`.
-- List và read: `await store.purgeExpired()` rồi mới đọc, cùng một `try`; dọn lỗi thì trả 503 và không đọc. Service lọc lại hạn một lần nữa.
-- `catch` không dùng biến lỗi, trả 503 thông điệp cố định.
+`saveTempTranscript({ user, body, store })`:
+- `text` không phải chuỗi, hoặc rỗng sau chuẩn hoá, trả 400 "Lời trao đổi đang trống."
+- Lưu bằng `new TextEncoder().encode(...)`, `kind: "loi_thoai"`, `seq: 0`, `fileCount: 1`, `mime: "text/plain"`.
 
-### 6. `scripts/xoa-nguon-tam.mjs` (mới) và `package.json`
-- Cách nạp env và đóng pool theo `scripts/seed-demo.js`. `"temp:purge": "node --env-file=.env scripts/xoa-nguon-tam.mjs"`.
-- Thành công in đúng 1 dòng `Đã xoá N bản nguồn tạm quá hạn.` Lỗi in 1 câu cố định và `process.exitCode = 1`. Luôn `await pool.end()` trong `finally`. KHÔNG in `error.message` (có thể kèm câu SQL).
+### 4. `lib/temp-sources/constants.js` (sửa)
+Thêm `TEMP_SOURCE_MAX_JSON_BYTES = 260 * 1024`.
 
-### 7. Test
-- `test/temp-sources.test.js` (mới, dưới 200 dòng, `node:test`, mẫu `makeStore` ở `test/handwriting-notes.test.js`), khoá giả từ `randomBytes(32)`; phủ tiêu chí 1 đến 11.
-- `test/handwriting-notes.test.js` (khoảng dòng 116-122): chỉ cắt đúng bảng, giữ nguyên các assert: `const start = schema.indexOf('"handwriting_note"'); const table = schema.slice(start, schema.indexOf("\n);", start));` (đọc tệp có thể là CRLF thì chuẩn hoá trước).
+### 5. `app/api/nguon-tam/route.js` (mới, mẫu `app/api/ghi-chu-viet-tay/route.js`)
+- Hàm `jsonNoStore` có đúng chuỗi `"Cache-Control": "no-store"`. Dùng `tempSourceStore` từ `@/lib/temp-sources/temp-queries`.
+- `POST`: `validateOcrRequestHeaders(request)`, `getSessionUser`, `checkOcrDoctorAuth`, `readBoundedMultipartFormData(request, { fileField: "file" })`, `saveTempFile`. Giới hạn sẵn có: request 6 MB, tệp 5 MB.
+- `PUT` và `DELETE`: `validateAdminMutationHeaders(request, max)`, đăng nhập và vai, `readBoundedAdminJsonBody(request, max)`, rồi xử lý. PUT dùng `TEMP_SOURCE_MAX_JSON_BYTES`; DELETE dùng mặc định 16 KB và gọi `deleteTempSources({ user, caseId: body.caseId, store })`. KHÔNG dùng `validateMergeRequestHeaders`/`readBoundedJsonBody`: chặn cứng Content-Length 128 KB và lỗi nói về "gộp hồ sơ".
+- `GET`: đăng nhập rồi `listTempSources`. Không cần CSRF, vì không đổi dữ liệu của bác sĩ và trang khác nguồn không đọc được phản hồi.
+- Bọc cả 4 phương thức trong `try/catch` không dùng biến lỗi, trả 503 câu cố định, vì `getSessionUser` ném lỗi khi DB hỏng.
+- KHÔNG gọi `checkAiApiMode`, KHÔNG import `readTempSources`.
+- Chưa cần giới hạn tốc độ: phải đăng nhập và ghi đè theo khoá, tối đa 11 dòng mỗi ca. Xem lại trước dữ liệu thật.
 
-### 8. `AGENTS.md`, chỉ mục "Tháng đầu"
-Đổi "Ngoại lệ duy nhất" thành "Ngoại lệ 1", thêm nguyên văn:
-> Ngoại lệ 2: nguồn ca khám lưu tạm cho connector Claude (bảng `case_source_temp`, và `hsba_draft` từ T69). Mã hoá, hết hạn sau tối đa 72 giờ kể từ lần lưu, tự xoá, xoá ngay khi bác sĩ duyệt, không đưa vào bản sao lưu (`pg_dump --exclude-table-data`). Chỉ dùng dữ liệu giả cho tới khi người phụ trách pháp lý duyệt.
+### 6. `lib/temp-sources/source-summary.js` (mới, hàm thuần, T71 dùng lại)
+- `isCompleteSet(rows)`: seq liên tục từ 0, không thiếu.
+- `summarizeTempSources(sources)`: số tệp từng loại, `hasTranscript`, `isIncomplete`, `earliestExpiresAt` (mỗi dòng có hạn riêng nên lấy hạn sớm nhất).
+- `formatExpiry(iso)`: tự ghép `HH:mm dd/MM` bằng `padStart` theo giờ máy, không dùng `toLocaleString`.
+- `isSnapshotStale(snapshot, current)`: so tham chiếu từng `File` và so nguyên văn lời thoại. Không so tên hay dung lượng (sửa 82 thành 83 vẫn cùng số byte).
+- `needsReplaceConfirm(summary, current)`: đúng khi lần lưu mới thiếu loại hoặc ít tệp hơn bản đang lưu. Cần vì F5 làm mất tệp trên RAM.
+- `getSaveBlockReason({ files, handwritingRedacted, labFile, labRedacted, text, isLocked, isRecordingBusy })`: trả câu lý do hoặc `""`. Có tệp chưa tích thì chặn cả lần lưu, không lặng lẽ bỏ qua. Lời thoại quá 128 KB cũng chặn.
 
-### 9. Tài liệu và cấu hình mẫu
-- `.env.example`: `TEMP_SOURCE_KEY=`, `TEMP_SOURCE_TTL_MINUTES=` để trống, kèm comment (cờ phút chỉ có tác dụng ngoài production).
-- `docs/04-van-hanh/huong-dan-khoi-tao.md`: lệnh tạo khoá trong brief; đổi khoá thì bản tạm cũ không đọc được nữa.
-- `docs/04-van-hanh/trien-khai-vps.md` (giữ dưới 200 dòng): 2 biến mới và cron `7 * * * * { cd <duong-dan-du-an> && timeout 120 /usr/bin/npm run --silent temp:purge || echo "LOI temp:purge ma $?"; } 2>&1 | logger -t tro-ly-bac-si-temp`, đặt bằng tài khoản chạy app; kiểm đường dẫn bằng `which npm`. Ghi rõ: đúng 72 giờ là không đọc được, dòng mã hoá bị xoá hẳn ở lần đọc hoặc lần cron kế tiếp, trễ tối đa khoảng 1 giờ.
-- `docs/04-van-hanh/sao-luu-va-khoi-phuc.md`: thêm `--exclude-table-data=case_source_temp --exclude-table-data=hsba_draft` vào CẢ HAI lệnh `pg_dump`; ghi rõ cố ý không sao lưu 2 bảng; sửa câu "ngoại lệ duy nhất" và câu "hệ thống không lưu các tệp này" cho đúng; thêm `TEMP_SOURCE_KEY` vào danh sách bí mật; ghi chú khôi phục xong kho tạm rỗng, snapshot cả VPS vẫn chứa dữ liệu tạm đã mã hoá.
-- `scripts/README.md`: 1 dòng cho script mới.
+### 7. `lib/temp-sources/client-sync.js` (mới, test được bằng `fetchImpl` giả)
+- `fetchTempSources({ caseId, fetchImpl = fetch })` và `clearTempSources(...)`, trả `{ ok, status, data }`; lỗi mạng trả câu cố định.
+- `sendCaseSources({ caseId, files, labFile, text, shouldStop, onProgress, fetchImpl })` theo trình tự ở trên, trả `{ ok, stopped, cleaned, error, status }`. Kiểm `shouldStop()` trước và sau mỗi yêu cầu, kể cả yêu cầu cuối. Phiếu XN gửi `seq=0`, `fileCount=1`.
+
+### 8. `hooks/use-temp-sources.js` (mới)
+- `useTempSources({ caseId })` trả `{ sources, loadStatus, snapshot, busy, progress, message, errorMessage, save, remove, reload }`. Mọi state lưu theo mã ca, giống `filesByCaseId` trong `use-handwriting-ocr.js`.
+- `busy` là `""`, `"saving"`, `"stopping"` hoặc `"deleting"`. `remove()` khi đang lưu thì chỉ bật cờ dừng.
+- `GET` khi đổi ca. Bỏ kết quả nếu ca đó đã có thao tác mới (đếm phiên bản bằng ref).
+- Có hẹn giờ `GET` lại khi tới hạn sớm nhất, chờ ít nhất 60 giây để không lặp liên tục khi lệch giờ.
+- Effect rời trang bật cờ dừng; phần setup phải đặt lại cờ (StrictMode chạy effect 2 lần). Chỉ ghi ref trong effect hoặc hàm sự kiện.
+
+### 9. `components/doctor/temp-source-bar.js` (mới)
+Chữ cố định:
+- Tiêu đề: "Lưu tạm cho Claude".
+- Giải thích: "Bấm lưu là đồng ý gửi ảnh, phiếu xét nghiệm và lời trao đổi của ca này lên máy chủ. Bản lưu được mã hoá, hết hạn sau tối đa 72 giờ. Lần lưu mới thay toàn bộ bản cũ."
+- Cảnh báo: "Chỉ dùng dữ liệu giả. Lời trao đổi được tự che số điện thoại, CCCD, email; tên người, ngày sinh có thể không được che hết. Hãy tự xoá trước khi lưu."
+
+Trạng thái:
+- Đang gửi: "Đang gửi 2/4..."
+- Đã lưu: "Đã lưu tạm cho Claude đến 10:15 28/12: 2 tệp ghi chú, 1 phiếu xét nghiệm, lời trao đổi."
+- Đã cũ: "Nội dung đang mở khác bản lưu. Bản cũ vẫn còn trên máy chủ; hãy lưu lại hoặc xoá."
+- Sau F5, có bản lưu nhưng không có snapshot: "Không so được bản lưu với nội dung đang mở; hãy lưu lại nếu đã sửa."
+- Chưa đủ: "Bản lưu chưa đủ tệp, hãy lưu lại."
+- Dọn phần dở thất bại: "Có thể còn phần gửi dở trên máy chủ, hãy bấm Xoá bản lưu tạm."
+- 503 (thiếu `TEMP_SOURCE_KEY`, chưa có bảng, DB hỏng): "Kho lưu tạm chưa dùng được. Thử lại sau; nếu vẫn lỗi, báo người quản trị kiểm tra cấu hình." Không nêu tên biến môi trường.
+
+Hành vi:
+- Tải trạng thái lỗi thì tắt nút Lưu và hiện "Thử lại"; nút Xoá vẫn dùng được.
+- Hỏi thay thế ngay trong thanh bằng 2 nút "Thay bản cũ" và "Giữ bản cũ", không `window.confirm`.
+- Nút `min-h-11`, `w-full sm:w-auto`; khung `min-w-0`, `flex-wrap`, `break-words`; `role="status"` và `role="alert"`.
+- **Ca khoá (chờ duyệt hoặc đã ký): không cho lưu, vẫn cho xoá.** Trạng thái duyệt chỉ nằm ở trình duyệt nên server không chặn được.
+
+### 10. `components/doctor/sources-grid.js` (sửa)
+- Gọi `const temp = useTempSources({ caseId })` tại đây, để hook sống qua lúc đổi ca.
+- Đặt `<TempSourceBar key={caseId} ... />` sau `LabSource`, trước `DoctorNoteSource` (ghi chú bác sĩ không được gửi).
+- Truyền `handwritingOcr.selectedFiles`, `handwritingOcr.isRedactedConfirmed`, `labOcr.selectedFile`, `labOcr.isRedactedConfirmed`, `currentDraft.speechText`, `recorder.isBusy`, `isLocked`.
+- Chỉ với `HandwritingSource` và `LabSource`: `isLocked={isLocked || Boolean(temp.busy)}`. Giữ nguyên `isLocked` của `HandwritingNoteBar`.
+
+### 11. `handwriting-source.js` (dòng 90) và `lab-source.js` (dòng 47)
+Thay ngay trên dòng cũ, không thêm dòng: "không lưu tệp trên máy chủ" thành "chỉ lưu trên máy chủ khi bạn bấm Lưu tạm cho Claude". Các câu khác vẫn đúng, giữ nguyên: âm thanh (`speech-source.js`), file Word (`review-panel.js`), "Lưu văn bản" (`handwriting-note-bar.js`).
+
+### 12. Test và tài liệu
+- `test/nguon-tam-route.test.js` (service và kiểm tĩnh) và `test/nguon-tam-client.test.js` (hàm thuần, `sendCaseSources`), mỗi tệp dưới 200 dòng. Mẫu `makeStore` lấy từ `test/temp-sources.test.js`.
+- `test/e2e-flow-audit.test.js` dòng 28: thêm `"app/api/nguon-tam/route.js"` vào `API_ROUTES`, trên cùng dòng (tệp đang 193 dòng).
+- `README.md` dòng 57: thêm `/api/nguon-tam` vào danh sách route.
+- Tôi không thấy test hiện có nào chắc chắn hỏng: không test nào kiểm câu "không lưu tệp trên máy chủ", và danh sách no-store là cố định nên không tự bắt route mới. Các test đếm dòng (`t64`, `t66`, `ocr-bo-tu-chuan`, `agent-run-ui`) vẫn áp dụng.
+
+## Thứ tự làm
+1. Tệp 1 đến 5 và `nguon-tam-route.test.js`.
+2. Tệp 6, 7 và `nguon-tam-client.test.js`.
+3. Tệp 8 đến 11.
+4. `e2e-flow-audit.test.js` và README.
+5. Claude chạy lint, test, build và phần chạy tay.
+
+## `maskResidualPii` che được gì
+- **Che được:** CCCD 12 số, SĐT Việt Nam viết bằng chữ số, email, phần sau nhãn "Họ tên:", "SĐT:", "Địa chỉ:"; tên viết hoa chữ đầu từ 2 từ ngay sau "Bệnh nhân" hoặc "tên là".
+- **Không che được:** "chị Lan", tên IN HOA, tên đứng một mình, số đọc bằng chữ, ngày sinh, số BHYT.
+- Không gắn `maskHonorificNames`: comment trong tệp đó ghi rõ không áp dụng diện rộng vì che nhầm.
+- Không đọc hay che chữ trong ảnh/PDF. EXIF và metadata PDF được lưu nguyên, có thể chứa tên.
+
+## Rủi ro
+- Nút Lưu xoá bản cũ trước. Gửi lỗi thì mất bản cũ, nhưng tệp đang mở vẫn còn trên RAM để lưu lại.
+- Ô "đã che" chỉ là lời xác nhận; server không kiểm được ảnh đã che thật chưa.
+- Gửi tuần tự 5 tệp 5 MB qua mạng chậm sẽ lâu, nên cần tiến độ và nút dừng.
 
 ## Tiêu chí nghiệm thu
 
-Test tự động:
-1. Mã hoá rồi giải mã ra đúng bytes; hai lần mã hoá cùng nội dung cho kết quả khác nhau.
-2. Đổi 1 byte ciphertext hoặc bất kỳ trường nào trong AAD thì giải mã báo lỗi.
-3. Khoá thiếu, sai base64, sai độ dài: lỗi cố định, không chứa giá trị khoá.
-4. TTL: rỗng, `abc`, `0`, `-5`, `1.5`, `99999` ra 72 giờ; `2` ra 2 phút khi dev, 72 giờ khi production.
-5. `bacsi1` lưu, liệt kê, đọc, xoá được CA-001; CA-004 là 403; admin 403; chưa đăng nhập 401; CA-999 là 404. Ca bị chặn không gọi store.
-6. `seq = 5`, `fileCount = 6`, `seq >= fileCount`, tệp trên 5 MB, lời thoại trên 128 KB, mime sai loại, bytes rỗng: 400. Đúng 5 MB: 200.
-7. `saveTempSource` chuyển đúng `fileCount` xuống store.
-8. Store giả trả dòng hết hạn thì service không trả ra; `purgeExpired` được gọi trước list và read.
-9. `purgeExpired` ném lỗi: 503, hàm đọc không được gọi, body không có lỗi gốc.
-10. Kết quả list không có `bytes` hay `data`.
-11. Quét tĩnh: `temp-queries.js` không có `now()` của SQL, không `console.`; mọi truy vấn trừ `purgeExpired` có điều kiện `userId` và `caseId`; service không import `lib/db`.
+**Tự động**
+1. `redactedConfirmed` thiếu hoặc `"false"`: 400, store không được gọi.
+2. Tệp sai magic bytes, hoặc khai `image/png` nhưng là JPEG: 400. Tệp đúng: `mime` xuống store là mime thật, đối số không có tên tệp.
+3. POST `kind=loi_thoai`, `seq` là `""`, `"1.5"`, `"5"`, hoặc `fileCount` thiếu, `"0"`, `"6"`: 400.
+4. Lời thoại có `0912 345 678`, bản fullwidth và email: bytes xuống store không còn các giá trị đó. `10⁹/L` và `m²` giữ nguyên.
+5. Lời thoại rỗng, toàn khoảng trắng, không phải chuỗi: 400. Sau chuẩn hoá quá 128 KB: 400.
+6. CA-004 là 403, CA-999 là 404, admin 403, chưa đăng nhập 401, với cả tệp và lời thoại; store không được gọi.
+7. `sendCaseSources` với 3 ảnh, 1 phiếu và lời thoại gọi đúng thứ tự DELETE, seq 2, 1, 0, phiếu, PUT; không có hai yêu cầu cùng lúc.
+8. Lỗi hoặc dừng giữa chừng: không gửi tệp kế tiếp, có DELETE cuối, không báo `ok`. DELETE cuối lỗi thì `cleaned: false`. DELETE đầu lỗi thì không gửi gì.
+9. `isCompleteSet` đúng với `[0,1,2]`, sai với `[1,2]` và `[0,2]`. Hạn hiển thị là hạn sớm nhất, dạng `HH:mm dd/MM`.
+10. `isSnapshotStale` đúng khi đổi tệp cùng tên và cỡ, bỏ tệp, hoặc sửa lời 82 thành 83.
+11. `getSaveBlockReason` chặn khi ca khoá, đang ghi âm, có tệp chưa tích, hoặc không có gì để lưu.
+12. Tĩnh: route có no-store, kiểm header rồi đăng nhập rồi đọc body; không có `checkAiApiMode` và `readTempSources`.
+13. Tĩnh: hook và thanh không có `localStorage`, `sessionStorage`, `process.env`, `window.confirm`, `file.name`; thanh có `min-h-11`; hai câu "không lưu tệp trên máy chủ" đã được thay.
 
-Chạy tay (Claude làm):
-12. lint, test, build đạt; mọi tệp code tạo hoặc sửa dưới 200 dòng.
-13. `npm run db:push` tạo bảng với đủ unique, index, 2 check, khoá ngoại cascade.
-14. DB dev, dữ liệu giả: lưu 5 tệp rồi lưu lại với `fileCount = 2` thì còn đúng seq 0-1, đọc lại đúng bytes.
-15. `npm run --silent temp:purge` in đúng 1 dòng, tự thoát mã 0, chỉ xoá dòng quá hạn; không kết nối được DB thì mã thoát 1, không in SQL.
-16. `pg_dump` với 2 cờ chạy mã 0 khi chưa có `hsba_draft`; bản dump không có `TABLE DATA` của `case_source_temp`.
-17. `git diff` không có route, component, hook hay dependency mới.
+**Chạy tay (Claude, PostgreSQL riêng, dữ liệu giả, `AI_API_ENABLED` tắt)**
+
+14. lint, test, build đạt; mọi tệp code tạo hoặc sửa dưới 200 dòng; không có dependency mới.
+15. `bacsi1`, CA-001: 2 ảnh, 1 PDF, lời thoại demo. Hiện hạn xoá; DB có đúng 4 dòng, cột `data` không đọc được.
+16. Lưu 5 ảnh, bỏ còn 2, lưu lại: DB còn đúng 2 dòng `ghi_chu`. Bỏ hết ảnh rồi lưu: còn 0 dòng.
+17. Mạng chậm, bấm "Dừng và xoá" khi đang gửi: DB về 0 dòng.
+18. Đổi sang CA-002 khi CA-001 đang gửi: mọi dòng đều thuộc CA-001.
+19. F5 khi đang gửi: lần mở sau báo chưa đủ, hoặc không có bản lưu; không báo "đã lưu" sai.
+20. Xoá xong `GET` trả `sources: []`. Ca chờ duyệt: nút lưu tắt, nút xoá chạy.
+21. Bỏ `TEMP_SOURCE_KEY`, rồi thử DB chưa có bảng: 503, đúng câu báo, không lộ SQL hay tên biến.
+22. Origin lạ với POST, PUT, DELETE: 403. Chưa đăng nhập với cả 4 phương thức: 401.
+23. Màn hình 360px không cuộn ngang, nút cao ít nhất 44px. `TEMP_SOURCE_TTL_MINUTES=2`: quá hạn thì trạng thái tự mất.
 
 ## Để lại cho việc sau
+- **T69:** không thêm `SHOW_API_AI_BUTTONS`; T66 đã ẩn nút và chặn route bằng `AI_API_ENABLED`. Route `nguon-tam` độc lập với cờ này. Khi duyệt xong thì gọi `temp.remove()` trong `sources-grid.js`; nếu gọi thẳng `DELETE` thì lượt đang gửi có thể ghi lại sau khi xoá.
+- **T71:** dùng `isCompleteSet` trước khi trả ảnh. `escapeAngles` có chạy NFKC nên sẽ làm hỏng `10⁹`, cần xử lý ở T71.
+- **Trước dữ liệu thật:** mã lượt gửi trong DB, giới hạn tốc độ, xoá EXIF và metadata PDF.
 
-- T68: POST gửi thêm `fileCount`; sửa câu "không lưu tệp trên máy chủ" ở `handwriting-source.js` và `lab-source.js`; không đưa kết quả `readTempSources` ra trình duyệt.
-- T68: yêu cầu cũ đến muộn có thể đưa ảnh đã bỏ quay lại kho (gửi 5 ảnh rồi gửi lại 2 trong khi ảnh thứ 5 còn đang tải). Phải chờ lượt gửi cũ kết thúc rồi mới gửi lượt mới, chỉ báo "đã lưu" khi đủ mọi tệp; muốn chắc chắn thì thêm mã lượt gửi.
-- T69: thêm `hsba_draft` vào phần dọn; dùng lại cờ `AI_API_ENABLED` của T66 thay vì thêm cờ mới.
+## Quyết định của người dùng
 
-## Lượt 2: phần còn thiếu
+- Một nút "Lưu tạm cho Claude" cho cả ca, bấm mới gửi.
+- Hiện nút ngay từ T68. Thanh có thêm dòng "Claude chưa đọc được bản lưu này cho tới khi kết nối xong." (bỏ ở T71).
 
-Lượt 1 dừng giữa chừng vì hết lượt dùng. Việc 1 đến 6 ĐÃ XONG và đã soát, giữ nguyên, không viết lại. Chỉ làm nốt theo thứ tự:
+## Chia phần
 
-1. Việc 7: `test/handwriting-notes.test.js` (đang đỏ ở test "bảng chỉ lưu văn bản"), rồi `test/temp-sources.test.js`.
-2. Việc 8: `AGENTS.md`.
-3. Việc 9: `.env.example` (vừa có thêm `AI_API_ENABLED` từ `main`, giữ nguyên), 3 tài liệu trong `docs/04-van-hanh/`, `scripts/README.md`.
-4. `lib/db/schema.js`: `const bytea` đang chen trước câu comment tổng quan "Lưu 4 bảng xác thực..."; chuyển `bytea` xuống ngay trên `caseSourceTemp`, kèm một dòng comment.
+- **PHẦN A (server):** mục 1 đến 5, `test/nguon-tam-route.test.js` (trừ phần kiểm tĩnh hook và thanh ở tiêu chí 13), mục 12 phần `e2e-flow-audit.test.js` và `README.md`.
+- **PHẦN B (hàm phía trình duyệt):** mục 6, 7 và `test/nguon-tam-client.test.js`.
+- **PHẦN C (giao diện, làm sau khi A và B xong):** mục 8 đến 11 và `test/nguon-tam-giao-dien.test.js` (kiểm tĩnh, tiêu chí 13).
+
+Mỗi lượt chỉ làm đúng phần được giao và chỉ sửa tệp của phần đó; phần khác có người khác đang làm cùng lúc trong thư mục này.
+
+## Luật cho người viết code
+
+- Chỉ sửa file, làm liền một mạch tới khi xong, không dừng sau câu báo tiến độ. Không đọc `.env*` (trừ `.env.example`), không đọc `node_modules`, không đọc ngoài thư mục này. Không gọi `codex_delegate`. Không commit, push.
+- Mỗi tệp dưới 200 dòng. Comment tiếng Việt ở chỗ quan trọng. Không `console.*` trong app, components, hooks, lib. Không thêm thư viện.
