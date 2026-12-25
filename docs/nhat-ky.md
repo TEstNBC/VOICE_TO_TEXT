@@ -216,3 +216,8 @@
 - Thông báo (toast) hiện ở đầu màn hình điện thoại để không che nút "Tải file Word"; từ `sm:` trở lên giữ như cũ.
 - Cửa sổ thấp (650px): hạ chiều cao tối thiểu của tờ giấy (`lg:min-h-64`) nên khung hiện trọn, chỉ còn một thanh cuộn; thanh thu phóng dính đầu cột từ `lg:`.
 - Chưa kiểm: ghi âm Soniox thật, OCR ảnh/PDF thật, mở file Word bằng Microsoft Word, gõ trên điện thoại thật. Chữ lạ `gggood` nằm sẵn trong file mẫu Word của phòng khám, chờ người dùng quyết.
+
+## 2026-12-25 - T57: tách 6 file sát ngưỡng 200 dòng, không đổi hành vi
+- Nhánh: `t57-tach-file-sat-200`. Ba agent Claude làm song song, mỗi agent một cặp file; Claude soát diff, chạy lại lint/test/build và gọi reviewer độc lập.
+- Tách helper sang file mới cùng thư mục, file gốc giữ nguyên export: `lib/admin/audit-memory.js` (198→130) + `audit-memory-helpers.js`; `admin-service.js` (198→161) + `admin-service-helpers.js`; `lib/merge/bullet-sanitizer.js` (197→143) + `bullet-demo-builder.js`; `pii-and-rx-guard.js` (198→166) + `pii-guard-patterns.js`; `lib/word-export/viet-y-draft-parser.js` (198→145) + `viet-y-draft-parser-helpers.js`; `lib/soniox/live-client.js` (197→176) + `live-client-helpers.js`.
+- Bài học: bản agent đầu của `live-client.js` quên `import` từ file helpers, lint/build/test vẫn lọt (ESLint của dự án không bật `no-undef`). Đã thêm import và kiểm bằng `eslint --rule no-undef` trên cả 12 file; nên kiểm kiểu này mỗi lần tách file.
