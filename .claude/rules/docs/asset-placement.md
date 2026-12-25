@@ -32,5 +32,5 @@ Di chuyển nhầm các tệp/thư mục khung dưới đây sẽ làm gãy buil
 ## 3. Chốt chặn khi phân vân & Bảo mật y tế
 
 - **Không chắc tệp đi đâu?** AI hỏi người dùng **1 câu**. Vẫn không rõ thì đưa vào `docs/99-ghi-chu/` hoặc `tmp/`. Không tự bịa thư mục mới.
-- **Bảo mật bắt buộc (`AGENTS.md`):** Cấm lưu file âm thanh ghi âm khám bệnh, ảnh chụp chữ viết tay, PDF xét nghiệm hay tệp `.docx` xuất hồ sơ xuống đĩa ở bất kỳ thư mục nào.
+- **Bảo mật bắt buộc (`AGENTS.md`):** Cấm lưu file âm thanh ghi âm khám bệnh, ảnh chụp chữ viết tay, PDF xét nghiệm hay tệp `.docx` xuất hồ sơ xuống đĩa ở bất kỳ thư mục nào, trừ bản mã hoá trong bảng `case_source_temp` theo Ngoại lệ 2 của `AGENTS.md`.
 - **Khi dọn gốc đã lỡ bừa:** Liệt kê mọi tệp lạc ở gốc thành bảng `file | nội dung | đích đến | tên mới (kebab-case)` và **DỪNG chờ người dùng duyệt** trước khi di chuyển hoặc xóa.
