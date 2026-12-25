@@ -95,3 +95,12 @@ Chạy tay (Claude làm):
 
 - T68: POST gửi thêm `fileCount`; sửa câu "không lưu tệp trên máy chủ" ở `handwriting-source.js` và `lab-source.js`; không đưa kết quả `readTempSources` ra trình duyệt.
 - T69: thêm `hsba_draft` vào phần dọn; dùng lại cờ `AI_API_ENABLED` của T66 thay vì thêm cờ mới.
+
+## Lượt 2: phần còn thiếu
+
+Lượt 1 dừng giữa chừng vì hết lượt dùng. Việc 1 đến 6 ĐÃ XONG và đã soát, giữ nguyên, không viết lại. Chỉ làm nốt theo thứ tự:
+
+1. Việc 7: `test/handwriting-notes.test.js` (đang đỏ ở test "bảng chỉ lưu văn bản"), rồi `test/temp-sources.test.js`.
+2. Việc 8: `AGENTS.md`.
+3. Việc 9: `.env.example` (vừa có thêm `AI_API_ENABLED` từ `main`, giữ nguyên), 3 tài liệu trong `docs/04-van-hanh/`, `scripts/README.md`.
+4. `lib/db/schema.js`: `const bytea` đang chen trước câu comment tổng quan "Lưu 4 bảng xác thực..."; chuyển `bytea` xuống ngay trên `caseSourceTemp`, kèm một dòng comment.
