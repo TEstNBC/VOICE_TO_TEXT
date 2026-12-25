@@ -93,6 +93,7 @@ Mở một tệp này là thấy toàn bộ tài liệu và sơ đồ/prototype 
 | `giao-viec/t52a-doc-so-ca-gia.md` | Brief T52a: đường huyết, PI, nhiệt đọc sai khi chạy thử ca giả. |
 | `giao-viec/t53-nhan-khong-ten-nguoi.md` | Brief T53: phụ lục "chưa chắc" không hiện tên người. |
 | `giao-viec/t54-duong-huyet-cach-viet.md` | Brief T54: đọc thêm các cách viết đường huyết sau số cũ. |
+| `giao-viec/t58-eslint-no-undef.md` | Brief T58: bật ESLint no-undef, tách hook ghi âm quá 200 dòng. |
 | `giao-viec/t43-tham-chieu-con-lai.md` | Brief T43: các dạng nhãn tham chiếu còn lại và hiện tham chiếu nhiệt lưu trong bảng, Word. |
 | `giao-viec/t45-sua-file-word.md` | Brief T45: sửa file Word (mạch lý, khung tham chiếu nhiệt, ghi chú nhiệt, ngày, chiều cao, cảnh báo Mục 7). |
 | `giao-viec/t46-chia-doi-man-hinh.md` | Thiết kế T46: chia đôi màn hình bác sĩ, tự ghép nháp mẫu Word và luật giữ chữ bác sĩ đã sửa. |
