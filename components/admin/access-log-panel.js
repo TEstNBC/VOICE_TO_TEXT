@@ -10,12 +10,14 @@ const LOG_FILTERS = [
   { id: "session", label: "Phiên đăng nhập" },
   { id: "admin", label: "Thao tác quản trị" },
   { id: "security", label: "Cảnh báo 403" },
+  { id: "mcp", label: "Connector Claude" },
 ];
 
 const CATEGORY_LABELS = {
   session: "Phiên đăng nhập",
   admin: "Thao tác quản trị",
   security: "Cảnh báo 403",
+  mcp: "Connector Claude",
 };
 
 // Định dạng thời gian ngắn gọn theo múi giờ Việt Nam
@@ -91,7 +93,7 @@ export default function AccessLogPanel({ logs }) {
           {filteredLogs.map((entry) => {
             const roleText = entry.actorRole === "admin" ? "Quản trị viên" : "Bác sĩ";
             const badgeClass =
-              entry.category === "security"
+              entry.category === "security" || entry.category === "mcp"
                 ? "border border-alert-line bg-alert-soft text-alert-ink"
                 : entry.category === "session"
                   ? "bg-ok-soft text-ok-ink"

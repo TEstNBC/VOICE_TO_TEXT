@@ -137,3 +137,48 @@ test("Sau đăng nhập: http chỉ được với localhost, không nhận http
   assert.equal(isSafePostLoginUrl("http://evil.com/x"), false);
   assert.equal(isSafePostLoginUrl("javascript:alert(1)"), false);
 });
+
+describe("T70 B2 — Trang đồng ý, form, bộ lọc admin, tài liệu", () => {
+  const formSrc = readRepoFile("components/oauth/consent-form.js");
+  const pageSrc = readRepoFile("app/oauth/dong-y/page.js");
+
+  test("components/oauth không dùng console. và process.env", () => {
+    assert.equal(/\bconsole\./.test(formSrc), false);
+    assert.equal(formSrc.includes("process.env"), false);
+    assert.equal(formSrc.startsWith('"use client"'), true);
+  });
+
+  test("form tự gửi accept:false đúng 1 lần (useRef) và chỉ chuyển theo URL an toàn", () => {
+    assert.match(formSrc, /useRef\(false\)/);
+    assert.match(formSrc, /autoDenySentRef\.current\s*=\s*true/);
+    assert.match(formSrc, /submit\(false\)/);
+    assert.match(formSrc, /"\/api\/auth\/oauth2\/consent"/);
+    assert.match(formSrc, /oauth_query: oauthQuery/);
+    assert.match(formSrc, /isSafePostLoginUrl\(url\)/);
+    assert.match(formSrc, /min-h-11/);
+    assert.equal(formSrc.includes("Chỉ bác sĩ mới cấp quyền được."), true);
+  });
+
+  test("trang server kiểm chữ ký bằng verifyOAuthQueryParams và áp chính sách bác sĩ", () => {
+    assert.match(pageSrc, /verifyOAuthQueryParams\(oauthQuery, secret\)/);
+    assert.match(pageSrc, /decideConnectorConsent\(/);
+    assert.match(pageSrc, /getOAuthClientPublic\(/);
+    assert.equal(pageSrc.includes("Liên kết đã hết hạn, hãy bấm Connect lại trong Claude"), true);
+    assert.equal(/\bconsole\./.test(pageSrc), false);
+  });
+
+  test("access-log-panel có bộ lọc Connector Claude, tệp mới < 200 dòng", () => {
+    const panelSrc = readRepoFile("components/admin/access-log-panel.js");
+    assert.match(panelSrc, /id: "mcp", label: "Connector Claude"/);
+    for (const rel of [
+      "app/oauth/dong-y/page.js",
+      "components/oauth/consent-form.js",
+      "components/admin/access-log-panel.js",
+      "docs/02-ky-thuat/2026-12-25-connector-oauth.md",
+    ]) {
+      const lineCount = readRepoFile(rel).split(/\r?\n/).length;
+      assert.ok(lineCount < 200, `${rel} vượt quá 200 dòng (${lineCount})`);
+    }
+    assert.equal(readRepoFile("docs/README.md").includes("2026-12-25-connector-oauth.md"), true);
+  });
+});
