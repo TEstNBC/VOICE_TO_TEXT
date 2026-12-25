@@ -40,31 +40,39 @@ export async function runTempPurge({
   return exitCode;
 }
 
-async function main() {
-  if (!process.env.DATABASE_URL) {
-    console.error(ERR_NO_DB);
-    process.exitCode = 1;
-    return;
+// Tách riêng để test: nhận hàm nạp module (mặc định import thật) và luôn đóng pool nếu đã mở
+export async function main({
+  env = process.env,
+  loadModules = () =>
+    Promise.all([
+      import("../lib/db/index.js"),
+      import("../lib/temp-sources/temp-queries.js"),
+      import("../lib/claude-draft/draft-queries.js"),
+    ]),
+  error = console.error,
+} = {}) {
+  if (!env.DATABASE_URL) {
+    error(ERR_NO_DB);
+    return 1;
   }
 
-  const [{ pool }, { purgeExpired }, { purgeExpiredDrafts }] = await Promise.all([
-    import("../lib/db/index.js"),
-    import("../lib/temp-sources/temp-queries.js"),
-    import("../lib/claude-draft/draft-queries.js"),
-  ]);
-
+  let pool = null;
   try {
-    process.exitCode = await runTempPurge({
-      databaseUrl: process.env.DATABASE_URL,
+    const [db, { purgeExpired }, { purgeExpiredDrafts }] = await loadModules();
+    pool = db.pool;
+    return await runTempPurge({
+      databaseUrl: env.DATABASE_URL,
       purgeSources: purgeExpired,
       purgeDrafts: purgeExpiredDrafts,
+      error,
     });
   } catch {
-    console.error(ERR_NO_DB);
-    process.exitCode = 1;
+    // In lỗi gọn, không lộ thông điệp SQL/stack gốc
+    error(ERR_NO_DB);
+    return 1;
   } finally {
     // Đóng kết nối PostgreSQL để tiến trình Node thoát sạch
-    await pool.end().catch(() => {});
+    if (pool) await pool.end().catch(() => {});
   }
 }
 
@@ -72,5 +80,12 @@ const isDirectRun =
   process.argv[1] && path.resolve(process.argv[1]) === path.resolve(fileURLToPath(import.meta.url));
 
 if (isDirectRun) {
-  main();
+  main()
+    .then((code) => {
+      process.exitCode = code;
+    })
+    .catch(() => {
+      console.error(ERR_NO_DB);
+      process.exitCode = 1;
+    });
 }

@@ -27,7 +27,10 @@ Tài liệu này chốt định dạng văn bản mà connector (T71) và skill 
 
 ## 4. Quy tắc lọc an toàn khi lưu
 - Mọi PII tồn dư (SĐT, CCCD, email, nhãn họ tên/địa chỉ) bị che theo từng dòng ở cả `banNhap`, `choChuaChac` và `canhBao`. Nếu bản NFKC vẫn còn PII thì dòng bị bỏ.
-- Bỏ dòng chứa tên thuốc (`COMMON_DRUG_NAMES`, `DRUG_SUFFIXES` từ `lib/merge/bare-drug-order.js`) đi kèm số + đơn vị liều (`mg`, `mcg`, `g`, `ml`, `viên`, `ống`, `gói`, `UI`/`IU`), và dòng chẩn đoán/chỉ định (`Thuốc:`, `Điều trị:`, `Rx:`, `Dx:`, `Chẩn đoán`, `Bệnh:`, `Gợi ý <bệnh>`, `... bị <tên bệnh>`).
+- Bỏ dòng chứa tên thuốc (`COMMON_DRUG_NAMES`, `DRUG_SUFFIXES` từ `lib/merge/bare-drug-order.js`) đi kèm liều (`mg`, `mcg`, `g`, `ml`, `viên`, `ống`, `gói`, `UI`/`IU`, `U`, `đơn vị`, kể cả viết liền `Amlodipine5mg`) hoặc tần suất có số (`ngày 2 lần`, `2 lần/ngày`, `sáng 1 lần`). Đơn vị xét nghiệm (`mg/dL`, `g/L`, `U/L`) không tính là liều.
+- **Claude KHÔNG ghi liều hay tần suất cho bất kỳ thuốc nào**, kể cả thuốc bệnh nhân đang dùng ở tiền sử (ô 2(a), 4(g)): chỉ ghi tên thuốc (ví dụ `Đang dùng amlodipin`), hoặc bỏ hẳn. Dòng có liều/tần suất sẽ bị bỏ cả dòng.
+- Bỏ dòng chẩn đoán/chỉ định: nhãn `Thuốc:`, `Điều trị:`, `Bệnh:`, `Rx`, `Dx`, `Diagnosis:`, `Impression:`, `Assessment:`, `Ấn tượng:`, `Chẩn đoán`; cụm `Gợi ý / Có thể / Khả năng / Nghĩ tới / Phù hợp với / Hướng tới <tên bệnh>`; `Bệnh nhân bị/mắc <tên bệnh>` không có mốc tiền sử. Bộ mẫu riêng này ở `lib/claude-draft/claude-rx-patterns.js`, không đổi bộ chặn dùng chung của AI gộp.
+- Vẫn giữ tiền sử cần thiết: `Tiền sử tăng huyết áp 5 năm`, `Mẹ bị đái tháo đường`, `Dị ứng thuốc: penicillin`, `Điều trị: chưa`.
 - Bỏ (và đếm) mọi dòng không trùng khung nhưng giống tiêu đề mục lớn/tiểu mục (`MAJOR_SECTION_RULES`, `SUB_BUCKET_RULES`, `PHỤ LỤC ...`) để Word không xếp nhầm mục.
-- Soát thêm từng cặp dòng liền nhau đã ghép (bỏ cả hai dòng nếu bản ghép bị chặn, trừ dòng trùng khung) và bỏ dòng có chữ Kirin hoặc Hy Lạp cài lẫn trong từ Latin (ví dụ `"Kе đơn"`).
+- Soát thêm từng cặp dòng liền nhau đã ghép (bỏ cả hai dòng nếu bản ghép bị chặn, trừ dòng trùng khung) và bỏ dòng có chữ Kirin hoặc Hy Lạp cài lẫn trong từ Latin (ví dụ `"Kе đơn"`); chữ Hy Lạp đứng đầu mã xét nghiệm viết hoa (`γGT`, `αFP`) được giữ.
 - Các dòng bị bỏ được gộp thành cảnh báo theo mục dạng `"Đã bỏ X dòng không an toàn ở Mục ..."` và không lặp lại nội dung dòng bị chặn.
