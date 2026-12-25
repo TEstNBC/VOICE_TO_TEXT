@@ -80,6 +80,7 @@ Mở một tệp này là thấy toàn bộ tài liệu và sơ đồ/prototype 
 | `giao-viec/t36-sua-sau-soat.md` | Brief giao việc T36: tách đối chiếu khỏi ngân sách chuỗi, sửa nhiều tệp. |
 | `giao-viec/t47-doc-hai-tay-va-ngay-kham.md` | Brief T47: đọc huyết áp hai tay viết gọn, chặn số đích, tự điền ngày khám. |
 | `giao-viec/t48-tham-khao-va-so-cu.md` | Brief T48: "(tham khảo)" là tham chiếu, chặn nốt số đích và số cũ. |
+| `giao-viec/t59-duong-huyet-nham-kali.md` | Brief T59: đường huyết không nhận nhầm kali và nhãn của số cũ. |
 | `giao-viec/t37-ly-do-a5-va-don-t36.md` | Brief giao việc T37: hiện lý do A5 chặn, dọn 4 mục nhẹ T36. |
 | `giao-viec/t52b-trinh-bay-word.md` | Brief T52b: bảng PI chen giữa câu, trang trắng, ô thiếu trong file Word. |
 | `giao-viec/t39-phieu-xn-doi-chieu-tep-cu.md` | Brief T39: phiếu xét nghiệm không so ảnh mới với chỉ số cũ. |
