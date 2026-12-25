@@ -284,3 +284,10 @@
 - Lỗi reviewer nêu, đã sửa: đồng hồ máy bác sĩ chạy nhanh thì bản hết hạn vẫn hiện "Đã lưu"; lệnh xoá lỗi khi bấm dừng bị nuốt; số điện thoại chen ký tự ẩn hoặc gạch nối lạ chưa được che.
 - Đã thử bằng trình duyệt thật với PostgreSQL riêng: lưu, lưu lại, dừng, đổi ca, F5, hết hạn, mất bảng, thiếu khoá mã hoá, màn hình 360px.
 - Còn lại: SĐT/CCCD viết tách nhóm lạ (`09 12 34 56 78`, `001 099 012 345`), email có dấu cách chưa được che; ca có 0 hoặc 1 ảnh gửi dở chưa nhận ra được; hai tab lưu cùng lúc có thể trộn tệp. Trước dữ liệu thật cần mã lượt gửi trong DB, giới hạn tốc độ, xoá EXIF. Claude chưa đọc được bản lưu (T70, T71).
+
+## 2026-12-25 - T82: số trong lời kể triệu chứng không lọt vào ô huyết áp
+- Nhánh: `t82-so-trong-loi-ke-khong-vao-o-huyet-ap`. Hai agy (`gemini-4-neon-medium`) làm cùng lúc theo brief `t82a` (sửa code) và `t82b` (viết test) trong `docs/giao-viec/`; Claude soát.
+- Lỗi: `extractVitals4a("HA T: 118/74, đau ngực P: 150/90")` nhận 150/90 làm huyết áp tay phải, vì `unclearArmAt` chỉ cắt dòng mở đầu bằng "Tay ...". Sửa `lib/merge/viet-y-vitals-side.js`: dòng không mở đầu bằng "Tay" cũng bị cắt khi có nhãn tay KHÁC đứng sau lời kể (nhãn không đứng đúng chỗ); hai tay viết đúng (`HA T: 118/74, P: 122/78`, `HA T: 118/74 P: 122/78`, `HA: P: 110/70, T: 112/72`) không đổi.
+- Test: `test/viet-y-so-trong-loi-ke.test.js` (8 ca) và sửa 1 ca cũ ở `test/viet-y-vitals-scope-side.test.js` (ca ghi hành vi lỗi từ T81). Với code cũ 3 ca đỏ, với code mới đạt hết.
+- Còn lại (ghi bằng ca `todo`): nhịp tim đứng sau lời kể (`Nhịp tim T: 72, đau ngực P: 95`) vẫn nhận 95 là nhịp tim tay phải, vì "T:" đứng trước số nhịp tim trơ không được nhận là nhãn tay. Ngoài phạm vi T82 (chỉ huyết áp).
+- Hướng cắt thận trọng: lời kể kiểu "sáng nay" đứng giữa hai tay (`HA T: 118/74 sáng nay P: 122/78`) sẽ để trống tay phải thay vì đoán.
