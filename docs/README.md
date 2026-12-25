@@ -104,6 +104,7 @@ Mở một tệp này là thấy toàn bộ tài liệu và sơ đồ/prototype 
 | `giao-viec/t65-test-live-client.md` | Brief T65: thêm test cho phiên ghi âm Soniox Live (`lib/soniox/live-client.js`) bằng đồ giả. |
 | `giao-viec/t65b-test-live-client-bien.md` | Brief T65b: bổ sung test các nhánh biên của phiên ghi âm Soniox Live (abort sớm, micro bị rút, hết thời gian chờ...). |
 | `giao-viec/t75-test-soniox-recorder-helpers.md` | Brief T75: test cho `hooks/soniox-recorder-helpers.js` (xin khóa tạm, hẹn giờ Demo, chốt chặn phiên Live). |
+| `giao-viec/t76-test-admin-ocr-helpers.md` | Brief T76: test cho helper admin (DTO, nhật ký) và helper đọc chữ (khóa API, nhãn chưa chắc). |
 | `giao-viec/t43-tham-chieu-con-lai.md` | Brief T43: các dạng nhãn tham chiếu còn lại và hiện tham chiếu nhiệt lưu trong bảng, Word. |
 | `giao-viec/t45-sua-file-word.md` | Brief T45: sửa file Word (mạch lý, khung tham chiếu nhiệt, ghi chú nhiệt, ngày, chiều cao, cảnh báo Mục 7). |
 | `giao-viec/t46-chia-doi-man-hinh.md` | Thiết kế T46: chia đôi màn hình bác sĩ, tự ghép nháp mẫu Word và luật giữ chữ bác sĩ đã sửa. |
