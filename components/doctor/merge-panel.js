@@ -17,32 +17,11 @@ import DraftActions from "./draft-actions";
 
 // Hiển thị khối gộp hồ sơ vào mẫu Word Việt Y, chuyển chế độ xem, lưu nháp phiên và chốt để duyệt
 export default function MergePanel({
-  currentCase = null,
-  labItems = [],
-  mergedDraft = "",
-  workflowStatus = "empty",
-  savedAt = "",
-  approvedAt = "",
-  isLocked = false,
-  isSourceBusy = false,
-  isMerging = false,
-  aiApiEnabled = false,
-  agentChainEnabled = false,
-  isAgentRunning = false,
-  agentRun = null,
-  mergeMeta = null,
-  errorMessage = "",
-  onMergeDraft,
-  onRunAgentChain,
-  onChangeMergedDraft,
-  onSaveDraft,
-  onSubmitDraft,
-  offers = {},
-  isAutoPaused = false,
-  onResolveOffer,
-  onRestartDraft,
-  onLeavePlainEditor,
-  onAcceptClaudeDraft,
+  currentCase = null, labItems = [], mergedDraft = "", workflowStatus = "empty", savedAt = "", approvedAt = "",
+  isLocked = false, isSourceBusy = false, isMerging = false, aiApiEnabled = false, agentChainEnabled = false,
+  isAgentRunning = false, agentRun = null, mergeMeta = null, errorMessage = "",
+  onMergeDraft, onRunAgentChain, onChangeMergedDraft, onSaveDraft, onSubmitDraft,
+  offers = {}, isAutoPaused = false, onResolveOffer, onRestartDraft, onLeavePlainEditor, onAcceptClaudeDraft,
 }) {
   const [preferredMode, setPreferredMode] = useState("auto");
   const claude = useClaudeDraft({ caseId: currentCase?.id, workflowStatus });
@@ -66,6 +45,13 @@ export default function MergePanel({
   function handleClickRunAgentChain() {
     setPreferredMode("auto");
     onRunAgentChain?.();
+  }
+
+  // Đưa nháp Claude vào thành công thì chuyển về auto để bác sĩ thấy ngay ô và đề xuất; tab Claude vẫn giữ
+  function handleAcceptClaude(targetCaseId, text, options) {
+    const res = onAcceptClaudeDraft?.(targetCaseId, text, options);
+    if (res === "applied") setPreferredMode("auto");
+    return res;
   }
 
   return (
@@ -132,10 +118,10 @@ export default function MergePanel({
           <button
             type="button"
             disabled={Boolean(claude.busy)}
-            onClick={claude.needsAck ? claude.markReceived : workflowStatus === "approved" ? claude.remove : claude.reload}
+            onClick={claude.needsRemove ? claude.remove : claude.needsAck ? claude.markReceived : claude.reload}
             className="min-h-11 shrink-0 rounded-lg border border-alert-line bg-paper px-3 py-1.5 text-sm font-semibold text-alert-ink hover:border-danger disabled:cursor-not-allowed disabled:opacity-60"
           >
-            {claude.needsAck ? "Thử lại" : workflowStatus === "approved" ? "Xoá nháp Claude" : "Thử lại"}
+            {claude.needsRemove ? "Xoá nháp Claude" : "Thử lại"}
           </button>
         </div>
       ) : null}
@@ -161,7 +147,7 @@ export default function MergePanel({
           <ClaudeDraftPanel
             key={claude.draft.id} caseId={currentCase?.id} draft={claude.draft} busy={claude.busy}
             isLocked={isLocked} isSourceBusy={isSourceBusy} isBusyMerging={isBusyMerging}
-            onAcceptClaudeDraft={onAcceptClaudeDraft} onMarkReceived={claude.markReceived} onDiscard={claude.discard}
+            onAcceptClaudeDraft={handleAcceptClaude} onMarkReceived={claude.markReceived} onDiscard={claude.discard}
           />
         ) : activeMode === "word" ? (
           <WordPaper

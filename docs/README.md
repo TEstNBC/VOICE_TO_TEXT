@@ -131,6 +131,7 @@ Mở một tệp này là thấy toàn bộ tài liệu và sơ đồ/prototype 
 | `giao-viec/t67-kho-tam-72-gio.md` | Brief T67: kho lưu tạm 72 giờ (mã hoá) cho nguồn ca khám. |
 | `giao-viec/t68-gui-nguon-vao-kho-tam.md` | Brief T68: route và nút gửi ảnh, phiếu XN, lời thoại vào kho tạm. |
 | `giao-viec/t69-nhap-tu-claude-va-an-nut-cu.md` | Brief T69: bản nháp HSBA từ Claude, tab duyệt, ẩn nút AI cũ. |
+| `giao-viec/t69-sua-vong-1.md` | Brief T69 vòng 1: sửa 10 lỗi từ reviewer cho bản nháp HSBA từ Claude. |
 | `giao-viec/t70-dang-nhap-oauth-connector.md` | Brief T70: đăng nhập OAuth cho connector Claude. |
 | `giao-viec/t71-mcp-route-6-cong-cu.md` | Brief T71: route `/api/mcp` và 6 công cụ cho Claude. |
 

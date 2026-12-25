@@ -62,7 +62,7 @@ export function useAutoDraft({ currentCase, currentDraft, isLocked, applySyncedD
     const updated = applySyncedDraft(targetCaseId, (latest) => {
       const fresh = composeLocalDraft({ caseRecord, ...latest });
       const hasOffers = Object.keys(latest.draftSync?.offers ?? {}).length > 0;
-      const current = firstChangeAtRef.current && !hasOffers
+      const current = (!latest.mergedDraft?.trim() || firstChangeAtRef.current) && !hasOffers
         ? applyAutoDraft({ draft: latest.mergedDraft, sync: latest.draftSync, fresh })
         : { draft: latest.mergedDraft, sync: latest.draftSync };
       const plan = planClaudeDraft({

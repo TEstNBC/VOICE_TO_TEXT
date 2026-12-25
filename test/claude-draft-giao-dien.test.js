@@ -10,6 +10,7 @@ const ROOT_DIR = path.resolve(path.dirname(fileURLToPath(import.meta.url)), ".."
 const PART_C_FILES = [
   "components/doctor/sources-grid.js",
   "components/doctor/draft-actions.js",
+  "components/doctor/draft-offer.js",
   "components/doctor/merge-panel.js",
   "components/doctor/draft-mode-tabs.js",
   "components/doctor/claude-draft-panel.js",
@@ -63,10 +64,16 @@ describe("T69 — Kiểm tĩnh giao diện PHẦN C", () => {
     const mergePanel = readSource("components/doctor/merge-panel.js");
     assert.ok(mergePanel.includes("useClaudeDraft({ caseId: currentCase?.id, workflowStatus })"));
     assert.ok(mergePanel.includes("onAcceptClaudeDraft"));
+    assert.ok(mergePanel.includes("if (res === \"applied\") setPreferredMode(\"auto\")"));
+    assert.ok(mergePanel.includes("onAcceptClaudeDraft={handleAcceptClaude}"));
+    assert.ok(mergePanel.includes("claude.needsRemove ? claude.remove"));
     assert.ok(mergePanel.includes("!claude.draft ? \"auto\""));
     assert.ok(mergePanel.includes("key={claude.draft.id}"));
     assert.ok(mergePanel.includes("Xoá nháp Claude"));
     assert.ok(mergePanel.includes("<DraftActions"));
+
+    const draftOffer = readSource("components/doctor/draft-offer.js");
+    assert.ok(draftOffer.includes("offer.from === \"claude\" ? \"Claude có bản khác\""));
   });
 
   test("4. ClaudeDraftPanel đủ trạng thái da_nhan, Bỏ, cảnh báo và giải thích", () => {

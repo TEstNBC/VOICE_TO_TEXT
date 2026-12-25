@@ -164,7 +164,7 @@ describe("isJustApproved và createClaudeDraftController (tiêu chí 12 & bảng
   });
 
   test("quét tĩnh PHẦN B: mọi tệp dưới 200 dòng và tuân thủ quy chuẩn an toàn trình duyệt", () => {
-    const files = ["lib/claude-draft/client.js", "lib/claude-draft/accept-plan.js", "hooks/use-auto-draft.js", "hooks/use-just-approved.js", "hooks/use-claude-draft.js", "test/claude-draft-client.test.js"];
+    const files = ["lib/claude-draft/client.js", "lib/claude-draft/accept-plan.js", "lib/claude-draft/draft-controller.js", "lib/claude-draft/draft-line-filter.js", "hooks/use-auto-draft.js", "hooks/use-just-approved.js", "hooks/use-claude-draft.js", "test/claude-draft-client.test.js"];
     const forbiddenStorage = new RegExp("\\b(?:local" + "Storage|session" + "Storage|process\\.env)\\b");
     const forbiddenConfirm = new RegExp("window\\.con" + "firm");
     for (const rel of files) {
