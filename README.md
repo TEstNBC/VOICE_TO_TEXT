@@ -54,7 +54,7 @@ npm run build
 
 ## 3. Cấu trúc thư mục đóng gói
 
-- `app/` — Các trang App Router (`/`, `/login`, `/admin`), `layout.js`, `globals.css` và các API route (`/api/auth/[...all]`, `/api/cases`, `/api/cases/[id]`, `/api/soniox-key`, `/api/doc-chu`, `/api/doc-phieu-xn`, `/api/gop-ho-so`, `/api/xuat-word`, `/api/admin/overview`, `/api/admin/users`).
+- `app/` — Các trang App Router (`/`, `/login`, `/admin`), `layout.js`, `globals.css` và các API route (`/api/auth/[...all]`, `/api/cases`, `/api/cases/[id]`, `/api/soniox-key`, `/api/doc-chu`, `/api/doc-phieu-xn`, `/api/gop-ho-so`, `/api/xuat-word`, `/api/nguon-tam`, `/api/admin/overview`, `/api/admin/users`).
 - `components/doctor/` — Bàn làm việc bác sĩ (danh sách ca, 4 khung nguồn, thanh duyệt 5 trạng thái, nút xuất Word).
 - `components/admin/` — Khu quản trị `/admin` (thống kê, quản lý tài khoản, ma trận phân quyền, nhật ký).
 - `components/ui/` & `components/auth/` — Thành phần giao diện dùng chung và nút đăng xuất.
