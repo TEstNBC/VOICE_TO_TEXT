@@ -177,7 +177,7 @@ export default function DoctorWorkspace({ doctor, cases = [], agentChainEnabled 
               onMergeDraft={handleMergeDraft} onRunAgentChain={handleRunAgentChain} onChangeMergedDraft={handleChangeMergedDraft}
               onSaveDraft={handleSaveDraft} onSubmitDraft={handleSubmitForReview}
               offers={autoDraft.offers} isAutoPaused={autoDraft.isPaused}
-              onResolveOffer={autoDraft.handleResolveOffer} onRestartDraft={autoDraft.handleRestart} onLeavePlainEditor={autoDraft.syncNow}
+              onResolveOffer={autoDraft.handleResolveOffer} onRestartDraft={autoDraft.handleRestart} onLeavePlainEditor={autoDraft.syncNow} onAcceptClaudeDraft={autoDraft.acceptClaudeDraft}
             />
           </div>
           <ReviewPanel

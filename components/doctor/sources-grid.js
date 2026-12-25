@@ -11,6 +11,7 @@ import LabSource from "./lab-source";
 import TempSourceBar from "./temp-source-bar";
 import DoctorNoteSource from "./doctor-note-source";
 import { useTempSources } from "@/hooks/use-temp-sources";
+import { useJustApproved } from "@/hooks/use-just-approved";
 
 // Xếp dọc 4 nguồn theo thứ tự 1, 2, 3, 4 và khóa thao tác khi isLocked = true
 export default function SourcesGrid({
@@ -32,6 +33,8 @@ export default function SourcesGrid({
 }) {
   // Đặt hook tại đây để giữ trạng thái gửi/đếm phiên bản xuyên qua lúc đổi ca khám
   const temp = useTempSources({ caseId });
+  // Tự xoá nguồn tạm ngay khi ca hiện tại vừa chuyển sang trạng thái đã duyệt
+  useJustApproved({ caseId, workflowStatus: currentDraft.workflowStatus, onApproved: temp.remove });
   const isSourceFileLocked = isLocked || Boolean(temp.busy);
 
   return (
