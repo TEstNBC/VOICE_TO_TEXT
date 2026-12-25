@@ -2,6 +2,7 @@
 // Nhận POST application/json; chặn CSRF, xác thực vai bác sĩ trước khi đọc body, giới hạn stream <= 128KB và gắn Cache-Control: no-store.
 
 import { NextResponse } from "next/server";
+import { checkAiApiMode } from "@/lib/ai/ai-api-mode";
 import { getSessionUser } from "@/lib/session";
 import { checkOcrDoctorAuth } from "@/lib/ocr/ocr-service";
 import { mergeCaseRecord } from "@/lib/merge/merge-service";
@@ -29,6 +30,11 @@ export async function POST(request) {
   const authError = checkOcrDoctorAuth(user, "gộp hồ sơ");
   if (authError) {
     return jsonNoStore(authError.body, authError.status);
+  }
+
+  const apiModeError = checkAiApiMode(process.env);
+  if (apiModeError) {
+    return jsonNoStore(apiModeError.body, apiModeError.status);
   }
 
   const bodyCheck = await readBoundedJsonBody(request);

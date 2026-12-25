@@ -15,6 +15,7 @@ export default function SourcesGrid({
   caseId,
   currentDraft,
   isLocked = false,
+  aiApiEnabled = false,
   speechStatusLabel,
   recorder,
   symptomsHook,
@@ -43,6 +44,7 @@ export default function SourcesGrid({
         onChangeText={onManualSpeechChange}
         footer={
           <SymptomPicker
+            aiApiEnabled={aiApiEnabled}
             speechText={currentDraft.speechText}
             symptoms={currentDraft.symptoms}
             isRecordingBusy={recorder.isBusy}
@@ -56,6 +58,7 @@ export default function SourcesGrid({
         }
       />
       <HandwritingSource
+        aiApiEnabled={aiApiEnabled}
         caseId={caseId}
         statusText={currentDraft.handwritingStatus}
         text={currentDraft.handwritingText}
@@ -85,6 +88,7 @@ export default function SourcesGrid({
         }
       />
       <LabSource
+        aiApiEnabled={aiApiEnabled}
         caseId={caseId}
         fileName={currentDraft.labFileName}
         statusText={currentDraft.labStatus}

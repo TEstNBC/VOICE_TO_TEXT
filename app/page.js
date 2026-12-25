@@ -9,6 +9,7 @@ import { redirect } from "next/navigation";
 import { getSessionUser } from "@/lib/session";
 import { listCasesForUser } from "@/lib/cases";
 import { isAgentChainEnabled } from "@/lib/agents/agent-run-service";
+import { checkAiApiMode, isAiApiEnabled } from "@/lib/ai/ai-api-mode";
 import DoctorWorkspace from "@/components/doctor/doctor-workspace";
 import LogoutButton from "@/components/auth/logout-button";
 
@@ -39,7 +40,8 @@ async function HomeContent() {
 
   if (user.role === "doctor") {
     // Đọc cờ bật chuỗi agent thử nghiệm ở server để không lộ process.env xuống client
-    const agentChainEnabled = isAgentChainEnabled(process.env);
+    // Tắt API thì chuỗi agent chỉ còn dùng được ở chế độ giả, khớp với chốt chặn ở route
+    const agentChainEnabled = isAgentChainEnabled(process.env) && !checkAiApiMode(process.env, { allowAgentMock: true });
     return (
       <DoctorWorkspace
         doctor={{
@@ -49,6 +51,7 @@ async function HomeContent() {
         }}
         cases={visibleCases}
         agentChainEnabled={agentChainEnabled}
+        aiApiEnabled={isAiApiEnabled(process.env)}
       />
     );
   }

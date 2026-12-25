@@ -9,7 +9,7 @@ import LabResultsPanel from "./lab-results-panel";
 
 // Hiển thị khối chọn ảnh/PDF phiếu xét nghiệm, xác nhận che thông tin cá nhân và bảng chỉ số đối chiếu
 export default function LabSource({
-  caseId, fileName, statusText, labItems, labNote, isReading = false, isLocked = false,
+  caseId, fileName, statusText, labItems, labNote, isReading = false, isLocked = false, aiApiEnabled = false,
   errorMessage = "", ocrMeta = null, isRedactedConfirmed = false,
   onToggleRedactedConfirmed, onFileChange, onReadLab, onFillSample, onClearLab,
 }) {
@@ -25,7 +25,7 @@ export default function LabSource({
   return (
     <SourceCard
       title="3 · Phiếu xét nghiệm máu"
-      description="Tùy chọn. Đọc phiếu ngay tại đây để tiết kiệm thao tác."
+      description={aiApiEnabled ? "Tùy chọn. Đọc phiếu ngay tại đây để tiết kiệm thao tác." : "Tùy chọn. Chọn ảnh, tích xác nhận, rồi dùng Khu vực cho Claude ở đầu trang."}
       statusText={statusText}
     >
       <label
@@ -70,16 +70,18 @@ export default function LabSource({
       </label>
 
       <div className="mt-2.5 flex flex-wrap items-center gap-2">
-        <button
-          type="button"
-          onClick={onReadLab}
-          disabled={isDisabled}
-          className={`rounded-lg border border-line bg-paper px-3 py-1.5 text-sm font-semibold ${
-            isDisabled ? "cursor-not-allowed text-muted opacity-60" : "text-ink hover:border-brand"
-          }`}
-        >
-          {isReading ? "Đang đọc phiếu..." : "✦ Đọc phiếu xét nghiệm"}
-        </button>
+        {aiApiEnabled ? (
+          <button
+            type="button"
+            onClick={onReadLab}
+            disabled={isDisabled}
+            className={`rounded-lg border border-line bg-paper px-3 py-1.5 text-sm font-semibold ${
+              isDisabled ? "cursor-not-allowed text-muted opacity-60" : "text-ink hover:border-brand"
+            }`}
+          >
+            {isReading ? "Đang đọc phiếu..." : "✦ Đọc phiếu xét nghiệm"}
+          </button>
+        ) : null}
         <button
           type="button"
           onClick={onFillSample}
