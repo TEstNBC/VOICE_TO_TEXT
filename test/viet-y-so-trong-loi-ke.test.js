@@ -11,12 +11,32 @@ describe("extractVitals4a với số đứng sau lời kể triệu chứng", ()
     assert.equal(res.bpRight, "");
   });
 
-  // Chưa sửa (ngoài phạm vi T82, chỉ sửa huyết áp): nhãn "T:" đứng trước số nhịp tim trơ không được nhận là nhãn tay,
-  // nên lời kể "đau ngực" chưa chặn được. Đánh dấu todo để không báo đỏ nhưng không bị quên.
-  it("không đưa nhịp tim sau lời kể đau ngực vào ô tay phải (kỳ vọng an toàn)", { todo: "chưa sửa: nhịp tim T/P trơ" }, () => {
+  // T83: nhãn "T:"/"P:" theo sau là số trơ (nhịp tim) cũng là nhãn tay
+  it("không đưa nhịp tim sau lời kể đau ngực vào ô tay phải", () => {
     const res = extractVitals4a("Nhịp tim T: 72, đau ngực P: 95");
     assert.equal(res.hrLeft, "72");
     assert.equal(res.hrRight, "");
+  });
+
+  it("vẫn đọc đủ nhịp tim hai tay khi viết đúng cạnh nhau", () => {
+    const lines = [
+      "Nhịp tim T: 72, P: 74",
+      "Nhịp tim T: 72 bpm, P: 74 bpm",
+      "Nhịp tim lúc nghỉ T: 72, P: 74",
+      "HR T: 72 | P: 74",
+      "HA T: 118/74, P: 122/78 | Nhịp tim T: 72, P: 74",
+    ];
+    for (const line of lines) {
+      const res = extractVitals4a(line);
+      assert.equal(res.hrLeft, "72", line);
+      assert.equal(res.hrRight, "74", line);
+    }
+  });
+
+  it("đọc đúng khi nhịp tim tay phải viết trước tay trái", () => {
+    const res = extractVitals4a("Nhịp tim P: 74, T: 72");
+    assert.equal(res.hrLeft, "72");
+    assert.equal(res.hrRight, "74");
   });
 
   it("không đưa huyết áp sau lời kể bằng dấu chấm phẩy và chữ khác vào ô tay phải", () => {
@@ -71,5 +91,12 @@ describe("unclearArmAt với dòng không mở đầu bằng Tay và dòng hai t
     // Cắt thận trọng: thà để trống còn hơn nhận nhầm số trong lời kể.
     const line = "HA T: 118/74 sáng nay P: 122/78";
     assert.equal(unclearArmAt(line), line.indexOf("P: 122"));
+  });
+
+  it("để trống tay phải (an toàn) khi hai tay viết cạnh nhau bằng chữ mà không có dấu ngăn", () => {
+    // Cắt thận trọng: "lần" không phải dấu ngăn nên máy không chắc "P:" là nhãn tay mới.
+    const res = extractVitals4a("Nhịp tim T: 72 lần P: 74 lần");
+    assert.equal(res.hrLeft, "72");
+    assert.equal(res.hrRight, "");
   });
 });
