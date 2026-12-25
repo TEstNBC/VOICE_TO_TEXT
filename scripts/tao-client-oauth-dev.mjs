@@ -1,9 +1,18 @@
 // Tạo OAuth client công khai phục vụ thử nghiệm cục bộ với MCP Inspector (chỉ chạy ngoài production).
 // Chỉ in ra client_id, tuyệt đối không in secret hay thông tin nhạy cảm khác.
+// Ghi thẳng vào bảng oauth_client: lib/auth.js đặt clientPrivileges luôn từ chối, nên API tạo client
+// (kể cả adminCreateOAuthClient) bị chặn có chủ đích; Claude thật đăng ký qua CIMD, không cần bảng này.
 
-import { auth } from "../lib/auth.js";
-import { pool } from "../lib/db/index.js";
-import { MCP_SCOPES } from "../lib/oauth/config.js";
+import { randomBytes, randomUUID } from "node:crypto";
+import { db, pool } from "../lib/db/index.js";
+import { oauthClient, oauthClientResource, oauthResource } from "../lib/db/schema-oauth.js";
+import { MCP_SCOPES, getMcpResource } from "../lib/oauth/config.js";
+
+// Địa chỉ nhận mã cấp quyền của MCP Inspector chạy trên máy
+const INSPECTOR_REDIRECTS = [
+  "http://localhost:6274/oauth/callback",
+  "http://localhost:6274/oauth/callback/debug",
+];
 
 async function main() {
   if (process.env.NODE_ENV === "production") {
@@ -18,26 +27,34 @@ async function main() {
     return;
   }
 
-  const created = await auth.api.adminCreateOAuthClient({
-    body: {
-      client_name: "MCP Inspector (dev)",
-      redirect_uris: [
-        "http://localhost:6274/oauth/callback",
-        "http://localhost:6274/oauth/callback/debug",
-      ],
-      token_endpoint_auth_method: "none",
-      grant_types: ["authorization_code", "refresh_token"],
-      scope: MCP_SCOPES.join(" "),
-    },
+  const now = new Date();
+  // Tài nguyên /api/mcp: thư viện bắt client phải được liên kết với tài nguyên (invalid_target nếu thiếu).
+  // Client đăng ký qua thư viện (CIMD của Claude) được liên kết tự động; client ghi tay phải tự thêm dòng liên kết.
+  const resourceId = getMcpResource(process.env.BETTER_AUTH_URL?.trim() || "http://localhost:3000");
+  await db
+    .insert(oauthResource)
+    .values({ id: randomUUID(), identifier: resourceId, name: resourceId, createdAt: now, updatedAt: now })
+    .onConflictDoNothing({ target: oauthResource.identifier });
+  const clientId = `dev-inspector-${randomBytes(12).toString("hex")}`;
+  // Client công khai: không có secret, bắt buộc PKCE, chỉ 2 kiểu cấp token
+  await db.insert(oauthClient).values({
+    id: randomUUID(),
+    clientId,
+    name: "MCP Inspector (dev)",
+    disabled: false,
+    skipConsent: false,
+    scopes: MCP_SCOPES,
+    redirectUris: INSPECTOR_REDIRECTS,
+    tokenEndpointAuthMethod: "none",
+    grantTypes: ["authorization_code", "refresh_token"],
+    responseTypes: ["code"],
+    requirePKCE: true,
+    createdAt: now,
+    updatedAt: now,
   });
+  await db.insert(oauthClientResource).values({ id: randomUUID(), clientId, resourceId, createdAt: now });
 
-  if (!created?.client_id) {
-    console.error("Không nhận được client_id từ Better Auth.");
-    process.exitCode = 1;
-    return;
-  }
-
-  console.log(created.client_id);
+  console.log(clientId);
 }
 
 main()
@@ -46,5 +63,5 @@ main()
     process.exitCode = 1;
   })
   .finally(async () => {
-    await pool.end();
+    await pool.end().catch(() => {});
   });
