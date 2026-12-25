@@ -183,3 +183,23 @@
 - Chỉ sửa file, làm liền một mạch tới khi xong. Không đọc `.env*` (trừ `.env.example`), `node_modules`, hay ngoài thư mục này. Không gọi `codex_delegate`. Không commit, push.
 - Mỗi tệp code dưới 200 dòng, comment tiếng Việt ở chỗ quan trọng, không `console.*` trong app, components, hooks, lib. Không thêm thư viện. Không `setState` ngay trong thân effect (lint chặn).
 - Không ghi các từ bị test tĩnh cấm (như `window.confirm`, `localStorage`) kể cả trong comment.
+
+## Lỗi cần sửa (vòng 1, từ reviewer)
+Chỉ sửa đúng các mục dưới. Mỗi lỗi phải có test bắt được (chạy thử: bỏ phần sửa thì test hỏng). Tệp < 200 dòng (tách helper sang `lib/claude-draft/` nếu cần). Cập nhật `docs/02-ky-thuat/dinh-dang-nhap-claude.md` cho khớp.
+
+1. **NẶNG – thuốc kèm liều và chẩn đoán lọt vào Mục 5, Mục 6 (`lib/claude-draft/draft-format.js`).**
+   - Mục 5, Mục 6 (gồm "(0) Ưu tiên cắt nguy cơ", "(1)–(10)") và mọi dòng `YBS kết luận:` là chỗ bác sĩ điền: chỉ giữ dòng trùng nguyên văn khung; dòng khác bỏ và đếm vào `removed` của mục đó.
+   - Ở mọi mục: bỏ dòng có tên thuốc (export bộ nhận tên thuốc từ `lib/merge/bare-drug-order.js`: `COMMON_DRUG_NAMES`, `DRUG_SUFFIXES`) đi kèm số + đơn vị liều (mg, mcg, g, ml, viên, ống, gói, UI/IU). Bỏ dòng mở đầu bằng `Thuốc:`, `Điều trị:`, `Rx:`, `Dx:`, `Chẩn đoán`, `Bệnh:`, `Gợi ý <bệnh>`, `... bị <tên bệnh>` theo bộ nhận chẩn đoán đã có trong `lib/merge/pii-and-rx-guard.js` (mở rộng nếu thiếu, kèm test).
+   - Test bắt buộc các câu: "Amlodipin 5 mg sáng 1 viên", "Losartan 50mg tối", "Bệnh: tăng huyết áp độ 2", "Amlodipin 5mg", "Thuốc: Amlodipin 5mg", "Điều trị: Amlodipin 5mg", "Paracetamol 500mg khi sốt", "YBS kết luận: Áp huyết cao", "Bệnh nhân bị tăng huyết áp độ 2", "Gợi ý viêm phổi", "Dx: pneumonia", "Rx: amoxicillin" → đều bị bỏ; và các dòng hợp lệ (triệu chứng, số đo, xét nghiệm "Glucose: 7,2 mmol/L", "WBC 12,4 × 10⁹/L") vẫn giữ. Thêm test: thay dòng (0) của Mục 6 bằng thuốc → `parseDraftForVietYTemplate` không còn chữ đó trong sec6.
+2. **TRUNG BÌNH – dòng giống tiêu đề mục làm Word xếp nhầm mục.** Bỏ (và đếm) mọi dòng KHÔNG trùng khung mà khớp `MAJOR_SECTION_RULES` hoặc `SUB_BUCKET_RULES` của `lib/word-export/viet-y-draft-parser-helpers.js` (ví dụ "6/ Amlodipin sáng", "3/4 ngày nay đau đầu", "(b) Đề nghị" chèn vào 2(a), "PHỤ LỤC ..."). Test: sau lọc, `parseDraftForVietYTemplate` giữ đúng nội dung 2(a)/2(b)/2(c).
+3. **TRUNG BÌNH – lần tự ghép kế tiếp xoá mất bản Claude đang chờ chọn (`lib/claude-draft/accept-plan.js`, `lib/auto-draft/draft-sync.js`).** Offer từ Claude phải còn tới khi bác sĩ chọn "Dùng bản mới"/"Giữ bản hiện có". Đề xuất: offer Claude mang `from: "claude"`, nhánh "ô chưa sửa" của `applyAutoDraft` không xoá offer `from === "claude"`. Không làm đổi hành vi cũ của offer AI/tự ghép (test cũ phải đạt). Test: đưa nháp Claude vào (có offers sec2a) → gọi `applyAutoDraft` thêm 2 lần (cùng nguồn và nguồn đổi) → offer vẫn còn.
+4. **TRUNG BÌNH – lách bộ lọc (`draft-format.js`).**
+   - Soát thêm mỗi cặp dòng liền nhau đã ghép (bỏ xuống dòng): nếu bản ghép bị chặn thì bỏ cả hai dòng (trừ dòng trùng khung). Ví dụ "Chẩn" / "đoán: viêm phổi".
+   - Nhãn nguồn: mọi `[Nguồn: X]` trong chữ của Claude (trừ dòng trùng khung) đổi thành `[Nguồn: X, Claude đọc]` (nhãn xét nghiệm giữ quy tắc riêng đã có). Kiểm trước xem bộ đọc Word/khối sửa có dựa vào nhãn nào không; không được làm hỏng việc đọc lại.
+   - Bỏ dòng có chữ Kirin hoặc Hy Lạp lẫn trong từ Latin (ví dụ "Kе đơn" với е Kirin), trừ ký hiệu đơn vị y khoa hợp lệ như `µ`, `°`.
+5. **NHẸ – Mục 1 luôn lấy từ khung server.** Toàn bộ Mục 1 (mã ca, giới tính, tuổi, mã hồ sơ) thay bằng dòng của khung `buildDraftSkeleton(caseRecord)`; mọi dòng "Mã ca khám:" khác `caseId` ở bất kỳ đâu → 400 như cũ.
+6. **NHẸ – lỗi xoá khi duyệt không được mất (`hooks/use-claude-draft.js`, `components/doctor/merge-panel.js`).** Giữ cờ "chưa xoá được khi duyệt" tới khi `remove` thành công; GET thành công không được xoá dòng lỗi này.
+7. **NHẸ – `remove` khi "Bỏ" đang chạy.** Nếu `remove` được gọi lúc đang "deleting", đặt cờ "cần xoá cả ca"; khi `discard` xong (kể cả 409) thì gọi `remove`.
+8. **NHẸ – sau khi đưa vào (`applied`) chuyển về chế độ `auto`** để bác sĩ thấy ô và đề xuất; tab Claude vẫn còn với "Đã đưa vào".
+9. **NHẸ – `scripts/xoa-nguon-tam.mjs` in riêng từng bảng**: bảng lỗi in "Không xoá được <tên bảng>", không in "Đã xoá 0"; mã thoát khác 0 nếu có bảng lỗi.
+10. **NHẸ – nháp trống có nguồn mất ghi chú 4(g).** Khi nháp đang trống, chạy `applyAutoDraft` trước rồi mới ghép Claude.
