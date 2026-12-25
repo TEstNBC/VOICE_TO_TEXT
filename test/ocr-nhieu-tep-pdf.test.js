@@ -144,7 +144,7 @@ describe("tình huống biên khi đọc nhiều tệp", () => {
     let sent = null;
     const res = await recognizeHandwriting({
       user: doctor, caseId: "CA-001", file: new Blob([PDF_OK], { type: "application/pdf" }), redactedConfirmed: "true",
-      env: { DEMO_MODE: "false", OCR_PROVIDER: "gemini", GEMINI_API_KEY: "khoa-gia", GEMINI_OCR_MODEL: "gemini-2.5-flash" },
+      env: { DEMO_MODE: "false", OCR_PROVIDER: "gemini", GEMINI_API_KEY: "khoa-gia", GEMINI_OCR_MODEL: "gemini-3.8-flash" },
       fetchImpl: async (_u, init) => {
         sent = JSON.parse(init.body);
         return { ok: true, json: async () => ({ candidates: [{ content: { parts: [{ text: "Mạch 78" }] } }] }) };
