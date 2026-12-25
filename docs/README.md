@@ -29,6 +29,8 @@ Mở một tệp này là thấy toàn bộ tài liệu và sơ đồ/prototype 
 | `03-san-pham/chia-viec.md` | Lộ trình công việc Giai đoạn 1 (`T0..T9`), quy tắc chọn model AI và quyết định sản phẩm. |
 | `04-van-hanh/README.md` | Chỉ dẫn ngăn tài liệu cài đặt, triển khai VPS Việt Nam, giám sát và sao lưu. |
 | `04-van-hanh/huong-dan-khoi-tao.md` | Hướng dẫn thiết lập ban đầu cho máy phát triển (Node.js, Git, Claude Code, Antigravity CLI). |
+| `04-van-hanh/trien-khai-vps.md` | Sổ tay triển khai VPS Việt Nam, biến môi trường, PostgreSQL `127.0.0.1`, reverse proxy HTTPS và quay lui. |
+| `04-van-hanh/sao-luu-va-khoi-phuc.md` | Sổ tay sao lưu/khôi phục PostgreSQL (`pg_dump`/`pg_restore`), tách riêng `.env` và ràng buộc pháp lý thời hạn tự xóa. |
 | `05-mau/README.md` | Chỉ dẫn ngăn chứa mẫu tài liệu, checklist và prompt tái sử dụng. |
 | `05-mau/soat-cheo-antigravity.md` | Mẫu prompt chỉ đọc dán vào Antigravity để soát chéo độc lập sau mỗi hạng mục code. |
 | `06-design/README.md` | Quy chuẩn giao diện Tailwind v4 (`@theme`), font `Be Vietnam Pro` và tương thích `360px`. |
@@ -98,12 +100,14 @@ Mở một tệp này là thấy toàn bộ tài liệu và sơ đồ/prototype 
 | `giao-viec/t60-cau-theo-doi-dinh-ky.md` | Brief T60: bộ lọc cho qua câu theo dõi chỉ số kèm tần suất. |
 | `giao-viec/t61-chan-thuoc-khong-lieu.md` | Brief T61: bộ lọc chặn câu dùng thuốc không ghi liều. |
 | `giao-viec/t61-o-so-do-rong-hon.md` | Brief T61: mở rộng vùng chạm ngang của ô số đo (nhiệt, PI) trên tờ Word khi dùng điện thoại. |
+| `giao-viec/t64-van-hanh-trien-khai-sao-luu.md` | Brief T64: viết sổ tay triển khai VPS và sao lưu/khôi phục PostgreSQL (chỉ tài liệu). |
 | `giao-viec/t43-tham-chieu-con-lai.md` | Brief T43: các dạng nhãn tham chiếu còn lại và hiện tham chiếu nhiệt lưu trong bảng, Word. |
 | `giao-viec/t45-sua-file-word.md` | Brief T45: sửa file Word (mạch lý, khung tham chiếu nhiệt, ghi chú nhiệt, ngày, chiều cao, cảnh báo Mục 7). |
 | `giao-viec/t46-chia-doi-man-hinh.md` | Thiết kế T46: chia đôi màn hình bác sĩ, tự ghép nháp mẫu Word và luật giữ chữ bác sĩ đã sửa. |
 | `giao-viec/t49-to-word-dung-mau.md` | Thiết kế T49: tờ Word trên màn hình dựng từ đúng file mẫu của phòng khám, sửa ngay trên tờ giấy. |
 | `giao-viec/t50d-pi-thap-phan-nhieu-kinh.md` | Brief T50d: số PI giữ đủ thập phân và không bị gán nhầm giữa các kinh khi ra file Word. |
 | `giao-viec/t50d-sua-doc-duoc.md` | Brief T50d vòng 2: dọn parsePiRows cho dễ đọc, không đổi kết quả. |
+| `giao-viec/t63-bao-loi-ai-ro.md` | Brief T63: báo rõ lý do khi AI đọc ảnh, đọc phiếu, gộp hồ sơ bị lỗi. |
 | `giao-viec/t32-gioi-han-agent-run.md` | Brief giao việc T32: giới hạn mỗi bác sĩ 1 lượt chuỗi agent. |
 | `giao-viec/t31-chuoi-agent-tu-chuyen.md` | Brief giao việc T31: hai chuỗi agent (Claude, agy) tự chuyển qua lại khi hết token. |
 | `giao-viec/t64-loc-trieu-chung.md` | Brief T64: nút Tìm triệu chứng từ lời ghi âm, bác sĩ chọn dòng nào vào hồ sơ. |

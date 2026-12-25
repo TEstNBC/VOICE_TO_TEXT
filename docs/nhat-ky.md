@@ -227,3 +227,8 @@
 - `components/doctor/word-paper-cell.js`: thêm phần tử ẩn phủ rộng ra hai bên (chỉ khi `pointer:coarse`), bù theo độ thu nhỏ của tờ (`--cell-touch-x`); không đổi bề rộng thật nên bảng không lệch.
 - Đo ở 360px: vùng chạm 38–55px (trước 18–34px); bấm ngoài mép ô vẫn mở ô sửa; máy tính không đổi; trang không tràn ngang.
 - Test tĩnh `test/word-paper-cell-touch.test.js`.
+
+## 2026-12-25 - T64: sổ tay triển khai VPS và sao lưu/khôi phục (chỉ tài liệu)
+- Nhánh: `t64-van-hanh-trien-khai-sao-luu`. Tài liệu do agy (`gemini-4-neon-medium`) viết theo brief `docs/giao-viec/t64-van-hanh-trien-khai-sao-luu.md`; Claude đối chiếu từng sự thật với repo (18 biến môi trường, `docker-compose.yml`, `proxy.js`, `/api/soniox-key`, tên bảng) và sửa chỗ sai.
+- Hai tệp mới ở `docs/04-van-hanh/`: `trien-khai-vps.md` và `sao-luu-va-khoi-phuc.md`. Chỗ chưa chốt ghi ở mục "Cần quyết" (nhà cung cấp VPS, tên miền, thời hạn tự xóa kể cả bản sao lưu, nơi lưu ngoài VPS, mã hóa tệp sao lưu).
+- Lỗi đã sửa: bản agy đặt `HOSTNAME=127.0.0.1` trong systemd, nhưng `next start` chỉ đọc cờ `-H`; đổi thành `npm start -- -H 127.0.0.1 -p 3000` để ứng dụng thật sự chỉ nghe nội bộ.

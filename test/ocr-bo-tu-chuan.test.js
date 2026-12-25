@@ -5,7 +5,11 @@ import { describe, test } from "node:test";
 import assert from "node:assert/strict";
 import { readFileSync } from "node:fs";
 import { HANDWRITING_OCR_PROMPT as PROMPT_DIRECT } from "../lib/ocr/ocr-prompt.js";
-import { HANDWRITING_OCR_PROMPT, OCR_MAX_TOKENS } from "../lib/ocr/constants.js";
+import {
+  GEMINI_THINKING_HEADROOM,
+  HANDWRITING_OCR_PROMPT,
+  OCR_MAX_TOKENS,
+} from "../lib/ocr/constants.js";
 import { recognizeWithGemini } from "../lib/ocr/providers/gemini.js";
 import { recognizeHandwriting } from "../lib/ocr/ocr-service.js";
 import { summarizeOcrResults } from "../lib/ocr/read-files-client.js";
@@ -33,7 +37,7 @@ describe("prompt đọc phiếu Bộ tứ chuẩn KCB Việt Y", () => {
 });
 
 describe("Gemini OCR maxOutputTokens và cờ truncated", () => {
-  test("recognizeWithGemini mặc định gửi maxOutputTokens = 8192 và trả đúng cờ truncated", async () => {
+  test("recognizeWithGemini mặc định gửi maxOutputTokens cộng GEMINI_THINKING_HEADROOM và trả đúng cờ truncated", async () => {
     assert.equal(OCR_MAX_TOKENS, 8192);
     for (const [finishReason, expectedTruncated] of [["MAX_TOKENS", true], ["STOP", false]]) {
       let sentBody = null;
@@ -51,7 +55,7 @@ describe("Gemini OCR maxOutputTokens và cờ truncated", () => {
           };
         },
       });
-      assert.equal(sentBody.generationConfig.maxOutputTokens, 8192);
+      assert.equal(sentBody.generationConfig.maxOutputTokens, OCR_MAX_TOKENS + GEMINI_THINKING_HEADROOM);
       assert.equal(result.ok, true);
       assert.equal(result.truncated, expectedTruncated);
     }

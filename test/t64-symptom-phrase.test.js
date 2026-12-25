@@ -3,6 +3,7 @@
 import { describe, test } from "node:test";
 import assert from "node:assert/strict";
 import { checkSymptoms } from "../lib/symptoms/symptom-check.js";
+import { extractSymptoms } from "../lib/symptoms/symptom-service.js";
 
 const run = (speech, text) => checkSymptoms({ aiText: JSON.stringify([{ text, quote: speech, certain: true }]), speechText: speech });
 
@@ -45,5 +46,16 @@ describe("T64 — chữ AI phải bám sát lời kể", () => {
   test("nhận JSON bọc trong khối mã", () => {
     const aiText = '```json\n[{"text":"Ho","quote":"tôi ho","certain":true}]\n```';
     assert.equal(checkSymptoms({ aiText, speechText: "tôi ho" }).length, 1);
+  });
+
+  test("AI hết lượt: báo đúng tên việc tìm triệu chứng, không lộ khóa", async () => {
+    const res = await extractSymptoms({
+      user: { id: "user_bacsi1_demo", role: "doctor" }, body: { caseId: "CA-001", speechText: "tôi ho" },
+      env: { DEMO_MODE: "false", MERGE_PROVIDER: "gemini", GEMINI_API_KEY: "KHOA-GIA-123" },
+      fetchImpl: async () => ({ ok: false, status: 429, json: async () => ({ error: "KHOA-GIA-123" }) }),
+    });
+    assert.equal(res.status, 502);
+    assert.match(res.body.error, /^Dịch vụ tìm triệu chứng:.*hết lượt/);
+    assert.equal(JSON.stringify(res).includes("KHOA-GIA-123"), false);
   });
 });
