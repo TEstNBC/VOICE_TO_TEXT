@@ -333,3 +333,9 @@
 - Reviewer trả lại 2 lần (đủ 3 vòng sửa): vòng 1 thuốc/chẩn đoán lọt vào Mục 6, dòng giả tiêu đề làm Word xếp nhầm mục, đề xuất Claude mất sau lần tự ghép kế tiếp; vòng 2 bộ chặn dùng chung bị mở rộng làm AI gộp xoá nhầm tiền sử/dị ứng (đã trả về như main, mẫu mới chỉ dùng cho nháp Claude).
 - Đã thử bằng trình duyệt thật với PostgreSQL riêng: lưu nguồn → nháp Claude → tab hiện khi focus → đưa vào → tờ Word → duyệt (DB còn 0 dòng), Bỏ, 409 khi Claude ghi bản mới, hết hạn 72 giờ, màn 360px; `drizzle-kit push` chỉ thêm bảng `hsba_draft`.
 - Còn lại: tên thuốc viết tắt/tách chữ ("Amlo 5mg"), chẩn đoán không nhãn ("Tăng huyết áp độ 2") còn lọt; dòng tiền sử có liều thuốc bị bỏ cả dòng; nháp ghi sau khi duyệt có thể nằm tới 72 giờ.
+
+## 2026-12-26 - T90: ghi âm Live không treo khi kết nối, có nút Huỷ kết nối
+- Việc: theo góp ý soát repo (mục 2.2). Chờ quyền micro và WebSocket CONNECTING mỗi bước tối đa 15 giây, quá hạn thì báo câu cố định và dọn track/socket; quyền micro đến muộn bị tắt ngay; nút "Huỷ kết nối" (cao 44px) chỉ hiện lúc đang kết nối, huỷ không hiện lỗi đỏ; nút Bắt đầu/Dừng/Điền mẫu thêm `min-h-11`.
+- File: `lib/soniox/constants.js`, `lib/soniox/live-client.js`, `lib/soniox/live-client-helpers.js`, `hooks/use-soniox-recorder.js`, `components/doctor/speech-source.js`, `components/doctor/speech-source-helpers.js` (mới), `components/doctor/sources-grid.js`, `test/t90-ghi-am-khong-treo.test.js`, brief `docs/giao-viec/t90-ghi-am-khong-treo.md`.
+- Kiểm: lint 0, test và build đạt; reviewer ĐẠT (đã sửa test dễ chập chờn và chiều cao nút).
+- Còn lại: hook React chỉ kiểm tĩnh (dự án chưa có thư viện test React); chưa thử hộp xin quyền micro thật trên trình duyệt.

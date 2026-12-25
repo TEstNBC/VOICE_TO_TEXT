@@ -75,6 +75,12 @@ export function useSonioxRecorder({ caseId, sampleSpeech, getCurrentText, onTran
     latestRef.current.onStatusLabelChange?.("");
   }, [clearTimers]);
 
+  // Huỷ khi đang kết nối (xin khoá/quyền micro/mở socket): dọn sạch và về sẵn sàng, không báo lỗi đỏ
+  const cancelConnecting = useCallback(() => {
+    if (phaseRef.current !== "connecting") return;
+    abortRecording();
+  }, [abortRecording]);
+
   // Theo dõi mã ca đang mở và tự động dọn phiên ghi khi đổi ca hoặc rời màn hình
   useEffect(() => {
     activeCaseIdRef.current = caseId;
@@ -173,6 +179,7 @@ export function useSonioxRecorder({ caseId, sampleSpeech, getCurrentText, onTran
     isRecording: phase === "recording",
     startRecording,
     stopRecording,
+    cancelConnecting,
     abortRecording,
   };
 }
