@@ -95,11 +95,7 @@ export function useTempSources({ caseId } = {}) {
       const id = caseId;
       if (!id || busyByCaseRef.current[id]) return;
 
-      const snapped = {
-        files: Array.isArray(files) ? [...files] : [],
-        labFile: labFile ?? null,
-        text: typeof text === "string" ? text : "",
-      };
+      const snapped = { files: [...(files ?? [])], labFile: labFile ?? null, text: text ?? "" };
 
       bumpVersion(id);
       busyByCaseRef.current[id] = "saving";
