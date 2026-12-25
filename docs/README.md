@@ -116,6 +116,7 @@ Mở một tệp này là thấy toàn bộ tài liệu và sơ đồ/prototype 
 | `giao-viec/t84-test-helper-doc-so-do-tham-chieu.md` | Brief T84: test trực tiếp cho các hàm đọc số đo, nhãn tham chiếu và nhiệt độ. |
 | `giao-viec/t84b-bo-sung-test-con-lot.md` | Brief T84b: bổ sung test cho các ca còn lọt của T84. |
 | `giao-viec/t85-test-helper-xet-nghiem-trieu-chung.md` | Brief T85: test trực tiếp cho cờ xét nghiệm, câu triệu chứng và hàm phụ của bộ đọc nháp. |
+| `giao-viec/t86-test-docx-run-style-safe-href.md` | Brief T86: test trực tiếp cho kiểu chữ trong xem trước Word và bộ lọc đường dẫn. |
 | `giao-viec/t76-test-admin-ocr-helpers.md` | Brief T76: test cho helper admin (DTO, nhật ký) và helper đọc chữ (khóa API, nhãn chưa chắc). |
 | `giao-viec/t43-tham-chieu-con-lai.md` | Brief T43: các dạng nhãn tham chiếu còn lại và hiện tham chiếu nhiệt lưu trong bảng, Word. |
 | `giao-viec/t45-sua-file-word.md` | Brief T45: sửa file Word (mạch lý, khung tham chiếu nhiệt, ghi chú nhiệt, ngày, chiều cao, cảnh báo Mục 7). |

@@ -319,6 +319,12 @@
 - Đã thử bằng script với PostgreSQL riêng: metadata `/.well-known`, bác sĩ tạo client qua HTTP bị 401, luồng authorize → /login → /oauth/dong-y → token (PKCE, JWT `aud` = `/api/mcp`), admin bị `access_denied`, từ chối không tạo consent, refresh cũ bị từ chối, thu hồi phiên xoá sạch token; trang đồng ý ở 360px.
 - Còn lại: vai chỉ kiểm ở bước đồng ý (T71 phải kiểm lại vai của `sub` mỗi request); `seed-demo` đổi vai không xoá token; trang đồng ý chưa có `frame-ancestors`; chưa thử với Claude thật (T73, cần HTTPS công khai).
 
+## 2026-12-25 - T86: test trực tiếp cho kiểu chữ trong xem trước Word và bộ lọc đường dẫn
+- Nhánh: `t86-test-docx-run-style-safe-href`. Agy (`gemini-4-neon-medium`) viết theo brief `t86` trong `docs/giao-viec/`; Claude soát và tách một tệp vượt 200 dòng.
+- Thêm 3 tệp test (17 ca, không đổi code sản phẩm): `test/word-preview-run-style.test.js` (hằng số, `round`, `hexColor`, `shadeColor`, `mergeRunProps`, `fontSizePx`, `fontFamilyCss`), `test/word-preview-run-css.test.js` (`runCss`), `test/word-preview-safe-href.test.js` (`safeHref`: `javascript:`, `data:`, `vbscript:`, viết hoa, khoảng trắng và ký tự điều khiển đầu chuỗi, tương đối).
+- Reviewer độc lập: ĐẠT. 26 lỗi cố ý trên bản sao, bắt hết (một lỗi tưởng lọt là do lệnh sửa của reviewer viết sai).
+- Ghi nhận hành vi thật có comment "Lưu ý": `safeHref` chỉ cho `http://` và `https://` (`mailto:` bị chặn; `https://` trơ không có host vẫn qua, không chạy được mã); `fontFamilyCss` gọi trực tiếp không lọc ký tự lạ, việc lọc nằm ở `mergeRunProps`; `runCss` trả đối tượng style của React.
+
 ## 2026-12-25 - T69: bản nháp HSBA từ Claude (bảng `hsba_draft`, tab duyệt, tự xoá khi duyệt)
 - Nhánh: `t69-nhap-tu-claude`. Code do agy viết theo `docs/ke-hoach.md`: lõi server (`gemini-4-neon-medium`), hàm trình duyệt (`gemini-4-carbon-medium`), giao diện (`gemini-4-hydrogen-medium`), sửa vòng 1 (Carbon); vòng 3 do agent Claude (agy hết hạn mức). Claude soát, sửa, chạy thử.
 - Tệp mới chính: `lib/db/schema-auth.js`, `lib/db/schema-temp.js` (bảng `hsba_draft` mã hoá, hết hạn 72 giờ), `lib/claude-draft/{draft-format,draft-line-filter,claude-rx-patterns,draft-queries,draft-service,client,accept-plan,draft-controller}.js`, `app/api/nhap-claude/route.js` (GET/PATCH/DELETE, không có POST/PUT: chỉ connector T71 được ghi), `hooks/use-claude-draft.js`, `hooks/use-just-approved.js`, `components/doctor/claude-draft-panel.js`, `docs/02-ky-thuat/dinh-dang-nhap-claude.md`, 8 tệp `test/claude-draft*.test.js`.
