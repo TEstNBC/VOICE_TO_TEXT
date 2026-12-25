@@ -7,6 +7,8 @@ import path from "node:path";
 import { fileURLToPath } from "node:url";
 import { readHandwritingResult, readLabResult, readSymptomResult } from "../lib/claude-chrome/chrome-results.js";
 import { buildChromePrompt } from "../lib/claude-chrome/chrome-prompt.js";
+import { takeCaseCode } from "../lib/claude-chrome/case-code.js";
+import { buildConfirmMessage } from "../lib/claude-chrome/status-messages.js";
 import { CLAUDE_CHROME_FIELD_LABELS, CLAUDE_CHROME_MAX_RAW_LENGTH } from "../lib/claude-chrome/constants.js";
 
 const ROOT_DIR = path.resolve(path.dirname(fileURLToPath(import.meta.url)), "..");
@@ -70,6 +72,48 @@ describe("T66 — đọc kết quả triệu chứng và chữ viết tay", () =
     assert.equal(readHandwritingResult("```\nHA [113?]/74\nMạch 82\n```").text, "HA [113?]/74\nMạch 82");
     assert.equal(readHandwritingResult("```\nHA 113").ok, false);
     assert.equal(readHandwritingResult("   ").ok, false);
+  });
+});
+
+describe("T66 — chống ghi nhầm ca và mất dữ liệu", () => {
+  test("đúng mã ca thì gỡ dòng đầu, kể cả trong khối mã; khác ca thì từ chối", () => {
+    assert.deepEqual(takeCaseCode("MÃ CA: CA-001\nMạch 82", "CA-001"), { ok: true, text: "Mạch 82", hasCaseCode: true });
+    const fenced = takeCaseCode(`\`\`\`json\r\nMÃ CA: ca-001\r\n[${GLUCOSE}]\r\n\`\`\``, "CA-001");
+    assert.equal(fenced.hasCaseCode, true);
+    assert.deepEqual(names(readLabResult(fenced.text)), ["Glucose"]);
+    assert.equal(takeCaseCode("MÃ CA: CA-001\nMạch 82".normalize("NFD"), "CA-001").hasCaseCode, true);
+    const wrong = takeCaseCode("MÃ CA: CA-001\nMạch 82", "CA-002");
+    assert.equal(wrong.ok, false);
+    assert.match(wrong.error, /CA-001.*CA-002/);
+    assert.equal(takeCaseCode("MÃ CA: CA-0010\nx", "CA-001").ok, false);
+  });
+
+  test("thiếu mã ca hoặc đã có dữ liệu thì phải hỏi; đủ mã và ô trống thì không hỏi", () => {
+    assert.equal(takeCaseCode("Mạch 82", "CA-001").hasCaseCode, false);
+    assert.match(buildConfirmMessage({ caseId: "CA-001", hasCaseCode: false, hasExisting: false }), /CA-001/);
+    assert.match(buildConfirmMessage({ caseId: "CA-001", hasCaseCode: true, hasExisting: true }), /thay thế/);
+    assert.equal(buildConfirmMessage({ caseId: "CA-001", hasCaseCode: true, hasExisting: false }), "");
+  });
+
+  test("phiếu quá 100 dòng báo lỗi, chữ viết tay quá dài có cảnh báo", () => {
+    const rows = (count) => JSON.stringify(Array.from({ length: count }, (_, i) => ({ name: `Chỉ số ${i}`, value: "1" })));
+    assert.equal(readLabResult(rows(100)).items.length, 100);
+    assert.match(readLabResult(rows(101)).error, /101 dòng/);
+    assert.equal(readHandwritingResult("a".repeat(12000)).isTooLong, false);
+    assert.equal(readHandwritingResult("a".repeat(12001)).isTooLong, true);
+  });
+
+  test("hook chặn lời đã đổi sau khi sao chép và giữ danh sách cũ khi kết quả rỗng", () => {
+    const hook = read("hooks/use-claude-chrome.js");
+    assert.match(hook, /copiedSpeech !== null && copiedSpeech !== speechText/);
+    assert.match(hook, /!nextSymptoms && hasExistingTargetData\("symptom"\)/);
+    assert.match(read("components/doctor/claude-chrome-panel.js"), /onCopy=\{chrome\.markPromptCopied\}/);
+  });
+
+  test("câu lệnh yêu cầu dòng mã ca, và tách tệp khi có từ hai ảnh", () => {
+    const prompt = buildChromePrompt({ caseId: "CA-001", hasHandwriting: true, handwritingCount: 2 });
+    assert.ok(prompt.includes('"MÃ CA: CA-001"') && prompt.includes("=== Tệp n ==="));
+    assert.ok(!buildChromePrompt({ caseId: "CA-001", hasHandwriting: true }).includes("=== Tệp n ==="));
   });
 });
 

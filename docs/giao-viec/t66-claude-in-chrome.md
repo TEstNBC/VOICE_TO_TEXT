@@ -21,6 +21,10 @@ Công ty không cho dùng API trả phí ngoài. Bác sĩ dùng tiện ích chí
 - `readSymptomResult(raw, speechText)`: lấy mảng JSON kể cả khi có lời dẫn hai đầu, rồi `checkSymptoms` với lời đã qua `prepareSpeechForAi`; trả `items`, `skipped`. Mảng `[]` hợp lệ: "Không tìm thấy triệu chứng nào". Luật an toàn T64 giữ nguyên.
 - Rỗng, JSON hỏng hoặc bị cắt dở, dài quá 60000 ký tự: trả lỗi rõ, KHÔNG đổi dữ liệu đang có.
 
+`case-code.js` (thêm sau lượt soát): dòng đầu mỗi ô là `MÃ CA: CA-001`. Khác ca đang mở thì báo lỗi, không ghi; thiếu dòng này thì hỏi bác sĩ xác nhận dưới ô.
+
+Kết quả 0 triệu chứng không xóa danh sách đã có; phiếu trên 100 dòng báo lỗi; chữ viết tay trên 12000 ký tự có cảnh báo; từ 2 ảnh viết tay thì tách bằng `=== Tệp n ===`.
+
 ## 2. Giao diện
 
 `components/doctor/claude-chrome-panel.js` (tách tệp con khi cần), đặt ngay dưới `CaseCard`, rộng hết trang, mở/đóng được, có `key` theo mã ca:
@@ -34,7 +38,7 @@ Công ty không cho dùng API trả phí ngoài. Bác sĩ dùng tiện ích chí
 - Ô triệu chứng tắt khi chưa có lời trao đổi hoặc đang ghi âm. Tắt hết khi hồ sơ khóa hoặc nguồn đang bận.
 - 360px, vùng chạm cao ít nhất 44px, chữ `text-sm` trở lên, token màu sẵn có.
 
-`hooks/use-claude-chrome.js` nối vào ca đang mở bằng hàm có sẵn: `handleHandwritingRecognized`, `handleLabRecognized`, `buildSymptomState` (`sourceText` là lời hiện tại) rồi `updateUnlockedDraftById`.
+`hooks/use-claude-chrome.js` nối vào ca đang mở bằng hàm có sẵn: `handleHandwritingRecognized`, `handleLabRecognized`, `buildSymptomState` (`sourceText` là lời lúc sao chép câu lệnh; lời đã đổi thì báo lỗi, không ghi) rồi `updateUnlockedDraftById`.
 
 ## 3. Mặc định không gọi API AI ngoài
 

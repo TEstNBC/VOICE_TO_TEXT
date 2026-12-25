@@ -27,7 +27,6 @@ export default function ClaudeChromePanel({
   const { selectedFiles: handwritingFiles, isRedactedConfirmed: handwritingRedacted } = handwritingOcr;
   const { selectedFile: labFile, isRedactedConfirmed: labRedacted } = labOcr;
   const [isOpen, setIsOpen] = useState(() => !aiApiEnabled);
-  const hasHandwriting = Boolean(handwritingRedacted && handwritingFiles.length > 0);
   const hasLab = Boolean(labRedacted && labFile);
 
   const chrome = useClaudeChrome({
@@ -36,10 +35,17 @@ export default function ClaudeChromePanel({
     isLocked,
     isSourceBusy,
     isRecordingBusy,
-    hasHandwriting,
+    handwritingCount: handwritingRedacted ? handwritingFiles.length : 0,
     hasLab,
-    onHandwritingRecognized: drafts.handleHandwritingRecognized,
-    onLabRecognized: drafts.handleLabRecognized,
+    // Xóa nhãn và lỗi của lần đọc API trước để không đứng cạnh dữ liệu mới của Claude
+    onHandwritingRecognized: (...args) => {
+      handwritingOcr.clearError(); handwritingOcr.resetOcrMeta();
+      drafts.handleHandwritingRecognized(...args);
+    },
+    onLabRecognized: (...args) => {
+      labOcr.clearError(); labOcr.resetOcrMeta();
+      drafts.handleLabRecognized(...args);
+    },
     onUpdateDraftById: drafts.updateUnlockedDraftById,
   });
 
@@ -57,7 +63,7 @@ export default function ClaudeChromePanel({
     >
       <div className="flex flex-wrap items-center justify-between gap-2.5">
         <div className="min-w-0">
-          <h2 className="text-lg font-bold text-ink">{CLAUDE_CHROME_PANEL_TITLE}</h2>
+          <h2 className="text-lg font-bold text-ink">{CLAUDE_CHROME_PANEL_TITLE} · ca {caseId}</h2>
           <p className="mt-0.5 break-words text-sm text-muted">
             Dùng tiện ích Claude in Chrome đọc ảnh/lời thoại trên trang này hoặc tự dán kết quả dự phòng.
           </p>
@@ -121,6 +127,7 @@ export default function ClaudeChromePanel({
                   readOnly
                   value={chrome.promptText}
                   onFocus={(event) => event.target.select()}
+                  onCopy={chrome.markPromptCopied}
                   className="min-h-[120px] w-full resize-y rounded-lg border border-line bg-paper p-2.5 text-sm leading-relaxed text-ink"
                 />
               </div>
@@ -144,7 +151,7 @@ export default function ClaudeChromePanel({
               disabled={chrome.isAllDisabled}
               statusMessage={chrome.boxes.handwriting.statusMessage}
               errorMessage={chrome.boxes.handwriting.errorMessage}
-              hasPendingConfirm={chrome.boxes.handwriting.pendingRaw !== null}
+              confirmMessage={chrome.boxes.handwriting.confirmMessage}
               onChange={(val) => chrome.setBoxRaw("handwriting", val)}
               onApply={() => chrome.applyBox("handwriting")}
               onConfirmReplace={() => chrome.confirmReplace("handwriting")}
@@ -159,7 +166,7 @@ export default function ClaudeChromePanel({
               disabled={chrome.isAllDisabled}
               statusMessage={chrome.boxes.lab.statusMessage}
               errorMessage={chrome.boxes.lab.errorMessage}
-              hasPendingConfirm={chrome.boxes.lab.pendingRaw !== null}
+              confirmMessage={chrome.boxes.lab.confirmMessage}
               onChange={(val) => chrome.setBoxRaw("lab", val)}
               onApply={() => chrome.applyBox("lab")}
               onConfirmReplace={() => chrome.confirmReplace("lab")}
@@ -175,7 +182,7 @@ export default function ClaudeChromePanel({
               disabledHint={symptomHint}
               statusMessage={chrome.boxes.symptom.statusMessage}
               errorMessage={chrome.boxes.symptom.errorMessage}
-              hasPendingConfirm={chrome.boxes.symptom.pendingRaw !== null}
+              confirmMessage={chrome.boxes.symptom.confirmMessage}
               onChange={(val) => chrome.setBoxRaw("symptom", val)}
               onApply={() => chrome.applyBox("symptom")}
               onConfirmReplace={() => chrome.confirmReplace("symptom")}

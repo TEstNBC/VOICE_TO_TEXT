@@ -15,12 +15,14 @@ export default function ClaudeChromeResultBox({
   disabledHint = "",
   statusMessage = "",
   errorMessage = "",
-  hasPendingConfirm = false,
+  confirmMessage = "",
   onChange,
   onApply,
   onConfirmReplace,
   onCancelReplace,
 }) {
+  const isReplacing = confirmMessage.includes("thay thế");
+
   return (
     <div className="flex min-w-0 flex-col gap-2 rounded-xl border border-line bg-page p-3">
       <label htmlFor={id} className="break-words text-sm font-bold text-ink">
@@ -56,14 +58,14 @@ export default function ClaudeChromeResultBox({
         </button>
       </div>
 
-      {hasPendingConfirm ? (
+      {confirmMessage ? (
         <div
           role="region"
-          aria-label={`Xác nhận thay thế cho ${label}`}
+          aria-label={`Xác nhận trước khi ghi cho ${label}`}
           className="flex min-w-0 flex-col gap-2 rounded-lg border border-alert-line bg-alert-soft p-2.5 text-sm text-alert-ink"
         >
           <p className="break-words font-semibold">
-            Mục này đã có dữ liệu. Bạn muốn thay thế bằng kết quả mới hay giữ cái cũ?
+            {confirmMessage}
           </p>
           <div className="flex flex-wrap items-center gap-2">
             <button
@@ -72,7 +74,7 @@ export default function ClaudeChromeResultBox({
               onClick={onConfirmReplace}
               className="min-h-11 rounded-lg border border-brand bg-brand px-3.5 py-2 text-sm font-semibold text-paper disabled:cursor-not-allowed disabled:opacity-60"
             >
-              Thay thế
+              {isReplacing ? "Thay thế" : "Đúng ca này"}
             </button>
             <button
               type="button"
@@ -80,7 +82,7 @@ export default function ClaudeChromeResultBox({
               onClick={onCancelReplace}
               className="min-h-11 rounded-lg border border-line bg-paper px-3.5 py-2 text-sm font-semibold text-ink hover:border-brand disabled:cursor-not-allowed disabled:opacity-60"
             >
-              Giữ cái cũ
+              {isReplacing ? "Giữ cái cũ" : "Không dùng"}
             </button>
           </div>
         </div>
