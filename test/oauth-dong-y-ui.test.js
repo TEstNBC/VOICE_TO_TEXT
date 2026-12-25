@@ -131,8 +131,8 @@ describe("T70 B1 — Trang đăng nhập gửi oauth_query và kiểm tra URL ch
 
 test("Sau đăng nhập: http chỉ được với localhost, không nhận http ra ngoài", async () => {
   const { isSafePostLoginUrl } = await import("../lib/oauth/login-redirect.js");
-  assert.equal(isSafePostLoginUrl("http://localhost:6274/oauth/callback?code=x"), true);
-  assert.equal(isSafePostLoginUrl("http://127.0.0.1:6274/oauth/callback"), true);
+  assert.equal(isSafePostLoginUrl("http://localhost:6274/oauth/callback?code=x", { allowLocalHttp: true }), true);
+  assert.equal(isSafePostLoginUrl("http://127.0.0.1:6274/oauth/callback", { allowLocalHttp: true }), true);
   assert.equal(isSafePostLoginUrl("http://localhost.evil.com/x"), false);
   assert.equal(isSafePostLoginUrl("http://evil.com/x"), false);
   assert.equal(isSafePostLoginUrl("javascript:alert(1)"), false);
@@ -154,7 +154,7 @@ describe("T70 B2 — Trang đồng ý, form, bộ lọc admin, tài liệu", () 
     assert.match(formSrc, /submit\(false\)/);
     assert.match(formSrc, /"\/api\/auth\/oauth2\/consent"/);
     assert.match(formSrc, /oauth_query: oauthQuery/);
-    assert.match(formSrc, /isSafePostLoginUrl\(url\)/);
+    assert.match(formSrc, /isSafePostLoginUrl\(url, \{ allowLocalHttp: pageAllowsLocalHttp\(/);
     assert.match(formSrc, /min-h-11/);
     assert.equal(formSrc.includes("Chỉ bác sĩ mới cấp quyền được."), true);
   });

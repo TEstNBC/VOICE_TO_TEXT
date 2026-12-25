@@ -36,7 +36,7 @@ Website thành máy chủ cấp quyền OAuth 2.1 cho tài nguyên `<BASE>/api/m
 6. `app/.well-known/[...path]/route.js`: `GET`, `HEAD` gọi `auth.handler(request)`.
 7. `lib/admin/audit-persist.js`, `lib/admin/audit-merge.js`: cho phép category `mcp`.
 8. `lib/admin/admin-queries.js`: `updateManagedUserRole` và `revokeManagedUserSessions` xoá thêm `oauth_refresh_token`, `oauth_access_token`, `oauth_consent` của người đó.
-9. `scripts/tao-client-oauth-dev.mjs` + script npm `oauth:dev-client`: dừng nếu `NODE_ENV=production`; gọi `auth.api.adminCreateOAuthClient` tạo client "MCP Inspector (dev)" (redirect `http://localhost:6274/oauth/callback` và `/oauth/callback/debug`, `token_endpoint_auth_method:"none"`, grant như trên, scope 3 cái); chỉ in `client_id`.
+9. `scripts/tao-client-oauth-dev.mjs` + script npm `oauth:dev-client`: dừng nếu `NODE_ENV=production`; ghi thẳng `oauth_client` + `oauth_client_resource` (API tạo client, kể cả `adminCreateOAuthClient`, bị `clientPrivileges` chặn có chủ đích) tạo client "MCP Inspector (dev)"; từ chối khi `BETTER_AUTH_URL` không phải localhost (redirect `http://localhost:6274/oauth/callback` và `/oauth/callback/debug`, `token_endpoint_auth_method:"none"`, grant như trên, scope 3 cái); chỉ in `client_id`.
 10. `package.json`: khai báo `@better-auth/oauth-provider` 1.7.32, script mục 9. `.env.example`: ghi chú `BETTER_AUTH_URL` phải là địa chỉ HTTPS công khai mà Claude gọi tới.
 11. `test/oauth-connector.test.js`: kiểm tĩnh `lib/auth.js`, test policy, test category `mcp`, test admin-queries có xoá bảng oauth.
 

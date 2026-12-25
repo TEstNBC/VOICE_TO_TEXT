@@ -68,7 +68,9 @@ Chỉ dùng tài khoản và dữ liệu giả.
 4. Bấm Connect → đăng nhập tài khoản bác sĩ giả → trang đồng ý → "Cho phép" → Inspector nhận `code` và đổi lấy token.
 5. Thử thêm: đăng nhập admin phải bị trả `access_denied` và `/admin` có dòng "Connector Claude"; bác sĩ bấm "Từ chối" cũng nhận `access_denied`.
 
-Ghi chú: chỉ trên máy thử, trang login/đồng ý cho chuyển về `http://localhost` hoặc `http://127.0.0.1`; mọi địa chỉ `http:` khác bị chặn.
+Ghi chú: chỉ khi chính trang web đang chạy trên `localhost`, trang login/đồng ý mới cho chuyển về `http://localhost` hoặc `http://127.0.0.1`; mọi địa chỉ `http:` khác bị chặn. Script `oauth:dev-client` từ chối chạy khi `BETTER_AUTH_URL` không phải localhost.
+
+Giới hạn đã biết: vai chỉ được kiểm ở bước đồng ý. Đổi vai qua trang admin xoá token và consent, nhưng `scripts/seed-demo.js` đặt lại vai tài khoản demo mà không xoá; T71 phải kiểm lại vai của `sub` ở mỗi request. Trang `/oauth/dong-y` chưa đặt `frame-ancestors` (cookie SameSite=Lax đã giảm rủi ro), để việc sau.
 
 ## 5. Kết nối Claude thật
 

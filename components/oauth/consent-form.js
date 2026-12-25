@@ -6,7 +6,7 @@
 
 import { useEffect, useRef, useState } from "react";
 import { SCOPE_LABELS } from "@/lib/oauth/config";
-import { isSafePostLoginUrl } from "@/lib/oauth/login-redirect";
+import { isSafePostLoginUrl, pageAllowsLocalHttp } from "@/lib/oauth/login-redirect";
 
 // Gửi quyết định tới Better Auth; trả về URL an toàn để chuyển trang, hoặc "" nếu lỗi
 async function sendConsent(accept, oauthQuery) {
@@ -17,8 +17,8 @@ async function sendConsent(accept, oauthQuery) {
   });
   if (!response.ok) return "";
   const data = await response.json().catch(() => null);
-  const url = typeof data?.url === "string" ? data.url : data?.redirect;
-  return isSafePostLoginUrl(url) ? url : "";
+  const url = typeof data?.url === "string" ? data.url : "";
+  return isSafePostLoginUrl(url, { allowLocalHttp: pageAllowsLocalHttp(window.location.hostname) }) ? url : "";
 }
 
 export default function ConsentForm({ oauthQuery, scopes, allow, clientName, clientHost, userEmail }) {

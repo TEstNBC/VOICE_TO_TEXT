@@ -6,6 +6,8 @@
 import { useState } from "react";
 import {
   extractOAuthQuery,
+  isExpiredOAuthLink,
+  pageAllowsLocalHttp,
   resolvePostLoginUrl,
 } from "@/lib/oauth/login-redirect";
 
@@ -50,8 +52,13 @@ export default function LoginPage() {
         isLoggedIn = true;
         if (oauthQuery) {
           const data = await response.json().catch(() => null);
-          redirectUrl = resolvePostLoginUrl(data, true);
+          redirectUrl = resolvePostLoginUrl(data, true, {
+            allowLocalHttp: pageAllowsLocalHttp(window.location.hostname),
+          });
         }
+      } else if (oauthQuery && isExpiredOAuthLink(response.status, await response.clone().json().catch(() => null))) {
+        // Không báo nhầm "sai mật khẩu" khi chỉ là liên kết cấp quyền quá 10 phút
+        setErrorMessage("Liên kết đã hết hạn, hãy bấm Connect lại trong Claude.");
       } else if (response.status === 401 || response.status === 400) {
         setErrorMessage("Email hoặc mật khẩu chưa đúng.");
       } else {

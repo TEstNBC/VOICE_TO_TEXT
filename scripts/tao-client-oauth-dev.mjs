@@ -21,6 +21,19 @@ async function main() {
     return;
   }
 
+  // Lỡ chạy trên VPS (thường không đặt NODE_ENV) thì địa chỉ web không phải localhost: từ chối
+  let baseHost = "localhost";
+  try {
+    baseHost = new URL(process.env.BETTER_AUTH_URL?.trim() || "http://localhost:3000").hostname;
+  } catch {
+    baseHost = "";
+  }
+  if (!["localhost", "127.0.0.1"].includes(baseHost)) {
+    console.error("Chỉ chạy oauth:dev-client trên máy thử (BETTER_AUTH_URL phải là localhost).");
+    process.exitCode = 1;
+    return;
+  }
+
   if (!process.env.DATABASE_URL) {
     console.error("Thiếu biến môi trường DATABASE_URL trong .env.");
     process.exitCode = 1;
