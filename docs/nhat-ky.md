@@ -291,3 +291,10 @@
 - Test: `test/viet-y-so-trong-loi-ke.test.js` (8 ca) và sửa 1 ca cũ ở `test/viet-y-vitals-scope-side.test.js` (ca ghi hành vi lỗi từ T81). Với code cũ 3 ca đỏ, với code mới đạt hết.
 - Còn lại (ghi bằng ca `todo`): nhịp tim đứng sau lời kể (`Nhịp tim T: 72, đau ngực P: 95`) vẫn nhận 95 là nhịp tim tay phải, vì "T:" đứng trước số nhịp tim trơ không được nhận là nhãn tay. Ngoài phạm vi T82 (chỉ huyết áp).
 - Hướng cắt thận trọng: lời kể kiểu "sáng nay" đứng giữa hai tay (`HA T: 118/74 sáng nay P: 122/78`) sẽ để trống tay phải thay vì đoán.
+
+## 2026-12-25 - T83: nhịp tim sau lời kể không lọt vào ô tay kia
+- Nhánh: `t83-nhip-tim-sau-loi-ke`. Sửa nốt ca `todo` của T82: `extractVitals4a("Nhịp tim T: 72, đau ngực P: 95")` nhận 95 là nhịp tim tay phải, vì "P:" theo sau là số trơ nên không được nhận là nhãn tay.
+- Sửa `lib/merge/viet-y-vitals-side.js` (`unclearArmAt`, nhánh dòng không mở đầu bằng "Tay"): thêm `NUM_MARK_RE` để "T: 72"/"P: 95" cũng được tính là nhãn tay khi quyết định cắt. Chỉ cắt khi nhãn tay kia đứng sau lời kể (không có dấu ngăn); các dòng hai tay viết đúng (dấu phẩy, `|`, đơn vị bpm, đảo thứ tự) đọc đủ như cũ.
+- Test: ca `todo` ở `test/viet-y-so-trong-loi-ke.test.js` thành ca thật, thêm 2 ca bảo vệ (hai tay viết đúng, thứ tự đảo).
+- Giữ nguyên hướng cắt thận trọng: `Nhịp tim T: 72 sáng nay P: 74` giờ cũng để trống tay phải, giống huyết áp.
+- Giới hạn (reviewer ĐẠT, mất số theo hướng an toàn): hai tay viết cạnh nhau bằng chữ hoặc ký hiệu mà không có dấu ngăn (`Nhịp tim T: 72 lần P: 74 lần`, `... đều P: ...`, `... → P: ...`) cũng để trống tay phải, vì "lần", "đều", "→" không được coi là dấu ngăn. Có dấu phẩy, `|`, `;`, đơn vị bpm/mmHg thì đọc đủ. Nếu muốn đọc cả các dạng này, thêm chúng vào `ANCHOR_RE`.
