@@ -62,6 +62,7 @@ describe("SQL của bảng hsba_draft (draft-queries)", () => {
     const insert = queries[0];
     assert.match(insert.text, /on conflict \("user_id","case_id"\) do update set "id" = \$/);
     assert.match(insert.text, /"status" = \$/);
+    assert.match(insert.text, /do update set [^;]*"expires_at" = \$/);
     const buffers = insert.params.filter((p) => Buffer.isBuffer(p));
     assert.ok(buffers.length > 0 && buffers.every((b) => !b.includes(Buffer.from(payload.banNhap))));
   });
@@ -77,6 +78,7 @@ describe("SQL của bảng hsba_draft (draft-queries)", () => {
     for (const q of [readQ, updateQ, delWithIdQ, delCaseQ]) assertScoped(q);
 
     assert.match(where(readQ), /"expires_at" > \$\d+/);
+    assert.doesNotMatch(where(readQ), /"status"/); // bản da_nhan vẫn phải đọc ra
     assert.match(where(updateQ), /"id" = \$\d+/);
     assert.match(where(updateQ), /"expires_at" > \$\d+/);
     assert.match(where(updateQ), /"status" in \(\$\d+, \$\d+\)/);
@@ -113,6 +115,10 @@ describe("kiểm tĩnh route /api/nhap-claude, service và schema đã tách", (
   test("route không có POST/PUT, không import saveClaudeDraft, không checkAiApiMode, đúng thứ tự bảo vệ", () => {
     const route = read("app/api/nhap-claude/route.js");
     assert.doesNotMatch(route, /\bexport\s+async\s+function\s+(?:POST|PUT)\b/);
+    // Bỏ comment rồi cấm mọi chữ POST/PUT (bắt cả export const POST = ..., export { x as PUT })
+    const code = route.replace(/\/\*[\s\S]*?\*\//g, "").replace(/^\s*\/\/.*$/gm, "");
+    assert.doesNotMatch(code, /\b(?:POST|PUT)\b/);
+    assert.deepEqual([...code.matchAll(/\bexport\s+(?:async\s+)?function\s+(\w+)/g)].map((m) => m[1]).sort(), ["DELETE", "GET", "PATCH"]);
     assert.equal(route.includes("saveClaudeDraft"), false);
     assert.equal(route.includes("checkAiApiMode"), false);
     assert.ok(route.includes('"Cache-Control": "no-store"'));
