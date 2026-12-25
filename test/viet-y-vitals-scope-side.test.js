@@ -114,10 +114,9 @@ describe("isOtherArmDoubtful và unclearArmAt", () => {
     const narrative = "- Tay trái: 118/74, đau ngực tay phải: 150/90";
     assert.equal(unclearArmAt(narrative), narrative.indexOf("tay phải"));
 
-    // Lưu ý (cần xem lại): dòng mở đầu bằng nhãn ngắn T:/P: (không có chữ "Tay") luôn trả về hết dòng,
-    // tức không đánh dấu "P: 150/90" sau lời kể triệu chứng là không rõ tay. Nguồn ghi đây là cách ghi cũ, giữ nguyên.
+    // Nhãn tay khác đứng sau lời kể bị cắt kể cả khi dòng mở đầu bằng nhãn ngắn T:/P:.
     const shortHead = "T: 118/74, đau ngực P: 150/90";
-    assert.equal(unclearArmAt(shortHead), shortHead.length);
+    assert.equal(unclearArmAt(shortHead), shortHead.indexOf("P: 150"));
   });
 });
 
