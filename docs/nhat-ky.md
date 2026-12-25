@@ -304,3 +304,9 @@
 - Thêm 4 tệp test (42 ca, không đổi code sản phẩm): `test/viet-y-labeled-reference.test.js` và `...-more.test.js` (nhãn tham chiếu, `findReferenceHits`, `VALUE_RE`, `resolveKind`), `test/viet-y-measured-thermal.test.js` (`combineReadings`, `mergeMeasured`, `toThermal`), `test/viet-y-arm-text.test.js` (`normalizeArmLine`, `DROPPED`).
 - Reviewer độc lập gây khoảng 60 lỗi cố ý trên bản sao: lần đầu 13 lỗi lọt (biên nhiệt độ 25/45, palm/sole, NFD, "nhịp tim T/P: 88/80", Natri/Kali/Canxi, ghép cặp khác dạng/đơn vị/cùng bên, số dính số, đơn vị ℃); sau khi bổ sung, tất cả đều bị test bắt (cả mmHg không có dấu gạch chéo).
 
+## 2026-12-25 - T85: test trực tiếp cho cờ xét nghiệm, câu triệu chứng và hàm phụ của bộ đọc nháp
+- Nhánh: `t85-test-helper-xet-nghiem-trieu-chung` (xếp chồng trên T84). Agy (`gemini-4-neon-medium`) viết theo brief `t85` trong `docs/giao-viec/`; Claude soát.
+- Thêm 3 tệp test (31 ca, không đổi code sản phẩm): `test/lab-computed-flags.test.js` (`attachComputedLabFlags`), `test/symptom-phrase-speech.test.js` (`NEGATION_WORDS`, `isTextFaithful`, `normalizeSpeechText`, `prepareSpeechForAi`), `test/viet-y-draft-parser-helpers.test.js` (mẫu tiêu đề mục, `detectSubBucket`, mẫu bỏ dòng, `PI_MATCHERS`, mẫu ô không rõ).
+- Reviewer độc lập gây 34 lỗi cố ý trên bản sao: 31 bị bắt; 3 lọt (tên riêng "Phế", "Mật", "Đởm" của kinh mạch và tiêu đề "Tiền sử") nên đã thêm ca, nay bị bắt.
+- Ghi nhận hành vi thật có comment "Lưu ý": `normalizeSpeechText` không cắt khoảng trắng đầu/cuối; mục xét nghiệm có `flag` sẵn bị bỏ qua và tính lại.
+
