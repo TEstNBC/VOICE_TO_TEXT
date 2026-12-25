@@ -90,7 +90,7 @@ export default function AgentMonitorPanel() {
           type="button"
           onClick={handleRefresh}
           disabled={loading}
-          className="shrink-0 rounded-xl border border-line bg-page px-3 py-1.5 text-xs font-semibold text-ink transition-opacity disabled:opacity-60"
+          className="min-h-10 shrink-0 rounded-xl border border-line bg-page px-3 py-1.5 text-xs font-semibold text-ink transition-opacity disabled:opacity-60"
         >
           {loading ? "Đang tải..." : "Làm mới"}
         </button>
@@ -99,7 +99,7 @@ export default function AgentMonitorPanel() {
       {error ? (
         <div role="alert" className="mt-4 flex flex-wrap items-center justify-between gap-2 rounded-xl border border-alert-line bg-alert-soft px-3.5 py-2.5 text-xs text-alert-ink">
           <span className="break-words">{error}</span>
-          <button type="button" onClick={handleRefresh} disabled={loading} className="rounded-lg border border-alert-line bg-paper px-2.5 py-1 text-[11px] font-semibold text-alert-ink">
+          <button type="button" onClick={handleRefresh} disabled={loading} className="rounded-lg border border-alert-line bg-paper min-h-10 px-2.5 py-1 text-xs font-semibold text-alert-ink">
             Thử lại
           </button>
         </div>
@@ -122,7 +122,7 @@ export default function AgentMonitorPanel() {
           <div className="grid grid-cols-2 gap-3 lg:grid-cols-4">
             {summaryCards.map((card) => (
               <div key={card.label} className="min-w-0 rounded-xl border border-line bg-page p-3">
-                <p className="text-[11px] text-muted">{card.label}</p>
+                <p className="text-xs break-words text-muted">{card.label}</p>
                 <p className={`mt-1 text-xl font-bold ${card.cls}`}>{card.value}</p>
               </div>
             ))}
@@ -143,21 +143,21 @@ export default function AgentMonitorPanel() {
                     <div className="flex flex-wrap items-center justify-between gap-2">
                       <div className="flex min-w-0 flex-wrap items-center gap-1.5">
                         <span className="text-xs font-semibold text-ink">{run.caseRef}</span>
-                        <span className={`rounded-full px-2 py-0.5 text-[11px] font-semibold ${statusMeta.cls}`}>
+                        <span className={`rounded-full px-2 py-0.5 text-xs font-semibold ${statusMeta.cls}`}>
                           {statusMeta.label}
                         </span>
                         {run.degraded ? (
-                          <span className="rounded-full border border-alert-line bg-alert-soft px-2 py-0.5 text-[11px] font-semibold text-alert-ink">
+                          <span className="rounded-full border border-alert-line bg-alert-soft px-2 py-0.5 text-xs font-semibold text-alert-ink">
                             degraded
                           </span>
                         ) : null}
                       </div>
-                      <span className="text-[11px] text-muted">
+                      <span className="text-xs text-muted">
                         {formatSec(run.totalMs)} · {formatTime(run.startedAt)}
                       </span>
                     </div>
                     {run.errorCode ? (
-                      <p className="mt-1 break-words text-[11px] text-alert-ink">Mã lỗi: {run.errorCode}</p>
+                      <p className="mt-1 break-words text-xs text-alert-ink">Mã lỗi: {run.errorCode}</p>
                     ) : null}
                   </li>
                 );

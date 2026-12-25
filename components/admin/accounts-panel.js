@@ -24,7 +24,7 @@ function AccountRowActions({ item, busyUserId, onChangeRole, onRevokeSessions })
         disabled={isLocked}
         onClick={() => onChangeRole(item, nextRole)}
         title={item.isCurrentUser ? "Không thể tự đổi vai trò của chính mình" : nextRoleLabel}
-        className="rounded-lg border border-line bg-paper px-2.5 py-1.5 text-[11px] font-medium text-ink transition-opacity disabled:cursor-not-allowed disabled:opacity-50"
+        className="rounded-lg border border-line bg-paper min-h-10 px-2.5 py-1.5 text-xs font-medium text-ink transition-opacity disabled:cursor-not-allowed disabled:opacity-50"
       >
         {nextRoleLabel}
       </button>
@@ -33,7 +33,7 @@ function AccountRowActions({ item, busyUserId, onChangeRole, onRevokeSessions })
         disabled={isLocked}
         onClick={() => onRevokeSessions(item)}
         title={item.isCurrentUser ? "Không thể tự thu hồi phiên đang đăng nhập" : "Thu hồi toàn bộ phiên"}
-        className="rounded-lg border border-alert-line bg-alert-soft px-2.5 py-1.5 text-[11px] font-medium text-alert-ink transition-opacity disabled:cursor-not-allowed disabled:opacity-50"
+        className="rounded-lg border border-alert-line bg-alert-soft min-h-10 px-2.5 py-1.5 text-xs font-medium text-alert-ink transition-opacity disabled:cursor-not-allowed disabled:opacity-50"
       >
         Thu hồi phiên
       </button>
@@ -48,12 +48,12 @@ function AccountIdentity({ item }) {
       <p className="break-words text-xs font-semibold text-ink">
         {item.name}
         {item.isCurrentUser ? (
-          <span className="ml-1.5 rounded-full bg-ok-soft px-2 py-0.5 text-[10px] font-semibold text-ok-ink">
+          <span className="ml-1.5 rounded-full bg-ok-soft px-2 py-0.5 text-xs font-semibold text-ok-ink">
             Bạn
           </span>
         ) : null}
       </p>
-      <p className="mt-0.5 break-all text-[11px] text-muted">{item.email}</p>
+      <p className="mt-0.5 min-w-0 break-all text-xs text-muted">{item.email}</p>
     </div>
   );
 }
@@ -83,7 +83,7 @@ export default function AccountsPanel({ users, busyUserId, isCreating, onCreateU
               Quản lý vai trò Bác sĩ / Quản trị viên và thu hồi phiên đăng nhập.
             </p>
           </div>
-          <span className="rounded-full bg-brand-soft px-2.5 py-1 text-[11px] font-semibold text-brand-ink">
+          <span className="rounded-full bg-brand-soft px-2.5 py-1 text-xs font-semibold text-brand-ink">
             {filteredUsers.length} tài khoản
           </span>
         </div>
@@ -103,7 +103,7 @@ export default function AccountsPanel({ users, busyUserId, isCreating, onCreateU
                 key={filterItem.id}
                 type="button"
                 onClick={() => setRoleFilter(filterItem.id)}
-                className={`rounded-xl px-2.5 py-2 text-xs font-medium ${
+                className={`min-h-10 rounded-xl px-2.5 py-2 text-xs font-medium ${
                   roleFilter === filterItem.id
                     ? "bg-brand text-paper"
                     : "border border-line bg-page text-ink"
@@ -126,11 +126,11 @@ export default function AccountsPanel({ users, busyUserId, isCreating, onCreateU
                 <article key={item.id} className="rounded-xl border border-line bg-page p-3.5">
                   <div className="flex flex-wrap items-start justify-between gap-2">
                     <AccountIdentity item={item} />
-                    <span className="shrink-0 rounded-full border border-brand-soft-line bg-brand-soft px-2 py-0.5 text-[10px] font-semibold text-brand-ink">
+                    <span className="shrink-0 rounded-full border border-brand-soft-line bg-brand-soft px-2 py-0.5 text-xs font-semibold text-brand-ink">
                       {item.roleLabel}
                     </span>
                   </div>
-                  <p className="mt-2 text-[11px] text-muted">
+                  <p className="mt-2 text-xs text-muted">
                     Phiên đang hoạt động: <strong className="text-ink">{item.activeSessionCount}</strong>
                   </p>
                   <div className="mt-3">
@@ -143,7 +143,7 @@ export default function AccountsPanel({ users, busyUserId, isCreating, onCreateU
             <div className="mt-4 hidden sm:block">
               <table className="w-full table-fixed border-collapse text-left">
                 <thead>
-                  <tr className="border-b border-line bg-page text-[11px] text-muted">
+                  <tr className="border-b border-line bg-page text-xs text-muted">
                     <th className="w-[38%] px-3 py-2.5 font-semibold">Tài khoản</th>
                     <th className="w-[18%] px-3 py-2.5 font-semibold">Vai trò</th>
                     <th className="w-[12%] px-3 py-2.5 font-semibold">Phiên</th>
@@ -155,7 +155,7 @@ export default function AccountsPanel({ users, busyUserId, isCreating, onCreateU
                     <tr key={item.id} className="border-b border-line last:border-b-0">
                       <td className="px-3 py-3 align-top"><AccountIdentity item={item} /></td>
                       <td className="px-3 py-3 align-top">
-                        <span className="inline-block rounded-full border border-brand-soft-line bg-brand-soft px-2.5 py-0.5 text-[11px] font-semibold text-brand-ink">
+                        <span className="inline-block rounded-full border border-brand-soft-line bg-brand-soft px-2.5 py-0.5 text-xs font-semibold text-brand-ink">
                           {item.roleLabel}
                         </span>
                       </td>

@@ -36,7 +36,7 @@ describe("chọn nhiều tệp", () => {
     const bad = { name: "x.svg", size: 100, type: "image/svg+xml" };
     const res = pickOcrFiles({ current: [good(0)], picked: [bad, good(1)] });
     assert.equal(res.accepted.length, 2);
-    assert.match(res.firstError, /^x\.svg:/);
+    assert.match(res.firstError, /^Tệp 1:/); // T77: không đưa tên tệp vào thông báo
 
     const many = Array.from({ length: OCR_MAX_FILES + 2 }, (_, i) => good(i));
     const capped = pickOcrFiles({ picked: many });

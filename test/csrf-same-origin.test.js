@@ -1,0 +1,56 @@
+// Kiểm thử siết CSRF về same-origin cho Soniox key và admin, và thông báo lỗi pick-files không lộ tên tệp.
+// Chỉ dùng dữ liệu giả.
+
+import { describe, test } from "node:test";
+import assert from "node:assert/strict";
+import { validateAdminMutationHeaders } from "../lib/admin/request-validator.js";
+import { validateSonioxKeyRequest } from "../lib/soniox/key-service.js";
+import { pickOcrFiles } from "../lib/ocr/pick-files.js";
+
+const CSRF_MSG = "Yêu cầu bị từ chối do khác nguồn (CSRF).";
+
+// Tạo request giả; site = undefined nghĩa là không gửi header sec-fetch-site
+function makeRequest(site) {
+  const headers = { "content-type": "application/json", host: "demo.local" };
+  if (site !== undefined) headers["sec-fetch-site"] = site;
+  return new Request("http://demo.local/api/x", {
+    method: "POST",
+    headers,
+    body: JSON.stringify({ caseId: "CA-001" }),
+  });
+}
+
+describe("CSRF same-origin", () => {
+  for (const site of ["same-site", "cross-site", "foo"]) {
+    test(`admin chặn sec-fetch-site=${site}`, () => {
+      const result = validateAdminMutationHeaders(makeRequest(site));
+      assert.equal(result.ok, false);
+      assert.equal(result.status, 403);
+      assert.equal(result.body?.error ?? result.error, CSRF_MSG);
+    });
+
+    test(`soniox chặn sec-fetch-site=${site}`, async () => {
+      const result = await validateSonioxKeyRequest(makeRequest(site));
+      assert.equal(result.ok, false);
+      assert.equal(result.status, 403);
+      assert.equal(result.body.error, CSRF_MSG);
+    });
+  }
+
+  for (const site of ["same-origin", "none", undefined]) {
+    test(`admin cho qua kiểm CSRF với ${site ?? "vắng header"}`, () => {
+      assert.equal(validateAdminMutationHeaders(makeRequest(site)).ok, true);
+    });
+
+    test(`soniox cho qua kiểm CSRF với ${site ?? "vắng header"}`, async () => {
+      assert.equal((await validateSonioxKeyRequest(makeRequest(site))).ok, true);
+    });
+  }
+
+  test("pick-files không để tên tệp lọt vào thông báo lỗi", () => {
+    const bad = { name: "ten-benh-nhan-gia.exe", size: 10, type: "application/x-msdownload" };
+    const { firstError } = pickOcrFiles({ picked: [bad] });
+    assert.ok(firstError.startsWith("Tệp 1:"));
+    assert.ok(!firstError.includes("ten-benh-nhan-gia"));
+  });
+});

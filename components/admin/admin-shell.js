@@ -62,21 +62,21 @@ export default function AdminShell({ currentUser, activeTab, onSelectTab, stats,
             </span>
             <div className="min-w-0">
               <p className="truncate text-xs font-bold text-ink">Phòng khám An Tâm</p>
-              <p className="truncate text-[11px] text-muted">Quản trị hệ thống</p>
+              <p className="truncate text-xs text-muted">Quản trị hệ thống</p>
             </div>
           </div>
           <button
             type="button"
             onClick={() => setDrawerOpen(false)}
             aria-label="Đóng menu"
-            className="rounded-lg border border-line px-2 py-1 text-xs text-muted lg:hidden"
+            className="min-h-10 rounded-lg border border-line px-2 py-1 text-xs text-muted lg:hidden"
           >
             ✕
           </button>
         </div>
 
         <nav aria-label="Danh mục khu quản trị" className="grid gap-1">
-          <p className="px-2.5 pb-1 text-[10px] font-semibold tracking-wider text-muted uppercase">
+          <p className="px-2.5 pb-1 text-xs font-semibold tracking-wider text-muted uppercase">
             Khu quản trị (/admin)
           </p>
           {NAV_ITEMS.map((item) => (
@@ -84,7 +84,7 @@ export default function AdminShell({ currentUser, activeTab, onSelectTab, stats,
               key={item.id}
               type="button"
               onClick={() => handlePickTab(item.id)}
-              className={`flex items-center gap-2.5 rounded-xl px-3 py-2.5 text-left text-xs transition-colors ${
+              className={`min-h-10 flex items-center gap-2.5 rounded-xl px-3 py-2.5 text-left text-xs transition-colors ${
                 item.id === activeTab
                   ? "border border-brand-soft-line bg-brand-soft font-semibold text-brand-ink"
                   : "border border-transparent text-ink hover:bg-page"
@@ -97,19 +97,19 @@ export default function AdminShell({ currentUser, activeTab, onSelectTab, stats,
         </nav>
 
         <div className="mt-auto grid gap-3">
-          <div className="rounded-xl border border-alert-line bg-alert-soft p-3 text-[11px] leading-relaxed text-alert-ink">
+          <div className="rounded-xl border border-alert-line bg-alert-soft p-3 text-xs leading-relaxed text-alert-ink">
             <p className="font-semibold">Quản trị viên không truy cập ca khám</p>
             <p className="mt-1 text-ink">
               Phân tách tuyệt đối quyền quản trị tài khoản với dữ liệu bệnh án bác sĩ.
             </p>
           </div>
           <div className="flex items-center gap-2.5 border-t border-line pt-3">
-            <span className="grid h-8 w-8 shrink-0 place-items-center rounded-full bg-avatar-bg text-[11px] font-bold text-avatar-ink">
+            <span className="grid h-8 w-8 shrink-0 place-items-center rounded-full bg-avatar-bg text-xs font-bold text-avatar-ink">
               {getInitials(currentUser?.name, currentUser?.email)}
             </span>
             <div className="min-w-0 flex-1">
               <p className="truncate text-xs font-semibold text-ink">{currentUser?.name}</p>
-              <p className="truncate text-[11px] text-muted">{currentUser?.email}</p>
+              <p className="truncate text-xs text-muted">{currentUser?.email}</p>
             </div>
           </div>
           <Link
@@ -128,7 +128,7 @@ export default function AdminShell({ currentUser, activeTab, onSelectTab, stats,
               <button
                 type="button"
                 onClick={() => setDrawerOpen(true)}
-                className="shrink-0 rounded-xl border border-line bg-paper px-2.5 py-2 text-xs font-semibold text-ink lg:hidden"
+                className="shrink-0 min-h-10 rounded-xl border border-line bg-paper px-2.5 py-2 text-xs font-semibold text-ink lg:hidden"
               >
                 ☰ Danh mục
               </button>
@@ -142,7 +142,7 @@ export default function AdminShell({ currentUser, activeTab, onSelectTab, stats,
                 type="button"
                 onClick={onRefresh}
                 disabled={isRefreshing}
-                className="shrink-0 rounded-xl border border-line bg-paper px-3 py-2 text-xs font-semibold text-ink transition-opacity disabled:opacity-60"
+                className="min-h-10 shrink-0 rounded-xl border border-line bg-paper px-3 py-2 text-xs font-semibold text-ink transition-opacity disabled:opacity-60"
               >
                 {isRefreshing ? "Đang tải..." : "↻ Làm mới"}
               </button>
@@ -155,9 +155,9 @@ export default function AdminShell({ currentUser, activeTab, onSelectTab, stats,
           <section className="mb-5 grid grid-cols-2 gap-3 xl:grid-cols-4">
             {statCards.map((card) => (
               <div key={card.label} className="min-w-0 rounded-2xl border border-line bg-paper p-3.5 sm:p-4">
-                <p className="text-[11px] font-medium break-words text-muted sm:truncate">{card.label}</p>
+                <p className="text-xs font-medium break-words text-muted sm:truncate">{card.label}</p>
                 <p className="mt-2 text-2xl font-bold text-ink">{card.value}</p>
-                <p className="mt-1 text-[11px] break-words text-muted sm:truncate">{card.note}</p>
+                <p className="mt-1 text-xs break-words text-muted sm:truncate">{card.note}</p>
               </div>
             ))}
           </section>

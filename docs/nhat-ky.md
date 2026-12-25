@@ -255,6 +255,15 @@
 - Thử gây lỗi (đã khôi phục): thêm `token` vào DTO, không che IP, lộ tên biến trong lỗi thiếu khóa, giữ ký tự điều khiển, khóa chống trùng nối bằng `|`, bỏ kiểm khóa rỗng, nới giới hạn 60 lên 600 → mỗi lần test đều đỏ.
 - Đã chạy: lint, build đạt; test 1694/1695 (chỉ lỗi `.git` của worktree); reviewer ĐẠT.
 
+## 2026-12-25 - T77: siết kiểm nguồn yêu cầu về same-origin, bỏ tên tệp khỏi thông báo chọn tệp
+- Nhánh: `t77-csrf-same-origin`, theo brief `docs/giao-viec/t77-csrf-same-origin.md` (nguồn: lượt soát chỉ đọc 25/12). Agent Claude viết; Claude soát và tự thử lại.
+- Sửa: `lib/soniox/key-service.js` và `lib/admin/request-validator.js` (header `sec-fetch-site` có mặt thì chỉ nhận `same-origin` hoặc `none`, `same-site` giờ bị 403, giống các route OCR và gộp), `lib/ocr/pick-files.js` (thông báo lỗi "Tệp N: ...", không còn tên tệp). Thêm `test/csrf-same-origin.test.js` (13 ca); sửa 1 ca cũ ở `test/ocr-nhieu-tep-pdf.test.js` đang khẳng định thông báo bắt đầu bằng tên tệp.
+- Thử gây lỗi (đã khôi phục): đưa kiểm về kiểu cũ (chỉ chặn `cross-site`) → test mới đỏ; trả tên tệp lại vào thông báo → test đỏ.
+## 2026-12-25 - T78: khu quản trị dùng được ở 360px (vùng chạm và cỡ chữ)
+- Nhánh: `t78-admin-360px`, theo brief `docs/giao-viec/t78-admin-360px.md` (nguồn: lượt soát chỉ đọc 25/12). Agent Claude viết; Claude soát.
+- Chỉ đổi class Tailwind ở `components/admin/*` và nút Hiện/Ẩn mật khẩu ở `app/login/page.js`: nút "Đổi vai trò", "Thu hồi phiên", làm mới, "☰ Danh mục" thêm `min-h-10` (cùng các nút lọc, đóng ngăn kéo, mục menu, gửi form, Thử lại); mọi `text-[10px]`/`text-[11px]` đổi thành `text-xs`; thêm `min-w-0`/`break-words` ở 2 chỗ để chữ lớn hơn không làm tràn ô hẹp. Không đổi chữ hiển thị hay logic.
+- Chưa kiểm bằng mắt ở 360px, người dùng tự mở `/admin` ở khung hẹp để xem.
+
 ## 2026-12-25 - T68: gửi ảnh, phiếu xét nghiệm và lời thoại vào kho tạm 72 giờ
 - Nhánh: `t68-gui-nguon-vao-kho-tam`. Code do agy viết theo `docs/ke-hoach.md`: server và giao diện (`gemini-4-neon-medium`), hàm trình duyệt (`gemini-4-carbon-medium`). Claude soát, sửa lỗi, chạy thử; tester và reviewer độc lập kiểm.
 - Tệp mới: `app/api/nguon-tam/route.js`, `lib/temp-sources/{transcript-text,upload-service,source-summary,client-sync}.js`, `hooks/use-temp-sources.js`, `hooks/use-leave-warning.js`, `components/doctor/temp-source-bar.js`, 4 tệp `test/nguon-tam-*.test.js`. Sửa: `sources-grid.js`, `handwriting-source.js`, `lab-source.js`, `lib/ocr/request-validator.js`, `README.md`.
