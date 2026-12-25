@@ -13,6 +13,7 @@ export default function SymptomPicker({
   isRecordingBusy = false,
   isExtracting = false,
   isLocked = false,
+  aiApiEnabled = false,
   errorMessage = "",
   emptyMessage = "",
   onFindSymptoms,
@@ -25,22 +26,27 @@ export default function SymptomPicker({
   const keptCount = items.filter((item) => item.keep).length;
   const isStale = isSymptomsStale({ symptoms, speechText });
 
+  // Không có nút API và chưa có gì để hiện thì không chiếm chỗ
+  if (!aiApiEnabled && !items.length && !errorMessage && !emptyMessage) return null;
+
   return (
     <div className="mt-2.5 flex min-w-0 flex-col gap-2">
       <div className="flex flex-wrap items-center justify-between gap-2">
         <div className="flex flex-wrap items-center gap-2">
-          <button
-            type="button"
-            disabled={isButtonDisabled}
-            onClick={() => onFindSymptoms?.(speechText)}
-            className={`min-h-11 rounded-lg border border-line bg-paper px-3 py-2 text-sm font-semibold ${
-              isButtonDisabled
-                ? "cursor-not-allowed text-muted opacity-60"
-                : "text-ink hover:border-brand"
-            }`}
-          >
-            {isExtracting ? "Đang tìm triệu chứng..." : "Tìm triệu chứng"}
-          </button>
+          {aiApiEnabled ? (
+            <button
+              type="button"
+              disabled={isButtonDisabled}
+              onClick={() => onFindSymptoms?.(speechText)}
+              className={`min-h-11 rounded-lg border border-line bg-paper px-3 py-2 text-sm font-semibold ${
+                isButtonDisabled
+                  ? "cursor-not-allowed text-muted opacity-60"
+                  : "text-ink hover:border-brand"
+              }`}
+            >
+              {isExtracting ? "Đang tìm triệu chứng..." : "Tìm triệu chứng"}
+            </button>
+          ) : null}
           {symptoms?.mode === "demo" ? <ModeBadge mode="demo" label="Demo" /> : null}
         </div>
 
@@ -71,7 +77,7 @@ export default function SymptomPicker({
           role="status"
           className="break-words rounded-lg border border-alert-line bg-alert-soft px-2.5 py-2 text-sm leading-relaxed text-alert-ink"
         >
-          Lời trao đổi đã thay đổi. Nháp đang dùng lại toàn bộ câu nói; bấm Tìm triệu chứng để lọc lại.
+          Lời trao đổi đã thay đổi. Nháp đang dùng lại toàn bộ câu nói; {aiApiEnabled ? "bấm Tìm triệu chứng" : "dùng Khu vực cho Claude"} để lọc lại.
         </div>
       ) : null}
 

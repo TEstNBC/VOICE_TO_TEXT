@@ -2,6 +2,7 @@
 // Nhận POST multipart/form-data (caseId, image, redactedConfirmed); xác thực trước khi đọc body và gắn Cache-Control: no-store.
 
 import { NextResponse } from "next/server";
+import { checkAiApiMode } from "@/lib/ai/ai-api-mode";
 import { getSessionUser } from "@/lib/session";
 import {
   checkOcrDoctorAuth,
@@ -29,6 +30,14 @@ export async function POST(request) {
   if (authError) {
     return NextResponse.json(authError.body, {
       status: authError.status,
+      headers: NO_STORE_HEADERS,
+    });
+  }
+
+  const apiModeError = checkAiApiMode(process.env);
+  if (apiModeError) {
+    return NextResponse.json(apiModeError.body, {
+      status: apiModeError.status,
       headers: NO_STORE_HEADERS,
     });
   }

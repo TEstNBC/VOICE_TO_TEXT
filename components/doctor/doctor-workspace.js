@@ -20,12 +20,13 @@ import { getKeptSymptoms } from "@/lib/symptoms/symptom-selection";
 import Toast from "@/components/ui/toast";
 import WorkspaceHeader from "./workspace-header";
 import CaseCard from "./case-card";
+import ClaudeChromePanel from "./claude-chrome-panel";
 import SourcesGrid from "./sources-grid";
 import MergePanel from "./merge-panel";
 import ReviewPanel from "./review-panel";
 
 // Thành phần điều phối màn hình làm việc bác sĩ với 4 nguồn, gộp nháp, duyệt 5 trạng thái và xuất Word (.docx)
-export default function DoctorWorkspace({ doctor, cases = [], agentChainEnabled = false }) {
+export default function DoctorWorkspace({ doctor, cases = [], agentChainEnabled = false, aiApiEnabled = false }) {
   const [speechStatusLabel, setSpeechStatusLabel] = useState("");
   const [toastMessage, setToastMessage] = useState("");
   const toastTimerRef = useRef(null);
@@ -154,10 +155,11 @@ export default function DoctorWorkspace({ doctor, cases = [], agentChainEnabled 
       ) : (
         <>
           <CaseCard currentCase={currentCase} cases={cases} onSelectCase={handleSelectCase} />
+          <ClaudeChromePanel key={currentCase.id} caseId={currentCase.id} drafts={drafts} handwritingOcr={handwritingOcr} labOcr={labOcr} isSourceBusy={isSourceBusy} isRecordingBusy={recorder.isBusy} aiApiEnabled={aiApiEnabled} />
           {/* Từ 1024px chia đôi: trái là 4 nguồn, phải là nháp đứng yên khi cuộn. Màn nhỏ hơn xếp một cột */}
           <div className="grid grid-cols-1 gap-4 lg:grid-cols-[minmax(0,2fr)_minmax(0,3fr)] lg:items-start">
             <SourcesGrid
-              caseId={currentCase.id} currentDraft={currentDraft} isLocked={isLocked}
+              caseId={currentCase.id} currentDraft={currentDraft} isLocked={isLocked} aiApiEnabled={aiApiEnabled}
               speechStatusLabel={speechStatusLabel} recorder={recorder} symptomsHook={symptomsHook} handwritingOcr={handwritingOcr} labOcr={labOcr}
               onManualSpeechChange={handleManualSpeechChange} onToggleSymptom={handleToggleSymptom}
               onChangeHandwritingText={(handwritingText) => drafts.updateCurrentCaseDraft({ handwritingText })}
@@ -170,7 +172,7 @@ export default function DoctorWorkspace({ doctor, cases = [], agentChainEnabled 
               savedAt={currentDraft.savedAt} approvedAt={currentDraft.approvedAt}
               isLocked={isLocked} isSourceBusy={isSourceBusy}
               isMerging={mergeDraft.isMerging || agentChain.isMerging}
-              agentChainEnabled={agentChainEnabled} isAgentRunning={agentChain.isMerging} agentRun={agentChain.agentRun}
+              aiApiEnabled={aiApiEnabled} agentChainEnabled={agentChainEnabled} isAgentRunning={agentChain.isMerging} agentRun={agentChain.agentRun}
               mergeMeta={agentChain.mergeMeta || mergeDraft.mergeMeta} errorMessage={agentChain.errorMessage || mergeDraft.errorMessage}
               onMergeDraft={handleMergeDraft} onRunAgentChain={handleRunAgentChain} onChangeMergedDraft={handleChangeMergedDraft}
               onSaveDraft={handleSaveDraft} onSubmitDraft={handleSubmitForReview}

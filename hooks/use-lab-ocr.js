@@ -16,6 +16,7 @@ export function useLabOcr({ caseId, onFileAccepted, onFileCleared, onRecognized,
   const [errorMessage, setErrorMessage] = useState("");
   const [ocrMeta, setOcrMeta] = useState(null);
   const [redactedByCaseId, setRedactedByCaseId] = useState({});
+  const [fileByCaseId, setFileByCaseId] = useState({});
 
   const filesByCaseIdRef = useRef(new Map());
   // Tệp đã đọc thành công gần nhất của mỗi ca: chỉ tệp này mới được gửi đi đối chiếu
@@ -92,12 +93,14 @@ export function useLabOcr({ caseId, onFileAccepted, onFileCleared, onRecognized,
       const metaCheck = validateLabFileMeta({ size: file.size, type: file.type });
       if (!metaCheck.ok) {
         filesByCaseIdRef.current.delete(caseId);
+        setFileByCaseId((prev) => ({ ...prev, [caseId]: null }));
         latestRef.current.onFileCleared?.(caseId);
         setErrorMessage(metaCheck.error);
         return;
       }
 
       filesByCaseIdRef.current.set(caseId, file);
+      setFileByCaseId((prev) => ({ ...prev, [caseId]: file }));
       latestRef.current.onFileAccepted?.(caseId, file);
     },
     [caseId, abortOcr, resetRedactedForCase]
@@ -108,6 +111,7 @@ export function useLabOcr({ caseId, onFileAccepted, onFileCleared, onRecognized,
     abortOcr();
     if (!caseId) return;
     filesByCaseIdRef.current.delete(caseId);
+    setFileByCaseId((prev) => ({ ...prev, [caseId]: null }));
     resetRedactedForCase(caseId);
   }, [caseId, abortOcr, resetRedactedForCase]);
 
@@ -182,16 +186,10 @@ export function useLabOcr({ caseId, onFileAccepted, onFileCleared, onRecognized,
   }, [caseId]);
 
   return {
-    isReading,
-    errorMessage,
-    ocrMeta,
+    isReading, errorMessage, ocrMeta,
+    selectedFile: (caseId && fileByCaseId[caseId]) || null,
     isRedactedConfirmed: Boolean(caseId && redactedByCaseId[caseId]),
-    selectFile, getFirstFile, hasUnreadFile,
-    setRedactedConfirmed,
-    readLab,
-    clearLabFile,
-    abortOcr,
-    clearError,
-    resetOcrMeta,
+    selectFile, getFirstFile, hasUnreadFile, setRedactedConfirmed,
+    readLab, clearLabFile, abortOcr, clearError, resetOcrMeta,
   };
 }

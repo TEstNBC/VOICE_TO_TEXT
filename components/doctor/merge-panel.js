@@ -23,6 +23,7 @@ export default function MergePanel({
   isLocked = false,
   isSourceBusy = false,
   isMerging = false,
+  aiApiEnabled = false,
   agentChainEnabled = false,
   isAgentRunning = false,
   agentRun = null,
@@ -77,16 +78,18 @@ export default function MergePanel({
               {mergeMeta.mode === "demo" ? `Chế độ Demo${mergeMeta.provider ? ` · ${mergeMeta.provider}` : ""}` : `Live${mergeMeta.provider ? ` · ${mergeMeta.provider}` : ""}`}
             </span>
           ) : null}
-          <button
-            type="button"
-            onClick={handleClickMerge}
-            disabled={disableMerge}
-            className={`rounded-lg border px-3.5 py-2 text-sm font-semibold ${
-              disableMerge ? "cursor-not-allowed border-line bg-page text-muted opacity-60" : "border-brand bg-brand text-paper"
-            }`}
-          >
-            {isMerging && !isAgentRunning ? "Đang gộp..." : "✦ Gộp bằng AI"}
-          </button>
+          {aiApiEnabled ? (
+            <button
+              type="button"
+              onClick={handleClickMerge}
+              disabled={disableMerge}
+              className={`rounded-lg border px-3.5 py-2 text-sm font-semibold ${
+                disableMerge ? "cursor-not-allowed border-line bg-page text-muted opacity-60" : "border-brand bg-brand text-paper"
+              }`}
+            >
+              {isMerging && !isAgentRunning ? "Đang gộp..." : "✦ Gộp bằng AI"}
+            </button>
+          ) : null}
           {agentChainEnabled ? (
             <button
               type="button"

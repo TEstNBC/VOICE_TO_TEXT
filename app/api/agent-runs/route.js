@@ -3,6 +3,7 @@
 // đọc JSON <= 128KB hoặc multipart <= 11MB (kèm ảnh để đối chiếu, không lưu).
 
 import { NextResponse } from "next/server";
+import { checkAiApiMode } from "@/lib/ai/ai-api-mode";
 import { getSessionUser } from "@/lib/session";
 import { checkOcrDoctorAuth } from "@/lib/ocr/ocr-service";
 import {
@@ -53,6 +54,11 @@ export async function POST(request) {
   const authError = checkOcrDoctorAuth(user, "chạy chuỗi agent");
   if (authError) {
     return jsonNoStore(authError.body, authError.status);
+  }
+
+  const apiModeError = checkAiApiMode(process.env, { allowAgentMock: true });
+  if (apiModeError) {
+    return jsonNoStore(apiModeError.body, apiModeError.status);
   }
 
   const contentType = request.headers.get("content-type")?.toLowerCase() ?? "";
