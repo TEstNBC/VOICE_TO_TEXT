@@ -77,7 +77,9 @@ export default function SymptomPicker({
           role="status"
           className="break-words rounded-lg border border-alert-line bg-alert-soft px-2.5 py-2 text-sm leading-relaxed text-alert-ink"
         >
-          Lời trao đổi đã thay đổi. Nháp đang dùng lại toàn bộ câu nói; {aiApiEnabled ? "bấm Tìm triệu chứng" : "dùng Khu vực cho Claude"} để lọc lại.
+          {aiApiEnabled
+            ? "Lời trao đổi đã thay đổi. Nháp đang dùng lại toàn bộ câu nói; bấm Tìm triệu chứng để lọc lại."
+            : "Lời trao đổi đã thay đổi. Nháp đang dùng lại toàn bộ câu nói; dùng Khu vực cho Claude để lọc lại."}
         </div>
       ) : null}
 
