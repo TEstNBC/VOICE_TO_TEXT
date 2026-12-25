@@ -11,7 +11,7 @@ export default function DraftOffer({ blockKey, offer, disabled = false, onResolv
   const buttonClass = "min-h-10 rounded-lg border px-3 py-2 text-sm font-semibold disabled:cursor-not-allowed disabled:opacity-60";
   return (
     <div role="group" aria-label={`Bản mới cho ${title}`} className="mt-2 min-w-0 rounded-lg border border-amber-400 bg-amber-50 p-3 text-sm text-amber-950">
-      <p className="font-bold">{offer.from === "ai" ? "AI có bản khác" : "Nguồn đã đổi"} · {title}</p>
+      <p className="font-bold">{offer.from === "claude" ? "Claude có bản khác" : offer.from === "ai" ? "AI có bản khác" : "Nguồn đã đổi"} · {title}</p>
       <p className="mt-0.5">Hệ thống đang giữ chữ hiện có trong ô. Bản mới:</p>
       <p className="mt-1.5 max-h-48 overflow-y-auto whitespace-pre-wrap break-words rounded border border-amber-300 bg-white p-2 text-base leading-relaxed text-slate-900">
         {offer.text.trim() || "(để trống)"}
