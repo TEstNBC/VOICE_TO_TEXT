@@ -265,3 +265,9 @@
 - Chưa kiểm bằng mắt ở 360px, người dùng tự mở `/admin` ở khung hẹp để xem.
 ## 2026-12-25 - T79: đồng bộ tài liệu với mã (chỉ sửa chữ)
 - Nhánh: `t79-dong-bo-tai-lieu`, theo brief `docs/giao-viec/t79-dong-bo-tai-lieu.md`. Đã sửa: `README.md` (9 bảng, ngoại lệ lưu trữ, đủ route/script, biến mới), `scripts/README.md`, `docs/04-van-hanh/trien-khai-vps.md` (thêm `AI_API_ENABLED`), `docs/02-ky-thuat/bao-mat-va-rui-ro.md` (3 chỗ), `docs/README.md`, `docs/nhat-ky.md`. Không đổi code.
+## 2026-12-25 - T80: test trực tiếp cho các mẫu chặn PII và liều thuốc (chỉ thêm test)
+- Nhánh: `t80-test-mau-pii-va-lieu-thuoc`. Test do agy (`gemini-4-neon-medium`) viết theo brief `docs/giao-viec/t80-test-mau-pii-va-lieu-thuoc.md`; Claude soát, bổ sung 2 ca "không"/"chưa" đứng riêng ở `NEGATION_CONTEXT_PATTERN` vì lúc thử lỗi cố ý ca cũ không bắt được.
+- Hai tệp mới: `test/pii-guard-patterns.test.js` (15 ca cho mọi mẫu PII, chẩn đoán/kê đơn, phủ định, tự khai) và `test/dosage-rx-patterns.test.js` (6 ca cho mẫu liều, hàm tự khai một liều, hai hàm đối chiếu số liều với nguồn). Không đổi code sản phẩm.
+- Thử gây lỗi (đã khôi phục): CCCD 11 số, mẫu email hỏng, bỏ "chưa" khỏi phủ định, `isSingleSelfReportedDose` luôn true, `dosageQuantitiesPresentInInput` luôn true → test đều đỏ.
+- Lưu ý ghi trong test: `legacyDosagePresentInInput` dùng `includes` nên "2 vien" vẫn khớp trong "12 vien" (hàm cũ, chỉ miễn khi hàm mới cũng thấy số).
+- Đã chạy: lint, build đạt; test chỉ lỗi `.git` của worktree.
