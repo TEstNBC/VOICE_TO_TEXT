@@ -6,6 +6,8 @@
 import { useCallback, useEffect, useRef } from "react";
 import { composeLocalDraft } from "@/lib/auto-draft/compose-local-draft";
 import { applyAiDraft, applyAutoDraft, isDraftStructureBroken, resolveOffer, restartDraft } from "@/lib/auto-draft/draft-sync";
+import { planClaudeDraft } from "@/lib/claude-draft/accept-plan";
+import { composeVietYDraft } from "@/lib/merge/viet-y-draft-composer";
 
 const IDLE_DELAY_MS = 600;
 const PLAIN_EDITOR_ID = "merged-draft";
@@ -51,6 +53,36 @@ export function useAutoDraft({ currentCase, currentDraft, isLocked, applySyncedD
     });
   }, [applySyncedDraft, currentCase]);
 
+  // Ghép từng ô bản nháp từ Claude: điền ô trống, giữ nguyên mọi ô đã có chữ và đưa bản khác của Claude sang offers
+  const acceptClaudeDraft = useCallback((targetCaseId, text, { allowReplace = false } = {}) => {
+    // Chỉ ghép vào đúng ca đang mở để khung mẫu (mã ca, giới tính, tuổi) không lấy nhầm của ca khác
+    if (!targetCaseId || currentCase?.id !== targetCaseId) return "locked";
+    let result = "locked";
+    const caseRecord = currentCase;
+    const updated = applySyncedDraft(targetCaseId, (latest) => {
+      const fresh = composeLocalDraft({ caseRecord, ...latest });
+      const hasOffers = Object.keys(latest.draftSync?.offers ?? {}).length > 0;
+      const current = firstChangeAtRef.current && !hasOffers
+        ? applyAutoDraft({ draft: latest.mergedDraft, sync: latest.draftSync, fresh })
+        : { draft: latest.mergedDraft, sync: latest.draftSync };
+      const plan = planClaudeDraft({
+        draft: current.draft,
+        sync: current.sync,
+        fresh,
+        skeleton: composeVietYDraft({ caseRecord }),
+        claudeText: text,
+        allowReplace,
+      });
+      result = plan.result;
+      if (plan.result === "applied") {
+        firstChangeAtRef.current = 0;
+        return plan.next;
+      }
+      return { draft: latest.mergedDraft, sync: latest.draftSync };
+    });
+    return updated ? result : "locked";
+  }, [applySyncedDraft, currentCase]);
+
   const handleResolveOffer = useCallback((key, accept) => {
     applySyncedDraft(caseId, (latest) => resolveOffer({ draft: latest.mergedDraft, sync: latest.draftSync, key, accept }));
   }, [applySyncedDraft, caseId]);
@@ -64,6 +96,6 @@ export function useAutoDraft({ currentCase, currentDraft, isLocked, applySyncedD
   return {
     offers: draftSync?.offers ?? {},
     isPaused: isDraftStructureBroken(mergedDraft),
-    syncNow, rememberAiSources, handleAiMerged, handleResolveOffer, handleRestart,
+    syncNow, rememberAiSources, handleAiMerged, acceptClaudeDraft, handleResolveOffer, handleRestart,
   };
 }

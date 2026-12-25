@@ -4,7 +4,7 @@ Thư mục này chứa các script chạy từ dòng lệnh phục vụ khởi t
 
 - `sync-ai-config.mjs` — Sinh tự động rules, skills và agents từ nguồn duy nhất `.claude/` sang `.agents/` (Antigravity) và `.codex/` (Codex CLI) qua lệnh `npm run ai:sync`.
 - `seed-demo.js` — Tạo/cập nhật 3 tài khoản mẫu (`admin@demo.local`, `bacsi1@demo.local`, `bacsi2@demo.local`) vào PostgreSQL từ `DEMO_PASSWORD` trong `.env` (`npm run db:seed`).
-- `xoa-nguon-tam.mjs` — Xóa các bản ghi nguồn ca khám lưu tạm đã quá hạn trong bảng `case_source_temp` (`npm run temp:purge`).
+- `xoa-nguon-tam.mjs` — Xóa các bản ghi quá hạn trong hai bảng kho tạm `case_source_temp` và `hsba_draft` (`npm run temp:purge`; chạy `npm run db:push` trước khi dùng bảng mới).
 - `agy-giao-viec.ps1` — Giao một bản brief trong `docs/giao-viec/<viec>.md` cho Antigravity CLI (`agy`) chạy trên nhánh riêng với quyền chạy lệnh khóa chặt và chặn đọc `.env`.
 - `giao-viec-tu-chuyen.mjs` — Giao brief `docs/giao-viec/<viec>.md` cho chuỗi agent (mặc định chỉ Claude, `--co-agy` thêm agy), tự chuyển sang model kế tiếp khi hết hạn mức; không commit, không push, không đọc `.env`.
 - `giao-viec-chuoi.mjs` — Logic thuần (không chạy tiến trình) cho chuỗi trên: nhận biết lỗi hết hạn mức, dựng thứ tự model, lưu thời gian nghỉ; được `giao-viec-tu-chuyen.mjs` nạp vào.
