@@ -111,6 +111,8 @@ Mở một tệp này là thấy toàn bộ tài liệu và sơ đồ/prototype 
 | `giao-viec/t79-dong-bo-tai-lieu.md` | Brief T79: sửa tài liệu lệch mã (số bảng, route, script, biến môi trường, ngoại lệ lưu trữ). |
 | `giao-viec/t80-test-mau-pii-va-lieu-thuoc.md` | Brief T80: test trực tiếp cho các mẫu chặn PII và liều thuốc. |
 | `giao-viec/t81-test-bo-doc-chi-so-sinh-ton.md` | Brief T81: test trực tiếp cho bộ đọc chỉ số sinh tồn, đường huyết, số PI. |
+| `giao-viec/t84-test-helper-doc-so-do-tham-chieu.md` | Brief T84: test trực tiếp cho các hàm đọc số đo, nhãn tham chiếu và nhiệt độ. |
+| `giao-viec/t84b-bo-sung-test-con-lot.md` | Brief T84b: bổ sung test cho các ca còn lọt của T84. |
 | `giao-viec/t76-test-admin-ocr-helpers.md` | Brief T76: test cho helper admin (DTO, nhật ký) và helper đọc chữ (khóa API, nhãn chưa chắc). |
 | `giao-viec/t43-tham-chieu-con-lai.md` | Brief T43: các dạng nhãn tham chiếu còn lại và hiện tham chiếu nhiệt lưu trong bảng, Word. |
 | `giao-viec/t45-sua-file-word.md` | Brief T45: sửa file Word (mạch lý, khung tham chiếu nhiệt, ghi chú nhiệt, ngày, chiều cao, cảnh báo Mục 7). |

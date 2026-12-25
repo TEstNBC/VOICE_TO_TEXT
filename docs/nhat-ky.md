@@ -298,3 +298,9 @@
 - Test: ca `todo` ở `test/viet-y-so-trong-loi-ke.test.js` thành ca thật, thêm 2 ca bảo vệ (hai tay viết đúng, thứ tự đảo).
 - Giữ nguyên hướng cắt thận trọng: `Nhịp tim T: 72 sáng nay P: 74` giờ cũng để trống tay phải, giống huyết áp.
 - Giới hạn (reviewer ĐẠT, mất số theo hướng an toàn): hai tay viết cạnh nhau bằng chữ hoặc ký hiệu mà không có dấu ngăn (`Nhịp tim T: 72 lần P: 74 lần`, `... đều P: ...`, `... → P: ...`) cũng để trống tay phải, vì "lần", "đều", "→" không được coi là dấu ngăn. Có dấu phẩy, `|`, `;`, đơn vị bpm/mmHg thì đọc đủ. Nếu muốn đọc cả các dạng này, thêm chúng vào `ANCHOR_RE`.
+
+## 2026-12-25 - T84: test trực tiếp cho các hàm đọc số đo, nhãn tham chiếu và nhiệt độ
+- Nhánh: `t84-test-helper-doc-so-do-tham-chieu`. Agy (`gemini-4-neon-medium`) viết theo brief `t84` và `t84b` (sửa các ca còn lọt) trong `docs/giao-viec/`; Claude soát.
+- Thêm 4 tệp test (42 ca, không đổi code sản phẩm): `test/viet-y-labeled-reference.test.js` và `...-more.test.js` (nhãn tham chiếu, `findReferenceHits`, `VALUE_RE`, `resolveKind`), `test/viet-y-measured-thermal.test.js` (`combineReadings`, `mergeMeasured`, `toThermal`), `test/viet-y-arm-text.test.js` (`normalizeArmLine`, `DROPPED`).
+- Reviewer độc lập gây khoảng 60 lỗi cố ý trên bản sao: lần đầu 13 lỗi lọt (biên nhiệt độ 25/45, palm/sole, NFD, "nhịp tim T/P: 88/80", Natri/Kali/Canxi, ghép cặp khác dạng/đơn vị/cùng bên, số dính số, đơn vị ℃); sau khi bổ sung, tất cả đều bị test bắt (cả mmHg không có dấu gạch chéo).
+
