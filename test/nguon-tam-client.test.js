@@ -94,7 +94,7 @@ describe("source-summary: isSnapshotStale, needsReplaceConfirm và getSaveBlockR
 });
 
 describe("client-sync: fetchTempSources, clearTempSources và sendCaseSources (tiêu chí 7, 8)", () => {
-  test("sendCaseSources gửi tuần tự DELETE -> seq 2, 1, 0 -> phiếu XN -> PUT, không bao giờ song song", async () => {
+  test("sendCaseSources gửi tuần tự DELETE -> seq 2, 1 -> phiếu XN -> PUT -> seq 0, không bao giờ song song", async () => {
     const files = [makeFile("0"), makeFile("1"), makeFile("2")];
     const labFile = makeFile("pdf", "xn.pdf", "application/pdf");
     const [calls, sentFiles, progressLog] = [[], [], []];
@@ -121,8 +121,8 @@ describe("client-sync: fetchTempSources, clearTempSources và sendCaseSources (t
 
     assert.deepEqual(res, { ok: true, stopped: false, cleaned: true, error: "", status: 200 });
     assert.equal(maxInFlight, 1);
-    assert.deepEqual(calls, ["DELETE", "POST:ghi_chu:2/3", "POST:ghi_chu:1/3", "POST:ghi_chu:0/3", "POST:phieu_xn:0/1", "PUT:loi_thoai"]);
-    assert.deepEqual(sentFiles, [files[2], files[1], files[0], labFile]);
+    assert.deepEqual(calls, ["DELETE", "POST:ghi_chu:2/3", "POST:ghi_chu:1/3", "POST:phieu_xn:0/1", "PUT:loi_thoai", "POST:ghi_chu:0/3"]);
+    assert.deepEqual(sentFiles, [files[2], files[1], labFile, files[0]]);
     assert.deepEqual(progressLog, ["1/5", "2/5", "3/5", "4/5", "5/5"]);
   });
 
@@ -165,10 +165,10 @@ describe("client-sync: fetchTempSources, clearTempSources và sendCaseSources (t
     const lastStopCalls = [];
     const stoppedLast = await sendCaseSources({
       caseId: "CA-001", files: [files[0]], text: "Ho", shouldStop: () => lastStop,
-      fetchImpl: async (_u, init) => { const tag = tagRequest(init); lastStopCalls.push(tag); if (tag === "PUT:loi_thoai") lastStop = true; return jsonRes(200, {}); },
+      fetchImpl: async (_u, init) => { const tag = tagRequest(init); lastStopCalls.push(tag); if (tag === "POST:ghi_chu:0/1") lastStop = true; return jsonRes(200, {}); },
     });
     assert.deepEqual(stoppedLast, { ok: false, stopped: true, cleaned: true, error: "", status: 0 });
-    assert.deepEqual(lastStopCalls, ["DELETE", "POST:ghi_chu:0/1", "PUT:loi_thoai", "DELETE"]);
+    assert.deepEqual(lastStopCalls, ["DELETE", "PUT:loi_thoai", "POST:ghi_chu:0/1", "DELETE"]);
 
     const netGet = await fetchTempSources({ caseId: "CA-001", fetchImpl: async () => { throw new Error("secret socket err"); } });
     const netDel = await clearTempSources({ caseId: "CA-001", fetchImpl: async () => { throw new Error("secret socket err"); } });

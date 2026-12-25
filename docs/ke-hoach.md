@@ -21,7 +21,7 @@ Bác sĩ bấm một nút "Lưu tạm cho Claude" để đưa ảnh ghi chú, ph
 Mỗi ca chỉ có một thao tác tại một thời điểm, chặn bấm đúp bằng ref. Một lần lưu chạy như sau:
 1. Chụp lại `{ caseId, files, labFile, text }` lúc bấm nút.
 2. `DELETE` cả ca. Lỗi thì dừng, chưa gửi gì.
-3. `POST` từng ảnh ghi chú, **từ seq lớn nhất về 0**, rồi tới phiếu XN. Sau đó `PUT` lời thoại nếu có.
+3. `POST` từng ảnh ghi chú, **từ seq lớn nhất về 1**, rồi tới phiếu XN, `PUT` lời thoại nếu có, và **ảnh seq 0 gửi sau cùng** (đổi khi chạy thử: F5 lúc đã gửi hết ảnh thì bộ thiếu phiếu vẫn trông như đủ).
 4. Luôn chờ yêu cầu đang bay kết thúc. KHÔNG `abort` fetch, vì trình duyệt huỷ không chắc server đã dừng.
 5. Lỗi hoặc bác sĩ dừng: `DELETE` phần gửi dở.
 6. `GET` lại, và chỉ hiện trạng thái theo kết quả này.
@@ -38,6 +38,7 @@ Gửi ngược seq để bộ dở luôn thiếu seq 0. Nhờ vậy nhận ra b�
 | Đóng tab hoặc F5 | Có thể còn bộ dở, đã mã hoá, tối đa 72 giờ. Lần mở sau báo "chưa đủ". |
 
 **Còn hở:**
+- Ca chỉ có 0 hoặc 1 ảnh: gửi dở không nhận ra được từ kho; đã thêm hộp hỏi của trình duyệt khi rời trang lúc đang gửi.
 - Hai tab hoặc hai máy của cùng bác sĩ lưu cùng ca một lúc có thể trộn tệp.
 - Mất mạng hoặc proxy hết giờ sau khi server đã nhận đủ body thì bản ghi có thể tới sau lệnh xoá.
 
@@ -164,7 +165,7 @@ Thay ngay trên dòng cũ, không thêm dòng: "không lưu tệp trên máy ch�
 4. Lời thoại có `0912 345 678`, bản fullwidth và email: bytes xuống store không còn các giá trị đó. `10⁹/L` và `m²` giữ nguyên.
 5. Lời thoại rỗng, toàn khoảng trắng, không phải chuỗi: 400. Sau chuẩn hoá quá 128 KB: 400.
 6. CA-004 là 403, CA-999 là 404, admin 403, chưa đăng nhập 401, với cả tệp và lời thoại; store không được gọi.
-7. `sendCaseSources` với 3 ảnh, 1 phiếu và lời thoại gọi đúng thứ tự DELETE, seq 2, 1, 0, phiếu, PUT; không có hai yêu cầu cùng lúc.
+7. `sendCaseSources` với 3 ảnh, 1 phiếu và lời thoại gọi đúng thứ tự DELETE, seq 2, 1, phiếu, PUT, seq 0; không có hai yêu cầu cùng lúc.
 8. Lỗi hoặc dừng giữa chừng: không gửi tệp kế tiếp, có DELETE cuối, không báo `ok`. DELETE cuối lỗi thì `cleaned: false`. DELETE đầu lỗi thì không gửi gì.
 9. `isCompleteSet` đúng với `[0,1,2]`, sai với `[1,2]` và `[0,2]`. Hạn hiển thị là hạn sớm nhất, dạng `HH:mm dd/MM`.
 10. `isSnapshotStale` đúng khi đổi tệp cùng tên và cỡ, bỏ tệp, hoặc sửa lời 82 thành 83.

@@ -6,6 +6,7 @@
 import { useCallback, useEffect, useRef, useState } from "react";
 import { clearTempSources, fetchTempSources, sendCaseSources } from "@/lib/temp-sources/client-sync";
 import { summarizeTempSources } from "@/lib/temp-sources/source-summary";
+import { useLeaveWarning } from "./use-leave-warning";
 
 const EMPTY_CASE = {
   sources: [], loadStatus: "idle", snapshot: null, busy: "", progress: null, message: "", errorMessage: "",
@@ -76,6 +77,7 @@ export function useTempSources({ caseId } = {}) {
   }, [caseId, loadCase]);
 
   const current = (caseId && byCaseId[caseId]) || EMPTY_CASE;
+  useLeaveWarning(Object.values(byCaseId).some((item) => item.busy));
   const { earliestExpiresAt } = summarizeTempSources(current.sources);
 
   // Hẹn giờ GET lại khi tới hạn sớm nhất (chờ ít nhất 60 giây để tránh lặp liên tục khi lệch giờ)

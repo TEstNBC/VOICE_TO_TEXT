@@ -26,7 +26,7 @@ describe("Kiểm tĩnh PHẦN C — hook và thanh Lưu tạm cho Claude", () =>
 
   test("hook gọi đúng hàm từ client-sync và source-summary", () => {
     const hookSrc = read(HOOK_PATH);
-    for (const fn of ["fetchTempSources", "clearTempSources", "sendCaseSources", "summarizeTempSources"]) {
+    for (const fn of ["fetchTempSources", "clearTempSources", "sendCaseSources", "summarizeTempSources", "useLeaveWarning"]) {
       assert.ok(hookSrc.includes(fn), `Thiếu lời gọi ${fn} trong ${HOOK_PATH}`);
     }
     assert.ok(hookSrc.includes("unmountedRef.current = false"), "Thiếu đặt lại cờ dừng cho StrictMode");
@@ -96,7 +96,7 @@ describe("Kiểm tĩnh PHẦN C — hook và thanh Lưu tạm cho Claude", () =>
   });
 
   test("mọi tệp code PHẦN C đều dưới 200 dòng và không chứa console.*", () => {
-    for (const path of [HOOK_PATH, BAR_PATH, GRID_PATH, HANDWRITING_PATH, LAB_PATH]) {
+    for (const path of [HOOK_PATH, "hooks/use-leave-warning.js", BAR_PATH, GRID_PATH, HANDWRITING_PATH, LAB_PATH]) {
       const src = read(path);
       assert.equal(/\bconsole\./.test(src), false, `${path} không được chứa console.*`);
       assert.ok(src.split(/\r?\n/).length < 200, `${path} vượt quá giới hạn 200 dòng`);
