@@ -83,7 +83,7 @@ describe("T41 — báo khi chưa tick đã che", () => {
     const unread = buildUnreadFileWarnings({ payload, images: { handwritingFile: null, handwritingUnread: true, labUnread: true } });
     for (const list of [unread.A2, unread.A3]) {
       assert.equal(list.length, 1);
-      assert.match(list[0], /bấm đọc lại/);
+      assert.match(list[0], /đọc lại tệp/);
     }
     assert.match(unread.A3[0], /tệp 1 chưa đọc ra chữ/);
   });
