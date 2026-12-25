@@ -115,6 +115,7 @@ Mở một tệp này là thấy toàn bộ tài liệu và sơ đồ/prototype 
 | `giao-viec/t64-loc-trieu-chung.md` | Brief T64: nút Tìm triệu chứng từ lời ghi âm, bác sĩ chọn dòng nào vào hồ sơ. |
 | `giao-viec/t30-doc-phieu-bo-tu-chuan.md` | Brief giao việc T30: sửa hàm đọc phiếu Bộ tứ chuẩn KCB Việt Y (áp huyết không lấy số tham chiếu, glucose thập phân, nhiệt, PI, mạch). |
 | `giao-viec/t30-doc-phieu-bo-tu-chuan-test.md` | Brief giao việc T30 (test): hồi quy an toàn áp huyết và đọc đúng phiếu Bộ tứ chuẩn. |
+| `giao-viec/t66-claude-in-chrome.md` | Brief T66: khu vực cho Claude in Chrome đọc trang và điền kết quả, mặc định không gọi API. |
 | `giao-viec/t30-sua-sau-soat.md` | Brief giao việc T30 (sửa sau soát): chặn các đường để số tham chiếu hiện thành số đo, kê đơn lọt guard, không trộn nguồn. |
 | `giao-viec/t30-sua-sau-soat-test.md` | Brief giao việc T30 (test sau soát): từng chuỗi nguy hiểm phải ra đúng giá trị hoặc rỗng. |
 | `giao-viec/t30-sua-sau-soat-2.md` | Brief giao việc T30 (sửa sau soát lần 2): bộ chặn kê đơn chặn nhầm `cho`, regex ngoặc chậm bậc hai. |
