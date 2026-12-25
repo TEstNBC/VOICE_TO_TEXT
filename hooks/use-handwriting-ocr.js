@@ -7,6 +7,7 @@ import { useCallback, useEffect, useRef, useState } from "react";
 import { getReadHandwritingFile, rememberHandwritingRead } from "@/lib/agents/agent-run-request";
 import { pickOcrFiles } from "@/lib/ocr/pick-files";
 import { buildOcrNotice, readFilesWithOcr, summarizeOcrResults } from "@/lib/ocr/read-files-client";
+import { formatNeutralFileLabel } from "@/lib/doctor-workspace-helpers";
 
 const REDACTED_REQUIRED_ERROR = "Vui lòng xác nhận ảnh đã được che họ tên và số điện thoại trước khi gửi.";
 
@@ -178,7 +179,8 @@ export function useHandwritingOcr({ caseId, onFileAccepted, onFileCleared, onRec
   const selectedFiles = (caseId && filesByCaseId[caseId]) || [];
   return {
     isReading, errorMessage, ocrMeta, selectedFiles,
-    fileItems: selectedFiles.map((file) => ({ name: file.name, size: file.size })),
+    // Chỉ đưa nhãn trung tính "Tệp N · dung lượng" ra giao diện, không đưa tên tệp gốc (có thể chứa họ tên bệnh nhân)
+    fileItems: selectedFiles.map((file, index) => ({ label: formatNeutralFileLabel(index + 1, file?.size), size: file?.size ?? 0 })),
     isRedactedConfirmed: Boolean(caseId && redactedByCaseId[caseId]),
     selectFiles, getFirstFile, hasUnreadFile, removeFile, setRedactedConfirmed,
     readHandwriting, abortOcr, clearError, resetOcrMeta,

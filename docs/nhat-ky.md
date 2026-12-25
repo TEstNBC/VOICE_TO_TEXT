@@ -333,3 +333,9 @@
 - Reviewer trả lại 2 lần (đủ 3 vòng sửa): vòng 1 thuốc/chẩn đoán lọt vào Mục 6, dòng giả tiêu đề làm Word xếp nhầm mục, đề xuất Claude mất sau lần tự ghép kế tiếp; vòng 2 bộ chặn dùng chung bị mở rộng làm AI gộp xoá nhầm tiền sử/dị ứng (đã trả về như main, mẫu mới chỉ dùng cho nháp Claude).
 - Đã thử bằng trình duyệt thật với PostgreSQL riêng: lưu nguồn → nháp Claude → tab hiện khi focus → đưa vào → tờ Word → duyệt (DB còn 0 dòng), Bỏ, 409 khi Claude ghi bản mới, hết hạn 72 giờ, màn 360px; `drizzle-kit push` chỉ thêm bảng `hsba_draft`.
 - Còn lại: tên thuốc viết tắt/tách chữ ("Amlo 5mg"), chẩn đoán không nhãn ("Tăng huyết áp độ 2") còn lọt; dòng tiền sử có liều thuốc bị bỏ cả dòng; nháp ghi sau khi duyệt có thể nằm tới 72 giờ.
+
+## 2026-12-26 - T89: ẩn tên tệp, giữ "Cần chỉnh sửa", tải Word ổn định, route bọc lỗi, giới hạn giải nén
+- Việc: theo góp ý soát repo (mục 1.2, 1.4, 1.5, 2.1, 2.3). Nhãn tệp trung tính "Tệp N · dung lượng" thay tên gốc ở ảnh chữ viết tay và phiếu XN; lưu nháp hoặc xoá hết chữ khi đang "Cần chỉnh sửa" vẫn giữ trạng thái đó (badge hiện giờ lưu); thu hồi URL tải Word sau 1 giây; `/api/cases`, `/api/cases/[id]`, `/api/soniox-key` lỗi bất ngờ trả 503 no-store câu cố định; giải nén mẫu Word kiểm kích thước khai báo và `maxOutputLength`.
+- File: `lib/doctor-workspace-helpers.js`, `hooks/use-case-drafts.js`, `hooks/use-handwriting-ocr.js`, `hooks/use-word-export.js`, `components/doctor/handwriting-source.js`, `components/doctor/lab-source.js`, `lib/review/case-workflow.js`, `lib/word-export/ooxml-zip.js`, 3 route trên, `test/case-workflow.test.js`, `test/t89-an-ten-tep-va-trang-thai.test.js`, brief `docs/giao-viec/t89-an-ten-tep-va-trang-thai.md`.
+- Kiểm: lint 0, test và build đạt; reviewer ĐẠT (đã sửa 2 mục nhẹ).
+- Còn lại: trình duyệt vẫn gửi tên tệp gốc trong multipart về server của mình (server không đọc/lưu); có thể đổi tên khi append ở việc sau.

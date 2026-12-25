@@ -48,7 +48,8 @@ export default function LabSource({
         </span>
       </label>
 
-      {fileName ? <p className="mt-2 break-all text-sm text-muted">Tệp đã chọn: {fileName}</p> : null}
+      {/* fileName là nhãn trung tính "Tệp 1 · dung lượng" do hook tạo, không phải tên tệp gốc */}
+      {fileName ? <p className="mt-2 break-words text-sm text-muted">Đã chọn: {fileName}</p> : null}
 
       <label
         htmlFor={`lab-redacted-${caseId}`}
