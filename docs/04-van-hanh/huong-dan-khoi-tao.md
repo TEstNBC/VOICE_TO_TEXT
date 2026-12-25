@@ -27,4 +27,4 @@ Chạy lệnh sau để sinh khóa ngẫu nhiên 32 byte (base64) rồi dán và
 node -e "console.log(require('crypto').randomBytes(32).toString('base64'))"
 ```
 
-Lưu ý: nếu đổi `TEMP_SOURCE_KEY`, các bản ghi nguồn ca khám lưu tạm cũ đã mã hóa bằng khóa trước đó sẽ không đọc được nữa và làm lỗi cả lần đọc của ca đó. Đổi khóa xong phải xóa sạch kho tạm ngay: `DELETE FROM case_source_temp;`.
+Lưu ý: nếu đổi `TEMP_SOURCE_KEY`, các bản ghi kho tạm cũ đã mã hóa bằng khóa trước đó sẽ không đọc được nữa và làm lỗi cả lần đọc của ca đó. Đổi khóa xong phải xóa sạch kho tạm ngay: `DELETE FROM case_source_temp;` và `DELETE FROM hsba_draft;`.

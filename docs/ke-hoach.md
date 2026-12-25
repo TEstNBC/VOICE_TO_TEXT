@@ -1,75 +1,205 @@
-# Kế hoạch T70: đăng nhập OAuth cho connector Claude (đã duyệt 25/12/2026)
+# Kế hoạch T69: bản nháp HSBA từ Claude
 
-Brief gốc: `docs/giao-viec/t70-dang-nhap-oauth-connector.md`. Thư viện đã cài ở commit trước (better-auth 1.7.32, @better-auth/mcp, @better-auth/cimd, @modelcontextprotocol/server, zod). KHÔNG cài thêm gói nào khác, trừ việc khai báo `@better-auth/oauth-provider` 1.7.32 (đã có sẵn trong node_modules) vào `package.json`.
+  Người dùng duyệt ngày 25/12/2026, đồng ý cả ba đề xuất. Nền: `main` đã có T68 (PR #94). Brief gốc: `docs/giao-viec/t69-nhap-tu-claude-va-an-nut-cu.md`; chỗ nào khác brief thì theo kế hoạch này.
+  
+  ## Mục tiêu
+  Có chỗ lưu mã hoá 72 giờ cho bản nháp do Claude lập. Bác sĩ xem ở tab riêng, đưa vào bản nháp mà không mất chữ đang có. Duyệt xong thì xoá cả nguồn tạm lẫn nháp Claude. T69 chỉ có hàm ghi ở service; connector gọi ở T71.
 
-## Mục tiêu
-Website thành máy chủ cấp quyền OAuth 2.1 cho tài nguyên `<BASE>/api/mcp`. Bác sĩ (vai `doctor`) bấm Connect trong Claude → đăng nhập → bấm "Cho phép" → Claude nhận token gắn với tài khoản đó. Admin/vai khác luôn bị từ chối và được ghi nhật ký quản trị. Route `/api/mcp` làm ở T71, KHÔNG làm trong T70.
+  ## Điểm khác brief và lý do
 
-## Quyết định đã chốt
-1. Chỉ nhận client CIMD từ origin `https://claude.ai` (`isMetadataDocumentUrlAllowed`). DCR tắt.
-2. Bật refresh token: scope `hsba:doc`, `hsba:ghi-nhap`, `offline_access` (không `openid`). Access token 900 giây, refresh token 30 ngày, `refreshTokenReuseInterval: 0`.
-3. `clientPrivileges: () => false` (mặc định thư viện cho mọi phiên tạo client: lỗ hổng). `grantTypes: ["authorization_code","refresh_token"]`.
-4. Endpoint thật nằm dưới `/api/auth` (`/api/auth/oauth2/authorize|token|consent|userinfo`, `/api/auth/jwks`). Issuer = `<BASE>/api/auth`.
-5. Bảng OAuth viết tay ở 2 tệp riêng; KHÔNG sửa `lib/db/schema.js` (tránh đụng T69).
+  | Brief | Kế hoạch | Lý do (đã thấy trong code) |
+  | --- | --- | --- |
+  | `SHOW_API_AI_BUTTONS` | Không làm | T66 đã đủ: 5 route AI đều gọi `checkAiApiMode`; 4 nút và chuỗi agent đều theo cờ. `DEMO_MODE=true` vẫn làm nút hiện. |
+  | `isBlockedSectionHeading` cho từng dòng | Chỉ áp cho dòng IN HOA lạ | Hàm chặn mọi dòng có `:` và mọi tiêu đề ngoài danh sách, nên sẽ xoá gần hết nháp, kể cả `1/ THÔNG TIN...`. |
+  | `containsUnauthorisedDiagnosisOrRx` cho từng dòng | Bỏ qua dòng khung khớp nguyên văn | Hàm chặn cả dòng của mẫu: `6/ ĐỊNH HƯỚNG ĐIỀU TRỊ`, `YBS kết luận: [BS điền]`, `Mục 7/–12/ Phác đồ...`. |
+  | `banNhap` ≤ 60.000 ký tự | Đầu vào ≤ 60.000, sau khi lọc ≤ 11.000 | `WORD_MAX_DRAFT_LEN = 12000`: Word cắt phần dư mà không báo. |
+  | NFKC | Lưu bản NFC, chỉ soát an toàn trên bản sao NFKC | Giữ `10⁹`, `m²`. |
+  | `EDIT_DRAFT` với cả văn bản | Ghép từng ô bằng `applyAiDraft` | `EDIT_DRAFT` ghi đè hết. `applySyncedDraft` vẫn gọi `EDIT_DRAFT` bên trong. |
+  | Mỗi dòng bị bỏ một cảnh báo | Gộp theo mục: "Đã bỏ 2 dòng không an toàn ở Mục 2(a)..." | Tránh hàng chục dòng giống nhau. |
+  | Trạng thái `bo` | Bỏ trạng thái này; nút "Bỏ" xoá hẳn bản nháp | Người dùng chọn: không để dữ liệu nằm lại tới 72 giờ. |
+| `PATCH` theo ca | `PATCH` kèm `id` bản nháp | Claude có thể ghi bản mới khi bác sĩ đang xem bản cũ. |
 
-## Sự thật về thư viện (đã đối chiếu mã trong node_modules)
-- `mcp(options)` nhận tuỳ chọn OAuth Provider dạng phẳng + `resource`, `refreshTokenReuseInterval` (mặc định 30 → đặt 0). `resource` phải HTTPS, riêng localhost được HTTP; kiểm ngay lúc tạo.
-- `cimd({ fetchClientMetadataResource, metadataProfile: "mcp-2026-07-28", isMetadataDocumentUrlAllowed })`, `fetchClientMetadataResource` import từ `@better-auth/cimd/node`.
-- `jwt({ disableSettingJwtHeader: true })` + `disabledPaths: ["/token"]`.
-- `/.well-known/*` ở gốc: plugin xử lý trong `onRequest` (chạy trước kiểm basePath), nên chỉ cần route Next ở gốc gọi `auth.handler(request)`. Plugin phục vụ `/.well-known/oauth-protected-resource[/api/mcp]` và `/.well-known/oauth-authorization-server/api/auth`.
-- Refresh token chỉ cấp khi có scope `offline_access`, và vẫn sống khi phiên bị xoá → admin đổi vai / thu hồi phiên phải xoá thêm token + consent OAuth.
-- Đã có consent đủ scope thì authorize bỏ qua trang đồng ý.
-- Trang đăng nhập: gửi nguyên `location.search.slice(1)` dưới tên `oauth_query`; plugin trả JSON `{ redirect: true, url }`.
-- Phía server: `verifyOAuthQueryParams(query, secret)` từ `@better-auth/oauth-provider`, secret = `(await auth.$context).secret`; `auth.api.getOAuthClientPublic({ query:{client_id}, headers })`; `auth.api.oauth2Consent({ body:{accept, scope?, oauth_query}, headers })` → `{ redirect:true, url }`.
-- Ánh xạ kiểu cột: `string[]` → `text().array()`, `json` → `jsonb`, `date` → `timestamp`, `number` → `integer`. Adapter tự kiểm schema lúc chạy.
+  ## Định dạng `banNhap`: kết quả kiểm giả định
+  - **Đọc được** nếu cùng dạng `composeVietYDraft`: đủ 6 mục lớn, các mục con 2(a)-(c), 4(a)-(g), và Phụ lục A.
+  - `parseDraftForVietYTemplate` nhận **mảng dòng**. Truyền chuỗi thì ra rỗng, nên phải `split(/\r?\n/)`.
+  - Thiếu một tiêu đề thì `isDraftStructureBroken` đúng và tự ghép dừng.
+  - Dòng kết thúc đúng `[Nguồn: xét nghiệm]` **bị Word bỏ qua**, vì Word lấy bảng từ `labItems` trên trình duyệt. Sau F5 `labItems` rỗng nên số liệu mất khỏi Word. Khi lưu, đổi nhãn thành `[Nguồn: phiếu xét nghiệm, Claude đọc]`.
+  - Khung lấy từ `composeVietYDraft({ caseRecord })` không nguồn, không viết tay lại. T71 dùng cùng hàm này.
 
-## Hợp đồng chung (Phần A viết, Phần B chỉ import)
-- `lib/oauth/config.js`: `MCP_SCOPES` (`["hsba:doc","hsba:ghi-nhap","offline_access"]`), `SCOPE_LABELS` (câu tiếng Việt cho từng scope), `getMcpResource(baseUrl)` → `<base>/api/mcp`, `CIMD_ALLOWED_ORIGINS = ["https://claude.ai"]`, `ACCESS_TOKEN_SECONDS = 900`, `REFRESH_TOKEN_SECONDS = 2592000`.
-- `lib/oauth/consent-policy.js`: `decideConnectorConsent(user)` → `{ allow, reason: "doctor"|"not_doctor"|"no_session" }`. Hàm thuần, mặc định chặn.
+  ## Việc từng tệp
 
-## Phần A: lõi server, DB, test (agy Neon)
-1. `lib/auth.js`: thêm `jwt`, `mcp`, `cimd` như trên; `mcp({ loginPage:"/login", consentPage:"/oauth/dong-y", resource: getMcpResource(base), scopes: MCP_SCOPES, refreshTokenReuseInterval:0, clientPrivileges:()=>false, grantTypes:[...], accessTokenExpiresIn, refreshTokenExpiresIn })`; `hooks.before` từ consent-guard; `schema` gộp bảng cũ + 2 tệp mới. Thiếu `BETTER_AUTH_URL`: dev dùng `http://localhost:3000`, production báo lỗi rõ.
-2. `lib/oauth/config.js`, `lib/oauth/consent-policy.js` theo hợp đồng.
-3. `lib/oauth/consent-guard.js`: `createAuthMiddleware` (từ `better-auth/api`), chỉ áp cho `ctx.path === "/oauth2/consent"`; đọc phiên bằng `getSessionFromCtx`; bị chặn → `persistAuditEvent({ category:"mcp", tone:"alert", action:"Chặn cấp quyền connector", actorEmail, actorRole })` (không ghi scope/query/token/client_id) rồi trả `{ context: { body: { ...ctx.body, accept:false } } }`.
-4. `lib/db/schema-oauth.js` (jwks, oauthClient, oauthResource, oauthClientResource, oauthClientAssertion) và `lib/db/schema-oauth-token.js` (oauthAccessToken, oauthRefreshToken, oauthConsent). Đủ trường theo `schema` của `@better-auth/oauth-provider` 1.7.32; `user_id` → `onDelete: cascade`; `session_id` → set null. Chỉ import `{ user, session }` từ `./schema.js`.
-5. `drizzle.config.js`: `schema` là mảng 3 tệp.
-6. `app/.well-known/[...path]/route.js`: `GET`, `HEAD` gọi `auth.handler(request)`.
-7. `lib/admin/audit-persist.js`, `lib/admin/audit-merge.js`: cho phép category `mcp`.
-8. `lib/admin/admin-queries.js`: `updateManagedUserRole` và `revokeManagedUserSessions` xoá thêm `oauth_refresh_token`, `oauth_access_token`, `oauth_consent` của người đó.
-9. `scripts/tao-client-oauth-dev.mjs` + script npm `oauth:dev-client`: dừng nếu `NODE_ENV=production`; ghi thẳng `oauth_client` + `oauth_client_resource` (API tạo client, kể cả `adminCreateOAuthClient`, bị `clientPrivileges` chặn có chủ đích) tạo client "MCP Inspector (dev)"; từ chối khi `BETTER_AUTH_URL` không phải localhost (redirect `http://localhost:6274/oauth/callback` và `/oauth/callback/debug`, `token_endpoint_auth_method:"none"`, grant như trên, scope 3 cái); chỉ in `client_id`.
-10. `package.json`: khai báo `@better-auth/oauth-provider` 1.7.32, script mục 9. `.env.example`: ghi chú `BETTER_AUTH_URL` phải là địa chỉ HTTPS công khai mà Claude gọi tới.
-11. `test/oauth-connector.test.js`: kiểm tĩnh `lib/auth.js`, test policy, test category `mcp`, test admin-queries có xoá bảng oauth.
+  ### PHẦN A: server
+  **1. Tách schema.** Không đổi `drizzle.config.js` hay nơi import nào.
+  - `lib/db/schema-auth.js` (mới): `user`, `session`, `account`, `verification`.
+  - `lib/db/schema-temp.js` (mới): `bytea`, `caseSourceTemp`, `hsbaDraft`; import `user` từ `schema-auth.js`.
+  - `lib/db/schema.js`: `export *` từ hai tệp trên, import `user`; giữ `adminAuditLog`, `handwritingNote`, `agentRun`, `agentStep` (test đang đọc bảng `handwriting_note` ở đây).
+  - `hsba_draft`: các cột như brief; unique (`user_id`, `case_id`); index `expires_at`; check `status` chỉ gồm `cho_duyet`, `da_nhan`. Giờ do Node đặt.
 
-## Phần B: giao diện, proxy, tài liệu (agy Carbon, chạy sau Phần A)
-1. `proxy.js`: cho qua `/.well-known` và `/.well-known/*` (cả `matcher`). `/oauth/dong-y` vẫn bắt đăng nhập.
-2. `app/login/page.js` (sửa ít nhất): có `sig=` trong `location.search` → thêm `oauth_query`; khi ok đọc JSON, `redirect === true` và `url` là đường tương đối hoặc `https:` → `location.replace(url)`, còn lại về `/`.
-3. `app/oauth/dong-y/page.js` (server): `await searchParams`, dựng `URLSearchParams` (append từng phần tử cho khoá lặp), `verifyOAuthQueryParams` sai/hết hạn → "Liên kết đã hết hạn, hãy bấm Connect lại trong Claude"; lấy phiên, chạy policy, `getOAuthClientPublic` để hiện tên client + host của `client_id`, ghi chú "tên do ứng dụng tự khai".
-4. `components/oauth/consent-form.js` (client, không đọc `process.env`, không `console`): bác sĩ thấy danh sách quyền từ `SCOPE_LABELS`, nút "Cho phép" / "Từ chối" (cao ≥ 44px) → `POST /api/auth/oauth2/consent` `{accept, oauth_query}` → `location.replace(url)`. Không phải bác sĩ: thông báo và tự gửi `accept:false` đúng 1 lần (dùng ref chống chạy 2 lần). Dùng được ở 360px.
-5. `components/admin/access-log-panel.js`: thêm bộ lọc "Connector Claude" cho category `mcp`.
-6. `docs/02-ky-thuat/2026-12-25-connector-oauth.md` (< 200 dòng): luồng, 2 scope, cách thu hồi, cách thử với MCP Inspector. Thêm 1 dòng vào `docs/README.md`.
-7. `test/oauth-dong-y-ui.test.js`: proxy cho qua `/.well-known/oauth-protected-resource` và `/api/auth/oauth2/authorize`, chặn `/oauth/dong-y` khi không cookie; login có `oauth_query`; `components/oauth` không `console`, không `process.env`.
+  **2. `lib/temp-sources/transcript-text.js` (sửa).** Tách `normalizeForStore(text)` (NFC, fullwidth, ký tự vô hình, gạch nối). `prepareTranscriptForStore` gọi lại, kết quả không đổi.
 
-## Bảo mật
-- Không ghi token, scope, client_id, query vào log hay nhật ký. Không `console.*` trong app/lib/components/hooks.
-- Login chỉ chuyển trang theo `url` server trả khi chính nó đã gửi `oauth_query`, và chỉ nhận đường tương đối hoặc `https:`.
-- Access token JWT còn hiệu lực tới khi hết hạn: T71 phải kiểm lại vai của `sub` ở mỗi request (ghi vào tài liệu).
-- Bảng OAuth không chứa dữ liệu ca khám.
+  **3. `lib/claude-draft/draft-format.js` (mới)**
+  - `buildDraftSkeleton(caseRecord)`: chuỗi khung chuẩn.
+  - `sanitizeClaudeDraft({ banNhap, caseRecord })` trả `{ ok, text, removed, error }`:
+    1. Tách ô bằng `extractEditableBlocksFromDraft`. Thiếu ô thì báo lỗi kèm tên từ `DRAFT_BLOCK_TITLES`.
+    2. Lọc từng dòng; dòng trùng nguyên văn khung thì giữ.
+    3. Che PII **theo dòng**, vì mẫu "Họ tên:" có thể nuốt dòng kế tiếp.
+    4. Bỏ gạch đầu dòng và nhãn nguồn, rồi soát trên bản NFKC như A5. Bản NFKC còn PII thì bỏ dòng.
+    5. Ghép các ô vào khung bằng `replaceEditableBlockInDraft`, nên tiêu đề luôn là của mẫu. Chữ ngoài các ô bị bỏ và tính vào cảnh báo.
+  - `removed`: `[{ section, count }]`, không kèm nội dung.
 
-## Tiêu chí nghiệm thu
-Tự động:
-1. `npm run lint`, `npm test`, `npm run build` đạt.
-2. `lib/auth.js` có `mcp(`, `cimd(`, `jwt(`, `refreshTokenReuseInterval: 0`, `clientPrivileges`; không có `allowDynamicClientRegistration: true`, không có `oauthProvider(`.
-3. `decideConnectorConsent`: doctor → allow; admin, vai rỗng, null, thiếu id → chặn.
-4. Proxy cho qua `/.well-known/oauth-protected-resource`, `/api/auth/oauth2/authorize`; chặn `/oauth/dong-y` khi không cookie.
-5. `persistAuditEvent({category:"mcp"})` giữ `mcp`; `mergeAdminAccessLogs` giữ `mcp`.
-6. Tệp mới/sửa < 200 dòng; không `console.` trong app/lib; `components/oauth` không `process.env`.
+  **4. `lib/claude-draft/draft-queries.js` (mới)**, export `claudeDraftStore`:
+  - `upsertDraft({ userId, caseId, payload })`: ghi đè thì **đổi cả `id`**, `status` về `cho_duyet`, đặt hạn mới.
+  - `readDraft({ userId, caseId })`, `deleteDraft({ userId, caseId, id })`: khoá theo user và ca; có `id` thì chỉ xoá đúng bản đó, trả số dòng. `purgeExpiredDrafts()`.
+  - `updateStatus({ userId, caseId, id, status })`: chỉ `UPDATE` khi đúng `id`, còn hạn, đang `cho_duyet` hoặc `da_nhan`. Trả số dòng.
+  - AAD riêng: `JSON.stringify(["hsba_draft", userId, caseId, id])`.
 
-Chạy tay (Claude Code làm, DB tạm, localhost):
-7. `/.well-known/oauth-protected-resource/api/mcp` trả `resource` = `<BASE>/api/mcp`, có `hsba:doc`, `hsba:ghi-nhap`.
-8. `/.well-known/oauth-authorization-server/api/auth` có `issuer` = `<BASE>/api/auth`, không có `registration_endpoint`.
-9. `POST /api/auth/oauth2/create-client` bằng cookie bacsi1 bị từ chối.
-10. Luồng đủ với client dev: authorize → `/login` → `/oauth/dong-y` → Cho phép → đổi code lấy access + refresh token. 360px không tràn.
-11. Admin: bị chuyển về với `access_denied`; `/admin` có 1 dòng "Connector Claude", không kèm token/scope.
-12. bacsi1 bấm Từ chối: `access_denied`, `oauth_consent` trống.
-13. Refresh 1 lần được token mới; dùng lại refresh cũ bị từ chối.
-14. Admin thu hồi phiên bacsi1: refresh cũ bị từ chối, bảng `oauth_*_token` của bacsi1 trống.
+  **5. `lib/claude-draft/draft-service.js` (mới)**, nhận `store`, không import DB. Quyền: `checkOcrDoctorAuth(user, "xem bản nháp từ Claude")` rồi `getCaseForUser`.
+  - `saveClaudeDraft({ user, caseId, banNhap, choChuaChac = [], canhBao = [], store })` trả `{ saved: true, expiresAt, removed }`. Hai mảng ≤ 50 mục, mỗi mục ≤ 500 ký tự, cũng che PII và lọc.
+  - `loadClaudeDraft` trả `{ draft: null | { id, status, banNhap, choChuaChac, canhBao, createdAt, expiresAt } }`. Dọn quá hạn trước. Trả cả bản `da_nhan`.
+  - `markClaudeDraft({ user, caseId, id, status, store })`: `status` chỉ nhận `da_nhan`.
+- `deleteClaudeDraft({ user, caseId, id, store })`: không có `id` thì xoá bản của ca (dùng khi duyệt), không có dòng nào vẫn là thành công. Có `id` (dùng cho nút "Bỏ") mà không xoá được dòng nào thì trả 409, để không xoá nhầm bản mới Claude vừa ghi.
+
+  | Mã | Câu báo |
+  | --- | --- |
+  | 400 | "Bản nháp đang trống." |
+  | 400 | "Bản nháp quá dài, hãy rút gọn dưới 11.000 ký tự." |
+  | 400 | "Bản nháp thiếu mục: {tên mục}. Hãy giữ đủ tiêu đề của mẫu." |
+  | 400 | "Bản nháp ghi mã ca khác với ca đang lưu." (so dòng "Mã ca khám:") |
+  | 400 | "Danh sách chỗ chưa chắc hoặc cảnh báo không hợp lệ." |
+  | 400 | "Mã hoặc trạng thái bản nháp không hợp lệ." |
+  | 409 | "Bản nháp này đã được thay, đã xoá hoặc hết hạn. Hãy tải lại." |
+  | 503 | "Chưa xử lý được bản nháp từ Claude lúc này, vui lòng thử lại." |
+
+  **6. `app/api/nhap-claude/route.js` (mới)**, theo mẫu `app/api/nguon-tam/route.js`: `GET ?caseId=`, `PATCH { caseId, id, status }`, `DELETE { caseId, id? }`. Có `no-store`, `try/catch` không dùng biến lỗi. KHÔNG có `POST`/`PUT`, không import `saveClaudeDraft`, không gọi `checkAiApiMode`.
+
+  **7. `scripts/xoa-nguon-tam.mjs` (sửa).** Chạy cả hai hàm dọn bằng `Promise.allSettled`, để thiếu một bảng vẫn dọn được bảng kia. Có lỗi thì thoát mã 1. In: "Đã xoá X bản nguồn tạm và Y bản nháp Claude quá hạn."
+
+  **8. Test và tài liệu**
+  - `test/claude-draft.test.js` (service, định dạng), `test/claude-draft-queries.test.js` (pool giả như `temp-queries.test.js`, kiểm tĩnh route).
+  - `test/e2e-flow-audit.test.js`: thêm route vào `API_ROUTES` trên cùng dòng.
+  - `docs/02-ky-thuat/dinh-dang-nhap-claude.md` (mới) và 1 dòng ở `docs/README.md`.
+  - `README.md`, `scripts/README.md`, `trien-khai-vps.md`: nhắc bảng mới và `npm run db:push`.
+  - `huong-dan-khoi-tao.md`: đổi khoá thì xoá thêm `DELETE FROM hsba_draft;`.
+  - `sao-luu-va-khoi-phuc.md`: **đã đúng, không sửa**. Cả 2 lệnh `pg_dump` và lệnh `DROP TABLE` đều có `hsba_draft`.
+
+  ### PHẦN B: logic trình duyệt
+  **9. `lib/claude-draft/client.js` (mới).** `fetchClaudeDraft({ caseId, fetchImpl })`, `patchClaudeDraft({ caseId, id, status, fetchImpl })`, `removeClaudeDraft({ caseId, id, fetchImpl })`, trả `{ ok, status, data }` (mẫu: `lib/temp-sources/client-sync.js`). `splitUncertainParts(text)` dùng `extractUncertainOcrItems` để tách đoạn cần tô vàng.
+
+  **10. `lib/claude-draft/accept-plan.js` (mới).** `planClaudeDraft({ draft, sync, fresh, skeleton, claudeText, allowReplace })` trả `{ result, next }`:
+  - `invalid`: nháp Claude rỗng hoặc sai mẫu.
+  - `pending`: còn `offers` chưa chọn, vì `applyAiDraft` sẽ xoá chúng.
+  - `needs_confirm`: nháp hiện có mất tiêu đề và chưa `allowReplace`.
+  - `applied`: gọi `applyAiDraft` với `sync.base` là **các ô của khung trống**. Ô trống được điền; ô đã có chữ thì giữ và đưa bản Claude vào `offers`.
+
+  Không gọi thẳng `handleAiMerged`: hàm này coi ô tự ghép là "chưa sửa" và thay luôn. Ghi chú bác sĩ ở mục 4(g) không được gửi cho Claude, nên sẽ biến mất.
+
+  **11. `hooks/use-auto-draft.js` (sửa).** Thêm `acceptClaudeDraft(targetCaseId, text, { allowReplace })` chạy trong `applySyncedDraft`. Trả `result` ở trên, hoặc `"locked"`.
+
+  **12. `hooks/use-just-approved.js` (mới).** `useJustApproved({ caseId, workflowStatus, onApproved })`: chỉ gọi khi **cùng một ca** chuyển từ khác `approved` sang `approved`. Tách hàm thuần `isJustApproved(prev, next)` để test.
+
+  **13. `hooks/use-claude-draft.js` (mới).** `useClaudeDraft({ caseId, workflowStatus })` trả `{ draft, busy, errorMessage, needsAck, reload, markReceived, discard, remove }`. `busy` là `""`, `"marking"` hoặc `"deleting"`. `markReceived()` gọi `PATCH da_nhan`; lỗi mạng hoặc 503 thì `needsAck = true` để nút "Thử lại" gọi lại; 409 thì tải lại. `discard()` xoá đúng `id` đang xem; `remove()` xoá cả ca (khi duyệt).
+  - State theo mã ca, có đếm phiên bản như `use-temp-sources.js`.
+  - `GET` khi đổi ca và khi cửa sổ được focus lại; không hỏi liên tục. Dùng `useJustApproved` để gọi `remove`.
+
+  **14.** `test/claude-draft-client.test.js`.
+
+  ### PHẦN C: giao diện
+  **15. `components/doctor/sources-grid.js`.** Cách nối đơn giản nhất, không phải đưa hook lên `doctor-workspace.js`: `useJustApproved({ caseId, workflowStatus: currentDraft.workflowStatus, onApproved: temp.remove })`. Nếu đang gửi, `remove()` tự bật cờ dừng rồi dọn.
+
+  **16. `components/doctor/draft-actions.js` (mới).** Chuyển phần chân của `merge-panel.js` (2 nút Lưu, Chốt) sang đây. `merge-panel.js` đang 194 dòng, không đủ chỗ thêm.
+
+  **17. `components/doctor/merge-panel.js`.** Gọi `useClaudeDraft`, thêm prop `onAcceptClaudeDraft`. Mất nháp Claude thì về chế độ `auto`. Lỗi của nháp Claude hiện dưới hàng tab, kể cả khi đang ở tab khác.
+
+  **18. `components/doctor/draft-mode-tabs.js`.** Thêm prop `showClaude`, nhãn "🤖 Nháp từ Claude", nút `min-h-11`.
+
+  **19. `components/doctor/claude-draft-panel.js` (mới)**, gắn `key={draft.id}`:
+  - Trạng thái `da_nhan`: tab vẫn hiện tới khi duyệt hoặc hết hạn, ghi "Đã đưa vào bản nháp."; nút đổi thành "Đưa vào lần nữa" (cần vì F5 làm mất bản nháp trên trình duyệt).
+- Nút "Bỏ" hỏi lại ngay trong khung: "Xoá hẳn bản nháp này khỏi máy chủ?" với hai nút "Xoá hẳn" và "Giữ lại". Không `window.confirm`.
+- Khung đỏ nhạt cho `canhBao`, danh sách `choChuaChac`, mã ca và hạn xoá (`formatExpiry`). Chữ nháp dùng `<mark>`, không `dangerouslySetInnerHTML`.
+  - Giải thích: "Ô trống sẽ được điền. Ô đã có chữ được giữ nguyên, bản của Claude hiện bên cạnh để bạn chọn."
+  - `needs_confirm`: "Bản nháp hiện có thiếu tiêu đề mục nên không ghép từng ô được. Tiếp tục sẽ thay toàn bộ chữ hiện có." với hai nút "Thay toàn bộ" và "Giữ bản hiện có".
+  - `pending`: "Còn ô đang chờ chọn bản mới. Hãy chọn xong rồi đưa nháp Claude vào."
+  - `invalid`: "Bản nháp từ Claude sai mẫu nên chưa đưa vào."
+  - Ca khoá, đang ghi âm hoặc đang gộp: tắt nút đưa vào, vẫn cho "Bỏ".
+
+  **20. `components/doctor/doctor-workspace.js`.** Thêm `onAcceptClaudeDraft={autoDraft.acceptClaudeDraft}` vào dòng 180 có sẵn. Tệp đang 197 dòng, không thêm dòng nào.
+
+  **21.** `test/claude-draft-giao-dien.test.js` (kiểm tĩnh).
+
+  ## Tranh chấp và trạng thái
+
+  | Tình huống | Xử lý |
+  | --- | --- |
+  | Claude ghi bản mới khi đang xem bản cũ | `PATCH` trả 409, tải lại, không đánh dấu nhầm bản mới |
+  | Đưa vào xong nhưng `PATCH` lỗi | "Đã đưa vào bản nháp nhưng chưa ghi được trạng thái." Nút "Thử lại" chỉ gọi `PATCH`, không ghép lần hai |
+  | Duyệt khi `PATCH` đang bay | `PATCH` chỉ `UPDATE`, không tạo lại dòng đã xoá |
+  | `DELETE` lỗi khi duyệt | Không chặn việc duyệt; hiện lỗi và nút "Xoá nháp Claude" |
+  | Đổi ca khi đang gọi | Kết quả ghi đúng ca cũ |
+  | 503 khi tải | "Chưa kiểm tra được nháp từ Claude." và nút "Thử lại" |
+
+  ## Chia phần chạy song song
+  A, B, C không sửa trùng tệp và chạy cùng lúc được, vì chữ ký hàm đã chốt ở trên. C chỉ chạy thử được sau khi có A và B. Lint, test, build chạy một lần khi đủ ba phần.
+
+  ## Rủi ro
+  - Claude ghi nháp **sau khi** đã duyệt: server không biết ca đã duyệt (trạng thái chỉ ở trình duyệt), nên bản đó còn tối đa 72 giờ.
+  - Bộ lọc không có nguồn để đối chiếu nên sẽ bỏ cả câu tiền sử có liều, ví dụ "Đang uống metformin 500 mg". Cảnh báo phải nói rõ mục nào bị bỏ.
+  - Tên người đứng một mình vẫn không che được, như T68.
+  - Tôi chưa chạy `drizzle-kit` với schema đã tách. Phải thử trên DB riêng, xem lệnh có đòi xoá bảng nào không.
+  - Đường dẫn `?ca=...&tab=claude` trong brief T71 chưa có ở trang; để T71 làm.
+
+  ## Tiêu chí nghiệm thu
+  **Tự động**
+  1. Khung chuẩn qua `sanitizeClaudeDraft` giữ nguyên, `removed` rỗng, `isDraftStructureBroken` là sai.
+  2. Khung có số đo, đọc bằng `parseDraftForVietYTemplate(text.split("\n"))`: đúng huyết áp, nhiệt, PI.
+  3. "Kê đơn: Paracetamol" (cả dạng fullwidth) bị bỏ, có cảnh báo đúng mục, không lặp lại nội dung.
+  4. SĐT giả bị che ở cả 3 trường; `10⁹/L` và `m²` giữ nguyên.
+  5. Thiếu mục 5, sai mã ca, quá dài, mảng 51 mục: 400, store không được gọi.
+  6. Dòng `[Nguồn: xét nghiệm]` sau khi lưu nằm trong `sec3Notes`.
+  7. `bacsi1` với CA-004: 403; admin: 403; chưa đăng nhập: 401; CA-999: 404.
+  8. Nháp quá hạn: `draft: null`; bản `da_nhan` vẫn trả ra. `PATCH` hoặc `DELETE` kèm `id` sai: 409; `DELETE` không `id` khi không có nháp: 200.
+  9. SQL đọc, sửa, xoá đều khoá theo user và ca; `draft` xuống DB đã mã hoá; ghi đè đổi `id`.
+  10. Route không có `POST`/`PUT`, có `no-store`, kiểm header rồi đăng nhập rồi đọc body.
+  11. `planClaudeDraft`: ô trống được điền; ô tự ghép, ô bác sĩ sửa và ghi chú 4(g) giữ nguyên, có `offers`.
+  12. `isJustApproved` sai khi đổi sang một ca đã duyệt sẵn, đúng khi duyệt ca đang mở.
+  13. Mọi tệp code dưới 200 dòng; `package.json` không có thư viện mới; các test cũ vẫn đạt.
+
+  **Chạy tay (DB riêng, dữ liệu giả, `AI_API_ENABLED` và `DEMO_MODE` tắt)**
+
+  14. lint, test, build đạt. `npm run db:push` chỉ thêm `hsba_draft`, không đòi xoá bảng nào.
+  15. Script tạm trong `tmp/` gọi `saveClaudeDraft` cho CA-001; focus lại cửa sổ thì tab hiện.
+  16. Nháp trống: đưa vào thì tờ Word có nội dung, gồm cả xét nghiệm; tệp .docx cũng có.
+  17. Đã sửa một ô: chữ giữ nguyên, bản Claude hiện bên cạnh.
+  18. Duyệt xong: `GET /api/nguon-tam` trả `sources: []`, `GET /api/nhap-claude` trả `draft: null`. Lặp lại với mạng chậm khi đang gửi nguồn: vẫn rỗng.
+  19. `TEMP_SOURCE_TTL_MINUTES=1`, chờ hết hạn, `npm run temp:purge`: cả hai bảng về 0 dòng.
+  20. Màn 360px không cuộn ngang, nút mới cao ít nhất 44px, nút AI cũ không hiện.
+
+## Quyết định của người dùng
+1. Ô đã có chữ thì luôn giữ, hiện bản của Claude bên cạnh để chọn từng ô.
+2. Đưa vào xong vẫn giữ tab, ghi "Đã đưa vào", tới khi duyệt hoặc hết hạn.
+3. Bấm "Bỏ" thì xoá hẳn khỏi máy chủ.
+
+## Luật cho người viết code
+- Mỗi lượt chỉ làm đúng PHẦN được giao và chỉ sửa tệp của phần đó; phần khác có người đang làm cùng lúc trong thư mục này. Gọi hàm của phần khác theo đúng tên và chữ ký ghi ở trên, kể cả khi tệp chưa có.
+- Chỉ sửa file, làm liền một mạch tới khi xong. Không đọc `.env*` (trừ `.env.example`), `node_modules`, hay ngoài thư mục này. Không gọi `codex_delegate`. Không commit, push.
+- Mỗi tệp code dưới 200 dòng, comment tiếng Việt ở chỗ quan trọng, không `console.*` trong app, components, hooks, lib. Không thêm thư viện. Không `setState` ngay trong thân effect (lint chặn).
+- Không ghi các từ bị test tĩnh cấm (như `window.confirm`, `localStorage`) kể cả trong comment.
+
+## Lỗi cần sửa (vòng 1, từ reviewer)
+Chỉ sửa đúng các mục dưới. Mỗi lỗi phải có test bắt được (chạy thử: bỏ phần sửa thì test hỏng). Tệp < 200 dòng (tách helper sang `lib/claude-draft/` nếu cần). Cập nhật `docs/02-ky-thuat/dinh-dang-nhap-claude.md` cho khớp.
+
+1. **NẶNG – thuốc kèm liều và chẩn đoán lọt vào Mục 5, Mục 6 (`lib/claude-draft/draft-format.js`).**
+   - Mục 5, Mục 6 (gồm "(0) Ưu tiên cắt nguy cơ", "(1)–(10)") và mọi dòng `YBS kết luận:` là chỗ bác sĩ điền: chỉ giữ dòng trùng nguyên văn khung; dòng khác bỏ và đếm vào `removed` của mục đó.
+   - Ở mọi mục: bỏ dòng có tên thuốc (export bộ nhận tên thuốc từ `lib/merge/bare-drug-order.js`: `COMMON_DRUG_NAMES`, `DRUG_SUFFIXES`) đi kèm số + đơn vị liều (mg, mcg, g, ml, viên, ống, gói, UI/IU). Bỏ dòng mở đầu bằng `Thuốc:`, `Điều trị:`, `Rx:`, `Dx:`, `Chẩn đoán`, `Bệnh:`, `Gợi ý <bệnh>`, `... bị <tên bệnh>` theo bộ nhận chẩn đoán đã có trong `lib/merge/pii-and-rx-guard.js` (mở rộng nếu thiếu, kèm test).
+   - Test bắt buộc các câu: "Amlodipin 5 mg sáng 1 viên", "Losartan 50mg tối", "Bệnh: tăng huyết áp độ 2", "Amlodipin 5mg", "Thuốc: Amlodipin 5mg", "Điều trị: Amlodipin 5mg", "Paracetamol 500mg khi sốt", "YBS kết luận: Áp huyết cao", "Bệnh nhân bị tăng huyết áp độ 2", "Gợi ý viêm phổi", "Dx: pneumonia", "Rx: amoxicillin" → đều bị bỏ; và các dòng hợp lệ (triệu chứng, số đo, xét nghiệm "Glucose: 7,2 mmol/L", "WBC 12,4 × 10⁹/L") vẫn giữ. Thêm test: thay dòng (0) của Mục 6 bằng thuốc → `parseDraftForVietYTemplate` không còn chữ đó trong sec6.
+2. **TRUNG BÌNH – dòng giống tiêu đề mục làm Word xếp nhầm mục.** Bỏ (và đếm) mọi dòng KHÔNG trùng khung mà khớp `MAJOR_SECTION_RULES` hoặc `SUB_BUCKET_RULES` của `lib/word-export/viet-y-draft-parser-helpers.js` (ví dụ "6/ Amlodipin sáng", "3/4 ngày nay đau đầu", "(b) Đề nghị" chèn vào 2(a), "PHỤ LỤC ..."). Test: sau lọc, `parseDraftForVietYTemplate` giữ đúng nội dung 2(a)/2(b)/2(c).
+3. **TRUNG BÌNH – lần tự ghép kế tiếp xoá mất bản Claude đang chờ chọn (`lib/claude-draft/accept-plan.js`, `lib/auto-draft/draft-sync.js`).** Offer từ Claude phải còn tới khi bác sĩ chọn "Dùng bản mới"/"Giữ bản hiện có". Đề xuất: offer Claude mang `from: "claude"`, nhánh "ô chưa sửa" của `applyAutoDraft` không xoá offer `from === "claude"`. Không làm đổi hành vi cũ của offer AI/tự ghép (test cũ phải đạt). Test: đưa nháp Claude vào (có offers sec2a) → gọi `applyAutoDraft` thêm 2 lần (cùng nguồn và nguồn đổi) → offer vẫn còn.
+4. **TRUNG BÌNH – lách bộ lọc (`draft-format.js`).**
+   - Soát thêm mỗi cặp dòng liền nhau đã ghép (bỏ xuống dòng): nếu bản ghép bị chặn thì bỏ cả hai dòng (trừ dòng trùng khung). Ví dụ "Chẩn" / "đoán: viêm phổi".
+   - Nhãn nguồn: mọi `[Nguồn: X]` trong chữ của Claude (trừ dòng trùng khung) đổi thành `[Nguồn: X, Claude đọc]` (nhãn xét nghiệm giữ quy tắc riêng đã có). Kiểm trước xem bộ đọc Word/khối sửa có dựa vào nhãn nào không; không được làm hỏng việc đọc lại.
+   - Bỏ dòng có chữ Kirin hoặc Hy Lạp lẫn trong từ Latin (ví dụ "Kе đơn" với е Kirin), trừ ký hiệu đơn vị y khoa hợp lệ như `µ`, `°`.
+5. **NHẸ – Mục 1 luôn lấy từ khung server.** Toàn bộ Mục 1 (mã ca, giới tính, tuổi, mã hồ sơ) thay bằng dòng của khung `buildDraftSkeleton(caseRecord)`; mọi dòng "Mã ca khám:" khác `caseId` ở bất kỳ đâu → 400 như cũ.
+6. **NHẸ – lỗi xoá khi duyệt không được mất (`hooks/use-claude-draft.js`, `components/doctor/merge-panel.js`).** Giữ cờ "chưa xoá được khi duyệt" tới khi `remove` thành công; GET thành công không được xoá dòng lỗi này.
+7. **NHẸ – `remove` khi "Bỏ" đang chạy.** Nếu `remove` được gọi lúc đang "deleting", đặt cờ "cần xoá cả ca"; khi `discard` xong (kể cả 409) thì gọi `remove`.
+8. **NHẸ – sau khi đưa vào (`applied`) chuyển về chế độ `auto`** để bác sĩ thấy ô và đề xuất; tab Claude vẫn còn với "Đã đưa vào".
+9. **NHẸ – `scripts/xoa-nguon-tam.mjs` in riêng từng bảng**: bảng lỗi in "Không xoá được <tên bảng>", không in "Đã xoá 0"; mã thoát khác 0 nếu có bảng lỗi.
+10. **NHẸ – nháp trống có nguồn mất ghi chú 4(g).** Khi nháp đang trống, chạy `applyAutoDraft` trước rồi mới ghép Claude.

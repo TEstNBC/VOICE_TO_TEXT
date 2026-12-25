@@ -22,6 +22,7 @@ Mở một tệp này là thấy toàn bộ tài liệu và sơ đồ/prototype 
 | `02-ky-thuat/README.md` | Chỉ dẫn ngăn tài liệu kiến trúc, API, cơ sở dữ liệu, bảo mật và báo cáo kỹ thuật. |
 | `02-ky-thuat/quy-trinh.md` | Luồng dữ liệu đầu–cuối từ micro/camera qua Soniox, API OCR, gộp hồ sơ tới xuất Word. |
 | `02-ky-thuat/bao-mat-va-rui-ro.md` | Quyết định công nghệ đã chốt, chốt chặn bảo mật, Luật BVDLCN 91/2025/QH15 và quản trị rủi ro. |
+| `02-ky-thuat/dinh-dang-nhap-claude.md` | Định dạng chuẩn `banNhap`, giới hạn độ dài, nhãn xét nghiệm và quy tắc lọc an toàn cho bản nháp HSBA từ Claude (T69/T71/T72). |
 | `02-ky-thuat/2026-12-21-he-thong-agent-nhieu-model.md` | Phương án (bản nháp, chưa triển khai) hệ thống agent nhiều model phía server, kèm ERD metadata và quy trình chạy. |
 | `02-ky-thuat/2026-12-21-buoc-5-noi-giao-dien-chuoi-agent.md` | Thiết kế chi tiết T29 bước 5: nối nút Gộp với chuỗi agent (quyết định, định dạng đầu ra A4, chia nhóm 5a-5d). |
 | `02-ky-thuat/2026-12-25-connector-oauth.md` | T70: máy chủ OAuth cho connector Claude (luồng cấp quyền, 3 scope, thu hồi, thử local với MCP Inspector). |
@@ -115,6 +116,7 @@ Mở một tệp này là thấy toàn bộ tài liệu và sơ đồ/prototype 
 | `giao-viec/t84-test-helper-doc-so-do-tham-chieu.md` | Brief T84: test trực tiếp cho các hàm đọc số đo, nhãn tham chiếu và nhiệt độ. |
 | `giao-viec/t84b-bo-sung-test-con-lot.md` | Brief T84b: bổ sung test cho các ca còn lọt của T84. |
 | `giao-viec/t85-test-helper-xet-nghiem-trieu-chung.md` | Brief T85: test trực tiếp cho cờ xét nghiệm, câu triệu chứng và hàm phụ của bộ đọc nháp. |
+| `giao-viec/t86-test-docx-run-style-safe-href.md` | Brief T86: test trực tiếp cho kiểu chữ trong xem trước Word và bộ lọc đường dẫn. |
 | `giao-viec/t89-an-ten-tep-va-trang-thai.md` | Brief T89: ẩn tên tệp, giữ trạng thái "Cần chỉnh sửa", tải Word ổn định, route bền hơn, giới hạn giải nén. |
 | `giao-viec/t76-test-admin-ocr-helpers.md` | Brief T76: test cho helper admin (DTO, nhật ký) và helper đọc chữ (khóa API, nhãn chưa chắc). |
 | `giao-viec/t43-tham-chieu-con-lai.md` | Brief T43: các dạng nhãn tham chiếu còn lại và hiện tham chiếu nhiệt lưu trong bảng, Word. |
@@ -137,6 +139,7 @@ Mở một tệp này là thấy toàn bộ tài liệu và sơ đồ/prototype 
 | `giao-viec/t67-kho-tam-72-gio.md` | Brief T67: kho lưu tạm 72 giờ (mã hoá) cho nguồn ca khám. |
 | `giao-viec/t68-gui-nguon-vao-kho-tam.md` | Brief T68: route và nút gửi ảnh, phiếu XN, lời thoại vào kho tạm. |
 | `giao-viec/t69-nhap-tu-claude-va-an-nut-cu.md` | Brief T69: bản nháp HSBA từ Claude, tab duyệt, ẩn nút AI cũ. |
+| `giao-viec/t69-sua-vong-1.md` | Brief T69 vòng 1: sửa 10 lỗi từ reviewer cho bản nháp HSBA từ Claude. |
 | `giao-viec/t70-dang-nhap-oauth-connector.md` | Brief T70: đăng nhập OAuth cho connector Claude. |
 | `giao-viec/t70a-phan-a.md` | Brief T70 phần A: lõi OAuth server, bảng DB, test. |
 | `giao-viec/t70b1-proxy-dang-nhap.md` | Brief T70 B1: proxy cho qua `/.well-known`, trang đăng nhập nhận `oauth_query`. |

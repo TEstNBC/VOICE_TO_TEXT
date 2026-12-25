@@ -39,7 +39,7 @@ Tạo tệp `.env` trực tiếp trên VPS từ mẫu `.env.example`, phân quy�
 | `DEMO_MODE` | `true` = dùng dữ liệu giả, không gọi API ngoài; `false` = gọi API thật. |
 | `AGENT_CHAIN_ENABLED` | Bật/tắt chuỗi agent thử nghiệm `/api/agent-runs` (mặc định `false`). |
 | `AGENT_CHAIN_MOCK` | Bộ giả lập chuỗi agent cho máy dev; tự bị bỏ qua khi `NODE_ENV=production`, không bật trên VPS. |
-| `TEMP_SOURCE_KEY` | Khóa mã hóa AES-256-GCM (32 byte base64) cho kho lưu tạm `case_source_temp`. |
+| `TEMP_SOURCE_KEY` | Khóa mã hóa AES-256-GCM (32 byte base64) cho hai bảng kho lưu tạm `case_source_temp` và `hsba_draft`. |
 | `TEMP_SOURCE_TTL_MINUTES` | Ghi đè thời hạn lưu tạm theo phút (1–4320); tự bị bỏ qua khi `NODE_ENV=production`. |
 
 > Lưu ý: `docker-compose.yml` còn đọc biến `POSTGRES_PASSWORD` để đặt mật khẩu container PostgreSQL. Trên VPS phải đặt mật khẩu mạnh trong `.env` (không giữ mật khẩu mẫu cục bộ) và khai báo khớp trong `DATABASE_URL`. Đặt mật khẩu TRƯỚC lần `docker compose up -d` đầu tiên: nếu volume `pgdata` đã tạo bằng mật khẩu mẫu thì đổi biến sau đó không đổi được mật khẩu thật (phải chạy `ALTER USER postgres PASSWORD '...'`).
@@ -59,7 +59,7 @@ cp .env.example .env
 chmod 600 .env
 # Khởi động PostgreSQL chạy nền bằng Docker Compose
 docker compose up -d
-# Cài đúng phiên bản thư viện theo package-lock.json và đẩy cấu trúc bảng lên PostgreSQL
+# Cài đúng phiên bản thư viện theo package-lock.json và đẩy cấu trúc bảng (gồm case_source_temp và hsba_draft) lên PostgreSQL
 npm ci
 npm run db:push
 # CHỈ môi trường thử/demo mới bỏ dấu # để tạo tài khoản mẫu (KHÔNG chạy trên môi trường vận hành thật)
