@@ -29,6 +29,8 @@ Mở một tệp này là thấy toàn bộ tài liệu và sơ đồ/prototype 
 | `03-san-pham/chia-viec.md` | Lộ trình công việc Giai đoạn 1 (`T0..T9`), quy tắc chọn model AI và quyết định sản phẩm. |
 | `04-van-hanh/README.md` | Chỉ dẫn ngăn tài liệu cài đặt, triển khai VPS Việt Nam, giám sát và sao lưu. |
 | `04-van-hanh/huong-dan-khoi-tao.md` | Hướng dẫn thiết lập ban đầu cho máy phát triển (Node.js, Git, Claude Code, Antigravity CLI). |
+| `04-van-hanh/trien-khai-vps.md` | Sổ tay triển khai VPS Việt Nam, biến môi trường, PostgreSQL `127.0.0.1`, reverse proxy HTTPS và quay lui. |
+| `04-van-hanh/sao-luu-va-khoi-phuc.md` | Sổ tay sao lưu/khôi phục PostgreSQL (`pg_dump`/`pg_restore`), tách riêng `.env` và ràng buộc pháp lý thời hạn tự xóa. |
 | `05-mau/README.md` | Chỉ dẫn ngăn chứa mẫu tài liệu, checklist và prompt tái sử dụng. |
 | `05-mau/soat-cheo-antigravity.md` | Mẫu prompt chỉ đọc dán vào Antigravity để soát chéo độc lập sau mỗi hạng mục code. |
 | `06-design/README.md` | Quy chuẩn giao diện Tailwind v4 (`@theme`), font `Be Vietnam Pro` và tương thích `360px`. |
