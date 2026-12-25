@@ -104,6 +104,7 @@ Mở một tệp này là thấy toàn bộ tài liệu và sơ đồ/prototype 
 | `giao-viec/t49-to-word-dung-mau.md` | Thiết kế T49: tờ Word trên màn hình dựng từ đúng file mẫu của phòng khám, sửa ngay trên tờ giấy. |
 | `giao-viec/t50d-pi-thap-phan-nhieu-kinh.md` | Brief T50d: số PI giữ đủ thập phân và không bị gán nhầm giữa các kinh khi ra file Word. |
 | `giao-viec/t50d-sua-doc-duoc.md` | Brief T50d vòng 2: dọn parsePiRows cho dễ đọc, không đổi kết quả. |
+| `giao-viec/t63-bao-loi-ai-ro.md` | Brief T63: báo rõ lý do khi AI đọc ảnh, đọc phiếu, gộp hồ sơ bị lỗi. |
 | `giao-viec/t32-gioi-han-agent-run.md` | Brief giao việc T32: giới hạn mỗi bác sĩ 1 lượt chuỗi agent. |
 | `giao-viec/t31-chuoi-agent-tu-chuyen.md` | Brief giao việc T31: hai chuỗi agent (Claude, agy) tự chuyển qua lại khi hết token. |
 | `giao-viec/t30-doc-phieu-bo-tu-chuan.md` | Brief giao việc T30: sửa hàm đọc phiếu Bộ tứ chuẩn KCB Việt Y (áp huyết không lấy số tham chiếu, glucose thập phân, nhiệt, PI, mạch). |
