@@ -15,13 +15,14 @@ Người dùng đã duyệt ngày 25/12/2026. Nhánh `t63-bao-loi-ai-ro`.
 2. Dùng ở `lib/ocr/providers/gemini.js`, `lib/ocr/providers/claude.js`, `lib/merge/providers.js` (cả Claude và Gemini). Kết quả lỗi là `{ ok: false, status: 502, error, reason }`. HTTP trả cho trình duyệt vẫn là 502.
 3. `lib/labs/lab-service.js` đang thay mọi lỗi bằng một câu chung: đổi sang `describeUpstreamError("Dịch vụ đọc phiếu xét nghiệm", result.reason)`. Nhánh 503 (thiếu khóa) giữ nguyên. Câu "quá dài vượt giới hạn" của Gemini cũng phải tới được bác sĩ ở phần phiếu xét nghiệm (mã `too_long`).
 4. Không sửa `fpt.js`, `lib/agents/**`, giao diện hay prompt.
+5. Đổi model Gemini mặc định: `DEFAULT_GEMINI_OCR_MODEL` thành `gemini-3.8-flash`, sửa cả `.env.example` và các tài liệu/test đang ghi `gemini-2.5-flash` như giá trị mặc định (không sửa nhật ký cũ). Lý do: Google ngừng `gemini-2.5-flash` từ 1/12/2026 và tự chuyển sang bản lite (tài liệu Google, xem ngày 25/12/2026).
 
 ## Bảng phân loại
 
 | Phản hồi | reason | Ý của câu báo |
 | --- | --- | --- |
 | 401; 403; 400 có `API_KEY_INVALID` | `bad_key` | Khóa AI bị từ chối, nhờ quản trị kiểm tra khóa trên máy chủ |
-| 402; 400 có `FAILED_PRECONDITION`; Claude 400 có `credit balance` | `billing` | Tài khoản AI chưa dùng được (gói cước hoặc khu vực) |
+| 402; 400 có `FAILED_PRECONDITION`; 403 có `FREE_TIER_VERIFICATION_REQUIRED` (xét trước dòng `bad_key`); Claude 400 có `credit balance` | `billing` | Tài khoản AI chưa dùng được (gói cước hoặc khu vực) |
 | 404 | `bad_model` | Tên model AI không còn dùng được |
 | 429 | `quota` | Đã hết lượt dùng AI, thử lại sau |
 | 500, 502, 503, 504, 529 | `overloaded` | Dịch vụ AI đang quá tải, thử lại sau ít phút |
