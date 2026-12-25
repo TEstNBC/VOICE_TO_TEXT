@@ -10,7 +10,11 @@ if (!process.env.DATABASE_URL && typeof process.loadEnvFile === "function") {
 }
 
 export default defineConfig({
-  schema: "./lib/db/schema.js",
+  schema: [
+    "./lib/db/schema.js",
+    "./lib/db/schema-oauth.js",
+    "./lib/db/schema-oauth-token.js",
+  ],
   out: "./drizzle",
   dialect: "postgresql",
   dbCredentials: {

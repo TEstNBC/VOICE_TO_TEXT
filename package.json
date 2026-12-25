@@ -15,11 +15,13 @@
     "db:push": "drizzle-kit push",
     "db:seed": "node --env-file=.env scripts/seed-demo.js",
     "temp:purge": "node --env-file=.env scripts/xoa-nguon-tam.mjs",
+    "oauth:dev-client": "node --env-file=.env scripts/tao-client-oauth-dev.mjs",
     "ai:sync": "node scripts/sync-ai-config.mjs"
   },
   "dependencies": {
     "@better-auth/cimd": "^1.7.32",
     "@better-auth/mcp": "^1.7.32",
+    "@better-auth/oauth-provider": "^1.7.32",
     "@modelcontextprotocol/server": "^2.6.0",
     "better-auth": "^1.7.32",
     "docx": "^9.17.0",
