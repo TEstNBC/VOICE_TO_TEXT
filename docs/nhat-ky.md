@@ -247,7 +247,7 @@
 - Nhánh: `t67-kho-tam-72-gio`. Code do agy (`gemini-4-neon-medium`) viết theo `docs/ke-hoach.md`; Claude soát, thử trên PostgreSQL riêng dùng xong bỏ, viết `test/temp-queries.test.js` và sửa tài liệu sau soát; tester và reviewer độc lập kiểm.
 - Tệp mới: `lib/temp-sources/{constants,crypto,temp-queries,temp-service}.js`, `scripts/xoa-nguon-tam.mjs` (`npm run temp:purge`), 2 tệp test. Sửa: bảng `case_source_temp` trong `lib/db/schema.js`, `AGENTS.md` (Ngoại lệ 2), `.env.example`, tài liệu vận hành.
 - Đã thử thật: lưu 5 tệp song song, lưu lại 2 tệp không sót tệp cũ, database đặt giờ Việt Nam không lệch hạn, `pg_dump` không chứa dữ liệu kho tạm, khôi phục bản sao lưu cũ phải xóa bảng tạm trước.
-- Còn lại: chưa có route/giao diện (T68); lỗi dọn chỉ nằm trong nhật ký máy chủ, chưa có cảnh báo; `.claude/rules/docs/asset-placement.md` còn câu cấm lưu ảnh chưa nhắc Ngoại lệ 2.
+- Còn lại: chưa có route/giao diện (T68); lỗi dọn chỉ nằm trong nhật ký máy chủ, chưa có cảnh báo; `.claude/rules/docs/asset-placement.md` còn câu cấm lưu ảnh chưa nhắc Ngoại lệ 2 (đã sửa).
 
 ## 2026-12-25 - T76: test cho helper admin và helper đọc chữ (chỉ thêm test)
 - Nhánh: `t76-test-admin-ocr-helpers`. Hai agent Claude viết song song theo brief `docs/giao-viec/t76-test-admin-ocr-helpers.md` (agy chưa có token); Claude soát diff và sửa 2 ca lỏng do reviewer nêu.
@@ -263,3 +263,5 @@
 - Nhánh: `t78-admin-360px`, theo brief `docs/giao-viec/t78-admin-360px.md` (nguồn: lượt soát chỉ đọc 25/12). Agent Claude viết; Claude soát.
 - Chỉ đổi class Tailwind ở `components/admin/*` và nút Hiện/Ẩn mật khẩu ở `app/login/page.js`: nút "Đổi vai trò", "Thu hồi phiên", làm mới, "☰ Danh mục" thêm `min-h-10` (cùng các nút lọc, đóng ngăn kéo, mục menu, gửi form, Thử lại); mọi `text-[10px]`/`text-[11px]` đổi thành `text-xs`; thêm `min-w-0`/`break-words` ở 2 chỗ để chữ lớn hơn không làm tràn ô hẹp. Không đổi chữ hiển thị hay logic.
 - Chưa kiểm bằng mắt ở 360px, người dùng tự mở `/admin` ở khung hẹp để xem.
+## 2026-12-25 - T79: đồng bộ tài liệu với mã (chỉ sửa chữ)
+- Nhánh: `t79-dong-bo-tai-lieu`, theo brief `docs/giao-viec/t79-dong-bo-tai-lieu.md`. Đã sửa: `README.md` (9 bảng, ngoại lệ lưu trữ, đủ route/script, biến mới), `scripts/README.md`, `docs/04-van-hanh/trien-khai-vps.md` (thêm `AI_API_ENABLED`), `docs/02-ky-thuat/bao-mat-va-rui-ro.md` (3 chỗ), `docs/README.md`, `docs/nhat-ky.md`. Không đổi code.

@@ -27,9 +27,11 @@ Sao chép `.env.example` thành `.env`, sau đó điền tối thiểu 2 giá tr
 Bật Docker Desktop, sau đó chạy lần lượt:
 ```bash
 docker compose up -d   # chạy PostgreSQL 16 cục bộ trên 127.0.0.1:5432
-npm run db:push        # tạo 5 bảng (4 bảng Better Auth: user, session, account, verification + bảng admin_audit_log)
+npm run db:push        # tạo 9 bảng: 4 bảng Better Auth (user, session, account, verification) + admin_audit_log, handwriting_note, agent_run, agent_step, case_source_temp
 npm run db:seed        # tạo 3 tài khoản mẫu với mật khẩu từ DEMO_PASSWORD
 ```
+Hai ngoại lệ lưu trữ so với "chưa lưu ca khám vào database": bảng `handwriting_note` (văn bản chữ viết tay bác sĩ chủ động lưu) và `case_source_temp` (nguồn ca khám lưu tạm mã hoá, tối đa 72 giờ), xem `AGENTS.md`.
+
 Ba tài khoản mẫu sau khi seed:
 - `admin@demo.local` — Quản trị viên (truy cập `/admin`, **không** xem ca khám).
 - `bacsi1@demo.local` — Bác sĩ Demo 1 (chỉ xem `CA-001`..`CA-003`).
@@ -54,7 +56,7 @@ npm run build
 
 ## 3. Cấu trúc thư mục đóng gói
 
-- `app/` — Các trang App Router (`/`, `/login`, `/admin`), `layout.js`, `globals.css` và các API route (`/api/auth/[...all]`, `/api/cases`, `/api/cases/[id]`, `/api/soniox-key`, `/api/doc-chu`, `/api/doc-phieu-xn`, `/api/gop-ho-so`, `/api/xuat-word`, `/api/admin/overview`, `/api/admin/users`).
+- `app/` — Các trang App Router (`/`, `/login`, `/admin`), `layout.js`, `globals.css` và các API route (`/api/auth/[...all]`, `/api/cases`, `/api/cases/[id]`, `/api/soniox-key`, `/api/doc-chu`, `/api/doc-phieu-xn`, `/api/loc-trieu-chung`, `/api/gop-ho-so`, `/api/ghi-chu-viet-tay`, `/api/mau-word`, `/api/xuat-word`, `/api/agent-runs`, `/api/admin/overview`, `/api/admin/users`, `/api/admin/agent-monitor`).
 - `components/doctor/` — Bàn làm việc bác sĩ (danh sách ca, 4 khung nguồn, thanh duyệt 5 trạng thái, nút xuất Word).
 - `components/admin/` — Khu quản trị `/admin` (thống kê, quản lý tài khoản, ma trận phân quyền, nhật ký).
 - `components/ui/` & `components/auth/` — Thành phần giao diện dùng chung và nút đăng xuất.
@@ -68,7 +70,7 @@ npm run build
   - `review/` — Máy trạng thái 5 bước duyệt hồ sơ (`transitionCaseWorkflow`).
   - `word-export/` — Dựng tệp `.docx` trên RAM từ mẫu chuẩn hóa.
   - `admin/` — Dịch vụ quản trị tài khoản, lọc trắng DTO, bộ đệm vòng RAM kèm ghi bền nhật ký vào PostgreSQL.
-- `scripts/` — Script `seed-demo.js` tạo tài khoản mẫu, `agy-giao-viec.ps1` giao việc tự động và `sync-ai-config.mjs` đồng bộ cấu hình đa AI (`npm run ai:sync`).
+- `scripts/` — Script `seed-demo.js` tạo tài khoản mẫu, `xoa-nguon-tam.mjs` dọn nguồn tạm quá hạn (`npm run temp:purge`), `agy-giao-viec.ps1`, `giao-viec-tu-chuyen.mjs` (+ `giao-viec-chuoi.mjs`) giao việc tự động, `thu-a4-that.mjs` thử agent A4 với Claude thật trên dữ liệu giả và `sync-ai-config.mjs` đồng bộ cấu hình đa AI (`npm run ai:sync`). Chi tiết xem `scripts/README.md`.
 - `test/` — Bộ kiểm thử tự động `node --test` cho toàn bộ phân hệ.
 - `docs/` — Tài liệu & prototype `.html` chia ngăn `01-tong-quan/` → `99-ghi-chu/` kèm bảng index 1 dòng/tệp tại `docs/README.md`.
 - `assets/`, `data/` & `drizzle/` — Kho hình ảnh nội bộ, dữ liệu mẫu giả lập và đích xuất SQL migration.
@@ -80,7 +82,10 @@ npm run build
 2. **Ghi âm Soniox**: điền `SONIOX_API_KEY`. Trình duyệt sẽ tự xin khóa tạm ngắn hạn qua `POST /api/soniox-key`.
 3. **Đọc chữ viết tay (OCR)**: chọn `OCR_PROVIDER` là `claude`, `gemini` hoặc `fpt`, rồi điền khóa tương ứng (`ANTHROPIC_API_KEY`, `GEMINI_API_KEY` hoặc `FPT_AI_API_KEY`). Có thể tùy chỉnh `ANTHROPIC_OCR_MODEL`, `GEMINI_OCR_MODEL`, `FPT_AI_OCR_URL`.
 4. **Đọc phiếu xét nghiệm & Gộp hồ sơ**: cấu hình `LAB_PROVIDER` và `MERGE_PROVIDER` (`claude` hoặc `gemini`; nếu để trống sẽ tự lấy theo `OCR_PROVIDER`, riêng `fpt` tự chuyển sang `claude`). Tùy chọn model gộp: `ANTHROPIC_MERGE_MODEL`, `GEMINI_MERGE_MODEL`.
-5. Khởi động lại server sau khi đổi `.env`.
+5. **Bật gọi AI qua API**: các route AI (`/api/doc-chu`, `/api/doc-phieu-xn`, `/api/loc-trieu-chung`, `/api/gop-ho-so`, `/api/agent-runs`) mặc định tắt và trả `403`. Chỉ chạy khi `AI_API_ENABLED=true` hoặc `DEMO_MODE=true` (Demo không gọi mạng); ngoại lệ: `/api/agent-runs` còn chạy được ở chế độ giả cục bộ khi `AGENT_CHAIN_MOCK=true`.
+6. **Chuỗi agent thử nghiệm**: `AGENT_CHAIN_ENABLED=true` để bật `/api/agent-runs` (mặc định tắt); `AGENT_CHAIN_MOCK=true` chạy bộ giả cục bộ, chỉ dùng trên máy dev, tự bị bỏ qua khi `NODE_ENV=production`.
+7. **Kho lưu tạm nguồn ca khám** (`case_source_temp`): `TEMP_SOURCE_KEY` là khóa mã hoá AES-256-GCM (32 byte base64); `TEMP_SOURCE_TTL_MINUTES` ghi đè thời hạn lưu theo phút (1..4320) để thử hết hạn nhanh, chỉ có tác dụng ngoài production (production luôn 72 giờ).
+8. Khởi động lại server sau khi đổi `.env`.
 
 ## 5. Phân định minh bạch: Chạy thật vs Mô phỏng / Giới hạn Giai đoạn 1
 
