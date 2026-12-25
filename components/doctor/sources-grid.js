@@ -4,6 +4,7 @@
 // Truyền thống nhất cờ isLocked xuống từng nguồn để đảm bảo dữ liệu không bị thay đổi khi hồ sơ chờ duyệt hoặc đã ký.
 
 import SpeechSource from "./speech-source";
+import SymptomPicker from "./symptom-picker";
 import HandwritingSource from "./handwriting-source";
 import HandwritingNoteBar from "./handwriting-note-bar";
 import LabSource from "./lab-source";
@@ -16,9 +17,11 @@ export default function SourcesGrid({
   isLocked = false,
   speechStatusLabel,
   recorder,
+  symptomsHook,
   handwritingOcr,
   labOcr,
   onManualSpeechChange,
+  onToggleSymptom,
   onChangeHandwritingText,
   onChangeDoctorNote,
   onFillSample,
@@ -38,6 +41,19 @@ export default function SourcesGrid({
         onStopRecording={recorder.stopRecording}
         onFillSample={() => onFillSample("speech")}
         onChangeText={onManualSpeechChange}
+        footer={
+          <SymptomPicker
+            speechText={currentDraft.speechText}
+            symptoms={currentDraft.symptoms}
+            isRecordingBusy={recorder.isBusy}
+            isExtracting={symptomsHook?.isExtracting}
+            isLocked={isLocked}
+            errorMessage={symptomsHook?.errorMessage}
+            emptyMessage={symptomsHook?.emptyMessage}
+            onFindSymptoms={symptomsHook?.findSymptoms}
+            onToggleItem={onToggleSymptom}
+          />
+        }
       />
       <HandwritingSource
         caseId={caseId}

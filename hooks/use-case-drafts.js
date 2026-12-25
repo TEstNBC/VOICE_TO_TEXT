@@ -187,7 +187,7 @@ export function useCaseDrafts({ cases = [], onNotify }) {
 
   return {
     activeCaseId, setActiveCaseId, currentCase, currentCaseId, currentSampleSpeech, currentDraft, isLocked,
-    getCurrentSpeechText, updateCurrentCaseDraft, handleTranscriptChange,
+    getCurrentSpeechText, updateUnlockedDraftById, updateCurrentCaseDraft, handleTranscriptChange,
     handleHandwritingFileAccepted, handleHandwritingFileCleared, handleHandwritingRecognized,
     handleLabFileAccepted, handleLabFileCleared, handleLabRecognized,
     applySyncedDraft, handleMergedDraftChange, fillSample, clearLabDraft,

@@ -78,6 +78,7 @@ export default function SpeechSource({
   onStopRecording,
   onFillSample,
   onChangeText,
+  footer = null,
 }) {
   const isRecording = phase === "recording";
   const isBusy = phase !== "idle";
@@ -188,6 +189,7 @@ export default function SpeechSource({
         />
 
         <SpeechExportTools text={speechText} />
+        {footer}
       </div>
     </SourceCard>
   );
