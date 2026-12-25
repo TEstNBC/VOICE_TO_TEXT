@@ -19,3 +19,12 @@ giữ nguyên các file đã có. Thêm script "test": "node --test". Chạy git
 3. Đợi báo cáo, tự mở web kiểm tra.
 4. Muốn xem Gemini sửa gì: mở cùng thư mục bằng Antigravity IDE (chỉ xem, đừng sửa lúc đang chạy).
 5. Ổn thì bảo Claude commit.
+
+## Tạo khóa kho lưu tạm (`TEMP_SOURCE_KEY`)
+Chạy lệnh sau để sinh khóa ngẫu nhiên 32 byte (base64) rồi dán vào biến `TEMP_SOURCE_KEY` trong tệp `.env`:
+
+```bash
+node -e "console.log(require('crypto').randomBytes(32).toString('base64'))"
+```
+
+Lưu ý: nếu đổi `TEMP_SOURCE_KEY`, các bản ghi nguồn ca khám lưu tạm cũ đã mã hóa bằng khóa trước đó sẽ không đọc được nữa.
