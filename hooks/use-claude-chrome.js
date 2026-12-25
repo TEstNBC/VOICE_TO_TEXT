@@ -62,7 +62,7 @@ export function useClaudeChrome({
   }
 
   // Phân tích dữ liệu thô và tạo hàm ghi tương ứng cho từng loại ô
-  function evaluateBox(kind, rawValue) {
+  function evaluateBox(kind, rawValue, hasCaseCode) {
     if (kind === "handwriting") {
       const res = readHandwritingResult(rawValue);
       if (!res.ok) return res;
@@ -82,8 +82,10 @@ export function useClaudeChrome({
       };
     }
     // Lời nói thêm sau khi sao chép chưa được Claude đọc; nhận kết quả cũ sẽ làm mất phần đó khỏi nháp
-    if (copiedSpeech !== null && copiedSpeech !== speechText) {
-      return { ok: false, error: "Lời trao đổi đã đổi sau khi sao chép câu lệnh. Hãy sao chép lại câu lệnh và cho Claude làm lại." };
+    // Kết quả có mã ca là do Claude làm; đổi ca rồi quay lại thì bản ghi nhớ đã mất nên cũng phải sao chép lại
+    const isSpeechOutdated = copiedSpeech === null ? hasCaseCode : copiedSpeech !== speechText;
+    if (isSpeechOutdated) {
+      return { ok: false, error: "Không chắc kết quả này khớp lời trao đổi hiện tại (lời đã đổi hoặc bạn đã chuyển ca sau khi sao chép câu lệnh). Hãy sao chép lại câu lệnh và cho Claude làm lại." };
     }
     const res = readSymptomResult(rawValue, speechText);
     if (!res.ok) return res;
@@ -115,7 +117,7 @@ export function useClaudeChrome({
     if (!caseId || isKindDisabled(kind)) return;
     const currentRaw = boxes[kind].raw;
     const caseCheck = takeCaseCode(currentRaw, caseId);
-    const evaluated = caseCheck.ok ? evaluateBox(kind, caseCheck.text) : caseCheck;
+    const evaluated = caseCheck.ok ? evaluateBox(kind, caseCheck.text, caseCheck.hasCaseCode) : caseCheck;
     const confirmMessage = replaceConfirmed || !evaluated.ok || evaluated.keepOld
       ? ""
       : buildConfirmMessage({ caseId, hasCaseCode: caseCheck.hasCaseCode, hasExisting: hasExistingTargetData(kind) });

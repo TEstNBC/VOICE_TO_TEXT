@@ -88,6 +88,17 @@ describe("T66 — chống ghi nhầm ca và mất dữ liệu", () => {
     assert.equal(takeCaseCode("MÃ CA: CA-0010\nx", "CA-001").ok, false);
   });
 
+  test("giữ chữ cùng dòng với mã ca; nhận ra mã in đậm hoặc có lời dẫn phía trước", () => {
+    assert.equal(takeCaseCode("MÃ CA: CA-001 HA 120/80\nMạch 82", "CA-001").text, "HA 120/80\nMạch 82");
+    assert.deepEqual(names(readLabResult(takeCaseCode(`MÃ CA: CA-001 [${GLUCOSE}]`, "CA-001").text)), ["Glucose"]);
+    for (const raw of ["**MÃ CA: CA-002**\nMạch 82", "**MÃ CA:** CA-002\nMạch 82", "Kết quả:\nMÃ CA: CA-002\nMạch 82"]) {
+      assert.equal(takeCaseCode(raw, "CA-001").ok, false, raw);
+    }
+    assert.equal(takeCaseCode("**MÃ CA: CA-001**\nMạch 82", "CA-001").text, "Mạch 82");
+    const long = Array.from({ length: 8 }, (_, i) => `dòng ${i}`).join("\n");
+    assert.equal(takeCaseCode(`MÃ CA: CA-001\n${long}`, "CA-001").text, long);
+  });
+
   test("thiếu mã ca hoặc đã có dữ liệu thì phải hỏi; đủ mã và ô trống thì không hỏi", () => {
     assert.equal(takeCaseCode("Mạch 82", "CA-001").hasCaseCode, false);
     assert.match(buildConfirmMessage({ caseId: "CA-001", hasCaseCode: false, hasExisting: false }), /CA-001/);
@@ -105,7 +116,7 @@ describe("T66 — chống ghi nhầm ca và mất dữ liệu", () => {
 
   test("hook chặn lời đã đổi sau khi sao chép và giữ danh sách cũ khi kết quả rỗng", () => {
     const hook = read("hooks/use-claude-chrome.js");
-    assert.match(hook, /copiedSpeech !== null && copiedSpeech !== speechText/);
+    assert.match(hook, /copiedSpeech === null \? hasCaseCode : copiedSpeech !== speechText/);
     assert.match(hook, /!nextSymptoms && hasExistingTargetData\("symptom"\)/);
     assert.match(read("components/doctor/claude-chrome-panel.js"), /onCopy=\{chrome\.markPromptCopied\}/);
   });
