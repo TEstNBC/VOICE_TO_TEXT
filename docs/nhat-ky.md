@@ -248,3 +248,9 @@
 - Tệp mới: `lib/temp-sources/{constants,crypto,temp-queries,temp-service}.js`, `scripts/xoa-nguon-tam.mjs` (`npm run temp:purge`), 2 tệp test. Sửa: bảng `case_source_temp` trong `lib/db/schema.js`, `AGENTS.md` (Ngoại lệ 2), `.env.example`, tài liệu vận hành.
 - Đã thử thật: lưu 5 tệp song song, lưu lại 2 tệp không sót tệp cũ, database đặt giờ Việt Nam không lệch hạn, `pg_dump` không chứa dữ liệu kho tạm, khôi phục bản sao lưu cũ phải xóa bảng tạm trước.
 - Còn lại: chưa có route/giao diện (T68); lỗi dọn chỉ nằm trong nhật ký máy chủ, chưa có cảnh báo; `.claude/rules/docs/asset-placement.md` còn câu cấm lưu ảnh chưa nhắc Ngoại lệ 2.
+
+## 2026-12-25 - T76: test cho helper admin và helper đọc chữ (chỉ thêm test)
+- Nhánh: `t76-test-admin-ocr-helpers`. Hai agent Claude viết song song theo brief `docs/giao-viec/t76-test-admin-ocr-helpers.md` (agy chưa có token); Claude soát diff và sửa 2 ca lỏng do reviewer nêu.
+- Hai tệp mới: `test/admin-helpers.test.js` (19 ca: DTO tài khoản không lọt `password/token`, nhật ký phiên che IP và không lộ token, làm sạch chuỗi, mốc thời gian, khóa chống trùng không nhập nhằng) và `test/ocr-helpers.test.js` (12 ca: lỗi thiếu khóa không lộ tên biến/giá trị khóa, lỗi upstream cố định, nhãn lạ giống tên người bị loại, giới hạn 60 ký tự, `nearestLabel`). Không đổi code sản phẩm.
+- Thử gây lỗi (đã khôi phục): thêm `token` vào DTO, không che IP, lộ tên biến trong lỗi thiếu khóa, giữ ký tự điều khiển, khóa chống trùng nối bằng `|`, bỏ kiểm khóa rỗng, nới giới hạn 60 lên 600 → mỗi lần test đều đỏ.
+- Đã chạy: lint, build đạt; test 1694/1695 (chỉ lỗi `.git` của worktree); reviewer ĐẠT.
