@@ -106,6 +106,7 @@ Mở một tệp này là thấy toàn bộ tài liệu và sơ đồ/prototype 
 | `giao-viec/t50d-sua-doc-duoc.md` | Brief T50d vòng 2: dọn parsePiRows cho dễ đọc, không đổi kết quả. |
 | `giao-viec/t32-gioi-han-agent-run.md` | Brief giao việc T32: giới hạn mỗi bác sĩ 1 lượt chuỗi agent. |
 | `giao-viec/t31-chuoi-agent-tu-chuyen.md` | Brief giao việc T31: hai chuỗi agent (Claude, agy) tự chuyển qua lại khi hết token. |
+| `giao-viec/t64-loc-trieu-chung.md` | Brief T64: nút Tìm triệu chứng từ lời ghi âm, bác sĩ chọn dòng nào vào hồ sơ. |
 | `giao-viec/t30-doc-phieu-bo-tu-chuan.md` | Brief giao việc T30: sửa hàm đọc phiếu Bộ tứ chuẩn KCB Việt Y (áp huyết không lấy số tham chiếu, glucose thập phân, nhiệt, PI, mạch). |
 | `giao-viec/t30-doc-phieu-bo-tu-chuan-test.md` | Brief giao việc T30 (test): hồi quy an toàn áp huyết và đọc đúng phiếu Bộ tứ chuẩn. |
 | `giao-viec/t30-sua-sau-soat.md` | Brief giao việc T30 (sửa sau soát): chặn các đường để số tham chiếu hiện thành số đo, kê đơn lọt guard, không trộn nguồn. |
