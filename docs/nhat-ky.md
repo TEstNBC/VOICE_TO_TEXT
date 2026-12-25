@@ -242,3 +242,9 @@
 - Nhánh: `t75-test-soniox-recorder-helpers` (ban đầu đặt số T67, đổi sang T75 vì T67 đến T74 thuộc loạt kho lưu tạm và kết nối Claude). Test do một agent Claude viết theo brief `docs/giao-viec/t75-test-soniox-recorder-helpers.md` (agy hết hạn mức 5 giờ); Claude soát, chạy lại lint/test/build, tự thử gây lỗi và gọi reviewer độc lập. Chỉ thêm test, không đổi code trong `hooks/` hay `lib/`.
 - Hai tệp mới: `test/soniox-recorder-helpers.test.js` (16 ca: `requestSonioxSessionKey` với `fetch` giả, `appendStreamedTranscript`, ba hàm hủy/đặt lại, `startDemoTranscriptTimer` với hẹn giờ giả) và `test/soniox-recorder-guard.test.js` (6 ca: chốt chặn `startGuardedLiveSession`, không callback nào chạy khi bác sĩ đã đổi sang ca khác).
 - Thử gây lỗi (đã khôi phục code): bỏ chốt chặn `isActive` ở `onTranscript` → 2 test đỏ; gửi sai `caseId` → 1 test đỏ; nhận khóa live không phải chuỗi → 1 test đỏ; `abortActiveLiveSession` không đặt `null` → 1 test đỏ.
+
+## 2026-12-25 - T67: kho lưu tạm 72 giờ cho nguồn ca khám (chỉ tầng server)
+- Nhánh: `t67-kho-tam-72-gio`. Code do agy (`gemini-4-neon-medium`) viết theo `docs/ke-hoach.md`; Claude soát, thử trên PostgreSQL riêng dùng xong bỏ, viết `test/temp-queries.test.js` và sửa tài liệu sau soát; tester và reviewer độc lập kiểm.
+- Tệp mới: `lib/temp-sources/{constants,crypto,temp-queries,temp-service}.js`, `scripts/xoa-nguon-tam.mjs` (`npm run temp:purge`), 2 tệp test. Sửa: bảng `case_source_temp` trong `lib/db/schema.js`, `AGENTS.md` (Ngoại lệ 2), `.env.example`, tài liệu vận hành.
+- Đã thử thật: lưu 5 tệp song song, lưu lại 2 tệp không sót tệp cũ, database đặt giờ Việt Nam không lệch hạn, `pg_dump` không chứa dữ liệu kho tạm, khôi phục bản sao lưu cũ phải xóa bảng tạm trước.
+- Còn lại: chưa có route/giao diện (T68); lỗi dọn chỉ nằm trong nhật ký máy chủ, chưa có cảnh báo; `.claude/rules/docs/asset-placement.md` còn câu cấm lưu ảnh chưa nhắc Ngoại lệ 2.

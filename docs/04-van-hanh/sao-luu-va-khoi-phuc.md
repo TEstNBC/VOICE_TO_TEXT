@@ -52,6 +52,9 @@ sudo systemctl stop tro-ly-bac-si
 # Tạo bản sao lưu hiện trạng ngay trước khi ghi đè để phòng cần quay lại (loại trừ dữ liệu 2 bảng tạm)
 docker compose exec -T postgres pg_dump -U postgres -d tro_ly_bac_si --exclude-table-data=case_source_temp --exclude-table-data=hsba_draft -Fc > <thu-muc-sao-luu>/truoc_khi_khoi_phuc_$(date +%Y%m%d_%H%M).dump
 
+# Xóa 2 bảng tạm trước: khóa ngoại của chúng chặn việc thay bảng user, khiến khôi phục từ bản sao lưu cũ bị dở dang
+docker compose exec -T postgres psql -U postgres -d tro_ly_bac_si -c "DROP TABLE IF EXISTS case_source_temp, hsba_draft;"
+
 # Nạp bản sao lưu vào database đích (xóa đối tượng cũ trước khi tạo lại)
 docker compose exec -T postgres pg_restore -U postgres -d tro_ly_bac_si --clean --if-exists < <thu-muc-sao-luu>/<ten-tep-sao-luu>.dump
 
@@ -59,7 +62,7 @@ docker compose exec -T postgres pg_restore -U postgres -d tro_ly_bac_si --clean 
 sudo systemctl start tro-ly-bac-si
 ```
 
-> Lưu ý sau khi khôi phục: kho lưu tạm (`case_source_temp`, `hsba_draft`) sẽ rỗng theo đúng thiết kế vì không đưa vào bản dump. Ngoài ra, nếu nhà cung cấp hạ tầng có bật snapshot toàn bộ ổ đĩa VPS, bản snapshot đó vẫn chứa dữ liệu tạm đang nằm trên đĩa (ở dạng đã mã hóa bằng `TEMP_SOURCE_KEY`), nên cần áp dụng thời hạn tự xóa tương ứng cho snapshot VPS.
+> Lưu ý sau khi khôi phục: kho lưu tạm (`case_source_temp`, `hsba_draft`) sẽ rỗng theo đúng thiết kế vì không đưa vào bản dump. Nếu bản sao lưu có từ trước T67 (chưa có bảng tạm) thì chạy thêm `npm run db:push` để tạo lại bảng. Ngoài ra, nếu nhà cung cấp hạ tầng có bật snapshot toàn bộ ổ đĩa VPS, bản snapshot đó vẫn chứa dữ liệu tạm đang nằm trên đĩa (ở dạng đã mã hóa bằng `TEMP_SOURCE_KEY`), nên cần áp dụng thời hạn tự xóa tương ứng cho snapshot VPS.
 
 ## 3. Tần suất sao lưu
 

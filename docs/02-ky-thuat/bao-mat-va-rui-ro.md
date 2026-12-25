@@ -56,7 +56,7 @@ Cập nhật: 15/12/2026. Giá và quy định xem ngày 14–15/12/2026, cần 
 
 ## 6. Vận hành VPS
 
-- Sao lưu: `pg_dump` mỗi đêm, chép sang NAS công ty. Mỗi tháng thử khôi phục 1 lần.
+- Sao lưu: `pg_dump` mỗi đêm (dùng đúng lệnh trong `docs/04-van-hanh/sao-luu-va-khoi-phuc.md`, có cờ loại trừ kho lưu tạm), chép sang NAS công ty. Mỗi tháng thử khôi phục 1 lần.
 - Bảo mật: bật tường lửa, SSH bằng key (không dùng mật khẩu), không mở cổng PostgreSQL ra internet, cài bản vá thường xuyên.
 - Giám sát: Uptime Kuma báo khi web sập.
 - Đóng gói bằng Docker Compose để chuyển VPS dễ.

@@ -153,9 +153,9 @@ sudo journalctl -u tro-ly-bac-si -n 50 --no-pager
 ### Dọn nguồn ca khám lưu tạm mỗi giờ (cron)
 Đặt cron bằng tài khoản chạy app (`crontab -e`); kiểm đường dẫn `npm` trước bằng `which npm`:
 ```cron
-7 * * * * cd <duong-dan-du-an> && /usr/bin/npm run --silent temp:purge 2>&1 | logger -t tro-ly-bac-si-temp
+7 * * * * { cd <duong-dan-du-an> && timeout 120 /usr/bin/npm run --silent temp:purge || echo "LOI temp:purge ma $?"; } 2>&1 | logger -t tro-ly-bac-si-temp
 ```
-Đúng 72 giờ kể từ lần lưu là không đọc được nữa; dòng mã hóa bị xóa hẳn ở lần đọc hoặc lần cron kế tiếp, trễ tối đa khoảng 1 giờ.
+Đúng 72 giờ kể từ lần lưu là không đọc được nữa; dòng mã hóa bị xóa hẳn ở lần đọc hoặc lần cron kế tiếp, trễ tối đa khoảng 1 giờ. Kiểm bằng `sudo journalctl -t tro-ly-bac-si-temp -n 5`: mỗi giờ phải có 1 dòng "Đã xoá ..."; thấy `LOI` hoặc không có dòng mới là lịch dọn đang hỏng.
 
 ## 7. Kiểm tra sau triển khai
 
@@ -178,6 +178,8 @@ npm ci
 npm run build
 sudo systemctl restart tro-ly-bac-si
 ```
+
+Nếu quay về bản chưa có kho lưu tạm (trước T67): gỡ dòng cron `temp:purge` và xóa bảng tạm (lệnh `DROP TABLE` ở hướng dẫn khôi phục).
 
 Nếu bản triển khai mới có thay đổi cấu trúc database làm lỗi dữ liệu, dừng dịch vụ `tro-ly-bac-si` và khôi phục bản sao lưu PostgreSQL theo hướng dẫn tại `docs/04-van-hanh/sao-luu-va-khoi-phuc.md`.
 

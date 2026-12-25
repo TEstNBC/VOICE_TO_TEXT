@@ -64,7 +64,7 @@ Bảng `case_source_temp` (mã hoá AES-256-GCM), service kiểm quyền theo b�
 ### 9. Tài liệu và cấu hình mẫu
 - `.env.example`: `TEMP_SOURCE_KEY=`, `TEMP_SOURCE_TTL_MINUTES=` để trống, kèm comment (cờ phút chỉ có tác dụng ngoài production).
 - `docs/04-van-hanh/huong-dan-khoi-tao.md`: lệnh tạo khoá trong brief; đổi khoá thì bản tạm cũ không đọc được nữa.
-- `docs/04-van-hanh/trien-khai-vps.md` (giữ dưới 200 dòng): 2 biến mới và cron `7 * * * * cd <duong-dan-du-an> && /usr/bin/npm run --silent temp:purge 2>&1 | logger -t tro-ly-bac-si-temp`, đặt bằng tài khoản chạy app; kiểm đường dẫn bằng `which npm`. Ghi rõ: đúng 72 giờ là không đọc được, dòng mã hoá bị xoá hẳn ở lần đọc hoặc lần cron kế tiếp, trễ tối đa khoảng 1 giờ.
+- `docs/04-van-hanh/trien-khai-vps.md` (giữ dưới 200 dòng): 2 biến mới và cron `7 * * * * { cd <duong-dan-du-an> && timeout 120 /usr/bin/npm run --silent temp:purge || echo "LOI temp:purge ma $?"; } 2>&1 | logger -t tro-ly-bac-si-temp`, đặt bằng tài khoản chạy app; kiểm đường dẫn bằng `which npm`. Ghi rõ: đúng 72 giờ là không đọc được, dòng mã hoá bị xoá hẳn ở lần đọc hoặc lần cron kế tiếp, trễ tối đa khoảng 1 giờ.
 - `docs/04-van-hanh/sao-luu-va-khoi-phuc.md`: thêm `--exclude-table-data=case_source_temp --exclude-table-data=hsba_draft` vào CẢ HAI lệnh `pg_dump`; ghi rõ cố ý không sao lưu 2 bảng; sửa câu "ngoại lệ duy nhất" và câu "hệ thống không lưu các tệp này" cho đúng; thêm `TEMP_SOURCE_KEY` vào danh sách bí mật; ghi chú khôi phục xong kho tạm rỗng, snapshot cả VPS vẫn chứa dữ liệu tạm đã mã hoá.
 - `scripts/README.md`: 1 dòng cho script mới.
 
@@ -94,6 +94,7 @@ Chạy tay (Claude làm):
 ## Để lại cho việc sau
 
 - T68: POST gửi thêm `fileCount`; sửa câu "không lưu tệp trên máy chủ" ở `handwriting-source.js` và `lab-source.js`; không đưa kết quả `readTempSources` ra trình duyệt.
+- T68: yêu cầu cũ đến muộn có thể đưa ảnh đã bỏ quay lại kho (gửi 5 ảnh rồi gửi lại 2 trong khi ảnh thứ 5 còn đang tải). Phải chờ lượt gửi cũ kết thúc rồi mới gửi lượt mới, chỉ báo "đã lưu" khi đủ mọi tệp; muốn chắc chắn thì thêm mã lượt gửi.
 - T69: thêm `hsba_draft` vào phần dọn; dùng lại cờ `AI_API_ENABLED` của T66 thay vì thêm cờ mới.
 
 ## Lượt 2: phần còn thiếu
