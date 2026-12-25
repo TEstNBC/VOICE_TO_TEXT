@@ -38,6 +38,8 @@ Tạo tệp `.env` trực tiếp trên VPS từ mẫu `.env.example`, phân quy�
 | `DEMO_MODE` | `true` = dùng dữ liệu giả, không gọi API ngoài; `false` = gọi API thật. |
 | `AGENT_CHAIN_ENABLED` | Bật/tắt chuỗi agent thử nghiệm `/api/agent-runs` (mặc định `false`). |
 | `AGENT_CHAIN_MOCK` | Bộ giả lập chuỗi agent cho máy dev; tự bị bỏ qua khi `NODE_ENV=production`, không bật trên VPS. |
+| `TEMP_SOURCE_KEY` | Khóa mã hóa AES-256-GCM (32 byte base64) cho kho lưu tạm `case_source_temp`. |
+| `TEMP_SOURCE_TTL_MINUTES` | Ghi đè thời hạn lưu tạm theo phút (1–4320); tự bị bỏ qua khi `NODE_ENV=production`. |
 
 > Lưu ý: `docker-compose.yml` còn đọc biến `POSTGRES_PASSWORD` để đặt mật khẩu container PostgreSQL. Trên VPS phải đặt mật khẩu mạnh trong `.env` (không giữ mật khẩu mẫu cục bộ) và khai báo khớp trong `DATABASE_URL`. Đặt mật khẩu TRƯỚC lần `docker compose up -d` đầu tiên: nếu volume `pgdata` đã tạo bằng mật khẩu mẫu thì đổi biến sau đó không đổi được mật khẩu thật (phải chạy `ALTER USER postgres PASSWORD '...'`).
 
@@ -48,34 +50,21 @@ Trong `docker-compose.yml`, dịch vụ `postgres` (`postgres:16-alpine`, databa
 ## 4. Các bước triển khai
 
 ```bash
-# Chuyển vào thư mục chứa mã nguồn trên VPS
+# Chuyển vào thư mục chứa mã nguồn trên VPS và kéo bản mới nhất từ nhánh chính
 cd <duong-dan-du-an>
-
-# Kéo bản mã nguồn mới nhất từ nhánh chính
 git pull origin main
-
-# Tạo tệp .env từ mẫu (chỉ làm lần đầu, sau đó điền giá trị thật bằng trình soạn thảo)
+# Tạo tệp .env từ mẫu (chỉ làm lần đầu, sau đó điền giá trị thật) và giới hạn quyền đọc
 cp .env.example .env
-
-# Giới hạn quyền đọc tệp .env chỉ cho chủ sở hữu
 chmod 600 .env
-
 # Khởi động PostgreSQL chạy nền bằng Docker Compose
 docker compose up -d
-
-# Cài đúng phiên bản thư viện theo package-lock.json
+# Cài đúng phiên bản thư viện theo package-lock.json và đẩy cấu trúc bảng lên PostgreSQL
 npm ci
-
-# Đẩy cấu trúc bảng từ lib/db/schema.js lên PostgreSQL qua Drizzle Kit
 npm run db:push
-
 # CHỈ môi trường thử/demo mới bỏ dấu # để tạo tài khoản mẫu (KHÔNG chạy trên môi trường vận hành thật)
 # npm run db:seed
-
-# Biên dịch ứng dụng Next.js cho chế độ production
+# Biên dịch và chạy thử server Next.js ở chế độ production, chỉ nghe nội bộ 127.0.0.1:3000 (nginx sẽ chuyển tiếp vào)
 npm run build
-
-# Chạy thử server Next.js ở chế độ production, chỉ nghe nội bộ 127.0.0.1:3000 (nginx sẽ chuyển tiếp vào)
 npm start -- -H 127.0.0.1 -p 3000
 ```
 
@@ -161,6 +150,13 @@ sudo systemctl status tro-ly-bac-si
 sudo journalctl -u tro-ly-bac-si -n 50 --no-pager
 ```
 
+### Dọn nguồn ca khám lưu tạm mỗi giờ (cron)
+Đặt cron bằng tài khoản chạy app (`crontab -e`); kiểm đường dẫn `npm` trước bằng `which npm`:
+```cron
+7 * * * * { cd <duong-dan-du-an> && timeout 120 /usr/bin/npm run --silent temp:purge || echo "LOI temp:purge ma $?"; } 2>&1 | logger -t tro-ly-bac-si-temp
+```
+Đúng 72 giờ kể từ lần lưu là không đọc được nữa; dòng mã hóa bị xóa hẳn ở lần đọc hoặc lần cron kế tiếp, trễ tối đa khoảng 1 giờ. Kiểm bằng `sudo journalctl -t tro-ly-bac-si-temp -n 5`: mỗi giờ phải có 1 dòng "Đã xoá ..."; thấy `LOI` hoặc không có dòng mới là lịch dọn đang hỏng.
+
 ## 7. Kiểm tra sau triển khai
 
 1. **Chặn trang khi chưa đăng nhập**: mở `https://<ten-mien>` bằng cửa sổ ẩn danh → phải tự chuyển về `/login` (do `proxy.js` kiểm tra cookie phiên).
@@ -182,6 +178,8 @@ npm ci
 npm run build
 sudo systemctl restart tro-ly-bac-si
 ```
+
+Nếu quay về bản chưa có kho lưu tạm (trước T67): gỡ dòng cron `temp:purge` và xóa bảng tạm (lệnh `DROP TABLE` ở hướng dẫn khôi phục).
 
 Nếu bản triển khai mới có thay đổi cấu trúc database làm lỗi dữ liệu, dừng dịch vụ `tro-ly-bac-si` và khôi phục bản sao lưu PostgreSQL theo hướng dẫn tại `docs/04-van-hanh/sao-luu-va-khoi-phuc.md`.
 

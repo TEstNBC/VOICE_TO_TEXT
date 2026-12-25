@@ -114,8 +114,9 @@ describe("quy tắc kiến trúc của bảng handwriting_note", () => {
   });
 
   test("bảng chỉ lưu văn bản: không có cột chứa tệp hay tên tệp", () => {
-    const schema = read("lib/db/schema.js");
-    const table = schema.slice(schema.indexOf('"handwriting_note"'));
+    const schema = read("lib/db/schema.js").replace(/\r\n/g, "\n");
+    const start = schema.indexOf('"handwriting_note"');
+    const table = schema.slice(start, schema.indexOf("\n);", start));
     assert.ok(!/file_?name|bytes|blob|base64/i.test(table));
     assert.match(table, /onDelete: "cascade"/);
     assert.match(table, /uniqueIndex/);
