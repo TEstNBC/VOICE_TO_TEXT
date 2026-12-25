@@ -91,6 +91,8 @@ $prompt = "Read AGENTS.md and $Brief in the current directory, then carry out th
 $log = Join-Path $env:TEMP "agy-$($Branch -replace '[^A-Za-z0-9_-]','_').log"
 Write-Host "Nhanh: $Branch | Brief: $Brief | Log: $log"
 try {
+  # agy in thông báo tiến độ ra stderr; để "Stop" thì PowerShell coi đó là lỗi và cắt ngang lúc agy đang chạy test
+  $ErrorActionPreference = "Continue"
   if ($Model) {
     agy --mode accept-edits --settings $settingsFile --model $Model -p $prompt 2>&1 | Tee-Object -FilePath $log
   } else {
@@ -99,6 +101,9 @@ try {
 } finally {
   Remove-Item $settingsFile -ErrorAction SilentlyContinue
 }
+$agyExit = $LASTEXITCODE
+$ErrorActionPreference = "Stop"
+if ($agyExit -ne 0) { Write-Host "CANH BAO: agy ket thuc voi ma loi $agyExit, xem log: $log" }
 
 Write-Host "`n=== Trang thai sau khi agy chay ==="
 git status --short
