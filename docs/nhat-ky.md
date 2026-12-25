@@ -284,3 +284,29 @@
 - Lỗi reviewer nêu, đã sửa: đồng hồ máy bác sĩ chạy nhanh thì bản hết hạn vẫn hiện "Đã lưu"; lệnh xoá lỗi khi bấm dừng bị nuốt; số điện thoại chen ký tự ẩn hoặc gạch nối lạ chưa được che.
 - Đã thử bằng trình duyệt thật với PostgreSQL riêng: lưu, lưu lại, dừng, đổi ca, F5, hết hạn, mất bảng, thiếu khoá mã hoá, màn hình 360px.
 - Còn lại: SĐT/CCCD viết tách nhóm lạ (`09 12 34 56 78`, `001 099 012 345`), email có dấu cách chưa được che; ca có 0 hoặc 1 ảnh gửi dở chưa nhận ra được; hai tab lưu cùng lúc có thể trộn tệp. Trước dữ liệu thật cần mã lượt gửi trong DB, giới hạn tốc độ, xoá EXIF. Claude chưa đọc được bản lưu (T70, T71).
+
+## 2026-12-25 - T82: số trong lời kể triệu chứng không lọt vào ô huyết áp
+- Nhánh: `t82-so-trong-loi-ke-khong-vao-o-huyet-ap`. Hai agy (`gemini-4-neon-medium`) làm cùng lúc theo brief `t82a` (sửa code) và `t82b` (viết test) trong `docs/giao-viec/`; Claude soát.
+- Lỗi: `extractVitals4a("HA T: 118/74, đau ngực P: 150/90")` nhận 150/90 làm huyết áp tay phải, vì `unclearArmAt` chỉ cắt dòng mở đầu bằng "Tay ...". Sửa `lib/merge/viet-y-vitals-side.js`: dòng không mở đầu bằng "Tay" cũng bị cắt khi có nhãn tay KHÁC đứng sau lời kể (nhãn không đứng đúng chỗ); hai tay viết đúng (`HA T: 118/74, P: 122/78`, `HA T: 118/74 P: 122/78`, `HA: P: 110/70, T: 112/72`) không đổi.
+- Test: `test/viet-y-so-trong-loi-ke.test.js` (8 ca) và sửa 1 ca cũ ở `test/viet-y-vitals-scope-side.test.js` (ca ghi hành vi lỗi từ T81). Với code cũ 3 ca đỏ, với code mới đạt hết.
+- Còn lại (ghi bằng ca `todo`): nhịp tim đứng sau lời kể (`Nhịp tim T: 72, đau ngực P: 95`) vẫn nhận 95 là nhịp tim tay phải, vì "T:" đứng trước số nhịp tim trơ không được nhận là nhãn tay. Ngoài phạm vi T82 (chỉ huyết áp).
+- Hướng cắt thận trọng: lời kể kiểu "sáng nay" đứng giữa hai tay (`HA T: 118/74 sáng nay P: 122/78`) sẽ để trống tay phải thay vì đoán.
+
+## 2026-12-25 - T83: nhịp tim sau lời kể không lọt vào ô tay kia
+- Nhánh: `t83-nhip-tim-sau-loi-ke`. Sửa nốt ca `todo` của T82: `extractVitals4a("Nhịp tim T: 72, đau ngực P: 95")` nhận 95 là nhịp tim tay phải, vì "P:" theo sau là số trơ nên không được nhận là nhãn tay.
+- Sửa `lib/merge/viet-y-vitals-side.js` (`unclearArmAt`, nhánh dòng không mở đầu bằng "Tay"): thêm `NUM_MARK_RE` để "T: 72"/"P: 95" cũng được tính là nhãn tay khi quyết định cắt. Chỉ cắt khi nhãn tay kia đứng sau lời kể (không có dấu ngăn); các dòng hai tay viết đúng (dấu phẩy, `|`, đơn vị bpm, đảo thứ tự) đọc đủ như cũ.
+- Test: ca `todo` ở `test/viet-y-so-trong-loi-ke.test.js` thành ca thật, thêm 2 ca bảo vệ (hai tay viết đúng, thứ tự đảo).
+- Giữ nguyên hướng cắt thận trọng: `Nhịp tim T: 72 sáng nay P: 74` giờ cũng để trống tay phải, giống huyết áp.
+- Giới hạn (reviewer ĐẠT, mất số theo hướng an toàn): hai tay viết cạnh nhau bằng chữ hoặc ký hiệu mà không có dấu ngăn (`Nhịp tim T: 72 lần P: 74 lần`, `... đều P: ...`, `... → P: ...`) cũng để trống tay phải, vì "lần", "đều", "→" không được coi là dấu ngăn. Có dấu phẩy, `|`, `;`, đơn vị bpm/mmHg thì đọc đủ. Nếu muốn đọc cả các dạng này, thêm chúng vào `ANCHOR_RE`.
+
+## 2026-12-25 - T84: test trực tiếp cho các hàm đọc số đo, nhãn tham chiếu và nhiệt độ
+- Nhánh: `t84-test-helper-doc-so-do-tham-chieu`. Agy (`gemini-4-neon-medium`) viết theo brief `t84` và `t84b` (sửa các ca còn lọt) trong `docs/giao-viec/`; Claude soát.
+- Thêm 4 tệp test (42 ca, không đổi code sản phẩm): `test/viet-y-labeled-reference.test.js` và `...-more.test.js` (nhãn tham chiếu, `findReferenceHits`, `VALUE_RE`, `resolveKind`), `test/viet-y-measured-thermal.test.js` (`combineReadings`, `mergeMeasured`, `toThermal`), `test/viet-y-arm-text.test.js` (`normalizeArmLine`, `DROPPED`).
+- Reviewer độc lập gây khoảng 60 lỗi cố ý trên bản sao: lần đầu 13 lỗi lọt (biên nhiệt độ 25/45, palm/sole, NFD, "nhịp tim T/P: 88/80", Natri/Kali/Canxi, ghép cặp khác dạng/đơn vị/cùng bên, số dính số, đơn vị ℃); sau khi bổ sung, tất cả đều bị test bắt (cả mmHg không có dấu gạch chéo).
+
+## 2026-12-25 - T85: test trực tiếp cho cờ xét nghiệm, câu triệu chứng và hàm phụ của bộ đọc nháp
+- Nhánh: `t85-test-helper-xet-nghiem-trieu-chung` (xếp chồng trên T84). Agy (`gemini-4-neon-medium`) viết theo brief `t85` trong `docs/giao-viec/`; Claude soát.
+- Thêm 3 tệp test (31 ca, không đổi code sản phẩm): `test/lab-computed-flags.test.js` (`attachComputedLabFlags`), `test/symptom-phrase-speech.test.js` (`NEGATION_WORDS`, `isTextFaithful`, `normalizeSpeechText`, `prepareSpeechForAi`), `test/viet-y-draft-parser-helpers.test.js` (mẫu tiêu đề mục, `detectSubBucket`, mẫu bỏ dòng, `PI_MATCHERS`, mẫu ô không rõ).
+- Reviewer độc lập gây 34 lỗi cố ý trên bản sao: 31 bị bắt; 3 lọt (tên riêng "Phế", "Mật", "Đởm" của kinh mạch và tiêu đề "Tiền sử") nên đã thêm ca, nay bị bắt.
+- Ghi nhận hành vi thật có comment "Lưu ý": `normalizeSpeechText` không cắt khoảng trắng đầu/cuối; mục xét nghiệm có `flag` sẵn bị bỏ qua và tính lại.
+

@@ -105,11 +105,16 @@ Mở một tệp này là thấy toàn bộ tài liệu và sơ đồ/prototype 
 | `giao-viec/t65-test-live-client.md` | Brief T65: thêm test cho phiên ghi âm Soniox Live (`lib/soniox/live-client.js`) bằng đồ giả. |
 | `giao-viec/t65b-test-live-client-bien.md` | Brief T65b: bổ sung test các nhánh biên của phiên ghi âm Soniox Live (abort sớm, micro bị rút, hết thời gian chờ...). |
 | `giao-viec/t75-test-soniox-recorder-helpers.md` | Brief T75: test cho `hooks/soniox-recorder-helpers.js` (xin khóa tạm, hẹn giờ Demo, chốt chặn phiên Live). |
+| `giao-viec/t82a-so-trong-loi-ke-khong-vao-o-huyet-ap-code.md` | Brief T82A: số sau lời kể triệu chứng không lọt vào ô huyết áp (sửa code unclearArmAt). |
+| `giao-viec/t82b-so-trong-loi-ke-khong-vao-o-huyet-ap-test.md` | Brief T82B: test cho lỗi số trong lời kể lọt vào ô huyết áp. |
 | `giao-viec/t77-csrf-same-origin.md` | Brief T77: siết kiểm nguồn yêu cầu về same-origin, bỏ tên tệp khỏi thông báo lỗi chọn tệp. |
 | `giao-viec/t78-admin-360px.md` | Brief T78: khu quản trị dùng được ở 360px (vùng chạm 40px, chữ tối thiểu 12px). |
 | `giao-viec/t79-dong-bo-tai-lieu.md` | Brief T79: sửa tài liệu lệch mã (số bảng, route, script, biến môi trường, ngoại lệ lưu trữ). |
 | `giao-viec/t80-test-mau-pii-va-lieu-thuoc.md` | Brief T80: test trực tiếp cho các mẫu chặn PII và liều thuốc. |
 | `giao-viec/t81-test-bo-doc-chi-so-sinh-ton.md` | Brief T81: test trực tiếp cho bộ đọc chỉ số sinh tồn, đường huyết, số PI. |
+| `giao-viec/t84-test-helper-doc-so-do-tham-chieu.md` | Brief T84: test trực tiếp cho các hàm đọc số đo, nhãn tham chiếu và nhiệt độ. |
+| `giao-viec/t84b-bo-sung-test-con-lot.md` | Brief T84b: bổ sung test cho các ca còn lọt của T84. |
+| `giao-viec/t85-test-helper-xet-nghiem-trieu-chung.md` | Brief T85: test trực tiếp cho cờ xét nghiệm, câu triệu chứng và hàm phụ của bộ đọc nháp. |
 | `giao-viec/t76-test-admin-ocr-helpers.md` | Brief T76: test cho helper admin (DTO, nhật ký) và helper đọc chữ (khóa API, nhãn chưa chắc). |
 | `giao-viec/t43-tham-chieu-con-lai.md` | Brief T43: các dạng nhãn tham chiếu còn lại và hiện tham chiếu nhiệt lưu trong bảng, Word. |
 | `giao-viec/t45-sua-file-word.md` | Brief T45: sửa file Word (mạch lý, khung tham chiếu nhiệt, ghi chú nhiệt, ngày, chiều cao, cảnh báo Mục 7). |
