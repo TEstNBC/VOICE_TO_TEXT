@@ -119,6 +119,7 @@ Mở một tệp này là thấy toàn bộ tài liệu và sơ đồ/prototype 
 | `giao-viec/t86-test-docx-run-style-safe-href.md` | Brief T86: test trực tiếp cho kiểu chữ trong xem trước Word và bộ lọc đường dẫn. |
 | `giao-viec/t87-test-docx-paragraph-drawing.md` | Brief T87: test trực tiếp cho dựng đoạn văn và hình vẽ trong xem trước Word. |
 | `giao-viec/t87b-bo-sung-test-con-lot.md` | Brief T87b: bổ sung test cho các ca còn lọt của xem trước Word. |
+| `giao-viec/t88-chan-them-nhap-claude.md` | Brief T88 (thu gọn): bộ lọc nháp Claude chỉ chặn thêm (nhãn KL/CĐ/TD, suy đoán, chỉnh thuốc, liều dạng khác), không nới. |
 | `giao-viec/t92-tach-bare-drug-order.md` | Brief T92: tách `lib/merge/bare-drug-order.js` cho dưới 200 dòng. |
 | `giao-viec/t93-tach-merge-providers.md` | Brief T93: tách `lib/merge/providers.js` cho dưới 200 dòng. |
 | `giao-viec/t89-an-ten-tep-va-trang-thai.md` | Brief T89: ẩn tên tệp, giữ trạng thái "Cần chỉnh sửa", tải Word ổn định, route bền hơn, giới hạn giải nén. |
