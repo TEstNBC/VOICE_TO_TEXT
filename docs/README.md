@@ -130,6 +130,7 @@ Mở một tệp này là thấy toàn bộ tài liệu và sơ đồ/prototype 
 | `giao-viec/t94-tach-viet-y-draft-composer.md` | Brief T94: tách `lib/merge/viet-y-draft-composer.js` cho dưới 200 dòng. |
 | `giao-viec/t95-tach-admin-queries.md` | Brief T95: tách `lib/admin/admin-queries.js` cho dưới 200 dòng. |
 | `giao-viec/t96-tach-orchestrator.md` | Brief T96: tách `lib/agents/orchestrator.js` cho dưới 200 dòng. |
+| `giao-viec/t97-tach-viet-y-pi-segments.md` | Brief T97: tách `lib/word-export/viet-y-pi-segments.js` cho dưới 200 dòng. |
 | `giao-viec/t76-test-admin-ocr-helpers.md` | Brief T76: test cho helper admin (DTO, nhật ký) và helper đọc chữ (khóa API, nhãn chưa chắc). |
 | `giao-viec/t43-tham-chieu-con-lai.md` | Brief T43: các dạng nhãn tham chiếu còn lại và hiện tham chiếu nhiệt lưu trong bảng, Word. |
 | `giao-viec/t45-sua-file-word.md` | Brief T45: sửa file Word (mạch lý, khung tham chiếu nhiệt, ghi chú nhiệt, ngày, chiều cao, cảnh báo Mục 7). |
