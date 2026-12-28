@@ -6,8 +6,8 @@ import assert from "node:assert/strict";
 import fs from "node:fs";
 import path from "node:path";
 import { fileURLToPath } from "node:url";
-import { getConfirmQuestion } from "../lib/review/confirm-questions.js";
-import { modeForCase } from "../lib/auto-draft/draft-mode.js";
+import { getConfirmQuestion, isConfirmed, mustAsk, visibleFor } from "../lib/review/confirm-questions.js";
+import { modeForCase, nextModeState } from "../lib/auto-draft/draft-mode.js";
 import { TEMPLATE_RELATIVE_PATH, readTemplateFile } from "../lib/word-export/docx-builder.js";
 import nextConfig from "../next.config.mjs";
 
@@ -58,11 +58,47 @@ describe("T91a — chế độ nháp về auto khi đổi mã ca", () => {
     assert.equal(modeForCase(null, "CA-001"), "auto");
   });
 
+  test("CA-001 chọn plain → CA-002 → quay lại CA-001: về auto, không hiện lại plain", () => {
+    // Mô phỏng MergePanel: mỗi lần render đặt lại state nếu mã ca đổi, rồi đọc chế độ
+    let state = { caseId: "CA-001", mode: "auto" };
+    const render = (caseId) => { if (state.caseId !== caseId) state = nextModeState(state, caseId); return modeForCase(state, caseId); };
+    state = { caseId: "CA-001", mode: "plain" };
+    assert.equal(render("CA-001"), "plain");
+    assert.equal(render("CA-002"), "auto");
+    assert.equal(render("CA-001"), "auto");
+    const same = { caseId: "CA-003", mode: "word" };
+    assert.equal(nextModeState(same, "CA-003"), same);
+  });
+
   test("MergePanel lưu chế độ kèm mã ca và đọc qua modeForCase", () => {
     const code = readCode("components/doctor/merge-panel.js");
     assert.match(code, /useState\(\{\s*caseId,\s*mode:\s*"auto"\s*\}\)/);
     assert.match(code, /modeForCase\(/);
+    assert.match(code, /if \(modeState\.caseId !== caseId\) setModeState\(nextModeState\(modeState, caseId\)\)/);
     assert.equal(/useState\("auto"\)/.test(code), false);
+  });
+});
+
+describe("T91a — hàm thuần của hộp xác nhận", () => {
+  test("isConfirmed chỉ nhận đúng true; event hay object giống event là false", () => {
+    assert.equal(isConfirmed(true), true);
+    for (const value of [undefined, null, false, 1, "true", {}, { type: "click", target: {} }]) assert.equal(isConfirmed(value), false);
+  });
+
+  test("visibleFor chỉ trả câu hỏi của đúng ca", () => {
+    const pending = { caseId: "CA-001", action: "merge", question: "Q" };
+    assert.equal(visibleFor(pending, "CA-001"), pending);
+    assert.equal(visibleFor(pending, "CA-002"), null);
+    assert.equal(visibleFor(null, "CA-001"), null);
+  });
+
+  test("mustAsk: câu tính lại khác câu đã đồng ý thì hỏi lại", () => {
+    const q2 = getConfirmQuestion("submit", { pendingCount: 2 });
+    const q3 = getConfirmQuestion("submit", { pendingCount: 3 });
+    assert.equal(mustAsk({ question: null, confirmed: false }), false);
+    assert.equal(mustAsk({ question: q2, confirmed: { type: "click" } }), true);
+    assert.equal(mustAsk({ question: q2, confirmed: true, agreedQuestion: q2 }), false);
+    assert.equal(mustAsk({ question: q3, confirmed: true, agreedQuestion: q2 }), true);
   });
 });
 
@@ -90,6 +126,12 @@ describe("T91a — hộp xác nhận nằm ngay trên trang", () => {
     assert.ok(ws.includes("useInlineConfirm(") && ws.includes("confirm.shouldAsk("));
     assert.ok(readCode("hooks/use-inline-confirm.js").includes("getConfirmQuestion("));
     assert.match(ws, /function handleSelectCase[\s\S]*?confirm\.clear\(\)/);
+    assert.match(ws, /onReturnForRevision=\{[^}]*confirm\.clear\(\)/);
+    assert.match(ws, /!drafts\.submitForReview\(\)\) return;\s*confirm\.clear\(\)/);
+    // Mỗi dòng một câu lệnh if
+    assert.equal(/\);[ \t]*if \(/.test(ws), false);
+    const box = readCode("components/doctor/inline-confirm.js");
+    assert.ok(box.includes("document.activeElement") && box.includes("opener.focus()"));
     const panel = readCode("components/doctor/merge-panel.js");
     assert.ok(panel.includes("<InlineConfirm"));
     const hook = readCode("hooks/use-auto-draft.js");
@@ -99,7 +141,7 @@ describe("T91a — hộp xác nhận nằm ngay trên trang", () => {
   test("tệp mới và tệp sửa đều dưới 200 dòng, không console, không process.env ở components/hooks", () => {
     const files = [
       "components/doctor/doctor-workspace.js", "components/doctor/merge-panel.js", "components/doctor/inline-confirm.js",
-      "hooks/use-inline-confirm.js", "hooks/use-auto-draft.js", "lib/review/confirm-questions.js",
+      "hooks/use-inline-confirm.js", "hooks/use-toast-message.js", "hooks/use-auto-draft.js", "lib/review/confirm-questions.js",
       "lib/auto-draft/draft-mode.js", "test/t91a-xac-nhan-tai-cho.test.js",
     ];
     for (const rel of files) {
@@ -121,6 +163,9 @@ describe("T91a — đọc mẫu Word bằng đường dẫn cố định, vẫn 
   });
 
   test("readTemplateFile đọc đúng tệp mẫu (ZIP OOXML) và trùng hằng TEMPLATE_RELATIVE_PATH", async () => {
+    assert.equal(TEMPLATE_RELATIVE_PATH, "assets/templates/viet-y-benh-an-mau.docx");
+    const literal = readCode("lib/word-export/docx-builder.js").match(/path\.join\(process\.cwd\(\), ((?:"[^"]+",? ?)+)\)/)?.[1] ?? "";
+    assert.equal([...literal.matchAll(/"([^"]+)"/g)].map((m) => m[1]).join("/"), TEMPLATE_RELATIVE_PATH);
     const buffer = await readTemplateFile();
     assert.deepEqual([...buffer.subarray(0, 4)], [0x50, 0x4b, 0x03, 0x04]);
     assert.ok(buffer.equals(fs.readFileSync(path.join(ROOT_DIR, TEMPLATE_RELATIVE_PATH))));

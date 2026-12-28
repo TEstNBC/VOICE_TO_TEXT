@@ -15,7 +15,7 @@ import { DraftOfferList } from "./draft-offer";
 import ClaudeDraftPanel from "./claude-draft-panel";
 import DraftActions from "./draft-actions";
 import InlineConfirm from "./inline-confirm";
-import { modeForCase } from "@/lib/auto-draft/draft-mode";
+import { modeForCase, nextModeState } from "@/lib/auto-draft/draft-mode";
 
 // Hiển thị khối gộp hồ sơ vào mẫu Word Việt Y, chuyển chế độ xem, lưu nháp phiên và chốt để duyệt
 export default function MergePanel({
@@ -28,8 +28,10 @@ export default function MergePanel({
 }) {
   const caseId = currentCase?.id;
   // Lưu chế độ kèm mã ca thay vì đặt key={currentCase.id} ở DoctorWorkspace: key sẽ dựng lại cả khối
-  // (mất trạng thái useClaudeDraft đang tải/lỗi và tờ Word phải vẽ lại); đổi ca thì modeForCase tự trả "auto"
+  // (mất trạng thái useClaudeDraft đang tải/lỗi và tờ Word phải vẽ lại).
+  // Đổi ca thì đặt lại ngay trong lúc render (mẫu "adjusting state when a prop changes" của React) để quay lại ca cũ không hiện chế độ cũ
   const [modeState, setModeState] = useState({ caseId, mode: "auto" });
+  if (modeState.caseId !== caseId) setModeState(nextModeState(modeState, caseId));
   const preferredMode = modeForCase(modeState, caseId);
   const setPreferredMode = (mode) => setModeState({ caseId, mode });
   const claude = useClaudeDraft({ caseId: currentCase?.id, workflowStatus });

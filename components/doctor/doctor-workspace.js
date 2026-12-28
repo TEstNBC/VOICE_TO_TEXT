@@ -4,13 +4,14 @@
 // Nhận props từ server: doctor ({ id, name, email }) và cases (đã lọc quyền qua canViewCase ở server).
 // Giai đoạn 1 chỉ lưu nháp trong bộ nhớ phiên trình duyệt, không lưu ca khám vào database.
 
-import { useCallback, useEffect, useRef, useState } from "react";
+import { useState } from "react";
 import { useCaseDrafts } from "@/hooks/use-case-drafts";
 import { useSonioxRecorder } from "@/hooks/use-soniox-recorder";
 import { useHandwritingOcr } from "@/hooks/use-handwriting-ocr";
 import { useLabOcr } from "@/hooks/use-lab-ocr";
 import { useAutoDraft } from "@/hooks/use-auto-draft";
 import { useInlineConfirm } from "@/hooks/use-inline-confirm";
+import { useToastMessage } from "@/hooks/use-toast-message";
 import { useMergeDraft } from "@/hooks/use-merge-draft";
 import { useSymptoms } from "@/hooks/use-symptoms";
 import { useSourceActions } from "@/hooks/use-source-actions";
@@ -29,17 +30,7 @@ import ReviewPanel from "./review-panel";
 // Thành phần điều phối màn hình làm việc bác sĩ với 4 nguồn, gộp nháp, duyệt 5 trạng thái và xuất Word (.docx)
 export default function DoctorWorkspace({ doctor, cases = [], agentChainEnabled = false, aiApiEnabled = false }) {
   const [speechStatusLabel, setSpeechStatusLabel] = useState("");
-  const [toastMessage, setToastMessage] = useState("");
-  const toastTimerRef = useRef(null);
-
-  // Hiện thông báo ngắn góc dưới và hẹn giờ tự ẩn sau 2,4 giây
-  const showToast = useCallback((message) => {
-    clearTimeout(toastTimerRef.current);
-    setToastMessage(message);
-    toastTimerRef.current = setTimeout(() => setToastMessage(""), 2400);
-  }, []);
-
-  useEffect(() => () => clearTimeout(toastTimerRef.current), []);
+  const { toastMessage, showToast } = useToastMessage(); // thông báo ngắn tự ẩn sau 2,4 giây
 
   const drafts = useCaseDrafts({ cases, onNotify: showToast });
   const { currentCase, currentCaseId, currentDraft, isLocked } = drafts;
@@ -129,11 +120,13 @@ export default function DoctorWorkspace({ doctor, cases = [], agentChainEnabled 
     // Ghép nốt phần vừa nhập, rồi nhắc nếu còn ô có bản mới bác sĩ chưa xem
     const pendingCount = Object.keys(autoDraft.syncNow()?.sync?.offers ?? {}).length;
     if (confirm.shouldAsk("submit", { pendingCount }, confirmed) || !drafts.submitForReview()) return;
+    confirm.clear(); // hồ sơ đã khoá: bỏ mọi câu hỏi cũ để "Mở lại để sửa" không hiện lại
     if (recorder.isBusy) recorder.abortRecording();
     if (symptomsHook.isExtracting) symptomsHook.abortSymptoms();
     if (handwritingOcr.isReading) handwritingOcr.abortOcr();
     if (labOcr.isReading) labOcr.abortOcr();
-    if (mergeDraft.isMerging) mergeDraft.abortMerge(); if (agentChain.isMerging) agentChain.abortMerge();
+    if (mergeDraft.isMerging) mergeDraft.abortMerge();
+    if (agentChain.isMerging) agentChain.abortMerge();
     wordExport.clearError();
   }
 
@@ -185,7 +178,7 @@ export default function DoctorWorkspace({ doctor, cases = [], agentChainEnabled 
             approvedBy={currentDraft.approvedBy} exportedAt={currentDraft.exportedAt}
             canExport={canExportWord(currentDraft)} isExporting={wordExport.isExporting}
             exportError={wordExport.errorMessage} onToggleApprovalConfirm={drafts.toggleApprovalConfirm}
-            onReturnForRevision={(fromApproved) => { wordExport.clearError(); drafts.returnForRevision(fromApproved); }}
+            onReturnForRevision={(fromApproved) => { wordExport.clearError(); confirm.clear(); drafts.returnForRevision(fromApproved); }}
             onApproveAndSign={() => drafts.approveAndSign(doctorLabel)} onExportWord={handleExportWord}
           />
         </>

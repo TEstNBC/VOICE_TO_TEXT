@@ -9,9 +9,15 @@ export default function InlineConfirm({ question = "", onConfirm, onCancel }) {
   const keepRef = useRef(null);
   const titleId = useId();
 
-  // Đưa tiêu điểm vào nút an toàn "Giữ nguyên": trang tự cuộn tới hộp, trình đọc màn hình đọc câu hỏi ngay
+  // Mở hộp: nhớ phần tử đang có tiêu điểm (thường là nút vừa bấm), rồi đưa tiêu điểm vào nút an toàn "Giữ nguyên"
+  // để trang tự cuộn tới hộp và trình đọc màn hình đọc câu hỏi ngay. Đóng hộp: trả tiêu điểm về chỗ cũ nếu còn trên trang
   useEffect(() => {
-    if (question) keepRef.current?.focus();
+    if (!question) return undefined;
+    const opener = document.activeElement;
+    keepRef.current?.focus();
+    return () => {
+      if (opener instanceof HTMLElement && opener.isConnected) opener.focus();
+    };
   }, [question]);
 
   if (!question) return null;
