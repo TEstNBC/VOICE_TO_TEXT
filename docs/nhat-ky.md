@@ -363,6 +363,12 @@
 - Kiểm: lint 0, test và build đạt; reviewer ĐẠT (đã sửa test dễ chập chờn và chiều cao nút).
 - Còn lại: hook React chỉ kiểm tĩnh (dự án chưa có thư viện test React); chưa thử hộp xin quyền micro thật trên trình duyệt.
 
+## 2026-12-28 - T71: MCP route `/api/mcp` và 6 công cụ cho connector Claude
+- Việc: `app/api/mcp/route.js` chỉ POST, bọc `requireMcpAuth` (token JWT của T70, `aud` = `/api/mcp`), mỗi request đọc lại vai `doctor` từ DB, mọi phản hồi `no-store`. 6 công cụ (`danh_sach_ca`, `lay_anh_ghi_chu`, `lay_phieu_xet_nghiem`, `lay_loi_thoai`, `lay_khung_hsba`, `ghi_nhap_hsba`) chạy chung `lib/mcp/guard.js`: vai → scope → 60 lần/10 phút → mã ca của chính bác sĩ → ghi `mcp_call` (chỉ metadata, giữ 30 ngày, dọn cả trong `temp:purge`). Ghi nháp chỉ qua `saveClaudeDraft` của T69. Không trả tên tệp, không có công cụ duyệt/xoá. Thêm `scripts/thu-mcp.mjs` để thử bằng token.
+- File: `app/api/mcp/route.js`, `lib/mcp/*` (guard, call-log, content-blocks, rate-limit, scopes, server, tools/*), `lib/db/schema-mcp.js`, `lib/db/schema.js`, `lib/claude-draft/draft-service.js` (export hằng giới hạn), `scripts/xoa-nguon-tam.mjs`, `scripts/thu-mcp.mjs`, `test/mcp-*.test.js`, `docs/02-ky-thuat/connector-mcp-cong-cu.md`, `docs/02-ky-thuat/2026-12-25-connector-oauth.md`.
+- Kiểm: lint 0, test và build đạt; reviewer ĐẠT; chạy thử đầu-cuối trên Postgres thử + OAuth thật (bacsi1): đủ 6 công cụ, CA-004 bị từ chối và ghi `forbidden`, ảnh không lộ tên tệp, dòng kê liều bị bỏ, bác sĩ thấy nháp trên web, log server không có nội dung; `temp:purge` chỉ xoá `mcp_call` quá 30 ngày.
+- Còn lại: chưa thử với MCP Inspector/Claude thật (T73) — client phải hỗ trợ giao thức 2026-07-28 (header `Mcp-Method`/`Mcp-Name`), nếu không thì đổi `legacy` sang `"stateless"`. Trang chính chưa đọc `?ca=…&tab=claude`. Chưa biết Claude có đọc khối PDF không.
+
 ## 2026-12-28 - T91b + T91c: nút bấm cao 44px (`min-h-11`) ở khối nguồn và khối nháp/duyệt
 - Việc: theo góp ý soát repo mục 3.1. Agy (`gemini-4-carbon-medium`) làm theo brief `t91b` và `t91c`; Claude soát và sửa test.
 - File T91b: `components/doctor/lab-source.js`, `handwriting-source.js`, `handwriting-note-bar.js`, `handwriting-review-hint.js`, `lab-results-panel.js`; test `test/t91b-nut-44px-khoi-nguon.test.js`.

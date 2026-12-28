@@ -35,3 +35,9 @@ Không log nội dung, ảnh, token. Không thêm thư viện ngoài 4 thư vi�
 
 ## Nghiệm thu
 `npm run lint`, `npm test`, `npm run build` đạt. MCP Inspector với token `bacsi1`: gọi đủ 6 công cụ trên CA-001 dữ liệu giả, thấy ảnh, lời thoại và bản nháp xuất hiện ở tab Nháp từ Claude.
+
+## Quyết định khi làm (26/12/2026)
+- Giữ `legacy: "reject"`; nếu MCP Inspector/Claude bị từ chối vì phiên bản giao thức thì đổi `"stateless"` (vẫn chỉ POST, bảo mật không đổi) và ghi lý do vào tài liệu.
+- Trần dữ liệu một lần trả ảnh/phiếu: `MCP_MAX_RESULT_BYTES` = 8 MB dữ liệu gốc; vượt thì trả các tệp đầu + câu "Còn N tệp chưa gửi do quá dung lượng".
+- Mỗi request đọc lại user theo `claims.sub` trong DB, chỉ vai `doctor` mới chạy; không tin vai trong token.
+- Bảng `mcp_call` chỉ metadata, giữ 30 ngày (hằng riêng, không dùng `AUDIT_RETENTION_DAYS`).
