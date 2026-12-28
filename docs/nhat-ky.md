@@ -380,3 +380,9 @@
 - `viet-y-draft-composer.js` 190 → 65 dòng; ba hàm dựng mục 1, 3, 4 (`buildSection1Lines`, `buildSection3Lines`, `buildSection4Lines`) cùng hàm phụ chuyển nguyên văn sang `viet-y-draft-sections.js` (130 dòng). `composeVietYDraft` giữ nguyên export, sáu nơi import cũ không phải sửa; không import vòng.
 - Kiểm: so từng dòng bản cũ và bản mới (chỉ khác `export`, import, comment), reviewer độc lập ĐẠT, `node --test test/viet-y-*.test.js` 946 ca đạt, lint/test/build đạt.
 
+## 2026-12-28 - T95: tách `lib/admin/admin-queries.js` cho dưới 200 dòng (không đổi hành vi)
+- Nhánh: `t95-tach-admin-queries` (xếp chồng trên T94). Agy (`gemini-4-neon-medium`) làm theo brief `t95`; Claude soát.
+- `admin-queries.js` 190 → 116 dòng. `insertManagedUser` cùng hàm phụ `isUniqueViolation` chuyển nguyên văn sang `admin-user-mutations.js` (83 dòng) và được re-export từ `admin-queries.js`, nên `admin-service.js` (tải lười) và `audit-queries.js` không phải sửa. Truy vấn Drizzle, thứ tự trong giao dịch, mã lỗi 409 và việc băm mật khẩu giữ nguyên; mật khẩu và băm mật khẩu không bị trả ra hay ghi log.
+- Cố ý để lại ở `admin-queries.js`: `updateManagedUserRole`, `revokeManagedUserSessions`, `deleteUserOAuthRecords`, vì `test/oauth-cau-hinh-chat.test.js` đọc tĩnh tệp này để kiểm ba hàm đó và việc tách phải không sửa test. Muốn tách hết thì cần việc riêng sửa test.
+- Kiểm: so từng dòng bản cũ và bản mới, reviewer độc lập ĐẠT, `node --test test/admin-*.test.js` và hai test OAuth đọc tĩnh (73 ca) đạt, lint/test/build đạt.
+
