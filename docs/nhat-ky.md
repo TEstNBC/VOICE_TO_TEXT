@@ -340,6 +340,17 @@
 - Reviewer độc lập: ĐẠT, nhưng 12 lỗi cố ý lọt trong 64; đã bổ sung 14 ca và gây lại, tất cả đều bị bắt.
 - Ghi nhận hành vi thật có comment "Lưu ý": `buildDrawing` bỏ qua `wp:docPr` (không sinh `alt`, lớp render chịu trách nhiệm chống chèn thẻ); thiếu `cx/cy` thì ra 0x0 chứ không báo lỗi.
 
+## 2026-12-28 - T92: tách `lib/merge/bare-drug-order.js` cho dưới 200 dòng (không đổi hành vi)
+- Nhánh: `t92-tach-bare-drug-order`. Agy (`gemini-4-neon-medium`) làm theo brief `t92` trong `docs/giao-viec/`; Claude soát.
+- `bare-drug-order.js` 198 → 161 dòng; các bảng dữ liệu thuần (tên thuốc, đuôi nhóm thuốc, tập động từ, regex hằng) chuyển nguyên văn sang `bare-drug-order-data.js` (54 dòng). Các export cũ giữ nguyên (`COMMON_DRUG_NAMES`, `DRUG_SUFFIXES` re-export), hai nơi import không phải sửa.
+- Kiểm: so từng dòng bản cũ và bản mới (chỉ khác `export`, import, comment), reviewer độc lập ĐẠT, test các tệp liên quan và toàn bộ lint/test/build đạt.
+
+## 2026-12-28 - T93: tách `lib/merge/providers.js` cho dưới 200 dòng (không đổi hành vi)
+- Nhánh: `t93-tach-merge-providers` (xếp chồng trên T92). Agy (`gemini-4-neon-medium`) làm theo brief `t93`; Claude soát.
+- `providers.js` 195 → 107 dòng. Hàm dùng chung `readMergeApiKey` và `mergeUpstreamError` sang `providers-shared.js` (22 dòng); `generateMergeWithGemini` sang `providers-gemini.js` (87 dòng). `providers.js` giữ `resolveMergeProvider`, `generateMergeWithClaude` và re-export `generateMergeWithGemini`, các nơi import cũ không phải sửa. Không có import vòng; `redirect: "error"`, header khóa API, timeout và thông báo lỗi giữ nguyên từng ký tự.
+- Test duy nhất đổi: thêm hai tệp mới vào danh sách quét của `test/t64-symptom-service-and-merge.test.js`.
+- Kiểm: so từng dòng bản cũ và bản mới (chỉ khác `export`, import, comment), reviewer độc lập ĐẠT, lint/test/build đạt.
+
 ## 2026-12-28 - T91a: hỏi xác nhận ngay trên trang, chế độ nháp về mặc định khi đổi ca, build sạch cảnh báo mẫu Word
 - Việc: theo góp ý soát repo (mục 2.4, 3.2, 4.1). Bỏ `window.confirm` ở 4 chỗ (gộp lại khi nháp đang tạm dừng, chạy chuỗi agent, chốt khi còn mục chưa chọn, ghép lại từ đầu), thay bằng hộp hỏi trong trang có nút "Tiếp tục"/"Giữ nguyên" cao 44px, Esc, trả tiêu điểm; câu hỏi gắn mã ca, đổi ca hoặc khoá hồ sơ thì ẩn; câu hỏi đổi lúc bấm Tiếp tục thì hỏi lại. Chế độ nháp gắn mã ca, đổi ca (kể cả quay lại ca cũ) về "auto". Đọc mẫu Word bằng đường dẫn cố định + `outputFileTracingIncludes` cho `/api/mau-word`, `/api/xuat-word`: build hết cảnh báo Turbopack, mẫu vẫn được đóng gói.
 - File: `components/doctor/inline-confirm.js`, `hooks/use-inline-confirm.js`, `hooks/use-toast-message.js`, `lib/review/confirm-questions.js`, `lib/auto-draft/draft-mode.js` (mới); `components/doctor/doctor-workspace.js`, `components/doctor/merge-panel.js`, `hooks/use-auto-draft.js`, `lib/word-export/docx-builder.js`, `lib/word-preview/template-parts.js`, `next.config.mjs`, `test/agent-run-ui-edge.test.js`, `test/t91a-xac-nhan-tai-cho.test.js`, brief `docs/giao-viec/t91a-xac-nhan-tai-cho-va-reset-che-do.md`.
