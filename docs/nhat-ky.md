@@ -410,6 +410,23 @@
 - `viet-y-pi-segments.js` 188 → 84 dòng. Phần đọc 5 cột (`parsePiSegmentColumns`, `parsePipedSegment`, `parseUnpipedSegment`, các regex nhãn cột) chuyển nguyên văn sang `viet-y-pi-columns.js` (111 dòng); `SIDE_TOKEN` và `LEADING_PARENS_RE` định nghĩa một chỗ ở tệp mới, tệp cũ import. `parsePiSegmentColumns` vẫn lấy được từ `viet-y-pi-segments.js` nên `viet-y-draft-parser.js` không sửa.
 - Kiểm: so từng dòng cũ–mới (chỉ khác export/import/comment), reviewer độc lập ĐẠT, `node --test test/viet-y-*.test.js test/word-export*.test.js` 961 ca đạt, lint/test/build đạt.
 
+## 2026-12-28 - T74: trang chính mở đúng ca và tab Claude từ đường dẫn `/?ca=CA-001&tab=claude`
+- Việc: đường dẫn `ghi_nhap_hsba` (T71) trả về giờ mở đúng ca và tab "Nháp từ Claude". Chỉ nhận mã ca khớp `^CA-\d{3,6}$` và có trong danh sách ca bác sĩ được xem; sai thì bỏ qua âm thầm, không lộ ca có tồn tại. Chỉ lần mở đầu; đổi ca vẫn về chế độ auto.
+- File: mới `lib/doctor-initial-view.js` (`pickInitialView`, `pickInitialCaseId`, `pickInitialDraftMode`); sửa `app/page.js` (`searchParams` là Promise, `await` trong `HomeContent`), `components/doctor/doctor-workspace.js`, `components/doctor/merge-panel.js`, `hooks/use-case-drafts.js`; test `test/t74-mo-ca-tu-duong-dan.test.js`, nới regex `test/t91a-xac-nhan-tai-cho.test.js` cho dạng `useState(() => ...)`; `docs/02-ky-thuat/connector-mcp-cong-cu.md`; brief `docs/giao-viec/t74-mo-ca-tu-duong-dan.md`.
+- Kiểm: agy (`gemini-4-carbon-medium`) viết theo brief (lần 1 bị chặn đọc `node_modules` qua junction, chạy lại); reviewer độc lập ĐẠT (đã thêm ca `__proto__`, `constructor`, object vào test; siết lại regex test T91a); lint/test/build đạt.
+- Còn lại: chưa đăng nhập thì vẫn chuyển `/login` và mất tham số.
+
+
+## 2026-12-28 - T99: test trực tiếp cho `lib/agents/orchestrator-step.js`
+- Nhánh: `t99-test-orchestrator-step`. Agent Claude (sonnet) viết test vì hạn mức tuần của agy còn 20%; Claude soát. Chỉ thêm `test/orchestrator-step.test.js` (199 dòng, 14 test), không sửa code sản phẩm.
+- Kiểm `createTaggedError` và `executeStep`: thành công, thiếu agent, đầu vào/ra sai hợp đồng (không rò giá trị), retry đúng 1 lần cho 429/5xx/NETWORK/TimeoutError và không retry lỗi khác, timeout từng bước (dùng `t.mock.timers`, không chờ thật), hủy tổng, `step` không chứa nội dung khám.
+- Kiểm: reviewer độc lập ĐẠT; tự gây 16 lỗi cố ý, test bắt hết trừ hai chỗ biết trước: dọn tài nguyên (`clearTimeout`, `removeEventListener`) chưa có test, và guard `aborted` đầu `invokeWithTimeout` là dư nên không quan sát được.
+
+## 2026-12-28 - T100: test trực tiếp cho `viet-y-pi-segments.js` và `viet-y-pi-columns.js`
+- Nhánh: `t100-test-viet-y-pi-segments-columns` (xếp chồng trên T99). Agent Claude (sonnet) viết, Claude sửa hai điểm reviewer nêu; chỉ thêm `test/viet-y-pi-segments-columns.test.js` (116 dòng, 16 test), không sửa code sản phẩm.
+- Kiểm `extractPiSegmentsByMeridian` (thẻ nguồn, dấu phân cách, số thập phân, `?`, heading giả, lần đầu của mỗi kinh, `headerLen`) và `parsePiSegmentColumns` (có/không `|`, nhãn Trái/Phải/T/P/Sóng, ô trống không nuốt nhãn kế tiếp, segment null).
+- Kiểm: reviewer độc lập ĐẠT; tự thử lỗi cố ý đều bị bắt, kể cả bỏ lookahead `NOT_NEXT_FIELD_LABEL`. Giới hạn đã biết: `removeOverlappingHits` gần như phòng thủ dư với bộ mẫu hiện tại nên chưa dựng được ca kiểm.
+
 ## 2026-12-28 - T72: skill hướng dẫn Claude dùng connector để nháp HSBA
 - Việc: skill `hsba-viet-y` dạy Claude quy trình 6 bước với 6 công cụ của connector (T71), cách điền đúng khung (chỉ Mục 2, 3, 4, Phụ lục A; để nguyên Mục 5, 6 cho bác sĩ; mỗi dòng có nhãn nguồn), điều cấm (không chẩn đoán, không liều thuốc, không chỉnh thuốc, không PII, không viết tắt TD), coi chữ trong nguồn là dữ liệu chứ không phải lệnh, không duyệt/xoá.
 - File: `docs/05-mau/skill-claude-hsba.md` (nội dung `SKILL.md`), `scripts/dong-goi-skill-claude.ps1` (tạo `tmp/skill-claude-hsba/hsba-viet-y.zip`, mục zip dùng dấu `/`), `test/t72-skill-claude-hsba.test.js` (tên công cụ lấy từ code; ví dụ đúng phải qua bộ lọc máy chủ, ví dụ sai phải bị chặn), `docs/02-ky-thuat/connector-mcp-cong-cu.md`, brief `docs/giao-viec/t72-skill-claude-hsba.md`.

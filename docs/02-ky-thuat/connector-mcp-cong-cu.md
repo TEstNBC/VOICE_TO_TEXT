@@ -83,6 +83,6 @@ Trả khối `resource` (`mimeType: application/pdf`, `blob` base64). Nếu th�
 - Test: `test/mcp-guard.test.js`, `test/mcp-tools-doc.test.js`, `test/mcp-tools.test.js`, `test/mcp-sau-soat.test.js` (gọi hàm trực tiếp hoặc `createMcpFetchHandler` với Request 2026-07-28, kho/DB giả, không mạng).
 
 ## 6. Việc còn lại
-- Trang `/` chưa đọc `?ca=...&tab=claude`; đường dẫn trả về hiện chỉ để bác sĩ biết ca nào (việc giao diện sau).
+- T74: trang `/` mở đúng ca và tab Claude từ đường dẫn (chỉ ca bác sĩ được xem).
 - T72: skill `docs/05-mau/skill-claude-hsba.md`, đóng gói bằng `scripts/dong-goi-skill-claude.ps1`, tải tệp zip lên mục Skills của Claude.
 - T73: nghiệm thu bằng MCP Inspector và Claude thật với token `bacsi1`, kiểm `legacy: "reject"` và khối PDF.
