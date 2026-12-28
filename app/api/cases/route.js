@@ -5,12 +5,19 @@ import { NextResponse } from "next/server";
 import { getSessionUser } from "@/lib/session";
 import { listCasesForUser } from "@/lib/cases";
 
+const NO_STORE_HEADERS = { "Cache-Control": "no-store" };
+
 // Xử lý GET /api/cases: xác thực phiên và trả danh sách ca thuộc bác sĩ hiện tại
 export async function GET(request) {
-  const user = await getSessionUser(request.headers);
-  const result = listCasesForUser(user);
-  return NextResponse.json(result.body, {
-    status: result.status,
-    headers: { "Cache-Control": "no-store" },
-  });
+  try {
+    const user = await getSessionUser(request.headers);
+    const result = listCasesForUser(user);
+    return NextResponse.json(result.body, { status: result.status, headers: NO_STORE_HEADERS });
+  } catch {
+    // Lỗi bất ngờ (đọc phiên/DB): trả câu cố định, không lộ lỗi gốc và vẫn no-store
+    return NextResponse.json(
+      { error: "Không thể tải danh sách ca khám lúc này." },
+      { status: 503, headers: NO_STORE_HEADERS }
+    );
+  }
 }

@@ -1,7 +1,7 @@
 "use client";
 
 // Hook quản lý gọi POST /api/xuat-word để tải file Word (.docx) của hồ sơ đã duyệt & ký.
-// Chặn bấm đúp bằng ref, hủy AbortController khi đổi ca/unmount và giải phóng object URL ngay sau khi tải.
+// Chặn bấm đúp bằng ref, hủy AbortController khi đổi ca/unmount và giải phóng object URL 1 giây sau khi bấm tải.
 
 import { useCallback, useEffect, useRef, useState } from "react";
 
@@ -13,8 +13,11 @@ function resolveDownloadFilename(contentDisposition, caseId) {
   return `Ho-so-${safeId || "ca-kham"}.docx`;
 }
 
-// Kích hoạt tải tệp blob xuống máy người dùng và thu hồi object URL ngay lập tức
-function triggerBlobDownload(blob, filename) {
+// Thời gian chờ trước khi thu hồi object URL: thu hồi ngay sau click làm một số trình duyệt hủy tải
+export const REVOKE_OBJECT_URL_DELAY_MS = 1000;
+
+// Kích hoạt tải tệp blob xuống máy người dùng, thu hồi object URL sau 1 giây để tải ổn định
+export function triggerBlobDownload(blob, filename) {
   const objectUrl = URL.createObjectURL(blob);
   const anchor = document.createElement("a");
   try {
@@ -25,7 +28,8 @@ function triggerBlobDownload(blob, filename) {
     anchor.click();
   } finally {
     anchor.remove();
-    URL.revokeObjectURL(objectUrl);
+    // Vẫn luôn thu hồi URL (kể cả khi click lỗi) để không rò bộ nhớ, chỉ là trễ 1 giây
+    setTimeout(() => URL.revokeObjectURL(objectUrl), REVOKE_OBJECT_URL_DELAY_MS);
   }
 }
 
