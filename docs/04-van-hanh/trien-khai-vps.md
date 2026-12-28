@@ -34,7 +34,7 @@ Tạo tệp `.env` trực tiếp trên VPS từ mẫu `.env.example`, phân quy�
 | `FPT_OCR_ENABLED` | `true` = chỉ mở mục 2/3 khi mục đó dùng `fpt-llm`, các phần AI khác vẫn tắt theo `AI_API_ENABLED`. |
 | `FPT_LLM_API_KEY` | Khóa API FPT AI (token-api), dùng khi `OCR_PROVIDER` hoặc `LAB_PROVIDER` là `fpt-llm`. |
 | `FPT_LLM_MODEL` | Model đọc ảnh của FPT AI (bỏ trống dùng `Qwen4-35B-A3B`). |
-| `FPT_LLM_URL` | Địa chỉ API FPT AI, bắt buộc https (bỏ trống dùng `https://token-api.fpt.ai/v1`). |
+| `FPT_LLM_URL` | Địa chỉ API FPT AI, bắt buộc https và là máy chủ FPT (`*.fpt.ai`, `*.fptcloud.com`) (bỏ trống dùng `https://token-api.fpt.ai/v1`). |
 | `ANTHROPIC_OCR_MODEL` | Tên model Claude cho đọc chữ viết tay (bỏ trống dùng mặc định). |
 | `GEMINI_OCR_MODEL` | Tên model Gemini cho đọc chữ viết tay (bỏ trống dùng mặc định). |
 | `ANTHROPIC_MERGE_MODEL` | Tên model Claude cho gộp hồ sơ (bỏ trống dùng mặc định). |

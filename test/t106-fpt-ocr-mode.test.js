@@ -37,6 +37,9 @@ describe("T106 — bật riêng mục 2, 3 bằng FPT", () => {
     const mixed = { ...FPT_ENV, LAB_PROVIDER: "gemini" };
     assert.equal(checkAiApiMode(mixed, { fptOcr: "ocr" }), null);
     assert.equal(checkAiApiMode(mixed, { fptOcr: "lab" }).status, 403);
+    // Giá trị viết hoa, có khoảng trắng vẫn được chuẩn hoá như lúc đọc thật
+    assert.equal(checkAiApiMode({ FPT_OCR_ENABLED: " TRUE ", OCR_PROVIDER: " FPT-LLM " }, { fptOcr: "ocr" }), null);
+    assert.equal(checkAiApiMode({ ...FPT_ENV, LAB_PROVIDER: "Gemini " }, { fptOcr: "lab" }).status, 403);
     const labOnly = { FPT_OCR_ENABLED: "true", OCR_PROVIDER: "claude", LAB_PROVIDER: "fpt-llm" };
     assert.equal(checkAiApiMode(labOnly, { fptOcr: "ocr" }).status, 403);
     assert.equal(checkAiApiMode(labOnly, { fptOcr: "lab" }), null);
@@ -54,7 +57,7 @@ describe("T106 — bật riêng mục 2, 3 bằng FPT", () => {
     assert.match(read("app/api/doc-chu/route.js"), /checkAiApiMode\(process\.env, \{ fptOcr: "ocr" \}\)/);
     assert.match(read("app/api/doc-phieu-xn/route.js"), /checkAiApiMode\(process\.env, \{ fptOcr: "lab" \}\)/);
     for (const name of ["gop-ho-so", "loc-trieu-chung", "agent-runs"]) {
-      assert.doesNotMatch(read(`app/api/${name}/route.js`), /fptOcr/, name);
+      assert.doesNotMatch(read(`app/api/${name}/route.js`), /fptOcr|isFptOcrOnlyEnabled|fpt-ocr-mode/, name);
     }
   });
 
