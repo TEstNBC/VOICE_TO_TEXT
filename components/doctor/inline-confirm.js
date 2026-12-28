@@ -7,6 +7,7 @@ import { useEffect, useId, useRef } from "react";
 
 export default function InlineConfirm({ question = "", onConfirm, onCancel }) {
   const keepRef = useRef(null);
+  const boxRef = useRef(null);
   const titleId = useId();
 
   // Mở hộp: nhớ phần tử đang có tiêu điểm (thường là nút vừa bấm), rồi đưa tiêu điểm vào nút an toàn "Giữ nguyên"
@@ -16,7 +17,10 @@ export default function InlineConfirm({ question = "", onConfirm, onCancel }) {
     const opener = document.activeElement;
     keepRef.current?.focus();
     return () => {
-      if (opener instanceof HTMLElement && opener.isConnected) opener.focus();
+      // Chỉ trả tiêu điểm khi nó còn trong hộp hoặc đã rơi về body; bác sĩ vừa bấm chỗ khác (ví dụ chọn ca) thì để nguyên
+      const active = document.activeElement;
+      const lostFocus = !active || active === document.body || Boolean(boxRef.current?.contains(active));
+      if (lostFocus && opener instanceof HTMLElement && opener.isConnected) opener.focus();
     };
   }, [question]);
 
@@ -24,6 +28,7 @@ export default function InlineConfirm({ question = "", onConfirm, onCancel }) {
   const buttonClass = "min-h-11 w-full rounded-lg border px-4 py-2 text-sm font-semibold sm:w-auto";
   return (
     <div
+      ref={boxRef}
       role="alertdialog"
       aria-labelledby={titleId}
       onKeyDown={(event) => { if (event.key === "Escape") onCancel?.(); }}
