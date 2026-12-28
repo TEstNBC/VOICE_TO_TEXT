@@ -36,6 +36,7 @@ Mở một tệp này là thấy toàn bộ tài liệu và sơ đồ/prototype 
 | `04-van-hanh/sao-luu-va-khoi-phuc.md` | Sổ tay sao lưu/khôi phục PostgreSQL (`pg_dump`/`pg_restore`), tách riêng `.env` và ràng buộc pháp lý thời hạn tự xóa. |
 | `05-mau/README.md` | Chỉ dẫn ngăn chứa mẫu tài liệu, checklist và prompt tái sử dụng. |
 | `05-mau/soat-cheo-antigravity.md` | Mẫu prompt chỉ đọc dán vào Antigravity để soát chéo độc lập sau mỗi hạng mục code. |
+| `05-mau/skill-claude-hsba.md` | Skill hướng dẫn Claude dùng connector MCP "Trợ lý bác sĩ" để nháp HSBA Việt Y đúng khung và bộ lọc an toàn (T72). |
 | `06-design/README.md` | Quy chuẩn giao diện Tailwind v4 (`@theme`), font `Be Vietnam Pro` và tương thích `360px`. |
 | `06-design/ban-bac-si.html` | Prototype HTML gốc của màn hình bàn làm việc bác sĩ (4 nguồn thông tin & duyệt 5 bước). |
 | `06-design/phong-kham-demo.html` | Prototype HTML gốc của màn hình khu quản trị `/admin` (tài khoản, ma trận quyền, nhật ký). |
@@ -156,6 +157,7 @@ Mở một tệp này là thấy toàn bộ tài liệu và sơ đồ/prototype 
 | `giao-viec/t70b1-proxy-dang-nhap.md` | Brief T70 B1: proxy cho qua `/.well-known`, trang đăng nhập nhận `oauth_query`. |
 | `giao-viec/t70b2-trang-dong-y.md` | Brief T70 B2: trang đồng ý cấp quyền, bộ lọc admin, tài liệu connector. |
 | `giao-viec/t71-mcp-route-6-cong-cu.md` | Brief T71: route `/api/mcp` và 6 công cụ cho Claude. |
+| `giao-viec/t72-skill-claude-hsba.md` | Brief T72: skill hướng dẫn Claude dùng connector "Trợ lý bác sĩ" để nháp HSBA và script đóng gói `.zip`. |
 | `giao-viec/t90-ghi-am-khong-treo.md` | Brief T90: ghi âm Live có hạn 15 giây chờ micro/WebSocket và nút "Huỷ kết nối". |
 | `giao-viec/t91a-xac-nhan-tai-cho-va-reset-che-do.md` | Brief T91a: hỏi xác nhận ngay trên trang thay `window.confirm`, chế độ nháp về auto khi đổi ca, build sạch cảnh báo đọc mẫu Word. |
 

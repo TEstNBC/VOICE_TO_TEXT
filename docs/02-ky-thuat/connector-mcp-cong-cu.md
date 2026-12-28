@@ -84,4 +84,5 @@ Trả khối `resource` (`mimeType: application/pdf`, `blob` base64). Nếu th�
 
 ## 6. Việc còn lại
 - Trang `/` chưa đọc `?ca=...&tab=claude`; đường dẫn trả về hiện chỉ để bác sĩ biết ca nào (việc giao diện sau).
+- T72: skill `docs/05-mau/skill-claude-hsba.md`, đóng gói bằng `scripts/dong-goi-skill-claude.ps1`, tải tệp zip lên mục Skills của Claude.
 - T73: nghiệm thu bằng MCP Inspector và Claude thật với token `bacsi1`, kiểm `legacy: "reject"` và khối PDF.

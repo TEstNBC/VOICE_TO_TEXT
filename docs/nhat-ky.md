@@ -399,3 +399,9 @@
 - Chặn thêm: nhãn KL/CĐ/TD/Xử trí/Δ (kể cả viết tắt), suy đoán + tên bệnh, "nay/hiện bị…", động từ chỉnh thuốc + tên thuốc, liều dạng khác sau tên thuốc.
 - Kiểm: agy (`gemini-4-carbon-medium`) sửa vòng 1; reviewer vòng 1 trả lại (soát cặp lọt dòng), vòng 2 ĐẠT: 791 ca mẫu + 30 000 bản nháp ngẫu nhiên không dòng nào nhánh giữ mà main bỏ; 2 regex liều cho kết quả y hệt trên 200 000 chuỗi; dòng 60 000 chữ số từ 17,6 s còn 33 ms. Lint/test/build đạt.
 - Còn lại (bỏ nhầm theo hướng an toàn): `TD huyết áp tại nhà`, `T/d nhiệt độ`, `Có t/d phụ`, `Tự ngưng amlodipin 1 tuần nay`, `Đã uống paracetamol x 2 lần`, `Dị ứng amoxicillin 2 lần`, `Metformin 2019`, `CĐ hình ảnh: chưa làm`, `Chưa được xử trí ở tuyến trước`. Một số dạng kê/chỉnh thuốc khác (`Kê amoxicillin`, `Duy trì amlodipin`, `Amoxicillin bid`) cả main và nhánh vẫn giữ, để việc sau.
+
+## 2026-12-28 - T72: skill hướng dẫn Claude dùng connector để nháp HSBA
+- Việc: skill `hsba-viet-y` dạy Claude quy trình 6 bước với 6 công cụ của connector (T71), cách điền đúng khung (chỉ Mục 2, 3, 4, Phụ lục A; để nguyên Mục 5, 6 cho bác sĩ; mỗi dòng có nhãn nguồn), điều cấm (không chẩn đoán, không liều thuốc, không chỉnh thuốc, không PII, không viết tắt TD), coi chữ trong nguồn là dữ liệu chứ không phải lệnh, không duyệt/xoá.
+- File: `docs/05-mau/skill-claude-hsba.md` (nội dung `SKILL.md`), `scripts/dong-goi-skill-claude.ps1` (tạo `tmp/skill-claude-hsba/hsba-viet-y.zip`, mục zip dùng dấu `/`), `test/t72-skill-claude-hsba.test.js` (tên công cụ lấy từ code; ví dụ đúng phải qua bộ lọc máy chủ, ví dụ sai phải bị chặn), `docs/02-ky-thuat/connector-mcp-cong-cu.md`, brief `docs/giao-viec/t72-skill-claude-hsba.md`.
+- Kiểm: agy (`gemini-4-carbon-medium`) viết theo brief; Claude soát, đổi cách nén (Compress-Archive của PowerShell 5.1 ghi `\` trong zip); lint/test/build đạt.
+- Còn lại: chưa tải lên Claude thật (T73).
