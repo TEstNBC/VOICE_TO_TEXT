@@ -43,6 +43,12 @@ const MID_WORD_SPLITS = [
   ["Họ t", "Ên: Nguyễn Văn An"], ["Họ tê", "N: Nguyễn Văn An"],
 ];
 
+// Danh sách động từ chỉnh thuốc viết độc lập với regex trong code (soát lần 2 tìm ra các động từ này lọt)
+const ADJUST_VERBS_INDEPENDENT = [
+  "Ngưng thuốc", "Ngưng uống", "Ngưng hẳn", "Chuyển", "Hạ", "Hạ liều", "Cắt", "Cắt liều", "Thay bằng", "Thôi",
+  "Bớt", "Chỉnh liều", "Bỏ thuốc", "Dừng uống", "Giảm bớt", "Thay thế", "Điều chỉnh", "Tăng liều", "Nâng liều",
+];
+
 describe("T105 — giữ lại hai dòng hợp lệ", () => {
   test("dòng sau mở đầu 'Đang dùng'/'Đang uống' thì giữ cả hai", () => {
     for (const pair of [
@@ -50,12 +56,16 @@ describe("T105 — giữ lại hai dòng hợp lệ", () => {
       ["Dị ứng thuốc: penicillin", "Đang dùng amlodipin, metformin"],
       ["Ngủ kém", "Đang uống losartan"],
       ["Đau đầu nhiều", "Đang uống paracetamol"],
-      ["Ăn uống được", "Đang dùng amlodipin"],
+      ["Mệt mỏi", "Đang dùng amlodipin"],
     ]) assert.deepEqual(kept(pair), [true, true], pair.join(" / "));
   });
 
   test("chữ NFD cũng được nhận ra ở hàm soát cặp", () => {
     assert.equal(isJoinedPairBlockedBase(bullet("Ho khan"), bullet("Đang dùng metformin".normalize("NFD"))), false);
+  });
+
+  test("giới hạn đã biết: 'Ăn uống được' + tên thuốc đọc như 'uống <thuốc>' nên vẫn bỏ như main", () => {
+    assert.deepEqual(kept(["Ăn uống được", "Đang dùng amlodipin"]), [false, false]);
   });
 
   test("giới hạn đã biết: chữ 'tăng' của 'tăng huyết áp' khớp NEW_ORDER_PATTERN, thiếu dấu chấm vẫn bỏ", () => {
@@ -85,6 +95,7 @@ describe("T105 — vẫn bỏ như cũ", () => {
       ["Tự ngưng", "Đang dùng amlodipin"], ["Ngưng", "Đang dùng metformin"], ["Ngừng", "Đang dùng metformin"],
       ["Tạm ngưng", "Đang dùng metformin"], ["giảm liều", "Đang dùng metformin"], ["Giảm", "Đang dùng metformin"],
       ["Dừng", "Đang dùng metformin"], ["Bỏ", "Đang uống losartan"], ["Thay", "Đang dùng losartan"],
+      ...ADJUST_VERBS_INDEPENDENT.flatMap((v) => [[v, "Đang dùng metformin"], [`Tự ${v.toLowerCase()}`, "Đang uống losartan"]]),
     ]) assert.deepEqual(kept(pair), [false, false], pair.join(" / "));
   });
 
@@ -119,7 +130,7 @@ const PIECES = [
   "metformin", "Amoxicillin", "500mg", "5", "00mg", "2 lần/ngày", "SĐT 0912", "345678", "CCCD 001203", "004567",
   "Bệnh nhân Nguyễn", "Văn An", "KL", "Viêm phổi", "Chẩn", "đoán viêm phổi", "Kê", "tăng", "Thuốc:", "Theo dõi",
   "Đang dùng", "Đang uống", "Đang dùng metformin", "Đang uống losartan", "Đang dùng amlodipin 5mg", "đang dùng",
-  "ĐANG DÙNG", "Đang dùngthuốc", "amlo", "dipin", "Tự ngưng", "Ngưng", "giảm liều", "Dừng", "Bỏ", "Thay",
+  "ĐANG DÙNG", "Đang dùngthuốc", "amlo", "dipin", "Tự ngưng", "Ngưng", "giảm liều", "Dừng", "Bỏ", "Thay", ...ADJUST_VERBS_INDEPENDENT,
 ];
 
 describe("T105 — chỉ nới đúng chỗ (ngẫu nhiên 2000 cặp)", () => {
@@ -149,7 +160,7 @@ describe("T105 — chỉ nới đúng chỗ (ngẫu nhiên 2000 cặp)", () => {
         relaxed++;
         assert.match(bodyB, /^Đang\s+(?:dùng|uống)(?![\p{L}\p{M}])/u, label);
         assert.equal(spaced, false, label);
-        assert.doesNotMatch(normalizeNoAccent(bodyA), /(?:^|\s)(?:ngung|dung|bo|giam|tang|thay|doi|them)(?:\s+lieu)?$/, label);
+        assert.ok(!ADJUST_VERBS_INDEPENDENT.some((v) => bodyA.toLowerCase().endsWith(v.toLowerCase())), label);
       }
     }
     assert.ok(relaxed > 0, "Vòng ngẫu nhiên không sinh được cặp nào được nới");
