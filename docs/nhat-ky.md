@@ -356,3 +356,9 @@
 - File: `lib/doctor-workspace-helpers.js`, `hooks/use-case-drafts.js`, `hooks/use-handwriting-ocr.js`, `hooks/use-word-export.js`, `components/doctor/handwriting-source.js`, `components/doctor/lab-source.js`, `lib/review/case-workflow.js`, `lib/word-export/ooxml-zip.js`, 3 route trên, `test/case-workflow.test.js`, `test/t89-an-ten-tep-va-trang-thai.test.js`, brief `docs/giao-viec/t89-an-ten-tep-va-trang-thai.md`.
 - Kiểm: lint 0, test và build đạt; reviewer ĐẠT (đã sửa 2 mục nhẹ).
 - Còn lại: trình duyệt vẫn gửi tên tệp gốc trong multipart về server của mình (server không đọc/lưu); có thể đổi tên khi append ở việc sau.
+
+## 2026-12-26 - T90: ghi âm Live không treo khi kết nối, có nút Huỷ kết nối
+- Việc: theo góp ý soát repo (mục 2.2). Chờ quyền micro và WebSocket CONNECTING mỗi bước tối đa 15 giây, quá hạn thì báo câu cố định và dọn track/socket; quyền micro đến muộn bị tắt ngay; nút "Huỷ kết nối" (cao 44px) chỉ hiện lúc đang kết nối, huỷ không hiện lỗi đỏ; nút Bắt đầu/Dừng/Điền mẫu thêm `min-h-11`.
+- File: `lib/soniox/constants.js`, `lib/soniox/live-client.js`, `lib/soniox/live-client-helpers.js`, `hooks/use-soniox-recorder.js`, `components/doctor/speech-source.js`, `components/doctor/speech-source-helpers.js` (mới), `components/doctor/sources-grid.js`, `test/t90-ghi-am-khong-treo.test.js`, brief `docs/giao-viec/t90-ghi-am-khong-treo.md`.
+- Kiểm: lint 0, test và build đạt; reviewer ĐẠT (đã sửa test dễ chập chờn và chiều cao nút).
+- Còn lại: hook React chỉ kiểm tĩnh (dự án chưa có thư viện test React); chưa thử hộp xin quyền micro thật trên trình duyệt.
