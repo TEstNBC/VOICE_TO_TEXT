@@ -340,3 +340,8 @@
 - Reviewer độc lập: ĐẠT, nhưng 12 lỗi cố ý lọt trong 64; đã bổ sung 14 ca và gây lại, tất cả đều bị bắt.
 - Ghi nhận hành vi thật có comment "Lưu ý": `buildDrawing` bỏ qua `wp:docPr` (không sinh `alt`, lớp render chịu trách nhiệm chống chèn thẻ); thiếu `cx/cy` thì ra 0x0 chứ không báo lỗi.
 
+## 2026-12-28 - T92: tách `lib/merge/bare-drug-order.js` cho dưới 200 dòng (không đổi hành vi)
+- Nhánh: `t92-tach-bare-drug-order`. Agy (`gemini-4-neon-medium`) làm theo brief `t92` trong `docs/giao-viec/`; Claude soát.
+- `bare-drug-order.js` 198 → 161 dòng; các bảng dữ liệu thuần (tên thuốc, đuôi nhóm thuốc, tập động từ, regex hằng) chuyển nguyên văn sang `bare-drug-order-data.js` (54 dòng). Các export cũ giữ nguyên (`COMMON_DRUG_NAMES`, `DRUG_SUFFIXES` re-export), hai nơi import không phải sửa.
+- Kiểm: so từng dòng bản cũ và bản mới (chỉ khác `export`, import, comment), reviewer độc lập ĐẠT, test các tệp liên quan và toàn bộ lint/test/build đạt.
+
