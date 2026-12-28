@@ -454,3 +454,8 @@
 - `proxy.js`: chưa có cookie thì chuyển `/login?next=<đường dẫn đã lọc>` (riêng `/oauth/...` vẫn `/login` trơn để luồng OAuth giữ nguyên 100%). `app/page.js`: khi phiên hết hạn thì dựng next từ `buildReturnPath`, chỉ giữ `ca` đúng mẫu `CA-` + 3 đến 6 chữ số và `tab=claude`. `app/login/page.js`: đăng nhập thường xong thì chuyển tới `next` đã lọc, luồng OAuth không đổi.
 - Kiểm: reviewer độc lập ĐẠT, 99 chuỗi tấn công không chuỗi nào ra ngoài origin hay vào /login, /api, /_next; 6 lỗi cố ý đều bị test bắt; test mới 9 ca, các test T74, OAuth và đọc tĩnh đạt.
 - Giới hạn đã biết (nhẹ): `next` có ký tự `%` mã hóa hợp lệ (ví dụ `/a%20b`) bị đưa về "/"; với `ca=CA-xxx` không ảnh hưởng. Chưa thử trên trình duyệt thật.
+
+## 2026-12-28 - T106: thêm nhà cung cấp `fpt-llm` cho đọc chữ viết tay và phiếu xét nghiệm
+- Nhánh: `t106-thu-fpt-llm`. Bước 0 (người dùng tự chạy với ảnh giả): đạt 10/10 ý ở cả 2 ảnh. Bước 1: agent Claude viết code.
+- File: `lib/ocr/providers/fpt-llm.js` (mới), `lib/ocr/providers/index.js`, `lib/ocr/constants.js`, `lib/labs/constants.js`, `lib/labs/lab-service.js`, `lib/merge/providers.js` (`fpt-llm` chuyển sang claude), `.env.example`, `test/t106-fpt-llm-provider.test.js`, `docs/04-van-hanh/`, brief `docs/giao-viec/t106-thu-fpt-llm.md`.
+- Còn lại: chưa xác nhận gói miễn phí và điều khoản dữ liệu (chỉ dùng dữ liệu giả); chưa đọc PDF; chỉ thử bằng ảnh giả chữ in, chưa thử chữ viết tay thật hay ảnh chụp; code web chưa gọi FPT thật; gộp hồ sơ chưa dùng FPT.
