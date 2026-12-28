@@ -28,11 +28,11 @@ import MergePanel from "./merge-panel";
 import ReviewPanel from "./review-panel";
 
 // Thành phần điều phối màn hình làm việc bác sĩ với 4 nguồn, gộp nháp, duyệt 5 trạng thái và xuất Word (.docx)
-export default function DoctorWorkspace({ doctor, cases = [], agentChainEnabled = false, aiApiEnabled = false }) {
+export default function DoctorWorkspace({ doctor, cases = [], initialCaseId = "", initialTab = "", agentChainEnabled = false, aiApiEnabled = false }) {
   const [speechStatusLabel, setSpeechStatusLabel] = useState("");
   const { toastMessage, showToast } = useToastMessage(); // thông báo ngắn tự ẩn sau 2,4 giây
 
-  const drafts = useCaseDrafts({ cases, onNotify: showToast });
+  const drafts = useCaseDrafts({ cases, initialCaseId, onNotify: showToast });
   const { currentCase, currentCaseId, currentDraft, isLocked } = drafts;
   const doctorLabel = doctor?.name || doctor?.email || "Bác sĩ phụ trách";
 
@@ -158,7 +158,7 @@ export default function DoctorWorkspace({ doctor, cases = [], agentChainEnabled 
               onFillSample={handleFillSample} onClearLab={handleClearLab}
             />
             <MergePanel
-              currentCase={currentCase} labItems={currentDraft.labItems}
+              currentCase={currentCase} initialCaseId={initialCaseId} initialTab={initialTab} labItems={currentDraft.labItems}
               mergedDraft={currentDraft.mergedDraft} workflowStatus={currentDraft.workflowStatus}
               savedAt={currentDraft.savedAt} approvedAt={currentDraft.approvedAt}
               isLocked={isLocked} isSourceBusy={isSourceBusy}

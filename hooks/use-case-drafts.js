@@ -4,13 +4,14 @@
 // Tích hợp transitionCaseWorkflow và khóa chỉnh sửa 4 nguồn + bản nháp khi hồ sơ đang chờ duyệt hoặc đã ký.
 
 import { useCallback, useEffect, useRef, useState } from "react";
+import { pickInitialCaseId } from "@/lib/doctor-initial-view";
 import { createEmptyCaseDraft, formatCurrentTimeHHMM, formatNeutralFileLabel } from "@/lib/doctor-workspace-helpers";
 import { LAB_DEFAULT_NOTE } from "@/lib/labs/constants";
 import { isCaseLockedForEditing, transitionCaseWorkflow } from "@/lib/review/case-workflow";
 
 // Hook điều phối dữ liệu bản nháp theo từng ca khám và cập nhật an toàn theo đúng targetCaseId
-export function useCaseDrafts({ cases = [], onNotify }) {
-  const [activeCaseId, setActiveCaseId] = useState(() => cases[0]?.id ?? "");
+export function useCaseDrafts({ cases = [], initialCaseId = "", onNotify }) {
+  const [activeCaseId, setActiveCaseId] = useState(() => pickInitialCaseId(cases, initialCaseId));
   const [draftStateByCaseId, setDraftStateByCaseId] = useState({});
 
   const draftStateRef = useRef(draftStateByCaseId);

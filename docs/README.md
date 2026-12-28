@@ -156,6 +156,7 @@ Mở một tệp này là thấy toàn bộ tài liệu và sơ đồ/prototype 
 | `giao-viec/t70b1-proxy-dang-nhap.md` | Brief T70 B1: proxy cho qua `/.well-known`, trang đăng nhập nhận `oauth_query`. |
 | `giao-viec/t70b2-trang-dong-y.md` | Brief T70 B2: trang đồng ý cấp quyền, bộ lọc admin, tài liệu connector. |
 | `giao-viec/t71-mcp-route-6-cong-cu.md` | Brief T71: route `/api/mcp` và 6 công cụ cho Claude. |
+| `giao-viec/t74-mo-ca-tu-duong-dan.md` | Brief T74: trang chính mở đúng ca và tab Claude từ đường dẫn `/?ca=CA-001&tab=claude`. |
 | `giao-viec/t90-ghi-am-khong-treo.md` | Brief T90: ghi âm Live có hạn 15 giây chờ micro/WebSocket và nút "Huỷ kết nối". |
 | `giao-viec/t91a-xac-nhan-tai-cho-va-reset-che-do.md` | Brief T91a: hỏi xác nhận ngay trên trang thay `window.confirm`, chế độ nháp về auto khi đổi ca, build sạch cảnh báo đọc mẫu Word. |
 

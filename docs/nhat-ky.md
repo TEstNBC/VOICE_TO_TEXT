@@ -399,3 +399,9 @@
 - Chặn thêm: nhãn KL/CĐ/TD/Xử trí/Δ (kể cả viết tắt), suy đoán + tên bệnh, "nay/hiện bị…", động từ chỉnh thuốc + tên thuốc, liều dạng khác sau tên thuốc.
 - Kiểm: agy (`gemini-4-carbon-medium`) sửa vòng 1; reviewer vòng 1 trả lại (soát cặp lọt dòng), vòng 2 ĐẠT: 791 ca mẫu + 30 000 bản nháp ngẫu nhiên không dòng nào nhánh giữ mà main bỏ; 2 regex liều cho kết quả y hệt trên 200 000 chuỗi; dòng 60 000 chữ số từ 17,6 s còn 33 ms. Lint/test/build đạt.
 - Còn lại (bỏ nhầm theo hướng an toàn): `TD huyết áp tại nhà`, `T/d nhiệt độ`, `Có t/d phụ`, `Tự ngưng amlodipin 1 tuần nay`, `Đã uống paracetamol x 2 lần`, `Dị ứng amoxicillin 2 lần`, `Metformin 2019`, `CĐ hình ảnh: chưa làm`, `Chưa được xử trí ở tuyến trước`. Một số dạng kê/chỉnh thuốc khác (`Kê amoxicillin`, `Duy trì amlodipin`, `Amoxicillin bid`) cả main và nhánh vẫn giữ, để việc sau.
+
+## 2026-12-28 - T74: trang chính mở đúng ca và tab Claude từ đường dẫn `/?ca=CA-001&tab=claude`
+- Việc: đường dẫn `ghi_nhap_hsba` (T71) trả về giờ mở đúng ca và tab "Nháp từ Claude". Chỉ nhận mã ca khớp `^CA-\d{3,6}$` và có trong danh sách ca bác sĩ được xem; sai thì bỏ qua âm thầm, không lộ ca có tồn tại. Chỉ lần mở đầu; đổi ca vẫn về chế độ auto.
+- File: mới `lib/doctor-initial-view.js` (`pickInitialView`, `pickInitialCaseId`, `pickInitialDraftMode`); sửa `app/page.js` (`searchParams` là Promise, `await` trong `HomeContent`), `components/doctor/doctor-workspace.js`, `components/doctor/merge-panel.js`, `hooks/use-case-drafts.js`; test `test/t74-mo-ca-tu-duong-dan.test.js`, nới regex `test/t91a-xac-nhan-tai-cho.test.js` cho dạng `useState(() => ...)`; `docs/02-ky-thuat/connector-mcp-cong-cu.md`; brief `docs/giao-viec/t74-mo-ca-tu-duong-dan.md`.
+- Kiểm: agy (`gemini-4-carbon-medium`) viết theo brief (lần 1 bị chặn đọc `node_modules` qua junction, chạy lại); lint/test/build đạt.
+- Còn lại: chưa đăng nhập thì vẫn chuyển `/login` và mất tham số.

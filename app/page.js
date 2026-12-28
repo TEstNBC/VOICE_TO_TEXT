@@ -8,6 +8,7 @@ import { headers } from "next/headers";
 import { redirect } from "next/navigation";
 import { getSessionUser } from "@/lib/session";
 import { listCasesForUser } from "@/lib/cases";
+import { pickInitialView } from "@/lib/doctor-initial-view";
 import { isAgentChainEnabled } from "@/lib/agents/agent-run-service";
 import { checkAiApiMode, isAiApiEnabled } from "@/lib/ai/ai-api-mode";
 import DoctorWorkspace from "@/components/doctor/doctor-workspace";
@@ -25,7 +26,7 @@ function getRoleLabel(role) {
 }
 
 // Thành phần đọc phiên trên server, bọc trong Suspense để tương thích cacheComponents của Next.js 16
-async function HomeContent() {
+async function HomeContent({ searchParams }) {
   const reqHeaders = await headers();
   const user = await getSessionUser(reqHeaders);
 
@@ -39,6 +40,8 @@ async function HomeContent() {
     casesResult.status === 200 ? (casesResult.body.cases ?? []) : [];
 
   if (user.role === "doctor") {
+    // Lọc tham số ?ca=...&tab=claude theo mẫu mã ca và danh sách ca bác sĩ được phép xem
+    const initialView = pickInitialView(await searchParams, visibleCases);
     // Đọc cờ bật chuỗi agent thử nghiệm ở server để không lộ process.env xuống client
     // Tắt API thì chuỗi agent chỉ còn dùng được ở chế độ giả, khớp với chốt chặn ở route
     const agentChainEnabled = isAgentChainEnabled(process.env) && !checkAiApiMode(process.env, { allowAgentMock: true });
@@ -50,6 +53,8 @@ async function HomeContent() {
           email: user.email,
         }}
         cases={visibleCases}
+        initialCaseId={initialView.caseId}
+        initialTab={initialView.tab}
         agentChainEnabled={agentChainEnabled}
         aiApiEnabled={isAiApiEnabled(process.env)}
       />
@@ -113,8 +118,8 @@ async function HomeContent() {
   );
 }
 
-// Khung trang chính giữ <Suspense> ở ranh giới đọc headers/session trên server
-export default function Home() {
+// Khung trang chính giữ <Suspense> ở ranh giới đọc headers/session và searchParams trên server
+export default function Home({ searchParams }) {
   return (
     <main className="flex flex-1 flex-col bg-page">
       <Suspense
@@ -124,7 +129,7 @@ export default function Home() {
           </div>
         }
       >
-        <HomeContent />
+        <HomeContent searchParams={searchParams} />
       </Suspense>
     </main>
   );
