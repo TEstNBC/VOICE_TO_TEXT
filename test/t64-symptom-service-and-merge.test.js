@@ -20,7 +20,8 @@ const admin = { id: "user_admin_demo", role: "admin" };
 const case1 = getCaseForUser(doctor1, "CA-001").body.case;
 
 const T64_FILES = [
-  "lib/merge/providers.js", "lib/merge/request-validator.js", "lib/merge/bullet-demo-builder.js",
+  "lib/merge/providers.js", "lib/merge/providers-shared.js", "lib/merge/providers-gemini.js",
+  "lib/merge/request-validator.js", "lib/merge/bullet-demo-builder.js",
   "lib/merge/merge-service.js", "lib/agents/agent-run-service.js", "lib/doctor-workspace-helpers.js",
   "lib/auto-draft/compose-local-draft.js", "lib/symptoms/constants.js", "lib/symptoms/symptom-check.js",
   "lib/symptoms/symptom-selection.js", "lib/symptoms/symptom-service.js", "app/api/loc-trieu-chung/route.js",
