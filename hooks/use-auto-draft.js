@@ -87,9 +87,9 @@ export function useAutoDraft({ currentCase, currentDraft, isLocked, applySyncedD
     applySyncedDraft(caseId, (latest) => resolveOffer({ draft: latest.mergedDraft, sync: latest.draftSync, key, accept }));
   }, [applySyncedDraft, caseId]);
 
-  // Bỏ phần đã sửa và ghép lại từ nguồn, chỉ khi bác sĩ đồng ý
+  // Bỏ phần đã sửa và ghép lại từ nguồn. Câu hỏi xác nhận nằm ở DoctorWorkspace (hộp ngay trên trang),
+  // hàm này chỉ được gọi sau khi bác sĩ đã bấm "Tiếp tục"
   const handleRestart = useCallback(() => {
-    if (!window.confirm("Ghép lại từ đầu sẽ thay toàn bộ bản nháp hiện có, kể cả phần bạn đã sửa. Tiếp tục?")) return;
     applySyncedDraft(caseId, (latest) => restartDraft(composeLocalDraft({ caseRecord: currentCase, ...latest }).draft));
   }, [applySyncedDraft, caseId, currentCase]);
 

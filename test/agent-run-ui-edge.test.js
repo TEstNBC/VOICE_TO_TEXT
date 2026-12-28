@@ -86,7 +86,7 @@ describe("T29 bước 5c — Các ca biên giao diện chuỗi agent", () => {
     assert.match(mergePanelCode, /readOnly=\{isLocked\s*\|\|\s*isBusyMerging\}/);
 
     const workspaceCode = readExecutableCode("components/doctor/doctor-workspace.js");
-    assert.match(workspaceCode, /function\s+runMergeWithHook\(targetHook,\s*otherHook\)[\s\S]*?otherHook\.abortMerge\(\)/);
+    assert.match(workspaceCode, /function\s+runMergeWithHook\(targetHook,\s*otherHook[^)]*\)[\s\S]*?otherHook\.abortMerge\(\)/);
     assert.match(workspaceCode, /if\s*\(\s*mergeDraft\.isMerging\s*\)\s*mergeDraft\.abortMerge\(\)/);
     assert.match(workspaceCode, /if\s*\(\s*agentChain\.isMerging\s*\)\s*agentChain\.abortMerge\(\)/);
   });

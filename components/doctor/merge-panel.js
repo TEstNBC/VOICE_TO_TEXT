@@ -14,6 +14,8 @@ import DraftModeTabs from "./draft-mode-tabs";
 import { DraftOfferList } from "./draft-offer";
 import ClaudeDraftPanel from "./claude-draft-panel";
 import DraftActions from "./draft-actions";
+import InlineConfirm from "./inline-confirm";
+import { modeForCase, nextModeState } from "@/lib/auto-draft/draft-mode";
 
 // Hiển thị khối gộp hồ sơ vào mẫu Word Việt Y, chuyển chế độ xem, lưu nháp phiên và chốt để duyệt
 export default function MergePanel({
@@ -22,8 +24,16 @@ export default function MergePanel({
   isAgentRunning = false, agentRun = null, mergeMeta = null, errorMessage = "",
   onMergeDraft, onRunAgentChain, onChangeMergedDraft, onSaveDraft, onSubmitDraft,
   offers = {}, isAutoPaused = false, onResolveOffer, onRestartDraft, onLeavePlainEditor, onAcceptClaudeDraft,
+  confirmPrompt = null, onConfirmYes, onConfirmNo,
 }) {
-  const [preferredMode, setPreferredMode] = useState("auto");
+  const caseId = currentCase?.id;
+  // Lưu chế độ kèm mã ca thay vì đặt key={currentCase.id} ở DoctorWorkspace: key sẽ dựng lại cả khối
+  // (mất trạng thái useClaudeDraft đang tải/lỗi và tờ Word phải vẽ lại).
+  // Đổi ca thì đặt lại ngay trong lúc render (mẫu "adjusting state when a prop changes" của React) để quay lại ca cũ không hiện chế độ cũ
+  const [modeState, setModeState] = useState({ caseId, mode: "auto" });
+  if (modeState.caseId !== caseId) setModeState(nextModeState(modeState, caseId));
+  const preferredMode = modeForCase(modeState, caseId);
+  const setPreferredMode = (mode) => setModeState({ caseId, mode });
   const claude = useClaudeDraft({ caseId: currentCase?.id, workflowStatus });
   const workflowMeta = getWorkflowBadgeMeta(workflowStatus, { savedAt, approvedAt });
   const { hasVietYBlocks } = extractEditableBlocksFromDraft(mergedDraft);
@@ -104,6 +114,10 @@ export default function MergePanel({
         </div>
       ) : null}
       {agentChainEnabled && agentRun ? <AgentRunSteps agentRun={agentRun} /> : null}
+      {/* Hỏi xác nhận ngay trên trang: gộp/ghép lại hiện ở đầu khối, chốt để duyệt hiện sát nút Chốt ở chân */}
+      {confirmPrompt && confirmPrompt.action !== "submit" ? (
+        <InlineConfirm question={confirmPrompt.question} onConfirm={onConfirmYes} onCancel={onConfirmNo} />
+      ) : null}
 
       <div className="mt-3 flex flex-wrap items-center justify-between gap-2">
         <span className="text-sm font-semibold text-muted">
@@ -170,6 +184,9 @@ export default function MergePanel({
         )}
       </div>
 
+      {confirmPrompt?.action === "submit" ? (
+        <InlineConfirm question={confirmPrompt.question} onConfirm={onConfirmYes} onCancel={onConfirmNo} />
+      ) : null}
       <DraftActions disabled={disableDraftActions} onSaveDraft={onSaveDraft} onSubmitDraft={onSubmitDraft} />
     </section>
   );
