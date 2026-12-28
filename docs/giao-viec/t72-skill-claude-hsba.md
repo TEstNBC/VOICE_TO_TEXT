@@ -45,12 +45,12 @@ Bác sĩ dùng Claude (claude.ai) đã kết nối connector MCP của web (T70 
        - Bị bỏ dòng: đọc tên mục bị bỏ, sửa câu chữ cho hợp quy tắc, gọi lại 1 lần (gọi lại sẽ ghi đè bản cũ của ca đó).
        - Lỗi quyền hoặc không tìm thấy ca: báo bác sĩ, không thử mã ca khác.
      - **Ví dụ ngắn:** 3–4 dòng đúng (ví dụ `- Ho khan 3 ngày, sốt nhẹ về chiều [Nguồn: ghi âm]`, `- Glucose 5,6 mmol/L [Nguồn: phiếu xét nghiệm]`) và 3 dòng sai kèm lý do. Chỉ dữ liệu giả, mã ca `CA-001`.
-2. `scripts/dong-goi-skill-claude.ps1`: chép `docs/05-mau/skill-claude-hsba.md` thành `tmp/skill-claude-hsba/hsba-viet-y/SKILL.md`, rồi nén thư mục `hsba-viet-y` thành `tmp/skill-claude-hsba/hsba-viet-y.zip`, dùng `Compress-Archive -Force`. Ghi UTF-8 không BOM. In đường dẫn tệp zip. Không thư viện ngoài.
+2. `scripts/dong-goi-skill-claude.ps1`: chép `docs/05-mau/skill-claude-hsba.md` thành `tmp/skill-claude-hsba/hsba-viet-y/SKILL.md`, rồi nén thư mục `hsba-viet-y` thành `tmp/skill-claude-hsba/hsba-viet-y.zip`, dùng ZipFile, mục zip dùng dấu `/`. Ghi UTF-8 không BOM. In đường dẫn tệp zip. Không thư viện ngoài.
 3. `test/t72-skill-claude-hsba.test.js` (node:test):
    - Frontmatter có `name: hsba-viet-y` và `description` không rỗng, dưới 600 ký tự.
    - Nhắc đủ 6 tên công cụ. Lấy tên từ `lib/mcp/tools/index.js` (xem tệp đó export gì), đừng gõ tay.
    - Có 3 nhãn nguồn trên. Có câu "không duyệt". Không chứa `mg`, `viên` đi sau một số trong phần ví dụ đúng.
-   - Tệp dưới 200 dòng. Script `.ps1` có `Compress-Archive` và `SKILL.md`.
+   - Tệp dưới 200 dòng. Script `.ps1` dùng ZipFile, mục zip dùng dấu `/`, và có `SKILL.md`.
 4. Thêm 1 dòng cho `docs/05-mau/skill-claude-hsba.md` và 1 dòng cho brief này vào `docs/README.md`, đúng nhóm.
 5. Trong `docs/02-ky-thuat/connector-mcp-cong-cu.md` mục 6, thêm 1 dòng: "T72: skill `docs/05-mau/skill-claude-hsba.md`, đóng gói bằng `scripts/dong-goi-skill-claude.ps1`, tải tệp zip lên mục Skills của Claude."
 

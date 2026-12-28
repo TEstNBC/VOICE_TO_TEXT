@@ -158,6 +158,7 @@ Mở một tệp này là thấy toàn bộ tài liệu và sơ đồ/prototype 
 | `giao-viec/t70b2-trang-dong-y.md` | Brief T70 B2: trang đồng ý cấp quyền, bộ lọc admin, tài liệu connector. |
 | `giao-viec/t71-mcp-route-6-cong-cu.md` | Brief T71: route `/api/mcp` và 6 công cụ cho Claude. |
 | `giao-viec/t72-skill-claude-hsba.md` | Brief T72: skill hướng dẫn Claude dùng connector "Trợ lý bác sĩ" để nháp HSBA và script đóng gói `.zip`. |
+| `giao-viec/t72-vong-sua-1.md` | Brief T72 vòng sửa 1: skill khớp khung thật, bộ lọc thật và trình xuất Word. |
 | `giao-viec/t90-ghi-am-khong-treo.md` | Brief T90: ghi âm Live có hạn 15 giây chờ micro/WebSocket và nút "Huỷ kết nối". |
 | `giao-viec/t91a-xac-nhan-tai-cho-va-reset-che-do.md` | Brief T91a: hỏi xác nhận ngay trên trang thay `window.confirm`, chế độ nháp về auto khi đổi ca, build sạch cảnh báo đọc mẫu Word. |
 
