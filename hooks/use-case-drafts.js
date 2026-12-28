@@ -4,7 +4,7 @@
 // Tích hợp transitionCaseWorkflow và khóa chỉnh sửa 4 nguồn + bản nháp khi hồ sơ đang chờ duyệt hoặc đã ký.
 
 import { useCallback, useEffect, useRef, useState } from "react";
-import { createEmptyCaseDraft, formatCurrentTimeHHMM, formatFileSize } from "@/lib/doctor-workspace-helpers";
+import { createEmptyCaseDraft, formatCurrentTimeHHMM, formatNeutralFileLabel } from "@/lib/doctor-workspace-helpers";
 import { LAB_DEFAULT_NOTE } from "@/lib/labs/constants";
 import { isCaseLockedForEditing, transitionCaseWorkflow } from "@/lib/review/case-workflow";
 
@@ -85,12 +85,12 @@ export function useCaseDrafts({ cases = [], onNotify }) {
 
   // Các callback ghi nhận dữ liệu từ 4 nguồn theo đúng targetCaseId (chặn ghi đè khi ca đã khóa)
   const handleTranscriptChange = useCallback((id, speechText) => updateUnlockedDraftById(id, { speechText }), [updateUnlockedDraftById]);
-  // Nhận danh sách tệp (ảnh/PDF) của ca: một tệp hiện tên và dung lượng, nhiều tệp hiện số tệp và tổng dung lượng
-  // Chỉ lưu số tệp vào bản nháp, không lưu tên tệp vì tên tệp có thể chứa họ tên bệnh nhân
+  // Nhận danh sách tệp (ảnh/PDF) của ca: chỉ lưu số tệp vào bản nháp.
+  // Không lưu/hiện tên tệp gốc (ảnh viết tay lẫn phiếu xét nghiệm) vì tên tệp có thể chứa họ tên bệnh nhân
   const handleHandwritingFileAccepted = useCallback((id, files) => updateUnlockedDraftById(id, { handwritingFileName: `${files.length} tệp`, handwritingStatus: "Đã chọn tệp" }), [updateUnlockedDraftById]);
   const handleHandwritingFileCleared = useCallback((id) => updateUnlockedDraftById(id, { handwritingFileName: "", handwritingStatus: "Chưa có ảnh" }), [updateUnlockedDraftById]);
   const handleHandwritingRecognized = useCallback((id, handwritingText) => updateUnlockedDraftById(id, { handwritingText, handwritingStatus: "Chờ bác sĩ xác nhận" }), [updateUnlockedDraftById]);
-  const handleLabFileAccepted = useCallback((id, file) => updateUnlockedDraftById(id, { labFileName: `${file.name} · ${formatFileSize(file.size)}`, labStatus: "Đã chọn tệp" }), [updateUnlockedDraftById]);
+  const handleLabFileAccepted = useCallback((id, file) => updateUnlockedDraftById(id, { labFileName: formatNeutralFileLabel(1, file?.size), labStatus: "Đã chọn tệp" }), [updateUnlockedDraftById]);
   const handleLabFileCleared = useCallback(
     (id) => updateUnlockedDraftById(id, (prev) => ({ ...prev, labFileName: "", labStatus: prev.labItems.length > 0 ? (prev.labStatus === "Đã chọn tệp" ? "Chờ bác sĩ xác nhận" : prev.labStatus) : "Không bắt buộc" })),
     [updateUnlockedDraftById]

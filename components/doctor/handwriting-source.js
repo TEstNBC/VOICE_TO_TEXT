@@ -95,12 +95,11 @@ export default function HandwritingSource({
         <ul className="mt-2 flex flex-col gap-1">
           {fileItems.map((item, index) => (
             <li
-              key={`${item.name}-${item.size}-${index}`}
+              key={`tep-${index}-${item.size}`}
               className="flex items-center justify-between gap-2 text-sm text-muted"
             >
-              <span className="min-w-0 break-all">
-                Tệp {index + 1}: {item.name}
-              </span>
+              {/* Chỉ hiện nhãn trung tính "Tệp N · dung lượng", không hiện tên tệp gốc */}
+              <span className="min-w-0 break-words">{item.label}</span>
               <button
                 type="button"
                 onClick={() => onRemoveFile?.(index)}
