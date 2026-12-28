@@ -374,3 +374,9 @@
 - File: `components/doctor/inline-confirm.js`, `hooks/use-inline-confirm.js`, `hooks/use-toast-message.js`, `lib/review/confirm-questions.js`, `lib/auto-draft/draft-mode.js` (mới); `components/doctor/doctor-workspace.js`, `components/doctor/merge-panel.js`, `hooks/use-auto-draft.js`, `lib/word-export/docx-builder.js`, `lib/word-preview/template-parts.js`, `next.config.mjs`, `test/agent-run-ui-edge.test.js`, `test/t91a-xac-nhan-tai-cho.test.js`, brief `docs/giao-viec/t91a-xac-nhan-tai-cho-va-reset-che-do.md`.
 - Kiểm: lint 0, test và build đạt; reviewer 2 vòng, vòng 2 ĐẠT.
 - Còn lại: chưa thử hộp hỏi bằng mắt trên trình duyệt; mục 3.1 (nút 44px các chỗ khác) để T91b sau khi #103/#104 merge.
+
+## 2026-12-28 - T94: tách `lib/merge/viet-y-draft-composer.js` cho dưới 200 dòng (không đổi hành vi)
+- Nhánh: `t94-tach-viet-y-draft-composer`. Agy (`gemini-4-neon-medium`) làm theo brief `t94`; Claude soát.
+- `viet-y-draft-composer.js` 190 → 65 dòng; ba hàm dựng mục 1, 3, 4 (`buildSection1Lines`, `buildSection3Lines`, `buildSection4Lines`) cùng hàm phụ chuyển nguyên văn sang `viet-y-draft-sections.js` (130 dòng). `composeVietYDraft` giữ nguyên export, sáu nơi import cũ không phải sửa; không import vòng.
+- Kiểm: so từng dòng bản cũ và bản mới (chỉ khác `export`, import, comment), reviewer độc lập ĐẠT, `node --test test/viet-y-*.test.js` 946 ca đạt, lint/test/build đạt.
+
