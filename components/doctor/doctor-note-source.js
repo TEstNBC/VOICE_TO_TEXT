@@ -24,7 +24,7 @@ export default function DoctorNoteSource({
           type="button"
           onClick={onFillSample}
           disabled={isLocked}
-          className={`rounded-lg border border-line bg-paper px-3 py-1.5 text-sm font-semibold ${
+          className={`min-h-11 rounded-lg border border-line bg-paper px-3 py-1.5 text-sm font-semibold ${
             isLocked
               ? "cursor-not-allowed text-muted opacity-60"
               : "text-ink hover:border-brand"

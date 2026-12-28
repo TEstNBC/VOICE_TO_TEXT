@@ -82,7 +82,7 @@ export default function ReviewPanel({
         <div className="mt-3 space-y-3 rounded-lg border border-alert-line bg-alert-soft p-3">
           <label
             htmlFor={`approval-confirm-${caseId}`}
-            className="flex cursor-pointer items-start gap-2 rounded-lg border border-line bg-paper px-2.5 py-2 text-sm leading-relaxed text-ink"
+            className="flex min-h-11 cursor-pointer items-start gap-2 rounded-lg border border-line bg-paper px-2.5 py-2 text-sm leading-relaxed text-ink"
           >
             <input
               id={`approval-confirm-${caseId}`}
@@ -100,7 +100,7 @@ export default function ReviewPanel({
             <button
               type="button"
               onClick={() => onReturnForRevision?.(false)}
-              className="w-full rounded-lg border border-line bg-paper px-3.5 py-2 text-sm font-semibold text-ink hover:border-brand sm:w-auto"
+              className="min-h-11 w-full rounded-lg border border-line bg-paper px-3.5 py-2 text-sm font-semibold text-ink hover:border-brand sm:w-auto"
             >
               ↩ Mở lại để sửa mẫu Word
             </button>
@@ -108,7 +108,7 @@ export default function ReviewPanel({
               type="button"
               onClick={onApproveAndSign}
               disabled={!approvalConfirmed}
-              className={`w-full rounded-lg border px-3.5 py-2 text-sm font-semibold sm:w-auto ${
+              className={`min-h-11 w-full rounded-lg border px-3.5 py-2 text-sm font-semibold sm:w-auto ${
                 approvalConfirmed
                   ? "border-ok bg-ok text-paper"
                   : "cursor-not-allowed border-line bg-page text-muted opacity-60"
@@ -138,7 +138,7 @@ export default function ReviewPanel({
               type="button"
               onClick={() => onReturnForRevision?.(true)}
               disabled={isExporting}
-              className={`w-full rounded-lg border border-line bg-paper px-3.5 py-2 text-sm font-semibold sm:w-auto ${
+              className={`min-h-11 w-full rounded-lg border border-line bg-paper px-3.5 py-2 text-sm font-semibold sm:w-auto ${
                 isExporting ? "cursor-not-allowed text-muted opacity-60" : "text-ink hover:border-brand"
               }`}
             >
@@ -148,7 +148,7 @@ export default function ReviewPanel({
               type="button"
               onClick={onExportWord}
               disabled={!canExport || isExporting}
-              className={`w-full rounded-lg border px-3.5 py-2 text-sm font-semibold sm:w-auto ${
+              className={`min-h-11 w-full rounded-lg border px-3.5 py-2 text-sm font-semibold sm:w-auto ${
                 !canExport || isExporting
                   ? "cursor-not-allowed border-line bg-page text-muted opacity-60"
                   : "border-brand bg-brand text-paper"
