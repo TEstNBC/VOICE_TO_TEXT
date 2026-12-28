@@ -51,6 +51,7 @@ const MAIN_BLOCKED = [
   "Bệnh: ho Thuốc: không, dùng amoxicillin", "Bệnh: ho bệnh lý: ho Bệnh: lao", "Bệnh: ho Thuốc: amoxicillin",
   "Đã từng bị viêm phổi xác định là lao năm 2020", "Amlodipin: 5mg", "Amlodipin (5mg)", "Amlodipin [5mg]",
   "Amlodipin \"5mg\"", "Amlodipin; 5mg", "Amlodipin*5mg", "Amlodipin=5mg", "5mg loại thuốc amlodipin",
+  "Amlodipine5mg", "Amoxicillin 1.5mg", "Paracetamol 2 lần/ngày",
 ];
 // Cặp main đang chặn (ghép cặp hoặc một dòng tự bị bỏ)
 const MAIN_BLOCKED_PAIRS = [
@@ -119,6 +120,7 @@ describe("T88 thu gọn — không lùi so với main", () => {
       assert.equal(blockedAlone(line), true, `Phải bỏ: ${line}`);
     }
     assert.deepEqual(keptInDraft(["Dị ứng thuốc: penicillin", "Hút thuốc: 1 gói/ngày"]), [false, false]);
+    assert.deepEqual(keptInDraft(["Amlodipine5mg", "Amoxicillin 1.5mg", "Paracetamol 2 lần/ngày"]), [false, false, false]);
   });
 });
 
@@ -174,7 +176,11 @@ describe("T88 thu gọn — không chặn nhầm dòng bình thường", () => {
       });
       assert.ok(ms < 300, `Quá chậm (${ms.toFixed(0)} ms): ${raw.slice(0, 20)}`);
     }
-    // Chuỗi toàn chữ số: chỉ đo mẫu mới (bộ che PII dùng chung của main chậm sẵn với chuỗi này, ngoài phạm vi T88)
+    // Dòng 60 000 chữ số qua filterSingleLine không bị chậm bậc hai ở DOSE_AMOUNT_UNIT_RE / DOSE_FREQUENCY_RE
+    for (const raw of ["1".repeat(60000), "Ho " + "1".repeat(60000) + " lần/ngày"]) {
+      const ms = timeOf(() => filterSingleLine(raw, "sec2a"));
+      assert.ok(ms < 1000, `filterSingleLine quá chậm (${ms.toFixed(0)} ms): ${raw.slice(0, 20)}`);
+    }
     for (const raw of ["1".repeat(60000), "1 ".repeat(30000), "x 1".repeat(20000)]) {
       const ms = timeOf(() => isClaudeExtraBlocked(raw));
       assert.ok(ms < 300, `Mẫu mới quá chậm (${ms.toFixed(0)} ms): ${raw.slice(0, 20)}`);
