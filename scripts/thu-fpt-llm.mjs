@@ -76,6 +76,13 @@ function score(reply, expect) {
 }
 
 console.log(`Máy chủ: ${BASE}`);
+// Chỉ in hình dạng key (độ dài, ký tự lạ) để dò lỗi dán sai, không bao giờ in chính key
+const odd = [];
+if (/["'`]/.test(KEY)) odd.push("có dấu nháy");
+if (/[<>]/.test(KEY)) odd.push("còn dấu < >");
+if (/\s/.test(KEY)) odd.push("có dấu cách/xuống dòng ở giữa");
+if (/[^\x21-\x7e]/.test(KEY)) odd.push("có ký tự ngoài ASCII");
+console.log(`Key: dài ${KEY.length} ký tự${odd.length ? `, LỖI DÁN: ${odd.join(", ")}` : ", không thấy ký tự lạ"}`);
 console.log("1) Danh sách model (GET /models)");
 const models = await call("GET", "/models").catch((e) => ({ status: 0, ms: 0, text: e.message }));
 if (models.status === 200 && Array.isArray(models.json?.data)) {
