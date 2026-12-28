@@ -67,6 +67,7 @@ Chỉ dùng tài khoản và dữ liệu giả.
 3. Mở MCP Inspector (`npx @modelcontextprotocol/inspector`, giao diện ở cổng 6274), chọn transport Streamable HTTP, URL `http://localhost:3000/api/mcp`, mục OAuth điền `client_id` vừa in, scope `hsba:doc hsba:ghi-nhap offline_access`.
 4. Bấm Connect → đăng nhập tài khoản bác sĩ giả → trang đồng ý → "Cho phép" → Inspector nhận `code` và đổi lấy token.
 5. Thử thêm: đăng nhập admin phải bị trả `access_denied` và `/admin` có dòng "Connector Claude"; bác sĩ bấm "Từ chối" cũng nhận `access_denied`.
+6. Gọi công cụ (T71): `/api/mcp` chỉ nhận giao thức 2026-07-28 (`legacy: "reject"`), client phải gửi header `Mcp-Method`/`Mcp-Name`. Inspector chưa hỗ trợ 2026-07-28 thì đổi `legacy` sang `"stateless"` hoặc dùng `scripts/thu-mcp.mjs`; xem `connector-mcp-cong-cu.md`.
 
 Ghi chú: chỉ khi chính trang web đang chạy trên `localhost`, trang login/đồng ý mới cho chuyển về `http://localhost` hoặc `http://127.0.0.1`; mọi địa chỉ `http:` khác bị chặn. Script `oauth:dev-client` từ chối chạy khi `BETTER_AUTH_URL` không phải localhost.
 
