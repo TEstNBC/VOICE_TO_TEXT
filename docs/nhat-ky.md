@@ -357,6 +357,12 @@
 - Kiểm: lint 0, test và build đạt; reviewer ĐẠT (đã sửa 2 mục nhẹ).
 - Còn lại: trình duyệt vẫn gửi tên tệp gốc trong multipart về server của mình (server không đọc/lưu); có thể đổi tên khi append ở việc sau.
 
+## 2026-12-26 - T90: ghi âm Live không treo khi kết nối, có nút Huỷ kết nối
+- Việc: theo góp ý soát repo (mục 2.2). Chờ quyền micro và WebSocket CONNECTING mỗi bước tối đa 15 giây, quá hạn thì báo câu cố định và dọn track/socket; quyền micro đến muộn bị tắt ngay; nút "Huỷ kết nối" (cao 44px) chỉ hiện lúc đang kết nối, huỷ không hiện lỗi đỏ; nút Bắt đầu/Dừng/Điền mẫu thêm `min-h-11`.
+- File: `lib/soniox/constants.js`, `lib/soniox/live-client.js`, `lib/soniox/live-client-helpers.js`, `hooks/use-soniox-recorder.js`, `components/doctor/speech-source.js`, `components/doctor/speech-source-helpers.js` (mới), `components/doctor/sources-grid.js`, `test/t90-ghi-am-khong-treo.test.js`, brief `docs/giao-viec/t90-ghi-am-khong-treo.md`.
+- Kiểm: lint 0, test và build đạt; reviewer ĐẠT (đã sửa test dễ chập chờn và chiều cao nút).
+- Còn lại: hook React chỉ kiểm tĩnh (dự án chưa có thư viện test React); chưa thử hộp xin quyền micro thật trên trình duyệt.
+
 ## 2026-12-28 - T91b + T91c: nút bấm cao 44px (`min-h-11`) ở khối nguồn và khối nháp/duyệt
 - Việc: theo góp ý soát repo mục 3.1. Agy (`gemini-4-carbon-medium`) làm theo brief `t91b` và `t91c`; Claude soát và sửa test.
 - File T91b: `components/doctor/lab-source.js`, `handwriting-source.js`, `handwriting-note-bar.js`, `handwriting-review-hint.js`, `lab-results-panel.js`; test `test/t91b-nut-44px-khoi-nguon.test.js`.
