@@ -164,6 +164,6 @@ Mở một tệp này là thấy toàn bộ tài liệu và sơ đồ/prototype 
 | `giao-viec/t72-vong-sua-1.md` | Brief T72 vòng sửa 1: skill khớp khung thật, bộ lọc thật và trình xuất Word. |
 | `giao-viec/t90-ghi-am-khong-treo.md` | Brief T90: ghi âm Live có hạn 15 giây chờ micro/WebSocket và nút "Huỷ kết nối". |
 | `giao-viec/t91a-xac-nhan-tai-cho-va-reset-che-do.md` | Brief T91a: hỏi xác nhận ngay trên trang thay `window.confirm`, chế độ nháp về auto khi đổi ca, build sạch cảnh báo đọc mẫu Word. |
-| `giao-viec/t106-thu-fpt-llm.md` | T106: thử API FPT token-api cho mục 2 (chữ viết tay) và mục 3 (phiếu xét nghiệm); bước 0 script thử với ảnh giả. |
+| `giao-viec/t106-thu-fpt-llm.md` | T106: thử API FPT token-api cho mục 2 (chữ viết tay) và mục 3 (phiếu xét nghiệm); bước 0 script thử với ảnh giả, bước 1 nhà cung cấp `fpt-llm`. |
 
 > **Mẹo mở nhanh trong 10 giây:** Nhấn `Ctrl + P` (Windows) / `Cmd + P` (Mac), gõ tên tệp rồi nhấn `Enter`; nhấn `Ctrl + Shift + V` để xem bản preview Markdown.

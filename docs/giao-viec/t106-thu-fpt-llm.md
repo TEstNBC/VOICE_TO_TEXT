@@ -24,3 +24,13 @@ Người dùng duyệt phương án ngày 28/12/2026: làm **bước 0** (thử 
 - Bật bằng `OCR_PROVIDER` / `LAB_PROVIDER` và `FPT_LLM_API_KEY`, `FPT_LLM_MODEL`.
 - Giữ các chốt an toàn hiện có. Test dùng fetch giả.
 - Nhà cung cấp `fpt` cũ (FPT.AI Vision) giữ nguyên.
+
+## Bước 1 (đã làm, 28/12/2026)
+- Kết quả bước 0 do người dùng chạy: `Qwen4-35B-A3B` đọc đúng 10/10 ý ở cả 2 ảnh giả.
+- Adapter `lib/ocr/providers/fpt-llm.js`; `fpt-llm` có trong `OCR_PROVIDERS` và `LAB_PROVIDERS`.
+- `LAB_PROVIDER` trống và `OCR_PROVIDER=fpt-llm` thì phiếu cũng dùng `fpt-llm`.
+- Gộp hồ sơ và lọc triệu chứng: `OCR_PROVIDER=fpt-llm` chuyển sang `claude` (chưa dùng FPT).
+- Chỉ đọc ảnh PNG/JPG/WebP; PDF trả 400, nhắc chụp ảnh, không gửi đi.
+- `max_tokens` cộng thêm 2048 cho phần model suy nghĩ; không gửi `response_format`.
+- Test: `test/t106-fpt-llm-provider.test.js` (fetch giả, không gọi FPT thật).
+- Vẫn cần `AI_API_ENABLED=true` và `DEMO_MODE=false` để website gọi thật.
