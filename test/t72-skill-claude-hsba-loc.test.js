@@ -123,6 +123,8 @@ describe("T72: ví dụ trong skill chạy qua bộ lọc và trình đọc Word
     const count = (lines) => run("sec4fg", lines.map(tagged)).removed[0]?.count ?? 0;
     const drug = "- Đang dùng metformin.";
     assert.equal(count(["- Ho khan.", "- BN nhập viện 3 lần.", "- BN theo dõi huyết áp tại nhà.", "- Dị ứng thuốc: penicillin.", drug]), 0);
+    // Hai dòng dưới ghi lại lỗi có sẵn của bộ lọc soát cặp (bản nối sát "khandang dung" mất miễn trừ "đang dùng").
+    // Khi sửa bộ lọc (việc riêng) thì đổi kỳ vọng ở đây và câu dặn ở mục "Thứ tự dòng" của skill.
     assert.equal(count(["- Ho khan", drug.slice(0, -1)]), 2);
     assert.equal(count([drug, "- 3 lần nhập viện."]), 2);
     assert.equal(count(["- Dị ứng thuốc: penicillin.", "- 3 lần nhập viện."]), 2);
