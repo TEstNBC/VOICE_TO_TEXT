@@ -386,3 +386,9 @@
 - Cố ý để lại ở `admin-queries.js`: `updateManagedUserRole`, `revokeManagedUserSessions`, `deleteUserOAuthRecords`, vì `test/oauth-cau-hinh-chat.test.js` đọc tĩnh tệp này để kiểm ba hàm đó và việc tách phải không sửa test. Muốn tách hết thì cần việc riêng sửa test.
 - Kiểm: so từng dòng bản cũ và bản mới, reviewer độc lập ĐẠT, `node --test test/admin-*.test.js` và hai test OAuth đọc tĩnh (73 ca) đạt, lint/test/build đạt.
 
+## 2026-12-28 - T91b + T91c: nút bấm cao 44px (`min-h-11`) ở khối nguồn và khối nháp/duyệt
+- Việc: theo góp ý soát repo mục 3.1. Agy (`gemini-4-carbon-medium`) làm theo brief `t91b` và `t91c`; Claude soát và sửa test.
+- File T91b: `components/doctor/lab-source.js`, `handwriting-source.js`, `handwriting-note-bar.js`, `handwriting-review-hint.js`, `lab-results-panel.js`; test `test/t91b-nut-44px-khoi-nguon.test.js`.
+- File T91c: `components/doctor/speech-export-tools.js`, `doctor-note-source.js`, `draft-offer.js`, `review-panel.js`; test `test/t91c-nut-44px-khoi-nhap-duyet.test.js`.
+- Chỉ đổi class chiều cao; chữ, `onClick`, `disabled`, màu giữ nguyên. Các hàng nhiều nút đều có `flex-wrap`, không tràn ở 360px.
+- Kiểm: reviewer độc lập T91c ĐẠT; T91b trả lại 1 lần vì test bỏ sót `min-h-11` chỉ nằm trong một nhánh `? :`, đã sửa cả hai test (bỏ phần `${…}` khi đọc className) và thử làm hỏng thì test báo lỗi; lint/test/build đạt.

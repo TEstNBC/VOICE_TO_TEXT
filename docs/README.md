@@ -122,6 +122,8 @@ Mở một tệp này là thấy toàn bộ tài liệu và sơ đồ/prototype 
 | `giao-viec/t87b-bo-sung-test-con-lot.md` | Brief T87b: bổ sung test cho các ca còn lọt của xem trước Word. |
 | `giao-viec/t92-tach-bare-drug-order.md` | Brief T92: tách `lib/merge/bare-drug-order.js` cho dưới 200 dòng. |
 | `giao-viec/t93-tach-merge-providers.md` | Brief T93: tách `lib/merge/providers.js` cho dưới 200 dòng. |
+| `giao-viec/t91c-nut-44px-khoi-nhap-duyet.md` | Brief T91c: nút bấm cao 44px ở khối nháp và duyệt (xuất Word, ghi chú bác sĩ, gợi ý nháp, khung duyệt). |
+| `giao-viec/t91b-nut-44px-khoi-nguon.md` | Brief T91b: nút bấm cao 44px ở khối nguồn (chữ viết tay, phiếu xét nghiệm, bảng kết quả XN). |
 | `giao-viec/t89-an-ten-tep-va-trang-thai.md` | Brief T89: ẩn tên tệp, giữ trạng thái "Cần chỉnh sửa", tải Word ổn định, route bền hơn, giới hạn giải nén. |
 | `giao-viec/t94-tach-viet-y-draft-composer.md` | Brief T94: tách `lib/merge/viet-y-draft-composer.js` cho dưới 200 dòng. |
 | `giao-viec/t95-tach-admin-queries.md` | Brief T95: tách `lib/admin/admin-queries.js` cho dưới 200 dòng. |

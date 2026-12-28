@@ -29,7 +29,7 @@ export default function LabSource({
       statusText={statusText}
     >
       <label
-        className={`relative mt-3 block rounded-lg border border-dashed border-line bg-page p-3.5 text-center transition-colors ${
+        className={`relative mt-3 block min-h-11 rounded-lg border border-dashed border-line bg-page p-3.5 text-center transition-colors ${
           isDisabled ? "cursor-not-allowed opacity-70" : "cursor-pointer focus-within:border-brand hover:border-brand"
         }`}
       >
@@ -53,7 +53,7 @@ export default function LabSource({
 
       <label
         htmlFor={`lab-redacted-${caseId}`}
-        className={`mt-2.5 flex items-start gap-2 rounded-lg border border-line bg-page px-2.5 py-2 text-sm leading-snug text-ink ${
+        className={`mt-2.5 flex min-h-11 items-start gap-2 rounded-lg border border-line bg-page px-2.5 py-2 text-sm leading-snug text-ink ${
           isDisabled ? "cursor-not-allowed opacity-70" : "cursor-pointer"
         }`}
       >
@@ -76,7 +76,7 @@ export default function LabSource({
             type="button"
             onClick={onReadLab}
             disabled={isDisabled}
-            className={`rounded-lg border border-line bg-paper px-3 py-1.5 text-sm font-semibold ${
+            className={`min-h-11 rounded-lg border border-line bg-paper px-3 py-1.5 text-sm font-semibold ${
               isDisabled ? "cursor-not-allowed text-muted opacity-60" : "text-ink hover:border-brand"
             }`}
           >
@@ -87,7 +87,7 @@ export default function LabSource({
           type="button"
           onClick={onFillSample}
           disabled={isDisabled}
-          className={`rounded-lg border border-line bg-paper px-3 py-1.5 text-sm font-semibold ${
+          className={`min-h-11 rounded-lg border border-line bg-paper px-3 py-1.5 text-sm font-semibold ${
             isDisabled ? "cursor-not-allowed text-muted opacity-60" : "text-ink hover:border-brand"
           }`}
         >
@@ -97,7 +97,7 @@ export default function LabSource({
           type="button"
           onClick={onClearLab}
           disabled={isDisabled}
-          className={`rounded-lg border border-line bg-paper px-3 py-1.5 text-sm font-semibold ${
+          className={`min-h-11 rounded-lg border border-line bg-paper px-3 py-1.5 text-sm font-semibold ${
             isDisabled ? "cursor-not-allowed text-muted opacity-60" : "text-muted hover:border-brand hover:text-ink"
           }`}
         >
