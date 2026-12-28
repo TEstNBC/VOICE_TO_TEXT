@@ -163,6 +163,7 @@ Mở một tệp này là thấy toàn bộ tài liệu và sơ đồ/prototype 
 | `giao-viec/t72-skill-claude-hsba.md` | Brief T72: skill hướng dẫn Claude dùng connector "Trợ lý bác sĩ" để nháp HSBA và script đóng gói `.zip`. |
 | `giao-viec/t72-vong-sua-1.md` | Brief T72 vòng sửa 1: skill khớp khung thật, bộ lọc thật và trình xuất Word. |
 | `giao-viec/t90-ghi-am-khong-treo.md` | Brief T90: ghi âm Live có hạn 15 giây chờ micro/WebSocket và nút "Huỷ kết nối". |
+| `giao-viec/t105-soat-cap-khong-noi-sat-tu-moi.md` | Brief T105: không soát bản nối sát khi dòng sau mở đầu `Đang dùng`/`Đang uống` (hết bỏ nhầm hai dòng hợp lệ). |
 | `giao-viec/t91a-xac-nhan-tai-cho-va-reset-che-do.md` | Brief T91a: hỏi xác nhận ngay trên trang thay `window.confirm`, chế độ nháp về auto khi đổi ca, build sạch cảnh báo đọc mẫu Word. |
 
 > **Mẹo mở nhanh trong 10 giây:** Nhấn `Ctrl + P` (Windows) / `Cmd + P` (Mac), gõ tên tệp rồi nhấn `Enter`; nhấn `Ctrl + Shift + V` để xem bản preview Markdown.
