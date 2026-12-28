@@ -399,3 +399,8 @@
 - Chặn thêm: nhãn KL/CĐ/TD/Xử trí/Δ (kể cả viết tắt), suy đoán + tên bệnh, "nay/hiện bị…", động từ chỉnh thuốc + tên thuốc, liều dạng khác sau tên thuốc.
 - Kiểm: agy (`gemini-4-carbon-medium`) sửa vòng 1; reviewer vòng 1 trả lại (soát cặp lọt dòng), vòng 2 ĐẠT: 791 ca mẫu + 30 000 bản nháp ngẫu nhiên không dòng nào nhánh giữ mà main bỏ; 2 regex liều cho kết quả y hệt trên 200 000 chuỗi; dòng 60 000 chữ số từ 17,6 s còn 33 ms. Lint/test/build đạt.
 - Còn lại (bỏ nhầm theo hướng an toàn): `TD huyết áp tại nhà`, `T/d nhiệt độ`, `Có t/d phụ`, `Tự ngưng amlodipin 1 tuần nay`, `Đã uống paracetamol x 2 lần`, `Dị ứng amoxicillin 2 lần`, `Metformin 2019`, `CĐ hình ảnh: chưa làm`, `Chưa được xử trí ở tuyến trước`. Một số dạng kê/chỉnh thuốc khác (`Kê amoxicillin`, `Duy trì amlodipin`, `Amoxicillin bid`) cả main và nhánh vẫn giữ, để việc sau.
+
+## 2026-12-28 - T96: tách `lib/agents/orchestrator.js` cho dưới 200 dòng (không đổi hành vi)
+- Nhánh: `t96-tach-orchestrator`. Agy (`gemini-4-neon-medium`) làm theo brief `t96`; Claude soát.
+- `orchestrator.js` 193 → 89 dòng. `MAX_RETRIES`, `createTaggedError`, `isRetryableError`, `invokeWithTimeout`, `executeStep` chuyển nguyên văn sang `orchestrator-step.js` (108 dòng); `runAgentChain` và export cũ giữ nguyên, `agent-run-service.js` và test không sửa.
+- Kiểm: so từng dòng cũ–mới (chỉ khác export/import/comment), reviewer độc lập ĐẠT, `node --test test/orchestrator*.test.js test/agent-*.test.js` 194 ca đạt, lint/test/build đạt.
