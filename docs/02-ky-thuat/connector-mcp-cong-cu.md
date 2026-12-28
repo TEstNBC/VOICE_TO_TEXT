@@ -64,7 +64,7 @@ Câu lỗi là hằng `MSG` trong `guard.js`, không bao giờ lặp lại đầ
 - Annotations: 5 công cụ đọc `readOnlyHint: true`; `ghi_nhap_hsba` `readOnlyHint: false, destructiveHint: false, idempotentHint: true` (gọi lại thì ghi đè bản nháp cũ của ca).
 - Mọi mô tả có câu "Không duyệt, không xoá hồ sơ." Không có công cụ duyệt, xoá, đổi trạng thái ca hay đọc ca người khác.
 - Thiếu nguồn trả câu nhắn bình thường, ví dụ: "Ca CA-001 chưa có phiếu xét nghiệm trong kho tạm (hoặc đã quá 72 giờ)."
-- Trần một lần trả ảnh/phiếu: 8 MB dữ liệu gốc (`MCP_MAX_RESULT_BYTES`); vượt thì gửi các tệp đầu và thêm câu "Còn N tệp chưa gửi do quá dung lượng" (N tính cả tệp vượt quá 5 tệp).
+- Trần một lần trả ảnh/phiếu: 8 MB dữ liệu gốc (`MCP_MAX_RESULT_BYTES`); vượt thì gửi các tệp đầu và thêm câu "Còn N tệp chưa gửi do vượt giới hạn 5 tệp hoặc 8 MB mỗi lần" (tính cả tệp thứ 6 trở đi) (N tính cả tệp vượt quá 5 tệp).
 - Không trả tên tệp (kho tạm không lưu tên tệp); `uri` của PDF chỉ là `hsba://<mã ca>/<loại>/<số thứ tự>`.
 - `ghi_nhap_hsba` khi bản nháp sai khung trả câu 400 cố định của T69 (ví dụ "Bản nháp thiếu mục: ..."), tên mục lấy từ khung code. Dòng bị bỏ chỉ báo tên mục + số dòng, không lặp lại nội dung.
 
@@ -79,7 +79,7 @@ Trả khối `resource` (`mimeType: application/pdf`, `blob` base64). Nếu th�
 - `app/api/mcp/route.js` — route POST, `requireMcpAuth`, đọc lại user, no-store.
 - `lib/mcp/server.js` — `buildMcpServer`, `createMcpFetchHandler`, `callToolDirect` (deps tiêm: `tempStore`, `draftStore`, `logCall`, `checkRate`).
 - `lib/mcp/guard.js`, `rate-limit.js`, `scopes.js` (`parseScopes`), `call-log.js`, `content-blocks.js`, `tools/*.js`.
-- `scripts/thu-mcp.mjs`: `MCP_TOKEN=... node scripts/thu-mcp.mjs [--hien] [--ghi]` (biến `MCP_URL`, `MA_CA` tuỳ chọn; không dùng `--env-file`). Không in token; mặc định chỉ in tên công cụ, `isError`, loại khối, số byte; `--hien` in văn bản; `--ghi` gọi thêm `ghi_nhap_hsba` với khung trống.
+- `scripts/thu-mcp.mjs`: `MCP_TOKEN=... node scripts/thu-mcp.mjs [--hien] [--ghi]` (biến `MCP_URL`, `MA_CA` tuỳ chọn; không dùng `--env-file`). Không in token; mặc định chỉ in tên công cụ, `isError`, loại khối, số byte; `--hien` in văn bản; `--ghi` gọi thêm `ghi_nhap_hsba` với khung trống, **ghi đè** bản nháp Claude đang có của ca đó (script in cảnh báo trước khi ghi).
 - Test: `test/mcp-guard.test.js`, `test/mcp-tools-doc.test.js`, `test/mcp-tools.test.js`, `test/mcp-sau-soat.test.js` (gọi hàm trực tiếp hoặc `createMcpFetchHandler` với Request 2026-07-28, kho/DB giả, không mạng).
 
 ## 6. Việc còn lại

@@ -74,6 +74,7 @@ export async function main({ env = process.env, argv = process.argv.slice(2), fe
   }
   log(`tools/list: ${listed.body.result.tools.map((tool) => tool.name).join(", ")}`);
 
+  if (argv.includes("--ghi")) log(`CẢNH BÁO: --ghi sẽ GHI ĐÈ bản nháp Claude của ca ${caseId} bằng khung trống.`);
   let skeleton = "";
   const names = argv.includes("--ghi") ? [...READ_TOOLS, "ghi_nhap_hsba"] : READ_TOOLS;
   for (const name of names) {

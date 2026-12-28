@@ -108,7 +108,7 @@ describe("content-blocks MCP", () => {
     assert.equal(MCP_MAX_RESULT_BYTES, 8 * 1024 * 1024);
     assert.equal(blocks.length, 2);
     assert.equal(skipped, 1);
-    assert.match(describeFiles({ caseId: "CA-001", kind: "ghi_chu", sentCount: 2, skipped }), /Còn 1 tệp chưa gửi do quá dung lượng/);
+    assert.match(describeFiles({ caseId: "CA-001", kind: "ghi_chu", sentCount: 2, skipped }), /Còn 1 tệp chưa gửi do vượt giới hạn 5 tệp hoặc 8 MB/);
   });
 
   test("PDF thành khối resource application/pdf, uri không có tên tệp", () => {
