@@ -49,7 +49,7 @@ describe("T106 — adapter recognizeWithFptLlm", () => {
         { type: "text", text: "Đọc ảnh" },
         { type: "image_url", image_url: { url: `data:image/png;base64,${Buffer.from(PNG).toString("base64")}` } },
       ] }],
-      max_tokens: 2148,
+      max_tokens: 100 + 4096, // maxTokens thử 100 + phần đệm suy nghĩ FPT_LLM_THINKING_HEADROOM
       temperature: 0,
     });
   });
@@ -65,6 +65,9 @@ describe("T106 — adapter recognizeWithFptLlm", () => {
     const parts = [{ type: "text", text: "Ho khan" }, { type: "khac" }, { type: "text", text: "Sốt nhẹ" }];
     assert.equal((await run(fakeFetch(parts).impl)).text, "Ho khan\nSốt nhẹ");
     assert.equal((await run(fakeFetch("<think>\nnghĩ 1\nnghĩ 2\n</think>\n\nHo khan").impl)).text, "Ho khan");
+    // Chỉ có thẻ đóng (thẻ mở nằm trong prompt) và nhiều khối <think> liền nhau
+    assert.equal((await run(fakeFetch("Okay, the user wants...\n</think>\n\nHo khan").impl)).text, "Ho khan");
+    assert.equal((await run(fakeFetch("<think>a</think><think>b</think>Ho khan").impl)).text, "Ho khan");
   });
 
   test("content rỗng, finish_reason length và <think> chưa đóng", async () => {
@@ -114,6 +117,7 @@ describe("T106 — adapter recognizeWithFptLlm", () => {
       { FPT_LLM_URL: "http://token-api.fpt.ai/v1" },
       { FPT_LLM_URL: "https://user:pass@token-api.fpt.ai/v1" },
       { FPT_LLM_URL: "https://token-api.fpt.ai/v1?key=abc" },
+      { FPT_LLM_URL: "https://token-api.fpt.ai/v1#x" },
       { FPT_LLM_URL: "khong-phai-url" },
       { FPT_LLM_MODEL: "model?key=lo" },
     ];

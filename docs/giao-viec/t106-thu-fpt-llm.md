@@ -19,7 +19,7 @@ Người dùng duyệt phương án ngày 28/12/2026: làm **bước 0** (thử 
 - Dữ liệu gửi lên có bị lưu hay dùng huấn luyện không, máy chủ đặt ở đâu.
 - Chỉ dùng dữ liệu giả cho tới khi người phụ trách pháp lý duyệt.
 
-## Bước 1 (chỉ làm khi bước 0 đạt)
+## Bước 1 – kế hoạch (chỉ làm khi bước 0 đạt)
 - Thêm nhà cung cấp `fpt-llm` cho OCR (`lib/ocr/providers/fpt-llm.js`) và phiếu xét nghiệm (`lib/labs`).
 - Bật bằng `OCR_PROVIDER` / `LAB_PROVIDER` và `FPT_LLM_API_KEY`, `FPT_LLM_MODEL`.
 - Giữ các chốt an toàn hiện có. Test dùng fetch giả.
@@ -31,6 +31,7 @@ Người dùng duyệt phương án ngày 28/12/2026: làm **bước 0** (thử 
 - `LAB_PROVIDER` trống và `OCR_PROVIDER=fpt-llm` thì phiếu cũng dùng `fpt-llm`.
 - Gộp hồ sơ và lọc triệu chứng: `OCR_PROVIDER=fpt-llm` chuyển sang `claude` (chưa dùng FPT).
 - Chỉ đọc ảnh PNG/JPG/WebP; PDF trả 400, nhắc chụp ảnh, không gửi đi.
-- `max_tokens` cộng thêm 2048 cho phần model suy nghĩ; không gửi `response_format`.
+- `max_tokens` cộng thêm 4096 cho phần model suy nghĩ; không gửi `response_format`. Phần suy nghĩ: lấy chữ sau thẻ `</think>` cuối cùng (Qwen có thể chỉ trả thẻ đóng); `<think>` chưa đóng coi như rỗng.
+- PDF bị chặn trước cả chế độ Demo (mục 2 và mục 3), câu báo "chụp ảnh (PNG/JPG/WebP)".
 - Test: `test/t106-fpt-llm-provider.test.js` (fetch giả, không gọi FPT thật).
 - Vẫn cần `AI_API_ENABLED=true` và `DEMO_MODE=false` để website gọi thật.
