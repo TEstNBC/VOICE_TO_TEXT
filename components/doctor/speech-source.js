@@ -2,68 +2,16 @@
 
 // Khối nguồn 01: Lời trao đổi (ghi âm Soniox stt-rt-v6 hoặc chế độ Demo, sóng âm và ô sửa văn bản).
 // Nhận props: speechText, phase, mode, recordingSeconds, statusLabel, errorMessage, isLocked,
-// onStartRecording, onStopRecording, onFillSample, onChangeText.
+// onStartRecording, onStopRecording, onCancelConnecting, onFillSample, onChangeText.
 
 import SourceCard from "@/components/ui/source-card";
 import ModeBadge from "@/components/ui/mode-badge";
 import SpeechExportTools from "@/components/doctor/speech-export-tools";
+import {
+  CANCEL_CONNECT_BUTTON_CLASS, getRecordButtonMeta, getRecorderSubtitle,
+} from "@/components/doctor/speech-source-helpers";
 
 const WAVE_BAR_INDICES = Array.from({ length: 28 }, (_, index) => index);
-
-// Xác định nhãn, màu và trạng thái khóa của nút ghi âm theo từng giai đoạn phase
-function getRecordButtonMeta(phase) {
-  if (phase === "connecting") {
-    return {
-      label: "Đang kết nối...",
-      disabled: true,
-      className:
-        "cursor-not-allowed rounded-lg border border-line bg-paper px-3 py-1.5 text-sm font-semibold text-muted",
-    };
-  }
-  if (phase === "recording") {
-    return {
-      label: "■ Dừng",
-      disabled: false,
-      className:
-        "rounded-lg border border-danger bg-danger px-3 py-1.5 text-sm font-semibold text-paper",
-    };
-  }
-  if (phase === "stopping") {
-    return {
-      label: "Đang chốt chữ...",
-      disabled: true,
-      className:
-        "cursor-not-allowed rounded-lg border border-line bg-paper px-3 py-1.5 text-sm font-semibold text-muted",
-    };
-  }
-  return {
-    label: "● Bắt đầu",
-    disabled: false,
-    className:
-      "rounded-lg border border-danger bg-danger px-3 py-1.5 text-sm font-semibold text-paper",
-  };
-}
-
-// Tạo dòng trạng thái ngắn hiển thị dưới tiêu đề hộp ghi âm
-function getRecorderSubtitle(phase, mode, recordingSeconds) {
-  if (phase === "connecting") {
-    return "Đang khởi tạo kết nối nhận dạng giọng nói...";
-  }
-  if (phase === "recording") {
-    const modeSuffix = mode === "demo" ? " (Demo)" : " (Soniox Live)";
-    return `Đang nhận giọng nói${modeSuffix} · ${recordingSeconds} giây`;
-  }
-  if (phase === "stopping") {
-    return "Đang tắt micro và chốt phần văn bản cuối...";
-  }
-  if (mode === "demo") {
-    return "Đang chạy chế độ mô phỏng · không gọi dịch vụ ngoài";
-  }
-  if (mode === "live") {
-    return "Sẵn sàng ghi âm thời gian thực với Soniox stt-rt-v6";
-  }
-  return "Sẵn sàng nhận dạng giọng nói Soniox / Demo";
-}
 
 // Khối giao diện ghi âm và chỉnh sửa lời trao đổi khám bệnh
 export default function SpeechSource({
@@ -76,6 +24,7 @@ export default function SpeechSource({
   isLocked = false,
   onStartRecording,
   onStopRecording,
+  onCancelConnecting,
   onFillSample,
   onChangeText,
   footer = null,
@@ -136,11 +85,16 @@ export default function SpeechSource({
             >
               {buttonMeta.label}
             </button>
+            {phase === "connecting" && onCancelConnecting && (
+              <button type="button" onClick={onCancelConnecting} className={CANCEL_CONNECT_BUTTON_CLASS}>
+                Huỷ kết nối
+              </button>
+            )}
             <button
               type="button"
               onClick={onFillSample}
               disabled={isActionDisabled}
-              className={`rounded-lg border border-line bg-paper px-2.5 py-1.5 text-sm font-semibold ${
+              className={`min-h-11 rounded-lg border border-line bg-paper px-2.5 py-1.5 text-sm font-semibold ${
                 isActionDisabled
                   ? "cursor-not-allowed text-muted opacity-60"
                   : "text-ink hover:border-brand"
