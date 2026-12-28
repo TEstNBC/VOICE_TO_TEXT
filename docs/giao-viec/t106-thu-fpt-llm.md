@@ -35,3 +35,10 @@ Người dùng duyệt phương án ngày 28/12/2026: làm **bước 0** (thử 
 - PDF bị chặn trước cả chế độ Demo (mục 2 và mục 3), câu báo "chụp ảnh (PNG/JPG/WebP)".
 - Test: `test/t106-fpt-llm-provider.test.js` (fetch giả, không gọi FPT thật).
 - Vẫn cần `AI_API_ENABLED=true` và `DEMO_MODE=false` để website gọi thật.
+
+## Bước 2: bật riêng mục 2, 3 bằng FPT (đã làm, 28/12/2026)
+- Người dùng đồng ý. Cờ mới `FPT_OCR_ENABLED=true` (`lib/ai/fpt-ocr-mode.js`) chỉ mở route `doc-chu` (mục 2) và `doc-phieu-xn` (mục 3), và chỉ khi nhà cung cấp của đúng mục đó là `fpt-llm`; cờ này không bao giờ làm gọi Claude/Gemini.
+- `gop-ho-so`, `loc-trieu-chung`, `agent-runs` vẫn theo `AI_API_ENABLED` (mặc định tắt).
+- Giao diện: `app/page.js` tính `ocrAiEnabled` / `labAiEnabled` ở server, mục 2/3 hiện nút đọc bằng AI, mục triệu chứng và gộp vẫn theo `aiApiEnabled`.
+- Cách bật thử (dữ liệu giả): trong `.env` đặt `FPT_OCR_ENABLED=true`, `OCR_PROVIDER=fpt-llm`, để `LAB_PROVIDER` trống, `FPT_LLM_API_KEY`, `FPT_LLM_MODEL=Qwen4-35B-A3B`, giữ `AI_API_ENABLED=false`, rồi chạy lại server.
+- Test: `test/t106-fpt-ocr-mode.test.js`.

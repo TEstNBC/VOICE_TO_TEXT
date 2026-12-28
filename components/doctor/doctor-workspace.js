@@ -28,7 +28,7 @@ import MergePanel from "./merge-panel";
 import ReviewPanel from "./review-panel";
 
 // Thành phần điều phối màn hình làm việc bác sĩ với 4 nguồn, gộp nháp, duyệt 5 trạng thái và xuất Word (.docx)
-export default function DoctorWorkspace({ doctor, cases = [], initialCaseId = "", initialTab = "", agentChainEnabled = false, aiApiEnabled = false }) {
+export default function DoctorWorkspace({ doctor, cases = [], initialCaseId = "", initialTab = "", agentChainEnabled = false, aiApiEnabled = false, ocrAiEnabled = aiApiEnabled, labAiEnabled = aiApiEnabled }) {
   const [speechStatusLabel, setSpeechStatusLabel] = useState("");
   const { toastMessage, showToast } = useToastMessage(); // thông báo ngắn tự ẩn sau 2,4 giây
 
@@ -151,6 +151,7 @@ export default function DoctorWorkspace({ doctor, cases = [], initialCaseId = ""
           <div className="grid grid-cols-1 gap-4 lg:grid-cols-[minmax(0,2fr)_minmax(0,3fr)] lg:items-start">
             <SourcesGrid
               caseId={currentCase.id} currentDraft={currentDraft} isLocked={isLocked} aiApiEnabled={aiApiEnabled}
+              ocrAiEnabled={ocrAiEnabled} labAiEnabled={labAiEnabled}
               speechStatusLabel={speechStatusLabel} recorder={recorder} symptomsHook={symptomsHook} handwritingOcr={handwritingOcr} labOcr={labOcr}
               onManualSpeechChange={handleManualSpeechChange} onToggleSymptom={handleToggleSymptom}
               onChangeHandwritingText={(handwritingText) => drafts.updateCurrentCaseDraft({ handwritingText })}
