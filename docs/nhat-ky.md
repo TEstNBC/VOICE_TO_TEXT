@@ -340,6 +340,17 @@
 - Reviewer độc lập: ĐẠT, nhưng 12 lỗi cố ý lọt trong 64; đã bổ sung 14 ca và gây lại, tất cả đều bị bắt.
 - Ghi nhận hành vi thật có comment "Lưu ý": `buildDrawing` bỏ qua `wp:docPr` (không sinh `alt`, lớp render chịu trách nhiệm chống chèn thẻ); thiếu `cx/cy` thì ra 0x0 chứ không báo lỗi.
 
+## 2026-12-28 - T92: tách `lib/merge/bare-drug-order.js` cho dưới 200 dòng (không đổi hành vi)
+- Nhánh: `t92-tach-bare-drug-order`. Agy (`gemini-4-neon-medium`) làm theo brief `t92` trong `docs/giao-viec/`; Claude soát.
+- `bare-drug-order.js` 198 → 161 dòng; các bảng dữ liệu thuần (tên thuốc, đuôi nhóm thuốc, tập động từ, regex hằng) chuyển nguyên văn sang `bare-drug-order-data.js` (54 dòng). Các export cũ giữ nguyên (`COMMON_DRUG_NAMES`, `DRUG_SUFFIXES` re-export), hai nơi import không phải sửa.
+- Kiểm: so từng dòng bản cũ và bản mới (chỉ khác `export`, import, comment), reviewer độc lập ĐẠT, test các tệp liên quan và toàn bộ lint/test/build đạt.
+
+## 2026-12-28 - T93: tách `lib/merge/providers.js` cho dưới 200 dòng (không đổi hành vi)
+- Nhánh: `t93-tach-merge-providers` (xếp chồng trên T92). Agy (`gemini-4-neon-medium`) làm theo brief `t93`; Claude soát.
+- `providers.js` 195 → 107 dòng. Hàm dùng chung `readMergeApiKey` và `mergeUpstreamError` sang `providers-shared.js` (22 dòng); `generateMergeWithGemini` sang `providers-gemini.js` (87 dòng). `providers.js` giữ `resolveMergeProvider`, `generateMergeWithClaude` và re-export `generateMergeWithGemini`, các nơi import cũ không phải sửa. Không có import vòng; `redirect: "error"`, header khóa API, timeout và thông báo lỗi giữ nguyên từng ký tự.
+- Test duy nhất đổi: thêm hai tệp mới vào danh sách quét của `test/t64-symptom-service-and-merge.test.js`.
+- Kiểm: so từng dòng bản cũ và bản mới (chỉ khác `export`, import, comment), reviewer độc lập ĐẠT, lint/test/build đạt.
+
 ## 2026-12-26 - T90: ghi âm Live không treo khi kết nối, có nút Huỷ kết nối
 - Việc: theo góp ý soát repo (mục 2.2). Chờ quyền micro và WebSocket CONNECTING mỗi bước tối đa 15 giây, quá hạn thì báo câu cố định và dọn track/socket; quyền micro đến muộn bị tắt ngay; nút "Huỷ kết nối" (cao 44px) chỉ hiện lúc đang kết nối, huỷ không hiện lỗi đỏ; nút Bắt đầu/Dừng/Điền mẫu thêm `min-h-11`.
 - File: `lib/soniox/constants.js`, `lib/soniox/live-client.js`, `lib/soniox/live-client-helpers.js`, `hooks/use-soniox-recorder.js`, `components/doctor/speech-source.js`, `components/doctor/speech-source-helpers.js` (mới), `components/doctor/sources-grid.js`, `test/t90-ghi-am-khong-treo.test.js`, brief `docs/giao-viec/t90-ghi-am-khong-treo.md`.
