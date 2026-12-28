@@ -181,6 +181,9 @@ describe("T88 thu gọn — không chặn nhầm dòng bình thường", () => {
       const ms = timeOf(() => filterSingleLine(raw, "sec2a"));
       assert.ok(ms < 1000, `filterSingleLine quá chậm (${ms.toFixed(0)} ms): ${raw.slice(0, 20)}`);
     }
+    // Hai dòng số dài liền nhau qua sanitizeClaudeDraft (đi cả nhánh soát cặp)
+    const pairMs = timeOf(() => keptInDraft(["1".repeat(60000), "1".repeat(60000)]));
+    assert.ok(pairMs < 2000, `sanitizeClaudeDraft quá chậm với 2 dòng dài (${pairMs.toFixed(0)} ms)`);
     for (const raw of ["1".repeat(60000), "1 ".repeat(30000), "x 1".repeat(20000)]) {
       const ms = timeOf(() => isClaudeExtraBlocked(raw));
       assert.ok(ms < 300, `Mẫu mới quá chậm (${ms.toFixed(0)} ms): ${raw.slice(0, 20)}`);
