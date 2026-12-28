@@ -97,7 +97,7 @@ export default function LabResultsPanel({ labItems = EMPTY_LAB_ITEMS, labNote = 
           <button
             type="button"
             onClick={() => setShowNormal((prev) => !prev)}
-            className="min-h-9 rounded-md border border-line bg-paper px-3 py-1.5 text-sm font-semibold text-ink hover:border-brand"
+            className="min-h-11 rounded-md border border-line bg-paper px-3 py-1.5 text-sm font-semibold text-ink hover:border-brand"
           >
             {showNormal
               ? `Ẩn ${normalItems.length} chỉ số bình thường`

@@ -67,7 +67,7 @@ export default function HandwritingSource({
       statusText={statusText}
     >
       <label
-        className={`relative mt-3 block rounded-lg border border-dashed border-line bg-page p-3.5 text-center transition-colors ${
+        className={`relative mt-3 block min-h-11 rounded-lg border border-dashed border-line bg-page p-3.5 text-center transition-colors ${
           isDisabled
             ? "cursor-not-allowed opacity-70"
             : "cursor-pointer focus-within:border-brand hover:border-brand"
@@ -105,7 +105,7 @@ export default function HandwritingSource({
                 onClick={() => onRemoveFile?.(index)}
                 disabled={isDisabled}
                 aria-label={`Bỏ tệp ${index + 1}`}
-                className="shrink-0 min-h-9 min-w-11 rounded border border-line px-3 font-semibold text-ink hover:border-brand disabled:cursor-not-allowed disabled:opacity-60"
+                className="shrink-0 min-h-11 min-w-11 rounded border border-line px-3 font-semibold text-ink hover:border-brand disabled:cursor-not-allowed disabled:opacity-60"
               >
                 Bỏ
               </button>
@@ -116,7 +116,7 @@ export default function HandwritingSource({
 
       <label
         htmlFor={`handwriting-redacted-${caseId}`}
-        className={`mt-2.5 flex items-start gap-2 rounded-lg border border-line bg-page px-2.5 py-2 text-sm leading-snug text-ink ${
+        className={`mt-2.5 flex min-h-11 items-start gap-2 rounded-lg border border-line bg-page px-2.5 py-2 text-sm leading-snug text-ink ${
           isDisabled ? "cursor-not-allowed opacity-70" : "cursor-pointer"
         }`}
       >
@@ -139,7 +139,7 @@ export default function HandwritingSource({
             type="button"
             onClick={onReadHandwriting}
             disabled={isDisabled}
-            className={`rounded-lg border border-line bg-paper px-3 py-1.5 text-sm font-semibold ${isDisabled ? "cursor-not-allowed text-muted opacity-60" : "text-ink hover:border-brand"}`}
+            className={`min-h-11 rounded-lg border border-line bg-paper px-3 py-1.5 text-sm font-semibold ${isDisabled ? "cursor-not-allowed text-muted opacity-60" : "text-ink hover:border-brand"}`}
           >
             {isReading ? "Đang đọc chữ..." : "✦ Đọc chữ trong ảnh/PDF"}
           </button>
@@ -148,7 +148,7 @@ export default function HandwritingSource({
           type="button"
           onClick={onFillSample}
           disabled={isDisabled}
-          className={`rounded-lg border border-line bg-paper px-3 py-1.5 text-sm font-semibold ${isDisabled ? "cursor-not-allowed text-muted opacity-60" : "text-ink hover:border-brand"}`}
+          className={`min-h-11 rounded-lg border border-line bg-paper px-3 py-1.5 text-sm font-semibold ${isDisabled ? "cursor-not-allowed text-muted opacity-60" : "text-ink hover:border-brand"}`}
         >
           Điền mẫu
         </button>

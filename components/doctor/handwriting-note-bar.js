@@ -6,7 +6,7 @@
 import { useHandwritingNote } from "@/hooks/use-handwriting-note";
 
 const BUTTON_CLASS =
-  "min-h-9 rounded-lg border border-line bg-paper px-3 text-sm font-semibold text-ink hover:border-brand disabled:cursor-not-allowed disabled:opacity-60 disabled:hover:border-line";
+  "min-h-11 rounded-lg border border-line bg-paper px-3 text-sm font-semibold text-ink hover:border-brand disabled:cursor-not-allowed disabled:opacity-60 disabled:hover:border-line";
 
 // Định dạng mốc thời gian lưu theo giờ Việt Nam để bác sĩ biết bản lưu mới đến đâu
 function formatSavedAt(iso) {

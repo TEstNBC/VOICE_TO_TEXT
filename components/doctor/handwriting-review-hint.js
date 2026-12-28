@@ -41,7 +41,7 @@ export default function HandwritingReviewHint({
                 type="button"
                 disabled={disabled}
                 onClick={() => onSelectMarker?.(item)}
-                className="min-h-9 max-w-full whitespace-normal break-words rounded-md border border-amber-300 bg-paper px-2.5 py-1 text-left text-sm text-amber-950 hover:border-brand disabled:cursor-not-allowed disabled:opacity-60"
+                className="min-h-11 max-w-full whitespace-normal break-words rounded-md border border-amber-300 bg-paper px-2.5 py-1 text-left text-sm text-amber-950 hover:border-brand disabled:cursor-not-allowed disabled:opacity-60"
               >
                 {item.contextLabel}: <span className="font-semibold">{item.marker}</span>
               </button>
