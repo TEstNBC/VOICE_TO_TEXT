@@ -80,6 +80,14 @@ describe("T105 — vẫn bỏ như cũ", () => {
     ]) assert.deepEqual(kept(pair), [false, false], pair.join(" / "));
   });
 
+  test("dòng trước là động từ chỉnh thuốc thì vẫn bỏ cả hai (soát lại T105)", () => {
+    for (const pair of [
+      ["Tự ngưng", "Đang dùng amlodipin"], ["Ngưng", "Đang dùng metformin"], ["Ngừng", "Đang dùng metformin"],
+      ["Tạm ngưng", "Đang dùng metformin"], ["giảm liều", "Đang dùng metformin"], ["Giảm", "Đang dùng metformin"],
+      ["Dừng", "Đang dùng metformin"], ["Bỏ", "Đang uống losartan"], ["Thay", "Đang dùng losartan"],
+    ]) assert.deepEqual(kept(pair), [false, false], pair.join(" / "));
+  });
+
   test("dòng 'Đang dùng' kèm liều luôn bị bỏ", () => {
     assert.equal(kept(["Kê", "Đang dùng amoxicillin 500mg"])[1], false);
     assert.equal(kept(["Ho khan", "Đang uống metformin 500mg"])[1], false);
@@ -111,7 +119,7 @@ const PIECES = [
   "metformin", "Amoxicillin", "500mg", "5", "00mg", "2 lần/ngày", "SĐT 0912", "345678", "CCCD 001203", "004567",
   "Bệnh nhân Nguyễn", "Văn An", "KL", "Viêm phổi", "Chẩn", "đoán viêm phổi", "Kê", "tăng", "Thuốc:", "Theo dõi",
   "Đang dùng", "Đang uống", "Đang dùng metformin", "Đang uống losartan", "Đang dùng amlodipin 5mg", "đang dùng",
-  "ĐANG DÙNG", "Đang dùngthuốc", "amlo", "dipin",
+  "ĐANG DÙNG", "Đang dùngthuốc", "amlo", "dipin", "Tự ngưng", "Ngưng", "giảm liều", "Dừng", "Bỏ", "Thay",
 ];
 
 describe("T105 — chỉ nới đúng chỗ (ngẫu nhiên 2000 cặp)", () => {
@@ -141,6 +149,7 @@ describe("T105 — chỉ nới đúng chỗ (ngẫu nhiên 2000 cặp)", () => {
         relaxed++;
         assert.match(bodyB, /^Đang\s+(?:dùng|uống)(?![\p{L}\p{M}])/u, label);
         assert.equal(spaced, false, label);
+        assert.doesNotMatch(normalizeNoAccent(bodyA), /(?:^|\s)(?:ngung|dung|bo|giam|tang|thay|doi|them)(?:\s+lieu)?$/, label);
       }
     }
     assert.ok(relaxed > 0, "Vòng ngẫu nhiên không sinh được cặp nào được nới");

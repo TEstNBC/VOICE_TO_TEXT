@@ -15,6 +15,7 @@ Nhánh `t105-soat-cap-khong-noi-sat-tu-moi`. Người dùng đồng ý sửa l�
 ## Cách sửa (đã chốt, phương án hẹp được duyệt 28/12/2026)
 - Trong `isJoinedPairBlockedBase`, **chỉ** bỏ soát bản nối sát khi `bodyB` (đã bỏ gạch đầu dòng và nhãn nguồn, chuẩn hoá NFC) khớp `/^Đang\s+(?:dùng|uống)(?![\p{L}\p{M}])/u`.
 - Bản có dấu cách vẫn soát như cũ. Mọi trường hợp khác vẫn soát cả bản nối sát.
+- Sau soát: nếu `bodyA` (bỏ dấu) kết thúc bằng động từ chỉnh thuốc (`ngưng`, `dừng`, `bỏ`, `giảm`, `tăng`, `thay`, `đổi`, `thêm`, có thể kèm `tự`/`tạm` phía trước, `liều` phía sau) thì vẫn soát bản nối sát, vì `Tự ngưng` / `Đang dùng amlodipin` là chỉnh thuốc.
 - Lý do không dùng quy tắc "mọi từ mới viết hoa": cắt giữa từ rồi viết hoa phần sau (`Phác đ` / `Ồ lao`, `Họ tê` / `N: Nguyễn Văn An`) sẽ lọt.
 - Không đổi `isJoinedPairBlocked` của T88. Không sửa `lib/merge/**`.
 
