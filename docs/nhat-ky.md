@@ -340,6 +340,17 @@
 - Reviewer độc lập: ĐẠT, nhưng 12 lỗi cố ý lọt trong 64; đã bổ sung 14 ca và gây lại, tất cả đều bị bắt.
 - Ghi nhận hành vi thật có comment "Lưu ý": `buildDrawing` bỏ qua `wp:docPr` (không sinh `alt`, lớp render chịu trách nhiệm chống chèn thẻ); thiếu `cx/cy` thì ra 0x0 chứ không báo lỗi.
 
+## 2026-12-28 - T92: tách `lib/merge/bare-drug-order.js` cho dưới 200 dòng (không đổi hành vi)
+- Nhánh: `t92-tach-bare-drug-order`. Agy (`gemini-4-neon-medium`) làm theo brief `t92` trong `docs/giao-viec/`; Claude soát.
+- `bare-drug-order.js` 198 → 161 dòng; các bảng dữ liệu thuần (tên thuốc, đuôi nhóm thuốc, tập động từ, regex hằng) chuyển nguyên văn sang `bare-drug-order-data.js` (54 dòng). Các export cũ giữ nguyên (`COMMON_DRUG_NAMES`, `DRUG_SUFFIXES` re-export), hai nơi import không phải sửa.
+- Kiểm: so từng dòng bản cũ và bản mới (chỉ khác `export`, import, comment), reviewer độc lập ĐẠT, test các tệp liên quan và toàn bộ lint/test/build đạt.
+
+## 2026-12-28 - T93: tách `lib/merge/providers.js` cho dưới 200 dòng (không đổi hành vi)
+- Nhánh: `t93-tach-merge-providers` (xếp chồng trên T92). Agy (`gemini-4-neon-medium`) làm theo brief `t93`; Claude soát.
+- `providers.js` 195 → 107 dòng. Hàm dùng chung `readMergeApiKey` và `mergeUpstreamError` sang `providers-shared.js` (22 dòng); `generateMergeWithGemini` sang `providers-gemini.js` (87 dòng). `providers.js` giữ `resolveMergeProvider`, `generateMergeWithClaude` và re-export `generateMergeWithGemini`, các nơi import cũ không phải sửa. Không có import vòng; `redirect: "error"`, header khóa API, timeout và thông báo lỗi giữ nguyên từng ký tự.
+- Test duy nhất đổi: thêm hai tệp mới vào danh sách quét của `test/t64-symptom-service-and-merge.test.js`.
+- Kiểm: so từng dòng bản cũ và bản mới (chỉ khác `export`, import, comment), reviewer độc lập ĐẠT, lint/test/build đạt.
+
 ## 2026-12-26 - T89: ẩn tên tệp, giữ "Cần chỉnh sửa", tải Word ổn định, route bọc lỗi, giới hạn giải nén
 - Việc: theo góp ý soát repo (mục 1.2, 1.4, 1.5, 2.1, 2.3). Nhãn tệp trung tính "Tệp N · dung lượng" thay tên gốc ở ảnh chữ viết tay và phiếu XN; lưu nháp hoặc xoá hết chữ khi đang "Cần chỉnh sửa" vẫn giữ trạng thái đó (badge hiện giờ lưu); thu hồi URL tải Word sau 1 giây; `/api/cases`, `/api/cases/[id]`, `/api/soniox-key` lỗi bất ngờ trả 503 no-store câu cố định; giải nén mẫu Word kiểm kích thước khai báo và `maxOutputLength`.
 - File: `lib/doctor-workspace-helpers.js`, `hooks/use-case-drafts.js`, `hooks/use-handwriting-ocr.js`, `hooks/use-word-export.js`, `components/doctor/handwriting-source.js`, `components/doctor/lab-source.js`, `lib/review/case-workflow.js`, `lib/word-export/ooxml-zip.js`, 3 route trên, `test/case-workflow.test.js`, `test/t89-an-ten-tep-va-trang-thai.test.js`, brief `docs/giao-viec/t89-an-ten-tep-va-trang-thai.md`.
