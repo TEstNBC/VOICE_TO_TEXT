@@ -6,17 +6,16 @@
 import { useCallback, useEffect, useRef, useState } from "react";
 import { onlyIfReadFile } from "@/lib/agents/agent-run-request";
 import { validateLabFileMeta } from "@/lib/labs/lab-file-validator";
-
-const REDACTED_REQUIRED_ERROR =
-  "Vui lòng xác nhận phiếu đã được che họ tên và số điện thoại trước khi gửi.";
+import { REDACTED_REQUIRED_ERROR, useLabRedacted } from "./use-lab-redacted";
 
 // Hook điều phối chọn tệp, kiểm tra nhanh phía trình duyệt và gọi đọc phiếu xét nghiệm theo từng mã ca
 export function useLabOcr({ caseId, onFileAccepted, onFileCleared, onRecognized, onNotify }) {
   const [isReading, setIsReading] = useState(false);
   const [errorMessage, setErrorMessage] = useState("");
   const [ocrMeta, setOcrMeta] = useState(null);
-  const [redactedByCaseId, setRedactedByCaseId] = useState({});
   const [fileByCaseId, setFileByCaseId] = useState({});
+  const { redactedByCaseId, redactedByCaseIdRef, resetRedactedForCase, setRedactedConfirmed } =
+    useLabRedacted({ caseId, setErrorMessage });
 
   const filesByCaseIdRef = useRef(new Map());
   // Tệp đã đọc thành công gần nhất của mỗi ca: chỉ tệp này mới được gửi đi đối chiếu
@@ -24,7 +23,6 @@ export function useLabOcr({ caseId, onFileAccepted, onFileCleared, onRecognized,
   const abortControllerRef = useRef(null);
   const requestIdRef = useRef(0);
   const isReadingRef = useRef(false);
-  const redactedByCaseIdRef = useRef({});
   const latestRef = useRef({});
 
   // Đồng bộ các callback mới nhất vào ref sau mỗi lần render
@@ -51,7 +49,7 @@ export function useLabOcr({ caseId, onFileAccepted, onFileCleared, onRecognized,
   // Dọn sạch bộ nhớ tạm lưu File khi rời khỏi màn hình làm việc
   useEffect(() => {
     const [filesMap, readMap] = [filesByCaseIdRef.current, readFileByCaseIdRef.current];
-    return () => { filesMap.clear(); readMap.clear(); redactedByCaseIdRef.current = {}; };
+    return () => { filesMap.clear(); readMap.clear(); };
   }, []);
 
   const clearError = useCallback(() => setErrorMessage(""), []);
@@ -62,26 +60,6 @@ export function useLabOcr({ caseId, onFileAccepted, onFileCleared, onRecognized,
     [caseId]
   );
   const hasUnreadFile = () => filesByCaseIdRef.current.has(caseId) && !getFirstFile();
-
-  // Đặt lại trạng thái xác nhận che thông tin cá nhân cho một mã ca cụ thể
-  const resetRedactedForCase = useCallback((targetCaseId) => {
-    redactedByCaseIdRef.current = { ...redactedByCaseIdRef.current, [targetCaseId]: false };
-    setRedactedByCaseId((prev) => ({ ...prev, [targetCaseId]: false }));
-  }, []);
-
-  // Cập nhật checkbox xác nhận đã che họ tên và SĐT cho ca khám hiện tại
-  const setRedactedConfirmed = useCallback(
-    (checked) => {
-      if (!caseId) return;
-      const nextChecked = Boolean(checked);
-      redactedByCaseIdRef.current = { ...redactedByCaseIdRef.current, [caseId]: nextChecked };
-      setRedactedByCaseId((prev) => ({ ...prev, [caseId]: nextChecked }));
-      if (nextChecked) {
-        setErrorMessage((prev) => (prev === REDACTED_REQUIRED_ERROR ? "" : prev));
-      }
-    },
-    [caseId]
-  );
 
   // Kiểm tra nhanh loại/dung lượng tệp ảnh hoặc PDF khi bác sĩ chọn tệp mới
   const selectFile = useCallback(
@@ -183,7 +161,7 @@ export function useLabOcr({ caseId, onFileAccepted, onFileCleared, onRecognized,
         setIsReading(false);
       }
     }
-  }, [caseId]);
+  }, [caseId, redactedByCaseIdRef]);
 
   return {
     isReading, errorMessage, ocrMeta,

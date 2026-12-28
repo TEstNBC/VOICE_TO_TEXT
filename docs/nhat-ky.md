@@ -433,3 +433,24 @@
 - Kiểm: agy (`gemini-4-carbon-medium`) viết theo brief; Claude soát, đổi cách nén (Compress-Archive của PowerShell 5.1 ghi `\` trong zip). Reviewer vòng 1 trả lại (giữ dòng giữ chỗ làm Word mất số đo; cách viết thuốc/bệnh nền hay gặp bị bỏ; nhãn nguồn lệch `lay_khung_hsba`); agent Claude sửa vòng 1 (Gemini còn 21% quota tuần): định dạng Mục 4 chạy qua parser Word, test mới `test/t72-skill-claude-hsba-loc.test.js` chạy mọi ví dụ qua `sanitizeClaudeDraft`. Reviewer vòng 2 ĐẠT; Claude sửa thêm: máy chủ chỉ che một phần SĐT/email, không chặn tên (Claude phải tự tránh), Phụ lục A Word lập từ `[không rõ]`, chừa lề 10 000 ký tự. Lint/test/build đạt.
 - Lỗi có sẵn (không thuộc T72): soát cặp nối sát làm `Ho khan` + `Đang dùng metformin` bị bỏ cả hai (`draft-line-filter.js` `isJoinedPairBlockedBase` nối `${bodyA}${bodyB}`, mất ranh giới từ cho `SELF_REPORT_PATTERN`). Skill dặn đặt dấu chấm cuối dòng để tránh; sửa bộ lọc là nới, cần người dùng quyết.
 - Còn lại: chưa tải lên Claude thật (T73).
+
+## 2026-12-28 - T102: tách 4 tệp sát 200 dòng (không đổi hành vi)
+- Nhánh: `t102-tach-4-tep-sat-200`. Hai agent Claude (sonnet) làm vì hạn mức tuần của agy còn 20%; Claude soát, trả hai chỗ gộp dòng về nguyên văn.
+- `lib/soniox/live-client.js` 196 → 167 (thêm `live-client-socket.js`: gắn handler WebSocket); `hooks/use-lab-ocr.js` 195 → 173 (thêm `use-lab-redacted.js`: checkbox "đã che họ tên/SĐT"); `hooks/use-temp-sources.js` 196 → 173 (thêm `temp-sources-patches.js`: hàm dựng patch trạng thái); `lib/agents/agent-run-service.js` 191 → 167 (thêm `agent-run-preconditions.js`: bước kiểm điều kiện và ghi `recordRun`). Export của bốn tệp gốc giữ nguyên, các test đọc tĩnh không sửa.
+- Kiểm: reviewer độc lập ĐẠT về tương đương hành vi (thứ tự effect, deps, ref, thứ tự thông báo lỗi), 301 test liên quan đạt, lint sạch. Hai hook không có test chạy thật nên phần này dựa vào soát code và test tĩnh.
+
+## 2026-12-28 - T103: bộ lọc nháp Claude chặn thêm (chỉ chặn thêm, không nới)
+- Nhánh: `t103-loc-nhap-claude-chan-them` (xếp chồng trên T102). Agent Claude (sonnet) làm; reviewer độc lập kiểm tính chất tập con.
+- Mẫu mới ở `lib/claude-draft/claude-extra-block-more.js` (108 dòng): kê/chỉnh thuốc (Kê, Cho, Nâng, Hạ, Bỏ, Thay, Duy trì, Tiếp tục, Khởi động + tên thuốc, "Kháng sinh X" đầu dòng), liều (số chữ + trăm/nghìn, q8h/bid/tid/qd/prn, cách N giờ, hàm lượng, xịt N nhát, ×N, số + gói/chai/giọt..., "khi sốt/đau"), nhãn chẩn đoán (Đánh giá:, Nhận định:, Kết quả: + bệnh, CĐSB/CĐXĐ/CĐPB, Tdõi, mũi tên + bệnh/thuốc, Không/Chưa loại trừ, Bệnh cảnh). `claude-extra-block.js` giữ logic T88 (đổi tên `isClaudeExtraBlockedT88`) và gọi thêm mẫu T103.
+- Sửa ngoài brief, có lý do: `draft-line-filter.js` và `draft-format.js` (thêm bước 4 chạy SAU bước T88, tham số `t88Only`). Nếu gắn T103 vào cùng bước với T88 thì bước xét cặp 2 dòng làm bản mới giữ dòng mà bản cũ đã bỏ (fuzz ban đầu: 150/4000). Luật cũ không đổi.
+- Kiểm: reviewer độc lập ĐẠT. Tập con: fuzz T88 gốc 24.000 văn bản + fuzz riêng 24.000 văn bản, 0 trường hợp mới giữ dòng mà cũ đã bỏ; 28 dạng trong brief đều bị bỏ; ví dụ đúng của skill T72 và khoảng 125 câu vô hại được giữ; không có dấu hiệu ReDoS (dòng 60.000 ký tự).
+- Giới hạn đã biết (nhẹ, ghi để làm sau): chặn nhầm "Đau cách 2 giờ", "Ăn cách 3 giờ", "Đánh giá: đau 5/10"; chưa chặn "Amoxicillin một gam", "Thuốc ho Bisolvon 2 lần", "b.i.d", "mỗi 8 giờ", nhãn "Đánh giá:" đứng một mình. Ký tự tàng hình (U+200B, `_`) lách được cả T88 lẫn T103: nên loại ở bước chuẩn hóa chung ở việc riêng.
+
+
+
+## 2026-12-28 - T104: giữ ca/tab khi chưa đăng nhập mà mở `/?ca=...&tab=claude`
+- Nhánh: `t104-giu-tham-so-khi-chuyen-login` (xếp chồng trên T103). Agent Claude (sonnet) làm; reviewer độc lập tấn công open redirect.
+- Mới `lib/auth/safe-next-path.js`: `sanitizeNextPath` chỉ nhận đường dẫn tương đối ASCII bắt đầu đúng một "/", cấm dấu `\` và `%` ở mọi vị trí, cấm "//", kiểm lại origin và pathname sau chuẩn hóa dấu chấm, chặn /login, /api, /_next (không phân biệt hoa thường), bỏ hash, tối đa 300 ký tự; `buildLoginPath` dựng `/login?next=...` (next là "/" thì giữ `/login` trơn).
+- `proxy.js`: chưa có cookie thì chuyển `/login?next=<đường dẫn đã lọc>` (riêng `/oauth/...` vẫn `/login` trơn để luồng OAuth giữ nguyên 100%). `app/page.js`: khi phiên hết hạn thì dựng next từ `buildReturnPath`, chỉ giữ `ca` đúng mẫu `CA-` + 3 đến 6 chữ số và `tab=claude`. `app/login/page.js`: đăng nhập thường xong thì chuyển tới `next` đã lọc, luồng OAuth không đổi.
+- Kiểm: reviewer độc lập ĐẠT, 99 chuỗi tấn công không chuỗi nào ra ngoài origin hay vào /login, /api, /_next; 6 lỗi cố ý đều bị test bắt; test mới 9 ca, các test T74, OAuth và đọc tĩnh đạt.
+- Giới hạn đã biết (nhẹ): `next` có ký tự `%` mã hóa hợp lệ (ví dụ `/a%20b`) bị đưa về "/"; với `ca=CA-xxx` không ảnh hưởng. Chưa thử trên trình duyệt thật.

@@ -3,10 +3,11 @@
 
 import { NextResponse } from "next/server.js";
 import { getSessionCookie } from "better-auth/cookies";
+import { buildLoginPath } from "./lib/auth/safe-next-path.js";
 
 // Bảo vệ các trang giao diện: chưa có cookie phiên thì chuyển về /login
 export function proxy(request) {
-  const { pathname } = request.nextUrl;
+  const { pathname, search } = request.nextUrl;
 
   // Không chuyển hướng tài nguyên hệ thống Next.js, metadata OAuth (/.well-known), route API (để API tự trả 401/403 JSON) và trang đăng nhập
   if (
@@ -25,7 +26,10 @@ export function proxy(request) {
 
   const sessionCookie = getSessionCookie(request);
   if (!sessionCookie) {
-    return NextResponse.redirect(new URL("/login", request.url));
+    // Luồng OAuth (/oauth/...) giữ nguyên hành vi cũ: /login trơn, không gắn next
+    const isOAuthPath = pathname === "/oauth" || pathname.startsWith("/oauth/");
+    // Giữ đường dẫn đang mở (đã lọc chống open redirect) để quay lại sau khi đăng nhập
+    return NextResponse.redirect(new URL(isOAuthPath ? "/login" : buildLoginPath(`${pathname}${search}`), request.url));
   }
 
   return NextResponse.next();

@@ -7,8 +7,9 @@ import Link from "next/link";
 import { headers } from "next/headers";
 import { redirect } from "next/navigation";
 import { getSessionUser } from "@/lib/session";
+import { buildLoginPath } from "@/lib/auth/safe-next-path";
 import { listCasesForUser } from "@/lib/cases";
-import { pickInitialView } from "@/lib/doctor-initial-view";
+import { buildReturnPath, pickInitialView } from "@/lib/doctor-initial-view";
 import { isAgentChainEnabled } from "@/lib/agents/agent-run-service";
 import { checkAiApiMode, isAiApiEnabled } from "@/lib/ai/ai-api-mode";
 import DoctorWorkspace from "@/components/doctor/doctor-workspace";
@@ -31,7 +32,8 @@ async function HomeContent({ searchParams }) {
   const user = await getSessionUser(reqHeaders);
 
   if (!user) {
-    redirect("/login");
+    // Phiên hết hạn: về /login nhưng giữ ca/tab đã lọc để quay lại sau đăng nhập
+    redirect(buildLoginPath(buildReturnPath(await searchParams)));
   }
 
   // Lấy danh sách ca được phép xem thông qua hàm dùng chung (chỉ kiểm quyền qua canViewCase)
