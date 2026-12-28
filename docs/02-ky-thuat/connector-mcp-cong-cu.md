@@ -14,7 +14,10 @@ Claude ──POST /api/mcp (Bearer JWT)──> requireMcpAuth (chữ ký JWKS, i
 
 - `app/api/mcp/route.js` chỉ xuất `POST`; GET/DELETE (phiên kiểu cũ) bị Next.js trả 405.
 - **Issuer**: không truyền `issuer` cho `requireMcpAuth`; thư viện dùng `baseURL` trong context Better Auth (`<BASE>/api/auth`), trùng với `iss` mà `@better-auth/oauth-provider` ký vào token. **Resource**: truyền `getMcpResource(auth.options.baseURL)` = `<BASE>/api/mcp` (mặc định của thư viện là `<BASE>/api/auth`, sẽ sai `aud`).
-- **Legacy**: giữ `legacy: "reject"`. Request kiểu 2025 (`initialize` không có `_meta` envelope) nhận lỗi `-32022 Unsupported protocol version` (HTTP 400). Nếu MCP Inspector hoặc Claude thật bị từ chối vì lý do này ở T73 thì đổi sang `"stateless"` trong `lib/mcp/server.js` (vẫn chỉ POST, bảo mật không đổi) và ghi lý do vào đây.
+- **Legacy**: giữ `legacy: "reject"`. Request kiểu 2025 (`initialize` không có `_meta` envelope) nhận lỗi `-32022 Unsupported protocol version` (HTTP 400).
+- **Client phải nói giao thức 2026-07-28**: mỗi POST gửi header `Mcp-Protocol-Version: 2026-07-28`, `Mcp-Method: <method>` (thêm `Mcp-Name: <tên công cụ>` cho `tools/call`) và `_meta` có `io.modelcontextprotocol/protocolVersion`, `io.modelcontextprotocol/clientCapabilities`. Thiếu `Mcp-Method`/`Mcp-Name` thì SDK trả HTTP 400 (`-32020`). Mẫu đúng: `scripts/thu-mcp.mjs`.
+- **Chưa nghiệm thu bằng MCP Inspector hay Claude thật** (để T73). Đã chạy thử đầu-cuối bằng Postgres thử + `next start` + OAuth thật `bacsi1` với client tự dựng request 2026-07-28. Inspector phải hỗ trợ 2026-07-28; nếu Inspector hoặc Claude thật bị từ chối vì phiên bản giao thức thì đổi `legacy` sang `"stateless"` trong `lib/mcp/server.js` (vẫn chỉ POST, bảo mật không đổi) và ghi lý do vào đây.
+- `subscriptions/listen` không dùng: `maxSubscriptions: 0` nên mọi luồng đăng ký bị từ chối, không giữ kết nối SSE.
 - Thân request tối đa 512 KB (`MCP_MAX_REQUEST_BYTES`): bản nháp 60.000 ký tự tiếng Việt (~180 KB UTF-8) cộng 2 danh sách 50×500 ký tự.
 - SDK dùng logger câm và `onerror` rỗng; route không in gì ra console. Lỗi bất ngờ trả câu cố định, không kèm lỗi gốc.
 
@@ -29,6 +32,8 @@ Thứ tự kiểm, dừng ở lớp đầu tiên không đạt:
 5. Chạy công cụ. Công cụ trả `ok`, `missing` (thiếu nguồn, không phải lỗi), `invalid` hoặc `error`.
 6. `finally`: ghi một dòng `mcp_call`.
 
+Request bị SDK chặn **trước** guard không tính vào giới hạn 60 lần và **không có dòng `mcp_call`**: đầu vào sai schema zod, thiếu scope (`insufficient_scope` của `requireScopes`), `tools/list`, sai header/giao thức, thân > 512 KB (413). Lớp chặn trước guard của route (401 token, 403 không phải doctor) cũng không ghi.
+
 Câu lỗi là hằng `MSG` trong `guard.js`, không bao giờ lặp lại đầu vào hay nội dung khám.
 
 ## 3. Bảng `mcp_call` (lib/db/schema-mcp.js)
@@ -42,9 +47,8 @@ Câu lỗi là hằng `MSG` trong `guard.js`, không bao giờ lặp lại đầ
 | `status` | `ok`, `missing`, `invalid`, `forbidden`, `not_found`, `not_doctor`, `rate_limited`, `error` |
 | `duration_ms`, `created_at` | thời gian chạy, mốc ghi |
 
-- Không lưu nội dung, ảnh, lời thoại, bản nháp, token, tham số. Giữ 30 ngày (`MCP_CALL_RETENTION_DAYS`, hằng riêng), dọn tối đa 1 lần/giờ trong `logMcpCall`.
+- Không lưu nội dung, ảnh, lời thoại, bản nháp, token, tham số. Giữ 30 ngày (`MCP_CALL_RETENTION_DAYS`, hằng riêng): dọn tối đa 1 lần/giờ trong `logMcpCall` và trong lệnh dọn định kỳ `npm run temp:purge` (`purgeOldMcpCalls`).
 - Cần chạy `npm run db:push` trên máy có DB để tạo bảng (chưa chạy trong T71).
-- Request bị từ chối trước khi vào công cụ (401 token, 403 không phải doctor, 403 `insufficient_scope` của SDK) không có dòng `mcp_call`.
 
 ## 4. Sáu công cụ
 
@@ -60,7 +64,7 @@ Câu lỗi là hằng `MSG` trong `guard.js`, không bao giờ lặp lại đầ
 - Annotations: 5 công cụ đọc `readOnlyHint: true`; `ghi_nhap_hsba` `readOnlyHint: false, destructiveHint: false, idempotentHint: true` (gọi lại thì ghi đè bản nháp cũ của ca).
 - Mọi mô tả có câu "Không duyệt, không xoá hồ sơ." Không có công cụ duyệt, xoá, đổi trạng thái ca hay đọc ca người khác.
 - Thiếu nguồn trả câu nhắn bình thường, ví dụ: "Ca CA-001 chưa có phiếu xét nghiệm trong kho tạm (hoặc đã quá 72 giờ)."
-- Trần một lần trả ảnh/phiếu: 8 MB dữ liệu gốc (`MCP_MAX_RESULT_BYTES`); vượt thì gửi các tệp đầu và thêm câu "Còn N tệp chưa gửi do quá dung lượng".
+- Trần một lần trả ảnh/phiếu: 8 MB dữ liệu gốc (`MCP_MAX_RESULT_BYTES`); vượt thì gửi các tệp đầu và thêm câu "Còn N tệp chưa gửi do quá dung lượng" (N tính cả tệp vượt quá 5 tệp).
 - Không trả tên tệp (kho tạm không lưu tên tệp); `uri` của PDF chỉ là `hsba://<mã ca>/<loại>/<số thứ tự>`.
 - `ghi_nhap_hsba` khi bản nháp sai khung trả câu 400 cố định của T69 (ví dụ "Bản nháp thiếu mục: ..."), tên mục lấy từ khung code. Dòng bị bỏ chỉ báo tên mục + số dòng, không lặp lại nội dung.
 
@@ -74,9 +78,10 @@ Trả khối `resource` (`mimeType: application/pdf`, `blob` base64). Nếu th�
 
 - `app/api/mcp/route.js` — route POST, `requireMcpAuth`, đọc lại user, no-store.
 - `lib/mcp/server.js` — `buildMcpServer`, `createMcpFetchHandler`, `callToolDirect` (deps tiêm: `tempStore`, `draftStore`, `logCall`, `checkRate`).
-- `lib/mcp/guard.js`, `rate-limit.js`, `call-log.js`, `content-blocks.js`, `tools/*.js`.
-- Test: `test/mcp-guard.test.js`, `test/mcp-tools-doc.test.js`, `test/mcp-tools.test.js` (gọi hàm trực tiếp, kho giả, không mạng).
+- `lib/mcp/guard.js`, `rate-limit.js`, `scopes.js` (`parseScopes`), `call-log.js`, `content-blocks.js`, `tools/*.js`.
+- `scripts/thu-mcp.mjs`: `MCP_TOKEN=... node scripts/thu-mcp.mjs [--hien] [--ghi]` (biến `MCP_URL`, `MA_CA` tuỳ chọn; không dùng `--env-file`). Không in token; mặc định chỉ in tên công cụ, `isError`, loại khối, số byte; `--hien` in văn bản; `--ghi` gọi thêm `ghi_nhap_hsba` với khung trống.
+- Test: `test/mcp-guard.test.js`, `test/mcp-tools-doc.test.js`, `test/mcp-tools.test.js`, `test/mcp-sau-soat.test.js` (gọi hàm trực tiếp hoặc `createMcpFetchHandler` với Request 2026-07-28, kho/DB giả, không mạng).
 
 ## 6. Việc còn lại
 - Trang `/` chưa đọc `?ca=...&tab=claude`; đường dẫn trả về hiện chỉ để bác sĩ biết ca nào (việc giao diện sau).
-- Thử thật bằng MCP Inspector với token `bacsi1` (cần DB, `db:push`, `npm run dev`), kiểm `legacy: "reject"` và khối PDF ở T73.
+- T73: nghiệm thu bằng MCP Inspector và Claude thật với token `bacsi1`, kiểm `legacy: "reject"` và khối PDF.
