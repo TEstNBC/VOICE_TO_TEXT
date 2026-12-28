@@ -55,14 +55,14 @@ export default function SpeechExportTools({ text }) {
         <button
           type="button"
           onClick={handleCopy}
-          className="rounded-lg border border-line bg-paper px-2.5 py-1.5 text-sm font-semibold text-ink hover:border-brand"
+          className="min-h-11 rounded-lg border border-line bg-paper px-2.5 py-1.5 text-sm font-semibold text-ink hover:border-brand"
         >
           Sao chép
         </button>
         <button
           type="button"
           onClick={() => downloadTxt(text)}
-          className="rounded-lg border border-line bg-paper px-2.5 py-1.5 text-sm font-semibold text-ink hover:border-brand"
+          className="min-h-11 rounded-lg border border-line bg-paper px-2.5 py-1.5 text-sm font-semibold text-ink hover:border-brand"
         >
           Tải xuống .txt
         </button>
