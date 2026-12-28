@@ -72,7 +72,7 @@ describe("T91a — chế độ nháp về auto khi đổi mã ca", () => {
 
   test("MergePanel lưu chế độ kèm mã ca và đọc qua modeForCase", () => {
     const code = readCode("components/doctor/merge-panel.js");
-    assert.match(code, /useState\(\{\s*caseId,\s*mode:\s*"auto"\s*\}\)/);
+    assert.match(code, /useState\(\(\)\s*=>\s*\(\{\s*caseId,\s*mode:\s*pickInitialDraftMode\(/);
     assert.match(code, /modeForCase\(/);
     assert.match(code, /if \(modeState\.caseId !== caseId\) setModeState\(nextModeState\(modeState, caseId\)\)/);
     assert.equal(/useState\("auto"\)/.test(code), false);

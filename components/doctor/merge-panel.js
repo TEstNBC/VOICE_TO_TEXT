@@ -16,10 +16,11 @@ import ClaudeDraftPanel from "./claude-draft-panel";
 import DraftActions from "./draft-actions";
 import InlineConfirm from "./inline-confirm";
 import { modeForCase, nextModeState } from "@/lib/auto-draft/draft-mode";
+import { pickInitialDraftMode } from "@/lib/doctor-initial-view";
 
 // Hiển thị khối gộp hồ sơ vào mẫu Word Việt Y, chuyển chế độ xem, lưu nháp phiên và chốt để duyệt
 export default function MergePanel({
-  currentCase = null, labItems = [], mergedDraft = "", workflowStatus = "empty", savedAt = "", approvedAt = "",
+  currentCase = null, initialCaseId = "", initialTab = "", labItems = [], mergedDraft = "", workflowStatus = "empty", savedAt = "", approvedAt = "",
   isLocked = false, isSourceBusy = false, isMerging = false, aiApiEnabled = false, agentChainEnabled = false,
   isAgentRunning = false, agentRun = null, mergeMeta = null, errorMessage = "",
   onMergeDraft, onRunAgentChain, onChangeMergedDraft, onSaveDraft, onSubmitDraft,
@@ -30,7 +31,7 @@ export default function MergePanel({
   // Lưu chế độ kèm mã ca thay vì đặt key={currentCase.id} ở DoctorWorkspace: key sẽ dựng lại cả khối
   // (mất trạng thái useClaudeDraft đang tải/lỗi và tờ Word phải vẽ lại).
   // Đổi ca thì đặt lại ngay trong lúc render (mẫu "adjusting state when a prop changes" của React) để quay lại ca cũ không hiện chế độ cũ
-  const [modeState, setModeState] = useState({ caseId, mode: "auto" });
+  const [modeState, setModeState] = useState(() => ({ caseId, mode: pickInitialDraftMode({ caseId, initialCaseId, initialTab }) }));
   if (modeState.caseId !== caseId) setModeState(nextModeState(modeState, caseId));
   const preferredMode = modeForCase(modeState, caseId);
   const setPreferredMode = (mode) => setModeState({ caseId, mode });
