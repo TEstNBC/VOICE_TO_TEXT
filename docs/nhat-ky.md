@@ -421,3 +421,8 @@
 - Nhánh: `t99-test-orchestrator-step`. Agent Claude (sonnet) viết test vì hạn mức tuần của agy còn 20%; Claude soát. Chỉ thêm `test/orchestrator-step.test.js` (199 dòng, 14 test), không sửa code sản phẩm.
 - Kiểm `createTaggedError` và `executeStep`: thành công, thiếu agent, đầu vào/ra sai hợp đồng (không rò giá trị), retry đúng 1 lần cho 429/5xx/NETWORK/TimeoutError và không retry lỗi khác, timeout từng bước (dùng `t.mock.timers`, không chờ thật), hủy tổng, `step` không chứa nội dung khám.
 - Kiểm: reviewer độc lập ĐẠT; tự gây 16 lỗi cố ý, test bắt hết trừ hai chỗ biết trước: dọn tài nguyên (`clearTimeout`, `removeEventListener`) chưa có test, và guard `aborted` đầu `invokeWithTimeout` là dư nên không quan sát được.
+
+## 2026-12-28 - T100: test trực tiếp cho `viet-y-pi-segments.js` và `viet-y-pi-columns.js`
+- Nhánh: `t100-test-viet-y-pi-segments-columns` (xếp chồng trên T99). Agent Claude (sonnet) viết, Claude sửa hai điểm reviewer nêu; chỉ thêm `test/viet-y-pi-segments-columns.test.js` (116 dòng, 16 test), không sửa code sản phẩm.
+- Kiểm `extractPiSegmentsByMeridian` (thẻ nguồn, dấu phân cách, số thập phân, `?`, heading giả, lần đầu của mỗi kinh, `headerLen`) và `parsePiSegmentColumns` (có/không `|`, nhãn Trái/Phải/T/P/Sóng, ô trống không nuốt nhãn kế tiếp, segment null).
+- Kiểm: reviewer độc lập ĐẠT; tự thử lỗi cố ý đều bị bắt, kể cả bỏ lookahead `NOT_NEXT_FIELD_LABEL`. Giới hạn đã biết: `removeOverlappingHits` gần như phòng thủ dư với bộ mẫu hiện tại nên chưa dựng được ca kiểm.
