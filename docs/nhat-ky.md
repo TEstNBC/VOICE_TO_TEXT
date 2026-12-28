@@ -404,3 +404,8 @@
 - Nhánh: `t96-tach-orchestrator`. Agy (`gemini-4-neon-medium`) làm theo brief `t96`; Claude soát.
 - `orchestrator.js` 193 → 89 dòng. `MAX_RETRIES`, `createTaggedError`, `isRetryableError`, `invokeWithTimeout`, `executeStep` chuyển nguyên văn sang `orchestrator-step.js` (108 dòng); `runAgentChain` và export cũ giữ nguyên, `agent-run-service.js` và test không sửa.
 - Kiểm: so từng dòng cũ–mới (chỉ khác export/import/comment), reviewer độc lập ĐẠT, `node --test test/orchestrator*.test.js test/agent-*.test.js` 194 ca đạt, lint/test/build đạt.
+
+## 2026-12-28 - T97: tách `lib/word-export/viet-y-pi-segments.js` cho dưới 200 dòng (không đổi hành vi)
+- Nhánh: `t97-tach-viet-y-pi-segments` (xếp chồng trên T96). Agy (`gemini-4-neon-medium`) làm theo brief `t97`; Claude soát.
+- `viet-y-pi-segments.js` 188 → 84 dòng. Phần đọc 5 cột (`parsePiSegmentColumns`, `parsePipedSegment`, `parseUnpipedSegment`, các regex nhãn cột) chuyển nguyên văn sang `viet-y-pi-columns.js` (111 dòng); `SIDE_TOKEN` và `LEADING_PARENS_RE` định nghĩa một chỗ ở tệp mới, tệp cũ import. `parsePiSegmentColumns` vẫn lấy được từ `viet-y-pi-segments.js` nên `viet-y-draft-parser.js` không sửa.
+- Kiểm: so từng dòng cũ–mới (chỉ khác export/import/comment), reviewer độc lập ĐẠT, `node --test test/viet-y-*.test.js test/word-export*.test.js` 961 ca đạt, lint/test/build đạt.
