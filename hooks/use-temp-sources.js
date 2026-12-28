@@ -6,14 +6,12 @@
 import { useCallback, useEffect, useRef, useState } from "react";
 import { clearTempSources, fetchTempSources, sendCaseSources } from "@/lib/temp-sources/client-sync";
 import { summarizeTempSources } from "@/lib/temp-sources/source-summary";
+import {
+  EMPTY_CASE, MIN_EXPIRY_REFRESH_MS, buildLoadReadyPatch, buildRemoveDonePatch, buildRemoveGetFailPatch, buildSaveDonePatch, buildSaveGetFailPatch,
+} from "./temp-sources-patches";
 import { useLeaveWarning } from "./use-leave-warning";
 
-const EMPTY_CASE = {
-  sources: [], loadStatus: "idle", snapshot: null, busy: "", progress: null, message: "", errorMessage: "",
-};
 const ERR_503 = "Kho lưu tạm chưa dùng được. Thử lại sau; nếu vẫn lỗi, báo người quản trị kiểm tra cấu hình.";
-const ERR_CLEANUP = "Có thể còn phần gửi dở trên máy chủ, hãy bấm Xoá bản lưu tạm.";
-const MIN_EXPIRY_REFRESH_MS = 60_000;
 
 // Chuẩn hóa lỗi từ API; 503 luôn dùng câu cố định và không lộ tên biến cấu hình
 function formatApiError(status, fallback) {
@@ -55,10 +53,7 @@ export function useTempSources({ caseId } = {}) {
         updateCase(id, { loadStatus: "error", errorMessage: formatApiError(res.status, res.data?.error) });
         return;
       }
-      const sources = res.data.sources;
-      updateCase(id, (prev) => ({
-        sources, loadStatus: "ready", snapshot: sources.length === 0 ? null : prev.snapshot, errorMessage: "",
-      }));
+      updateCase(id, (prev) => buildLoadReadyPatch(prev, res.data.sources));
     },
     [bumpVersion, updateCase]
   );
@@ -124,22 +119,12 @@ export function useTempSources({ caseId } = {}) {
       if (unmountedRef.current || versionByCaseRef.current[id] !== ver) return;
 
       if (!getRes.ok) {
-        updateCase(id, {
-          loadStatus: "error", snapshot: null, busy: "", progress: null,
-          errorMessage: !sendRes.ok && !sendRes.cleaned ? ERR_CLEANUP : formatApiError(getRes.status, getRes.data?.error),
-        });
+        updateCase(id, buildSaveGetFailPatch({ sendRes, getRes, formatApiError }));
         return;
       }
 
       const sources = getRes.data.sources;
-      const donePatch = sendRes.ok
-        ? { snapshot: sources.length > 0 ? snapped : null, message: "", errorMessage: "" }
-        : {
-            snapshot: null,
-            message: sendRes.cleaned && sendRes.stopped ? "Đã dừng và xoá bản lưu tạm." : "",
-            errorMessage: !sendRes.cleaned ? ERR_CLEANUP : sendRes.stopped ? "" : formatApiError(sendRes.status, sendRes.error),
-          };
-      updateCase(id, { sources, loadStatus: "ready", busy: "", progress: null, ...donePatch });
+      updateCase(id, buildSaveDonePatch({ sendRes, sources, snapped, formatApiError }));
     },
     [caseId, bumpVersion, updateCase]
   );
@@ -170,20 +155,12 @@ export function useTempSources({ caseId } = {}) {
     if (unmountedRef.current || versionByCaseRef.current[id] !== ver) return;
 
     if (!getRes.ok) {
-      updateCase(id, {
-        loadStatus: "error", busy: "",
-        errorMessage: delRes.ok ? formatApiError(getRes.status, getRes.data?.error) : formatApiError(delRes.status, delRes.data?.error),
-      });
+      updateCase(id, buildRemoveGetFailPatch({ delRes, getRes, formatApiError }));
       return;
     }
 
     const sources = getRes.data.sources;
-    updateCase(id, (prev) => ({
-      sources, loadStatus: "ready", busy: "",
-      snapshot: delRes.ok || sources.length === 0 ? null : prev.snapshot,
-      message: delRes.ok ? "Đã xoá bản lưu tạm." : "",
-      errorMessage: delRes.ok ? "" : formatApiError(delRes.status, delRes.data?.error),
-    }));
+    updateCase(id, (prev) => buildRemoveDonePatch({ prev, delRes, sources, formatApiError }));
   }, [caseId, bumpVersion, updateCase]);
 
   const reload = useCallback(() => {
