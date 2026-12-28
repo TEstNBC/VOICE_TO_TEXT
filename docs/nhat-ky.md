@@ -403,5 +403,5 @@
 ## 2026-12-28 - T74: trang chính mở đúng ca và tab Claude từ đường dẫn `/?ca=CA-001&tab=claude`
 - Việc: đường dẫn `ghi_nhap_hsba` (T71) trả về giờ mở đúng ca và tab "Nháp từ Claude". Chỉ nhận mã ca khớp `^CA-\d{3,6}$` và có trong danh sách ca bác sĩ được xem; sai thì bỏ qua âm thầm, không lộ ca có tồn tại. Chỉ lần mở đầu; đổi ca vẫn về chế độ auto.
 - File: mới `lib/doctor-initial-view.js` (`pickInitialView`, `pickInitialCaseId`, `pickInitialDraftMode`); sửa `app/page.js` (`searchParams` là Promise, `await` trong `HomeContent`), `components/doctor/doctor-workspace.js`, `components/doctor/merge-panel.js`, `hooks/use-case-drafts.js`; test `test/t74-mo-ca-tu-duong-dan.test.js`, nới regex `test/t91a-xac-nhan-tai-cho.test.js` cho dạng `useState(() => ...)`; `docs/02-ky-thuat/connector-mcp-cong-cu.md`; brief `docs/giao-viec/t74-mo-ca-tu-duong-dan.md`.
-- Kiểm: agy (`gemini-4-carbon-medium`) viết theo brief (lần 1 bị chặn đọc `node_modules` qua junction, chạy lại); lint/test/build đạt.
+- Kiểm: agy (`gemini-4-carbon-medium`) viết theo brief (lần 1 bị chặn đọc `node_modules` qua junction, chạy lại); reviewer độc lập ĐẠT (đã thêm ca `__proto__`, `constructor`, object vào test; siết lại regex test T91a); lint/test/build đạt.
 - Còn lại: chưa đăng nhập thì vẫn chuyển `/login` và mất tham số.

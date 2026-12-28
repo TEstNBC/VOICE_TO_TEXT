@@ -54,6 +54,9 @@ test("pickInitialView: sai mẫu mã ca thì bỏ qua kể cả khi trùng phầ
     "",
     123,
     null,
+    "__proto__",
+    "constructor",
+    { toString: () => "CA-001" },
   ];
   for (const ca of invalidValues) {
     assert.equal(
