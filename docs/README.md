@@ -122,6 +122,7 @@ Mở một tệp này là thấy toàn bộ tài liệu và sơ đồ/prototype 
 | `giao-viec/t87b-bo-sung-test-con-lot.md` | Brief T87b: bổ sung test cho các ca còn lọt của xem trước Word. |
 | `giao-viec/t92-tach-bare-drug-order.md` | Brief T92: tách `lib/merge/bare-drug-order.js` cho dưới 200 dòng. |
 | `giao-viec/t93-tach-merge-providers.md` | Brief T93: tách `lib/merge/providers.js` cho dưới 200 dòng. |
+| `giao-viec/t89-an-ten-tep-va-trang-thai.md` | Brief T89: ẩn tên tệp, giữ trạng thái "Cần chỉnh sửa", tải Word ổn định, route bền hơn, giới hạn giải nén. |
 | `giao-viec/t76-test-admin-ocr-helpers.md` | Brief T76: test cho helper admin (DTO, nhật ký) và helper đọc chữ (khóa API, nhãn chưa chắc). |
 | `giao-viec/t43-tham-chieu-con-lai.md` | Brief T43: các dạng nhãn tham chiếu còn lại và hiện tham chiếu nhiệt lưu trong bảng, Word. |
 | `giao-viec/t45-sua-file-word.md` | Brief T45: sửa file Word (mạch lý, khung tham chiếu nhiệt, ghi chú nhiệt, ngày, chiều cao, cảnh báo Mục 7). |

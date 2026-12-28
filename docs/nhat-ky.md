@@ -351,6 +351,12 @@
 - Test duy nhất đổi: thêm hai tệp mới vào danh sách quét của `test/t64-symptom-service-and-merge.test.js`.
 - Kiểm: so từng dòng bản cũ và bản mới (chỉ khác `export`, import, comment), reviewer độc lập ĐẠT, lint/test/build đạt.
 
+## 2026-12-26 - T89: ẩn tên tệp, giữ "Cần chỉnh sửa", tải Word ổn định, route bọc lỗi, giới hạn giải nén
+- Việc: theo góp ý soát repo (mục 1.2, 1.4, 1.5, 2.1, 2.3). Nhãn tệp trung tính "Tệp N · dung lượng" thay tên gốc ở ảnh chữ viết tay và phiếu XN; lưu nháp hoặc xoá hết chữ khi đang "Cần chỉnh sửa" vẫn giữ trạng thái đó (badge hiện giờ lưu); thu hồi URL tải Word sau 1 giây; `/api/cases`, `/api/cases/[id]`, `/api/soniox-key` lỗi bất ngờ trả 503 no-store câu cố định; giải nén mẫu Word kiểm kích thước khai báo và `maxOutputLength`.
+- File: `lib/doctor-workspace-helpers.js`, `hooks/use-case-drafts.js`, `hooks/use-handwriting-ocr.js`, `hooks/use-word-export.js`, `components/doctor/handwriting-source.js`, `components/doctor/lab-source.js`, `lib/review/case-workflow.js`, `lib/word-export/ooxml-zip.js`, 3 route trên, `test/case-workflow.test.js`, `test/t89-an-ten-tep-va-trang-thai.test.js`, brief `docs/giao-viec/t89-an-ten-tep-va-trang-thai.md`.
+- Kiểm: lint 0, test và build đạt; reviewer ĐẠT (đã sửa 2 mục nhẹ).
+- Còn lại: trình duyệt vẫn gửi tên tệp gốc trong multipart về server của mình (server không đọc/lưu); có thể đổi tên khi append ở việc sau.
+
 ## 2026-12-28 - T71: MCP route `/api/mcp` và 6 công cụ cho connector Claude
 - Việc: `app/api/mcp/route.js` chỉ POST, bọc `requireMcpAuth` (token JWT của T70, `aud` = `/api/mcp`), mỗi request đọc lại vai `doctor` từ DB, mọi phản hồi `no-store`. 6 công cụ (`danh_sach_ca`, `lay_anh_ghi_chu`, `lay_phieu_xet_nghiem`, `lay_loi_thoai`, `lay_khung_hsba`, `ghi_nhap_hsba`) chạy chung `lib/mcp/guard.js`: vai → scope → 60 lần/10 phút → mã ca của chính bác sĩ → ghi `mcp_call` (chỉ metadata, giữ 30 ngày, dọn cả trong `temp:purge`). Ghi nháp chỉ qua `saveClaudeDraft` của T69. Không trả tên tệp, không có công cụ duyệt/xoá. Thêm `scripts/thu-mcp.mjs` để thử bằng token.
 - File: `app/api/mcp/route.js`, `lib/mcp/*` (guard, call-log, content-blocks, rate-limit, scopes, server, tools/*), `lib/db/schema-mcp.js`, `lib/db/schema.js`, `lib/claude-draft/draft-service.js` (export hằng giới hạn), `scripts/xoa-nguon-tam.mjs`, `scripts/thu-mcp.mjs`, `test/mcp-*.test.js`, `docs/02-ky-thuat/connector-mcp-cong-cu.md`, `docs/02-ky-thuat/2026-12-25-connector-oauth.md`.
