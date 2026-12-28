@@ -445,3 +445,12 @@
 - Sửa ngoài brief, có lý do: `draft-line-filter.js` và `draft-format.js` (thêm bước 4 chạy SAU bước T88, tham số `t88Only`). Nếu gắn T103 vào cùng bước với T88 thì bước xét cặp 2 dòng làm bản mới giữ dòng mà bản cũ đã bỏ (fuzz ban đầu: 150/4000). Luật cũ không đổi.
 - Kiểm: reviewer độc lập ĐẠT. Tập con: fuzz T88 gốc 24.000 văn bản + fuzz riêng 24.000 văn bản, 0 trường hợp mới giữ dòng mà cũ đã bỏ; 28 dạng trong brief đều bị bỏ; ví dụ đúng của skill T72 và khoảng 125 câu vô hại được giữ; không có dấu hiệu ReDoS (dòng 60.000 ký tự).
 - Giới hạn đã biết (nhẹ, ghi để làm sau): chặn nhầm "Đau cách 2 giờ", "Ăn cách 3 giờ", "Đánh giá: đau 5/10"; chưa chặn "Amoxicillin một gam", "Thuốc ho Bisolvon 2 lần", "b.i.d", "mỗi 8 giờ", nhãn "Đánh giá:" đứng một mình. Ký tự tàng hình (U+200B, `_`) lách được cả T88 lẫn T103: nên loại ở bước chuẩn hóa chung ở việc riêng.
+
+
+
+## 2026-12-28 - T104: giữ ca/tab khi chưa đăng nhập mà mở `/?ca=...&tab=claude`
+- Nhánh: `t104-giu-tham-so-khi-chuyen-login` (xếp chồng trên T103). Agent Claude (sonnet) làm; reviewer độc lập tấn công open redirect.
+- Mới `lib/auth/safe-next-path.js`: `sanitizeNextPath` chỉ nhận đường dẫn tương đối ASCII bắt đầu đúng một "/", cấm dấu `\` và `%` ở mọi vị trí, cấm "//", kiểm lại origin và pathname sau chuẩn hóa dấu chấm, chặn /login, /api, /_next (không phân biệt hoa thường), bỏ hash, tối đa 300 ký tự; `buildLoginPath` dựng `/login?next=...` (next là "/" thì giữ `/login` trơn).
+- `proxy.js`: chưa có cookie thì chuyển `/login?next=<đường dẫn đã lọc>` (riêng `/oauth/...` vẫn `/login` trơn để luồng OAuth giữ nguyên 100%). `app/page.js`: khi phiên hết hạn thì dựng next từ `buildReturnPath`, chỉ giữ `ca` đúng mẫu `CA-` + 3 đến 6 chữ số và `tab=claude`. `app/login/page.js`: đăng nhập thường xong thì chuyển tới `next` đã lọc, luồng OAuth không đổi.
+- Kiểm: reviewer độc lập ĐẠT, 99 chuỗi tấn công không chuỗi nào ra ngoài origin hay vào /login, /api, /_next; 6 lỗi cố ý đều bị test bắt; test mới 9 ca, các test T74, OAuth và đọc tĩnh đạt.
+- Giới hạn đã biết (nhẹ): `next` có ký tự `%` mã hóa hợp lệ (ví dụ `/a%20b`) bị đưa về "/"; với `ca=CA-xxx` không ảnh hưởng. Chưa thử trên trình duyệt thật.

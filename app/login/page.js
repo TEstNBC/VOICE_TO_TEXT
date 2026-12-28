@@ -10,6 +10,7 @@ import {
   pageAllowsLocalHttp,
   resolvePostLoginUrl,
 } from "@/lib/oauth/login-redirect";
+import { sanitizeNextPath } from "@/lib/auth/safe-next-path";
 
 export default function LoginPage() {
   const [email, setEmail] = useState("");
@@ -50,7 +51,11 @@ export default function LoginPage() {
 
       if (response.ok) {
         isLoggedIn = true;
-        if (oauthQuery) {
+        if (!oauthQuery) {
+          // Quay về đường dẫn đang mở trước khi bị chuyển sang /login (đã lọc chống open redirect)
+          const rawNext = new URLSearchParams(window.location.search).get("next");
+          redirectUrl = sanitizeNextPath(rawNext);
+        } else {
           const data = await response.json().catch(() => null);
           redirectUrl = resolvePostLoginUrl(data, true, {
             allowLocalHttp: pageAllowsLocalHttp(window.location.hostname),
