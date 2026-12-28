@@ -47,13 +47,18 @@ function resolveClassName(tag, constMap) {
   const strMatch = tag.match(/className="([^"]*)"/);
   if (strMatch) return strMatch[1];
   const tplMatch = tag.match(/className=\{`([\s\S]*?)`\}/);
-  if (tplMatch) return tplMatch[1];
+  // Bỏ phần ${…} để min-h-11 chỉ nằm trong một nhánh ? : không được tính
+  if (tplMatch) return tplMatch[1].replace(/\$\{[\s\S]*?\}/g, "");
   const refMatch = tag.match(/className=\{([A-Za-z_$][\w$]*)\}/);
   if (refMatch) return constMap.get(refMatch[1]) ?? "";
   return "";
 }
 
 describe("T91b — nút bấm cao tối thiểu 44px (min-h-11) ở khối nguồn", () => {
+  test("className dạng template: min-h-11 chỉ trong nhánh ? : bị coi là thiếu", () => {
+    const tag = '<button className={`px-3 ${off ? "min-h-11 opacity-50" : "opacity-100"}`}>';
+    assert.ok(!/\bmin-h-11\b/.test(resolveClassName(tag, new Map())));
+  });
   for (const relPath of TARGET_FILES) {
     test(`${relPath}: mọi nút có min-h-11, không còn min-h-9/min-h-10 và tệp < 200 dòng`, () => {
       const source = fs.readFileSync(new URL(`../${relPath}`, import.meta.url), "utf8");
