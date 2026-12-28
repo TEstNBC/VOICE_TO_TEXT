@@ -369,6 +369,12 @@
 - Kiểm: lint 0, test và build đạt; reviewer ĐẠT; chạy thử đầu-cuối trên Postgres thử + OAuth thật (bacsi1): đủ 6 công cụ, CA-004 bị từ chối và ghi `forbidden`, ảnh không lộ tên tệp, dòng kê liều bị bỏ, bác sĩ thấy nháp trên web, log server không có nội dung; `temp:purge` chỉ xoá `mcp_call` quá 30 ngày.
 - Còn lại: chưa thử với MCP Inspector/Claude thật (T73) — client phải hỗ trợ giao thức 2026-07-28 (header `Mcp-Method`/`Mcp-Name`), nếu không thì đổi `legacy` sang `"stateless"`. Trang chính chưa đọc `?ca=…&tab=claude`. Chưa biết Claude có đọc khối PDF không.
 
+## 2026-12-28 - T91a: hỏi xác nhận ngay trên trang, chế độ nháp về mặc định khi đổi ca, build sạch cảnh báo mẫu Word
+- Việc: theo góp ý soát repo (mục 2.4, 3.2, 4.1). Bỏ `window.confirm` ở 4 chỗ (gộp lại khi nháp đang tạm dừng, chạy chuỗi agent, chốt khi còn mục chưa chọn, ghép lại từ đầu), thay bằng hộp hỏi trong trang có nút "Tiếp tục"/"Giữ nguyên" cao 44px, Esc, trả tiêu điểm; câu hỏi gắn mã ca, đổi ca hoặc khoá hồ sơ thì ẩn; câu hỏi đổi lúc bấm Tiếp tục thì hỏi lại. Chế độ nháp gắn mã ca, đổi ca (kể cả quay lại ca cũ) về "auto". Đọc mẫu Word bằng đường dẫn cố định + `outputFileTracingIncludes` cho `/api/mau-word`, `/api/xuat-word`: build hết cảnh báo Turbopack, mẫu vẫn được đóng gói.
+- File: `components/doctor/inline-confirm.js`, `hooks/use-inline-confirm.js`, `hooks/use-toast-message.js`, `lib/review/confirm-questions.js`, `lib/auto-draft/draft-mode.js` (mới); `components/doctor/doctor-workspace.js`, `components/doctor/merge-panel.js`, `hooks/use-auto-draft.js`, `lib/word-export/docx-builder.js`, `lib/word-preview/template-parts.js`, `next.config.mjs`, `test/agent-run-ui-edge.test.js`, `test/t91a-xac-nhan-tai-cho.test.js`, brief `docs/giao-viec/t91a-xac-nhan-tai-cho-va-reset-che-do.md`.
+- Kiểm: lint 0, test và build đạt; reviewer 2 vòng, vòng 2 ĐẠT.
+- Còn lại: chưa thử hộp hỏi bằng mắt trên trình duyệt; mục 3.1 (nút 44px các chỗ khác) để T91b sau khi #103/#104 merge.
+
 ## 2026-12-28 - T91b + T91c: nút bấm cao 44px (`min-h-11`) ở khối nguồn và khối nháp/duyệt
 - Việc: theo góp ý soát repo mục 3.1. Agy (`gemini-4-carbon-medium`) làm theo brief `t91b` và `t91c`; Claude soát và sửa test.
 - File T91b: `components/doctor/lab-source.js`, `handwriting-source.js`, `handwriting-note-bar.js`, `handwriting-review-hint.js`, `lab-results-panel.js`; test `test/t91b-nut-44px-khoi-nguon.test.js`.
