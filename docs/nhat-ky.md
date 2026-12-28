@@ -415,3 +415,8 @@
 - File: mới `lib/doctor-initial-view.js` (`pickInitialView`, `pickInitialCaseId`, `pickInitialDraftMode`); sửa `app/page.js` (`searchParams` là Promise, `await` trong `HomeContent`), `components/doctor/doctor-workspace.js`, `components/doctor/merge-panel.js`, `hooks/use-case-drafts.js`; test `test/t74-mo-ca-tu-duong-dan.test.js`, nới regex `test/t91a-xac-nhan-tai-cho.test.js` cho dạng `useState(() => ...)`; `docs/02-ky-thuat/connector-mcp-cong-cu.md`; brief `docs/giao-viec/t74-mo-ca-tu-duong-dan.md`.
 - Kiểm: agy (`gemini-4-carbon-medium`) viết theo brief (lần 1 bị chặn đọc `node_modules` qua junction, chạy lại); reviewer độc lập ĐẠT (đã thêm ca `__proto__`, `constructor`, object vào test; siết lại regex test T91a); lint/test/build đạt.
 - Còn lại: chưa đăng nhập thì vẫn chuyển `/login` và mất tham số.
+
+## 2026-12-28 - T99: test trực tiếp cho `lib/agents/orchestrator-step.js`
+- Nhánh: `t99-test-orchestrator-step`. Agent Claude (sonnet) viết test vì hạn mức tuần của agy còn 20%; Claude soát. Chỉ thêm `test/orchestrator-step.test.js` (199 dòng, 14 test), không sửa code sản phẩm.
+- Kiểm `createTaggedError` và `executeStep`: thành công, thiếu agent, đầu vào/ra sai hợp đồng (không rò giá trị), retry đúng 1 lần cho 429/5xx/NETWORK/TimeoutError và không retry lỗi khác, timeout từng bước (dùng `t.mock.timers`, không chờ thật), hủy tổng, `step` không chứa nội dung khám.
+- Kiểm: reviewer độc lập ĐẠT; tự gây 16 lỗi cố ý, test bắt hết trừ hai chỗ biết trước: dọn tài nguyên (`clearTimeout`, `removeEventListener`) chưa có test, và guard `aborted` đầu `invokeWithTimeout` là dư nên không quan sát được.
