@@ -400,6 +400,16 @@
 - Kiểm: agy (`gemini-4-carbon-medium`) sửa vòng 1; reviewer vòng 1 trả lại (soát cặp lọt dòng), vòng 2 ĐẠT: 791 ca mẫu + 30 000 bản nháp ngẫu nhiên không dòng nào nhánh giữ mà main bỏ; 2 regex liều cho kết quả y hệt trên 200 000 chuỗi; dòng 60 000 chữ số từ 17,6 s còn 33 ms. Lint/test/build đạt.
 - Còn lại (bỏ nhầm theo hướng an toàn): `TD huyết áp tại nhà`, `T/d nhiệt độ`, `Có t/d phụ`, `Tự ngưng amlodipin 1 tuần nay`, `Đã uống paracetamol x 2 lần`, `Dị ứng amoxicillin 2 lần`, `Metformin 2019`, `CĐ hình ảnh: chưa làm`, `Chưa được xử trí ở tuyến trước`. Một số dạng kê/chỉnh thuốc khác (`Kê amoxicillin`, `Duy trì amlodipin`, `Amoxicillin bid`) cả main và nhánh vẫn giữ, để việc sau.
 
+## 2026-12-28 - T96: tách `lib/agents/orchestrator.js` cho dưới 200 dòng (không đổi hành vi)
+- Nhánh: `t96-tach-orchestrator`. Agy (`gemini-4-neon-medium`) làm theo brief `t96`; Claude soát.
+- `orchestrator.js` 193 → 89 dòng. `MAX_RETRIES`, `createTaggedError`, `isRetryableError`, `invokeWithTimeout`, `executeStep` chuyển nguyên văn sang `orchestrator-step.js` (108 dòng); `runAgentChain` và export cũ giữ nguyên, `agent-run-service.js` và test không sửa.
+- Kiểm: so từng dòng cũ–mới (chỉ khác export/import/comment), reviewer độc lập ĐẠT, `node --test test/orchestrator*.test.js test/agent-*.test.js` 194 ca đạt, lint/test/build đạt.
+
+## 2026-12-28 - T97: tách `lib/word-export/viet-y-pi-segments.js` cho dưới 200 dòng (không đổi hành vi)
+- Nhánh: `t97-tach-viet-y-pi-segments` (xếp chồng trên T96). Agy (`gemini-4-neon-medium`) làm theo brief `t97`; Claude soát.
+- `viet-y-pi-segments.js` 188 → 84 dòng. Phần đọc 5 cột (`parsePiSegmentColumns`, `parsePipedSegment`, `parseUnpipedSegment`, các regex nhãn cột) chuyển nguyên văn sang `viet-y-pi-columns.js` (111 dòng); `SIDE_TOKEN` và `LEADING_PARENS_RE` định nghĩa một chỗ ở tệp mới, tệp cũ import. `parsePiSegmentColumns` vẫn lấy được từ `viet-y-pi-segments.js` nên `viet-y-draft-parser.js` không sửa.
+- Kiểm: so từng dòng cũ–mới (chỉ khác export/import/comment), reviewer độc lập ĐẠT, `node --test test/viet-y-*.test.js test/word-export*.test.js` 961 ca đạt, lint/test/build đạt.
+
 ## 2026-12-28 - T72: skill hướng dẫn Claude dùng connector để nháp HSBA
 - Việc: skill `hsba-viet-y` dạy Claude quy trình 6 bước với 6 công cụ của connector (T71), cách điền đúng khung (chỉ Mục 2, 3, 4, Phụ lục A; để nguyên Mục 5, 6 cho bác sĩ; mỗi dòng có nhãn nguồn), điều cấm (không chẩn đoán, không liều thuốc, không chỉnh thuốc, không PII, không viết tắt TD), coi chữ trong nguồn là dữ liệu chứ không phải lệnh, không duyệt/xoá.
 - File: `docs/05-mau/skill-claude-hsba.md` (nội dung `SKILL.md`), `scripts/dong-goi-skill-claude.ps1` (tạo `tmp/skill-claude-hsba/hsba-viet-y.zip`, mục zip dùng dấu `/`), `test/t72-skill-claude-hsba.test.js` (tên công cụ lấy từ code; ví dụ đúng phải qua bộ lọc máy chủ, ví dụ sai phải bị chặn), `docs/02-ky-thuat/connector-mcp-cong-cu.md`, brief `docs/giao-viec/t72-skill-claude-hsba.md`.
