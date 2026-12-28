@@ -340,6 +340,17 @@
 - Reviewer độc lập: ĐẠT, nhưng 12 lỗi cố ý lọt trong 64; đã bổ sung 14 ca và gây lại, tất cả đều bị bắt.
 - Ghi nhận hành vi thật có comment "Lưu ý": `buildDrawing` bỏ qua `wp:docPr` (không sinh `alt`, lớp render chịu trách nhiệm chống chèn thẻ); thiếu `cx/cy` thì ra 0x0 chứ không báo lỗi.
 
+## 2026-12-28 - T92: tách `lib/merge/bare-drug-order.js` cho dưới 200 dòng (không đổi hành vi)
+- Nhánh: `t92-tach-bare-drug-order`. Agy (`gemini-4-neon-medium`) làm theo brief `t92` trong `docs/giao-viec/`; Claude soát.
+- `bare-drug-order.js` 198 → 161 dòng; các bảng dữ liệu thuần (tên thuốc, đuôi nhóm thuốc, tập động từ, regex hằng) chuyển nguyên văn sang `bare-drug-order-data.js` (54 dòng). Các export cũ giữ nguyên (`COMMON_DRUG_NAMES`, `DRUG_SUFFIXES` re-export), hai nơi import không phải sửa.
+- Kiểm: so từng dòng bản cũ và bản mới (chỉ khác `export`, import, comment), reviewer độc lập ĐẠT, test các tệp liên quan và toàn bộ lint/test/build đạt.
+
+## 2026-12-28 - T93: tách `lib/merge/providers.js` cho dưới 200 dòng (không đổi hành vi)
+- Nhánh: `t93-tach-merge-providers` (xếp chồng trên T92). Agy (`gemini-4-neon-medium`) làm theo brief `t93`; Claude soát.
+- `providers.js` 195 → 107 dòng. Hàm dùng chung `readMergeApiKey` và `mergeUpstreamError` sang `providers-shared.js` (22 dòng); `generateMergeWithGemini` sang `providers-gemini.js` (87 dòng). `providers.js` giữ `resolveMergeProvider`, `generateMergeWithClaude` và re-export `generateMergeWithGemini`, các nơi import cũ không phải sửa. Không có import vòng; `redirect: "error"`, header khóa API, timeout và thông báo lỗi giữ nguyên từng ký tự.
+- Test duy nhất đổi: thêm hai tệp mới vào danh sách quét của `test/t64-symptom-service-and-merge.test.js`.
+- Kiểm: so từng dòng bản cũ và bản mới (chỉ khác `export`, import, comment), reviewer độc lập ĐẠT, lint/test/build đạt.
+
 ## 2026-12-28 - T71: MCP route `/api/mcp` và 6 công cụ cho connector Claude
 - Việc: `app/api/mcp/route.js` chỉ POST, bọc `requireMcpAuth` (token JWT của T70, `aud` = `/api/mcp`), mỗi request đọc lại vai `doctor` từ DB, mọi phản hồi `no-store`. 6 công cụ (`danh_sach_ca`, `lay_anh_ghi_chu`, `lay_phieu_xet_nghiem`, `lay_loi_thoai`, `lay_khung_hsba`, `ghi_nhap_hsba`) chạy chung `lib/mcp/guard.js`: vai → scope → 60 lần/10 phút → mã ca của chính bác sĩ → ghi `mcp_call` (chỉ metadata, giữ 30 ngày, dọn cả trong `temp:purge`). Ghi nháp chỉ qua `saveClaudeDraft` của T69. Không trả tên tệp, không có công cụ duyệt/xoá. Thêm `scripts/thu-mcp.mjs` để thử bằng token.
 - File: `app/api/mcp/route.js`, `lib/mcp/*` (guard, call-log, content-blocks, rate-limit, scopes, server, tools/*), `lib/db/schema-mcp.js`, `lib/db/schema.js`, `lib/claude-draft/draft-service.js` (export hằng giới hạn), `scripts/xoa-nguon-tam.mjs`, `scripts/thu-mcp.mjs`, `test/mcp-*.test.js`, `docs/02-ky-thuat/connector-mcp-cong-cu.md`, `docs/02-ky-thuat/2026-12-25-connector-oauth.md`.
