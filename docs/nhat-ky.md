@@ -504,3 +504,8 @@
 - Việc: website thử cổng 3100 + Postgres thử + khoá giả (không dùng `.env`), MCP Inspector 2.21.0, dữ liệu giả CA-001. OAuth `bacsi1`, giao thức 2026-07-28 (giữ `legacy: "reject"`), 6 công cụ, `danh_sach_ca`, `lay_loi_thoai`, `ghi_nhap_hsba` đạt.
 - File: `docs/04-van-hanh/2026-12-29-nghiem-thu-t73-buoc-1.md` (mới), `docs/02-ky-thuat/connector-mcp-cong-cu.md`, `docs/README.md`.
 - Còn lại: chưa ghi nhận kết quả khối PDF (`lay_phieu_xet_nghiem`) và ảnh (`lay_anh_ghi_chu`), để bước 2 với Claude thật (cần HTTPS công khai); lỗi `Tăng huyết áp` + `Đang dùng` bị bỏ cả hai dòng chuyển sang T112.
+
+## 2026-12-29 - T114: che SĐT/CCCD viết tách nhóm và email có dấu cách
+- Việc: xử lý tồn đọng từ T68/T109 — bộ che PII trong `lib/merge` bỏ sót SĐT/CCCD tách nhóm (`09 12 34 56 78`, `CCCD 0012 0300 4567`, `001 099 012 345`) và email có dấu cách quanh `@`.
+- File: mới `lib/merge/grouped-pii-mask.js` (quét cụm số theo tuyến tính, chỉ che SĐT di động/cố định và CCCD 12 số đúng nhóm, bỏ qua ngày giờ/huyết áp/chỉ số xét nghiệm), sửa `lib/merge/pii-and-rx-guard.js` (gọi bước che mới trước các mẫu cũ), `lib/merge/pii-guard-patterns.js` (`EMAIL_PATTERN` cho phép dấu cách quanh `@` và quanh dấu chấm nhưng không nuốt dấu chấm cuối câu); test mới `test/t114-pii-nhom-so.test.js`.
+- Kiểm: test riêng 7 ca và các test PII/T109/nguồn tạm/agent fullwidth đạt; không che nhầm ngày giờ viết tách, HA 120/80, 10⁹/L, 1.8 m²; chuỗi dài 60 000 ký tự xử lý dưới 100 ms; lint sạch lỗi.
