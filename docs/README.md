@@ -41,6 +41,7 @@ Mở một tệp này là thấy toàn bộ tài liệu và sơ đồ/prototype 
 | `06-design/README.md` | Quy chuẩn giao diện Tailwind v4 (`@theme`), font `Be Vietnam Pro` và tương thích `360px`. |
 | `06-design/ban-bac-si.html` | Prototype HTML gốc của màn hình bàn làm việc bác sĩ (4 nguồn thông tin & duyệt 5 bước). |
 | `06-design/phong-kham-demo.html` | Prototype HTML gốc của màn hình khu quản trị `/admin` (tài khoản, ma trận quyền, nhật ký). |
+| `06-design/so-sanh-truoc-sau-t98.html` | Trang so sánh trước/sau T98: giao diện bác sĩ (nút 44px, màu token, hộp xác nhận) và các thay đổi logic/bảo mật trước khi duyệt PR. |
 | `99-ghi-chu/README.md` | Ngăn lưu nháp, ghi chú họp và tài liệu chưa chắc nhóm phân loại. |
 | `99-ghi-chu/2026-12-24-soat-tong-the.md` | Báo cáo soát tổng thể dự án T50c đối chiếu `AGENTS.md` (chỉ đọc, không sửa mã). |
 | `ke-hoach.md` | *(Cố định cho `/giao-viec`)* Kế hoạch chi tiết và tiêu chí nghiệm thu của việc đang thực hiện. |

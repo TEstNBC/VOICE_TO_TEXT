@@ -77,7 +77,7 @@ function Paper({ mergedDraft, currentCase, labItems, readOnly, onChangeMergedDra
         role="region"
         aria-label="Tờ Word bệnh án"
         tabIndex={0}
-        className="max-h-[85dvh] min-w-0 overflow-auto rounded-lg border border-line bg-slate-300 p-2 [scrollbar-gutter:stable] sm:p-3 lg:max-h-none lg:min-h-0 lg:flex-1"
+        className="max-h-[85dvh] min-w-0 overflow-auto rounded-lg border border-line bg-frame p-2 [scrollbar-gutter:stable] sm:p-3 lg:max-h-none lg:min-h-0 lg:flex-1"
       >
         {status === "loading" ? <PaperMessage>Đang tải tờ mẫu Word…</PaperMessage> : null}
         {status === "error" || (status === "ready" && !model) ? (
@@ -85,7 +85,7 @@ function Paper({ mergedDraft, currentCase, labItems, readOnly, onChangeMergedDra
             <p className="font-bold">Chưa mở được tờ mẫu Word</p>
             <p className="mt-1">{error || "Không dựng được tờ mẫu từ bản nháp này."} Bản nháp vẫn còn nguyên, bạn vẫn sửa được ở tab Văn bản.</p>
             {status === "error" ? (
-              <button type="button" id="word-paper-retry" onClick={retry} className="mt-3 min-h-10 rounded-lg border border-brand bg-brand px-4 font-semibold text-paper">Thử lại</button>
+              <button type="button" id="word-paper-retry" onClick={retry} className="mt-3 min-h-11 rounded-lg border border-brand bg-brand px-4 font-semibold text-paper">Thử lại</button>
             ) : null}
           </PaperMessage>
         ) : null}
@@ -93,7 +93,7 @@ function Paper({ mergedDraft, currentCase, labItems, readOnly, onChangeMergedDra
           <PaperProvider value={context}>
             <article
               id="word-paper"
-              className="relative isolate mx-auto whitespace-pre-wrap break-words bg-white text-black shadow-lg"
+              className="relative isolate mx-auto whitespace-pre-wrap break-words bg-sheet text-sheet-ink shadow-lg"
               style={{
                 zoom, width: page.width, minHeight: A4_HEIGHT, fontFamily: PAPER_FONT, lineHeight: 1.15, tabSize: "48px",
                 paddingTop: page.paddingTop, paddingRight: page.paddingRight, paddingBottom: page.paddingBottom, paddingLeft: page.paddingLeft,

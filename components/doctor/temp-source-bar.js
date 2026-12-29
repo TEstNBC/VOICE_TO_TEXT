@@ -13,7 +13,7 @@ import {
 } from "@/lib/temp-sources/source-summary";
 
 const BTN_PRIMARY =
-  "min-h-11 w-full sm:w-auto rounded-lg bg-brand px-4 py-2 text-sm font-semibold text-white hover:bg-brand-ink disabled:cursor-not-allowed disabled:opacity-60";
+  "min-h-11 w-full sm:w-auto rounded-lg bg-brand px-4 py-2 text-sm font-semibold text-paper hover:bg-brand-ink disabled:cursor-not-allowed disabled:opacity-60";
 const BTN_SECONDARY =
   "min-h-11 w-full sm:w-auto rounded-lg border border-line bg-paper px-4 py-2 text-sm font-semibold text-ink hover:border-brand disabled:cursor-not-allowed disabled:opacity-60";
 const BTN_DANGER =

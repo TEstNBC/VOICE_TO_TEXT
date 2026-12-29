@@ -20,6 +20,14 @@
   --color-alert-ink: #ad4a27;
   --color-alert-soft: #fff1eb;
   --color-alert-line: #f1d0c5;
+  --color-warn-line: #f0d9a8;
+  --color-warn-line-strong: #d9a441;
+  --color-warn-soft: #fff8e6;
+  --color-warn-mark: #f7e3a3;
+  --color-warn-ink: #6b4a12;
+  --color-frame: #cbd5e1;
+  --color-sheet: #ffffff;
+  --color-sheet-ink: #000000;
   --font-sans: var(--font-be-vietnam-pro), -apple-system, "Segoe UI", sans-serif;
 }
 

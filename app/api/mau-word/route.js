@@ -11,18 +11,26 @@ const NO_STORE = { "Cache-Control": "no-store" };
 const PRIVATE_CACHE = { "Cache-Control": "private, max-age=600", Vary: "Cookie" };
 
 export async function GET(request) {
-  const user = await getSessionUser(request.headers);
-  const authError = checkOcrDoctorAuth(user, "xem mẫu bệnh án Word");
-  if (authError) {
-    return NextResponse.json(authError.body, { status: authError.status, headers: NO_STORE });
-  }
-
   try {
-    return NextResponse.json(await getTemplateParts(), { headers: PRIVATE_CACHE });
+    const user = await getSessionUser(request.headers);
+    const authError = checkOcrDoctorAuth(user, "xem mẫu bệnh án Word");
+    if (authError) {
+      return NextResponse.json(authError.body, { status: authError.status, headers: NO_STORE });
+    }
+
+    try {
+      return NextResponse.json(await getTemplateParts(), { headers: PRIVATE_CACHE });
+    } catch {
+      return NextResponse.json(
+        { error: "Không đọc được file mẫu Word lúc này. Vui lòng thử lại." },
+        { status: 500, headers: NO_STORE },
+      );
+    }
   } catch {
+    // Lỗi bất ngờ (đọc phiên/DB): trả câu cố định, không lộ lỗi gốc và vẫn no-store
     return NextResponse.json(
-      { error: "Không đọc được file mẫu Word lúc này. Vui lòng thử lại." },
-      { status: 500, headers: NO_STORE },
+      { error: "Không thể tải mẫu bệnh án Word lúc này." },
+      { status: 503, headers: NO_STORE },
     );
   }
 }

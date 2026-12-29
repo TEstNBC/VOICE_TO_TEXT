@@ -1,7 +1,7 @@
 "use client";
 
 // Hook điều phối Khu vực cho Claude: tạo/sao chép câu lệnh, hậu kiểm 3 ô kết quả và nối vào ca khám đang mở.
-// Không dùng window.confirm (tránh treo tiện ích), không gọi mạng, không dùng localStorage.
+// Không dùng hộp xác nhận của trình duyệt (tránh treo tiện ích), không gọi mạng, không lưu trữ cục bộ.
 
 import { useState } from "react";
 import { buildChromePrompt } from "@/lib/claude-chrome/chrome-prompt";

@@ -30,8 +30,8 @@ export default function HandwritingReviewHint({
       </div>
 
       {items.length > 0 ? (
-        <div className="min-w-0 rounded-lg border border-amber-200 bg-amber-50/80 p-2.5">
-          <p className="text-sm font-semibold text-amber-950">
+        <div className="min-w-0 rounded-lg border border-warn-line bg-warn-soft p-2.5">
+          <p className="text-sm font-semibold text-warn-ink">
             Cần bác sĩ xem lại {items.length} chỗ chữ viết tay chưa chắc (bấm để nhảy tới sửa):
           </p>
           <div className="mt-1.5 flex flex-wrap gap-1.5">
@@ -41,7 +41,7 @@ export default function HandwritingReviewHint({
                 type="button"
                 disabled={disabled}
                 onClick={() => onSelectMarker?.(item)}
-                className="min-h-11 max-w-full whitespace-normal break-words rounded-md border border-amber-300 bg-paper px-2.5 py-1 text-left text-sm text-amber-950 hover:border-brand disabled:cursor-not-allowed disabled:opacity-60"
+                className="min-h-11 max-w-full whitespace-normal break-words rounded-md border border-warn-line-strong bg-paper px-2.5 py-1 text-left text-sm text-warn-ink hover:border-brand disabled:cursor-not-allowed disabled:opacity-60"
               >
                 {item.contextLabel}: <span className="font-semibold">{item.marker}</span>
               </button>

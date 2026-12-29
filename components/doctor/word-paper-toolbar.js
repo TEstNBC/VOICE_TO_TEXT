@@ -2,7 +2,7 @@
 
 // Thanh thu phóng tờ Word: [−] 100% [+] và "Vừa khung".
 
-const BUTTON_CLASS = "min-h-10 rounded-lg border px-3 text-sm font-semibold disabled:cursor-not-allowed disabled:opacity-60";
+const BUTTON_CLASS = "min-h-11 rounded-lg border px-3 text-sm font-semibold disabled:cursor-not-allowed disabled:opacity-60";
 const PLAIN_CLASS = "border-line bg-paper text-ink hover:border-brand";
 
 export default function WordPaperToolbar({ zoomState, readOnly = false }) {

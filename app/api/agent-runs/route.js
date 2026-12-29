@@ -37,6 +37,7 @@ async function persistAgentRunMetadata({ userId, caseRef, result, startedAt, fin
 
 // Xử lý POST /api/agent-runs: cờ bật -> header/CSRF -> xác thực -> đọc JSON/multipart -> khóa 1 lượt/bác sĩ -> chạy chuỗi agent
 export async function POST(request) {
+  try {
   // Kiểm tra cờ bật đầu tiên để route coi như không tồn tại (404) khi đang tắt
   if (!isAgentChainEnabled(process.env)) {
     return jsonNoStore({ error: "Không tìm thấy." }, 404);
@@ -90,5 +91,9 @@ export async function POST(request) {
   } finally {
     // Luôn nhả khóa kể cả khi chuỗi agent ném lỗi
     release();
+  }
+  } catch {
+    // Lỗi bất ngờ: trả câu cố định, không lộ lỗi gốc và vẫn no-store
+    return jsonNoStore({ error: "Không chạy được chuỗi agent lúc này, vui lòng thử lại." }, 503);
   }
 }

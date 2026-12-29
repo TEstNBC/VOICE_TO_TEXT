@@ -1,6 +1,6 @@
 "use client";
 
-// Hộp hỏi xác nhận nằm ngay trong trang (thay window.confirm): câu hỏi + 2 nút "Tiếp tục" / "Giữ nguyên".
+// Hộp hỏi xác nhận nằm ngay trong trang (thay hộp xác nhận mặc định của trình duyệt): câu hỏi + 2 nút "Tiếp tục" / "Giữ nguyên".
 // Dùng được ở màn 360px (nút xếp dọc, rộng hết hàng), nút cao tối thiểu 44px.
 
 import { useEffect, useId, useRef } from "react";
@@ -32,7 +32,7 @@ export default function InlineConfirm({ question = "", onConfirm, onCancel }) {
       role="alertdialog"
       aria-labelledby={titleId}
       onKeyDown={(event) => { if (event.key === "Escape") onCancel?.(); }}
-      className="mt-2.5 min-w-0 rounded-lg border border-amber-400 bg-amber-50 p-3 text-sm text-amber-950"
+      className="mt-2.5 min-w-0 rounded-lg border border-warn-line-strong bg-warn-soft p-3 text-sm text-warn-ink"
     >
       <p id={titleId} className="break-words text-base font-semibold leading-relaxed">{question}</p>
       <div className="mt-2.5 flex flex-col gap-2 sm:flex-row">
