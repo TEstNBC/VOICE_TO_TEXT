@@ -68,7 +68,7 @@ describe("T105 — giữ lại hai dòng hợp lệ", () => {
     assert.deepEqual(kept(["Ăn uống được", "Đang dùng amlodipin"]), [false, false]);
   });
 
-  test("T112: 'tăng huyết áp' là tên bệnh nên cặp thiếu dấu chấm nay được giữ", () => {
+  test("T150: 'tăng huyết áp' là tên bệnh nên cặp thiếu dấu chấm nay được giữ", () => {
     assert.deepEqual(kept(["Tiền sử tăng huyết áp 5 năm", "Đang dùng amlodipin"]), [true, true]);
     assert.deepEqual(kept(["Tiền sử tăng huyết áp 5 năm.", "Đang dùng amlodipin"]), [true, true]);
   });

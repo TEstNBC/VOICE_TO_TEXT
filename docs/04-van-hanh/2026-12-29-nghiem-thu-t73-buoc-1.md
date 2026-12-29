@@ -25,7 +25,7 @@ Mục tiêu: kiểm connector `/api/mcp` (T70 OAuth, T71 công cụ, T72 skill) 
 | `lay_anh_ghi_chu` trả khối ảnh | **Chưa có kết quả ghi nhận**, kiểm lại ở bước 2 |
 
 ## Lỗi tìm thấy
-- Mục 4(g): `Tăng huyết áp 5 năm` + `Đang dùng amlodipin` (không dấu chấm) bị bỏ cả hai dòng. Chữ "tăng" khớp `NEW_ORDER_PATTERN` (`lib/merge/pii-guard-patterns.js`). Giới hạn này đã ghi ở T105; người dùng đồng ý sửa ở **T112**.
+- Mục 4(g): `Tăng huyết áp 5 năm` + `Đang dùng amlodipin` (không dấu chấm) bị bỏ cả hai dòng. Chữ "tăng" khớp `NEW_ORDER_PATTERN` (`lib/merge/pii-guard-patterns.js`). Giới hạn này đã ghi ở T105; người dùng đồng ý sửa ở **T150**.
 
 ## Bước 2 (chưa làm)
 Thử với Claude thật trên claude.ai: cần địa chỉ HTTPS công khai (đề xuất Cloudflare Quick Tunnel, chỉ mở khi thử), kiểm thêm khối PDF và ảnh.

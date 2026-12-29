@@ -171,6 +171,6 @@ Mở một tệp này là thấy toàn bộ tài liệu và sơ đồ/prototype 
 | `giao-viec/t110-test-docx-styles-docx-table.md` | Brief T110: test trực tiếp cho lib/word-preview/docx-styles.js và docx-table.js. |
 | `giao-viec/t111-test-measure-line-cell-map-preconditions.md` | Brief T111: test trực tiếp cho measure-line, measure-cell-map và agent-run-preconditions. |
 | `giao-viec/t112-test-draft-sections-mcp-tools.md` | Brief T112: test trực tiếp cho viet-y-draft-sections và hai công cụ MCP ghi-nhap-hsba, danh-sach-ca. |
-| `giao-viec/t112-tang-truoc-ten-benh.md` | Brief T112: chữ `tăng` trước tên bệnh (ví dụ tăng huyết áp) không còn bị hiểu là kê thêm thuốc. |
+| `giao-viec/t150-tang-truoc-ten-benh.md` | Brief T150: chữ `tăng` trước tên bệnh (ví dụ tăng huyết áp) không còn bị hiểu là kê thêm thuốc. |
 
 > **Mẹo mở nhanh trong 10 giây:** Nhấn `Ctrl + P` (Windows) / `Cmd + P` (Mac), gõ tên tệp rồi nhấn `Enter`; nhấn `Ctrl + Shift + V` để xem bản preview Markdown.
