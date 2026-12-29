@@ -563,3 +563,8 @@
 - Việc: (1) bộ `Tăng huyết áp` / `Đang dùng amlodipin` / `3 lần nhập viện` làm mất dòng 3 mà bản trước T150 giữ: nay lọc theo luật cũ trước, phần nới chỉ cứu thêm dòng; (2) `stoplosartan`, `bidamlodipin`, `x2amlodipin`... lọt vì tên thuốc khớp theo đuôi: phần nới nay chỉ nhận token toàn chữ, không mở đầu bằng chữ ra lệnh (tên có nguyên trong danh sách thuốc thì luôn nhận).
 - File: `lib/claude-draft/filter-block-lines.js` (mới, chuyển `filterBlockLines` ra khỏi `draft-format.js`), `draft-format.js`, `draft-line-filter.js`, `underscore-guard.js`, `lib/merge/new-order-intent.js`; test mới `test/t151-bo-ba-dong-va-chu-dinh.test.js`; brief `docs/giao-viec/t151-bo-ba-dong-va-chu-dinh.md`.
 - Còn lại: chữ dính với tiền tố ngoài danh sách (ví dụ `kelosartan`) vẫn lọt ở phần nới.
+
+## 2026-12-29 - T120: test trực tiếp cho bộ lọc nháp Claude và nguồn soạn nháp
+- Làm: 4 module trước chỉ được test gián tiếp nay có test riêng, KHÔNG sửa mã nguồn: `underscore-guard` và `drop-blocked-pairs` (bộ lọc nháp Claude), `draft-sources` (gom lời thoại và ảnh cho AI soạn nháp: trần ký tự/ảnh/dung lượng, bỏ PDF, thứ tự `seq`, lỗi quyền xem ca không lộ nội dung) và `openai-chat` (header khóa chỉ khi có khóa, vai `system`, `max_tokens`, `redirect:"error"`, lỗi chỉ mang mã `reason`, không lộ thân phản hồi/khóa/địa chỉ).
+- File: test mới `test/t120-claude-draft-guards.test.js` (13 test), `test/t120-draft-sources.test.js` (13), `test/t120-openai-chat.test.js` (10).
+- Kiểm: lint sạch, build đạt, `npm test` chỉ đỏ đúng 1 lỗi `.git` của worktree. Thử 11 lỗi cố ý trên bản sao mã nguồn: ban đầu sót 1 (bước thay `_` bằng dấu cách), đã thêm test dòng `Chẩn_đoán:_viêm_phổi`, nay cả 11 đều làm test đỏ. Reviewer độc lập ĐẠT (không lỗi nặng).
