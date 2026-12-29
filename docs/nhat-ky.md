@@ -572,3 +572,8 @@
 ## 2026-12-29 - T121: phiếu khảo sát máy đo tại phòng khám
 - Làm: soạn phiếu để 2 bạn mang qua phòng khám ghi thông tin máy đo huyết áp và máy đo chỉ số: nhận diện máy, cổng/Bluetooth/phần mềm, tài liệu giao thức, dữ liệu máy cho ra, môi trường, đánh giá nhanh. Quy tắc: chỉ ghi thông tin máy, không ghi/chụp kết quả bệnh nhân thật. Chỉ tài liệu, không mã.
 - File: mới `docs/05-mau/phieu-khao-sat-may-do-phong-kham.md`; thêm 1 dòng `docs/README.md`.
+
+## 2026-12-29 - T153: không chặn nhầm mốc "sau ăn cách 2/3 giờ" và "đánh giá sau 5, 10 phút"
+- Việc: người dùng chốt các cụm hợp lệ cần giữ (`sau ăn cách 2 giờ`, `sau ăn cách 3 giờ`, `đánh giá sau 5, 10 phút`). Tách mẫu `cách N giờ` khỏi `FREQ_RE`; chỉ bỏ qua khi ngay trước là `sau/trước (khi/bữa) ăn`, còn `cách 8 giờ`, `Amoxicillin cách 8 giờ`, `Uống cách 8 giờ`, `cách mỗi 8 giờ` vẫn bị chặn. `Đánh giá sau 5, 10 phút` vốn đã được giữ, thêm test khóa hành vi.
+- File: sửa `lib/claude-draft/claude-extra-block-more.js`; test mới `test/t153-bo-nham-sau-an-danh-gia.test.js` (2 ca); cập nhật `docs/02-ky-thuat/dinh-dang-nhap-claude.md`.
+- Kiểm: test T153/T103/T107/T151/T152 đạt; lint/test/build chạy trước khi tạo PR.
