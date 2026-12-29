@@ -572,3 +572,8 @@
 ## 2026-12-29 - T121: phiếu khảo sát máy đo tại phòng khám
 - Làm: soạn phiếu để 2 bạn mang qua phòng khám ghi thông tin máy đo huyết áp và máy đo chỉ số: nhận diện máy, cổng/Bluetooth/phần mềm, tài liệu giao thức, dữ liệu máy cho ra, môi trường, đánh giá nhanh. Quy tắc: chỉ ghi thông tin máy, không ghi/chụp kết quả bệnh nhân thật. Chỉ tài liệu, không mã.
 - File: mới `docs/05-mau/phieu-khao-sat-may-do-phong-kham.md`; thêm 1 dòng `docs/README.md`.
+
+## 2026-12-29 - T152: chữ ra lệnh dính tên thuốc có tiền tố ngoài danh sách T151
+- Việc: xử lý tồn đọng T151 — `kelosartan`, `cholosartan`, `canlosartan`... vẫn lọt phần nới vì danh sách tiền tố T151 chỉ có các động từ chỉnh thuốc. Đã bổ sung mọi chữ ra lệnh 1 từ của `NEW_ORDER_PATTERN` (`ke`, `toa`, `nen`, `cho`, `hay`, `phai`, `can`, `thi`, `se`, `len`, `nang`, `bs`) và `uong` vào danh sách tiền tố cấm dính ở phần nới; thêm `candesartan` vào danh sách tên thuốc để thuốc thật bắt đầu bằng `can` không bị chặn nhầm.
+- File: sửa `lib/merge/new-order-intent.js`, `lib/merge/bare-drug-order-data.js`; test mới `test/t152-chu-dinh-tien-to-ngoai-danh-sach.test.js` (3 ca).
+- Kiểm: test T152/T151/T150 đạt; lint/test/build chạy trước khi tạo PR.
