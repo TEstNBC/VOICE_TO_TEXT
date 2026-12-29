@@ -24,7 +24,7 @@ description: Dùng khi bác sĩ nhờ nháp hoặc điền hồ sơ bệnh án V
   - Nguồn có dữ liệu thì **thay** dòng giữ chỗ bằng dòng có dữ liệu. Không để cả hai: Word chỉ đọc dòng đầu, số đo bên dưới bị mất.
   - Nguồn không có thì để nguyên dòng giữ chỗ.
 - **Mỗi dòng điền:** bắt đầu `- `, kết thúc bằng đúng một trong ba nhãn: `[Nguồn: ghi chú]` (ảnh chữ viết tay), `[Nguồn: lời thoại]`, `[Nguồn: xét nghiệm]` (máy chủ tự đổi thành phiếu xét nghiệm).
-- **Dòng văn xuôi (2(a), 2(b), 4(f), 4(g)):** đặt dấu chấm trước nhãn nguồn. Máy chủ soát hai dòng liền nhau như một câu; thiếu dấu chấm thì chữ ở dòng trước (ví dụ "tăng" trong "tăng huyết áp") có thể bị hiểu là kê thuốc ở dòng sau, và bỏ cả hai.
+- **Dòng văn xuôi (2(a), 2(b), 4(f), 4(g)):** đặt dấu chấm trước nhãn nguồn. Máy chủ soát hai dòng liền nhau như một câu; thiếu dấu chấm thì chữ ở dòng trước (ví dụ "cần", "cho", "thêm") có thể bị hiểu là kê thuốc ở dòng sau, và bỏ cả hai.
 - **Chỗ đọc chưa chắc:** ghi `[không rõ]` ngay tại chỗ đó trong dòng (Word lập Phụ lục A từ dấu này), đồng thời liệt kê vào `cho_chua_chac`.
 - **Giới hạn:** `ban_nhap` dưới **11 000 ký tự** tính sau khi máy chủ lọc và nối dài nhãn nguồn, nên giữ khoảng 10 000 cho an toàn; `cho_chua_chac` tối đa 50 mục, mỗi mục ≤ 500 ký tự; `canh_bao` tối đa 50 mục, mỗi mục ≤ 500 ký tự.
 - `cho_chua_chac` và `canh_bao` cũng qua bộ lọc ở Phần 3; mục vi phạm bị **bỏ âm thầm**, không báo lại. Ví dụ viết `Phiếu xét nghiệm có dòng kết luận, BS xem bản gốc` (canh_bao), không chép lời kết luận.

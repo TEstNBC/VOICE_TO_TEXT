@@ -125,9 +125,9 @@ describe("T72: ví dụ trong skill chạy qua bộ lọc và trình đọc Word
     assert.equal(count(["- Ho khan.", "- BN nhập viện 3 lần.", "- BN theo dõi huyết áp tại nhà.", "- Dị ứng thuốc: penicillin.", drug]), 0);
     // T105: dòng sau mở đầu "Đang dùng" không bị soát bản nối sát nữa.
     assert.equal(count(["- Ho khan", drug.slice(0, -1)]), 0);
-    // Vẫn cần dấu chấm: chữ "tăng" của "tăng huyết áp" bị coi là chỉ định thuốc cho dòng sau.
+    // T150: "tăng" trong "tăng huyết áp" là tên bệnh, thiếu dấu chấm vẫn giữ.
     const history = "- Tiền sử tăng huyết áp 5 năm";
-    assert.equal(count([history, drug]), 2);
+    assert.equal(count([history, drug]), 0);
     assert.equal(count([`${history}.`, drug]), 0);
     assert.equal(count([drug, "- 3 lần nhập viện."]), 2);
     assert.equal(count(["- Dị ứng thuốc: penicillin.", "- 3 lần nhập viện."]), 2);
