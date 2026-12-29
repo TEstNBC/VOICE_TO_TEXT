@@ -7,10 +7,11 @@ import { useState } from "react";
 import { useClaudeChrome } from "@/hooks/use-claude-chrome";
 import {
   CLAUDE_CHROME_APPLY_ARIA_LABELS,
-  CLAUDE_CHROME_FAKE_DATA_WARNING,
   CLAUDE_CHROME_FIELD_LABELS,
   CLAUDE_CHROME_PANEL_TITLE,
 } from "@/lib/claude-chrome/constants";
+import ClaudeChromeHeader from "./claude-chrome-header";
+import FptDraftButton from "./fpt-draft-button";
 import ClaudeChromeMedia from "./claude-chrome-media";
 import ClaudeChromeResultBox from "./claude-chrome-result-box";
 
@@ -22,6 +23,7 @@ export default function ClaudeChromePanel({
   isSourceBusy = false,
   isRecordingBusy = false,
   aiApiEnabled = false,
+  fptDraftEnabled = false,
 }) {
   const { currentDraft, isLocked } = drafts;
   const { selectedFiles: handwritingFiles, isRedactedConfirmed: handwritingRedacted } = handwritingOcr;
@@ -61,26 +63,7 @@ export default function ClaudeChromePanel({
       aria-label={CLAUDE_CHROME_PANEL_TITLE}
       className="mb-4 min-w-0 w-full rounded-xl border border-line bg-paper p-3.5 sm:p-4"
     >
-      <div className="flex flex-wrap items-center justify-between gap-2.5">
-        <div className="min-w-0">
-          <h2 className="text-lg font-bold text-ink">{CLAUDE_CHROME_PANEL_TITLE} · ca {caseId}</h2>
-          <p className="mt-0.5 break-words text-sm text-muted">
-            Dùng tiện ích Claude in Chrome đọc ảnh/lời thoại trên trang này hoặc tự dán kết quả dự phòng.
-          </p>
-        </div>
-        <button
-          type="button"
-          aria-expanded={isOpen}
-          onClick={() => setIsOpen((prev) => !prev)}
-          className="min-h-11 shrink-0 rounded-lg border border-line bg-page px-3.5 py-2 text-sm font-semibold text-ink hover:border-brand"
-        >
-          {isOpen ? "Thu gọn khu vực" : "Mở khu vực cho Claude"}
-        </button>
-      </div>
-
-      <p className="mt-2.5 break-words rounded-lg border border-alert-line bg-alert-soft px-3 py-2 text-sm font-semibold leading-relaxed text-alert-ink">
-        {CLAUDE_CHROME_FAKE_DATA_WARNING}
-      </p>
+      <ClaudeChromeHeader caseId={caseId} isOpen={isOpen} onToggle={() => setIsOpen((prev) => !prev)} />
 
       {isOpen ? (
         <div className="mt-3 flex min-w-0 flex-col gap-3.5">
@@ -133,6 +116,11 @@ export default function ClaudeChromePanel({
               </div>
             ) : null}
           </div>
+
+          {/* T114: nút soạn nháp thử bằng FPT, chỉ hiện khi cờ FPT_DRAFT_ENABLED bật */}
+          {fptDraftEnabled ? (
+            <FptDraftButton caseId={caseId} isLocked={isLocked} isSourceBusy={isSourceBusy} isRecordingBusy={isRecordingBusy} />
+          ) : null}
 
           <ClaudeChromeMedia
             handwritingFiles={handwritingFiles}

@@ -5,6 +5,7 @@
 
 import { useCallback, useEffect, useRef, useState } from "react";
 import { createClaudeDraftController, EMPTY_CLAUDE_CASE } from "../lib/claude-draft/draft-controller.js";
+import { CLAUDE_DRAFT_REFRESH_EVENT } from "../lib/claude-draft/refresh-event.js";
 import { useJustApproved } from "./use-just-approved.js";
 
 export { createClaudeDraftController };
@@ -35,6 +36,16 @@ export function useClaudeDraft({ caseId, workflowStatus } = {}) {
     const onFocus = () => { getCtrl().loadCase(caseId); };
     window.addEventListener("focus", onFocus);
     return () => window.removeEventListener("focus", onFocus);
+  }, [caseId, getCtrl]);
+
+  // Nút soạn nháp bằng FPT vừa xong: tải lại đúng ca đang xem bằng cơ chế sẵn có
+  useEffect(() => {
+    if (!caseId) return undefined;
+    const onRefresh = (event) => {
+      if (event?.detail?.caseId === caseId) getCtrl().reload(caseId);
+    };
+    window.addEventListener(CLAUDE_DRAFT_REFRESH_EVENT, onRefresh);
+    return () => window.removeEventListener(CLAUDE_DRAFT_REFRESH_EVENT, onRefresh);
   }, [caseId, getCtrl]);
 
   const current = (caseId && byCaseId[caseId]) || EMPTY_CLAUDE_CASE;

@@ -452,6 +452,12 @@
 - Việc: thêm `test/word-preview-measure-line-cell-map.test.js` (197 dòng) và `test/agent-run-preconditions.test.js` (170 dòng), 34 test; không sửa code sản phẩm. Phủ `readRowLine`/`writeTempLine`/`writePiLine`, ánh xạ 3+40 ô, `checkChainPayloadSupport`, `checkLiveConfig`, `safeRecordRun` (ném đồng bộ và Promise bị từ chối đều không làm vỡ luồng).
 - Kiểm: agy viết; lint, build, test đạt (chỉ lỗi `.git` của worktree); reviewer độc lập ĐẠT có điều kiện, đã thêm test cho 3 đột biến sống sót (tách theo `=`, nhãn không giá trị, cột ghi chú); tệp đo rút từ 203 xuống 197 dòng.
 
+## 2026-12-29 - T114: nút "Soạn nháp bằng FPT (thử)" trong Khu vực cho Claude
+- Việc: thử FPT thay Claude cho phần soạn bản nháp HSBA (người dùng duyệt hướng A). Bấm nút -> `POST /api/nhap-fpt` -> kiểm quyền ca bằng `getCaseForUser` -> đọc nguồn kho tạm của chính bác sĩ (lời thoại, ảnh ghi chú, ảnh phiếu xét nghiệm; PDF bỏ qua và ghi cảnh báo) -> gửi FPT (`FPT_LLM_*`) cùng khung và quy tắc skill -> ghi qua ĐÚNG `saveClaudeDraft` (che PII, lọc dòng không an toàn, lưu `hsba_draft` tối đa 72 giờ) -> hiện ở tab "Nháp từ Claude". Connector Claude, OCR FPT (T106) và bộ lọc nháp không đổi.
+- File: `lib/fpt-draft/*` (cờ, gọi FPT, lời nhắc, phân tích JSON, đọc nguồn, giới hạn lượt, service, xử lý request), `app/api/nhap-fpt/route.js`, `components/doctor/fpt-draft-button.js`, `claude-chrome-header.js` (tách từ panel), `hooks/use-fpt-draft.js`, `lib/claude-draft/fpt-compose-client.js`, `refresh-event.js`, `hooks/use-claude-draft.js` (nghe tín hiệu tải lại); chỉ thêm `export` ở `lib/ocr/providers/fpt-llm.js` và `lib/mcp/tools/lay-khung-hsba.js`. Cờ `FPT_DRAFT_ENABLED` (mặc định tắt), `.env.example`, `docs/04-van-hanh/trien-khai-vps.md`; test `test/t114-*.test.js` (46 test, fetch giả, không gọi FPT thật).
+- Kiểm: lint, build, test đạt (chỉ lỗi `.git` của worktree); reviewer độc lập ĐẠT (không lỗi nặng); gây lỗi cố ý, test đỏ khi: bỏ kiểm quyền, bỏ cờ, bỏ lọc, lộ nội dung trong lỗi, quên trả lượt, bỏ CSRF, bỏ thoát dấu `<>`, bỏ nhãn FPT, gửi PDF, bỏ giới hạn tần suất/dung lượng/theo chuyển hướng/cắt lời thoại.
+- Chưa làm/đáng biết: chưa gọi FPT thật (chưa rõ Qwen tuân thủ JSON và khung đến đâu; chữ không đúng khung bị `saveClaudeDraft` từ chối, trả 502 câu chung); giới hạn 6 ảnh, 12 MB, 6 lượt/10 phút do tự chọn và nằm trong bộ nhớ tiến trình; lượt bị tính cả khi ca chưa có nguồn (400); máy chủ không kiểm ca đã khóa (chỉ giao diện khóa nút), giống `ghi_nhap_hsba` của Claude; chỉ dùng dữ liệu giả.
+
 ## 2026-12-28 - T104: giữ ca/tab khi chưa đăng nhập mà mở `/?ca=...&tab=claude`
 - Nhánh: `t104-giu-tham-so-khi-chuyen-login` (xếp chồng trên T103). Agent Claude (sonnet) làm; reviewer độc lập tấn công open redirect.
 - Mới `lib/auth/safe-next-path.js`: `sanitizeNextPath` chỉ nhận đường dẫn tương đối ASCII bắt đầu đúng một "/", cấm dấu `\` và `%` ở mọi vị trí, cấm "//", kiểm lại origin và pathname sau chuẩn hóa dấu chấm, chặn /login, /api, /_next (không phân biệt hoa thường), bỏ hash, tối đa 300 ký tự; `buildLoginPath` dựng `/login?next=...` (next là "/" thì giữ `/login` trơn).
@@ -503,6 +509,13 @@
 ## 2026-12-29 - T73 bước 1: thử connector MCP bằng MCP Inspector
 - Việc: website thử cổng 3100 + Postgres thử + khoá giả (không dùng `.env`), MCP Inspector 2.21.0, dữ liệu giả CA-001. OAuth `bacsi1`, giao thức 2026-07-28 (giữ `legacy: "reject"`), 6 công cụ, `danh_sach_ca`, `lay_loi_thoai`, `ghi_nhap_hsba` đạt.
 - File: `docs/04-van-hanh/2026-12-29-nghiem-thu-t73-buoc-1.md` (mới), `docs/02-ky-thuat/connector-mcp-cong-cu.md`, `docs/README.md`.
+- Còn lại: chưa ghi nhận kết quả khối PDF (`lay_phieu_xet_nghiem`) và ảnh (`lay_anh_ghi_chu`), để bước 2 với Claude thật (cần HTTPS công khai); lỗi `Tăng huyết áp` + `Đang dùng` bị bỏ cả hai dòng chuyển sang T112.
+
+## 2026-12-29 - T114: che SĐT/CCCD viết tách nhóm và email có dấu cách
+- Việc: xử lý tồn đọng từ T68/T109 — bộ che PII trong `lib/merge` bỏ sót SĐT/CCCD tách nhóm (`09 12 34 56 78`, `CCCD 0012 0300 4567`, `001 099 012 345`) và email có dấu cách quanh `@`.
+- File: mới `lib/merge/grouped-pii-mask.js` (quét cụm số theo tuyến tính, chỉ che SĐT di động/cố định và CCCD 12 số đúng nhóm, bỏ qua ngày giờ/huyết áp/chỉ số xét nghiệm), sửa `lib/merge/pii-and-rx-guard.js` (gọi bước che mới trước các mẫu cũ), `lib/merge/pii-guard-patterns.js` (`EMAIL_PATTERN` cho phép dấu cách quanh `@` và quanh dấu chấm nhưng không nuốt dấu chấm cuối câu); test mới `test/t114-pii-nhom-so.test.js`.
+- Kiểm: test riêng 7 ca và các test PII/T109/nguồn tạm/agent fullwidth đạt; không che nhầm ngày giờ viết tách, HA 120/80, 10⁹/L, 1.8 m²; chuỗi dài 60 000 ký tự xử lý dưới 100 ms; lint sạch lỗi.
+
 - Còn lại: chưa ghi nhận kết quả khối PDF (`lay_phieu_xet_nghiem`) và ảnh (`lay_anh_ghi_chu`), để bước 2 với Claude thật (cần HTTPS công khai); lỗi `Tăng huyết áp` + `Đang dùng` bị bỏ cả hai dòng chuyển sang T150.
 
 ## 2026-12-29 - T150: "tăng" đứng trước tên bệnh không còn bị hiểu là kê thêm thuốc
