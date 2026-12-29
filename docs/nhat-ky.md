@@ -489,6 +489,13 @@
 
 - Bước 2 (cùng ngày): cờ `FPT_OCR_ENABLED=true` bật riêng mục 2/3 khi mục đó dùng `fpt-llm`, không mở gộp hồ sơ, lọc triệu chứng, chuỗi agent (vẫn theo `AI_API_ENABLED`). File: `lib/ai/fpt-ocr-mode.js`, `lib/ai/ai-api-mode.js`, route `doc-chu`/`doc-phieu-xn`, `app/page.js`, `doctor-workspace.js`, `sources-grid.js`, `.env.example`, `trien-khai-vps.md`; test `test/t106-fpt-ocr-mode.test.js`.
 
+## 2026-12-29 - T116: nút soạn nháp chọn được nhiều nhà cung cấp AI
+
+- Đổi `lib/fpt-draft/` thành `lib/draft-providers/` (git mv): sổ đăng ký `index.js` + 4 bộ chuyển đổi `fpt-llm`, `openai-compatible`, `gemini`, `claude`. Bật bằng `DRAFT_PROVIDERS=` (mặc định rỗng = tắt; `FPT_DRAFT_ENABLED=true` cũ vẫn bật `fpt-llm`). Route mới `POST /api/nhap-ai {caseId, provider}`; `/api/nhap-fpt` giữ làm đường tương thích. Giao diện: `ai-draft-button.js` (0 nhà ẩn, 1 nhà chỉ nút, nhiều nhà có ô chọn), prop `draftProviders`.
+- An toàn: trình duyệt chỉ nhận tên và nhãn; địa chỉ openai-compatible chỉ https (http chỉ loopback), cấm tài khoản/`?`/`#`, không theo chuyển hướng; `claude` mặc định tắt (quy định công ty). Quyền ca, CSRF, giới hạn lượt giữ như T114. Chỉ dữ liệu giả. Chưa gọi nhà thật.
+- Test: 85 test `t116-*`, 12 lỗi cố ý ở server và 6 ở giao diện đều làm test đỏ. Reviewer độc lập ĐẠT, 3 lỗi nhẹ không chặn (danh sách loopback chặt hơn mức cần; `readSetting` import từ adapter OCR FPT; lượt lỗi vẫn tính vào hạn mức, như T114).
+- Lưu ý: `/api/nhap-fpt` khi `fpt-llm` chưa bật nay trả 400 (trước là 403). Test giao diện đọc mã nguồn bằng regex, chưa render React.
+
 ## 2026-12-29 - T113: test trực tiếp cho `measure-rows.js`, `docx-para-style.js` và các hàm phụ của `docx-xml.js`
 - Việc: thêm `test/word-preview-measure-rows.test.js` (182 dòng), `test/word-preview-measure-rows-more.test.js` (114 dòng), `test/word-preview-para-style-xml.test.js` (181 dòng), 23 test; không sửa code sản phẩm.
 - Kiểm: agy viết, sau đó giao lại một vòng sửa vì 23/66 đột biến tự động còn sống; sau vòng sửa còn 0 sống sót. lint, build, test đạt (chỉ lỗi `.git` của worktree); reviewer độc lập ĐẠT, thêm test giải mã thực thể trong chữ của thẻ (đột biến bỏ `decodeEntities` bị bắt).

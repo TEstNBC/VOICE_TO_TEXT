@@ -1,30 +1,23 @@
-// Kiểm thử T114 (server): composeDraftWithFpt với fetch giả và kho giả trong bộ nhớ. Không gọi FPT thật.
+// Kiểm thử T114/T116 (server): composeDraftWithProvider với fetch giả và kho giả trong bộ nhớ. Không gọi FPT thật.
 import { beforeEach, describe, test } from "node:test";
 import assert from "node:assert/strict";
-import { FPT_DRAFT_NOTICE } from "../lib/fpt-draft/draft-prompt.js";
-import { resetFptDraftLimitsForTest } from "../lib/fpt-draft/fpt-draft-limits.js";
-import { isFptDraftEnabled } from "../lib/fpt-draft/fpt-draft-mode.js";
-import { composeDraftWithFpt } from "../lib/fpt-draft/fpt-draft-service.js";
+import { resetDraftLimitsForTest } from "../lib/draft-providers/draft-limits.js";
+import { buildDraftNotice } from "../lib/draft-providers/draft-prompt.js";
+import { composeDraftWithProvider } from "../lib/draft-providers/draft-service.js";
 import { ADMIN, DOCTOR1 } from "./mcp-helpers.js";
-import { ENV, GOOD_LINE, draftWith, fakeFetch, imageRow, jsonReply, makeStores, row, transcriptRow, KEY } from "./t114-helpers.js";
+import { ENV, GOOD_LINE, draftWith, fakeFetch, imageRow, jsonReply, makeStores, row, transcriptRow, KEY } from "./t116-helpers.js";
 
-const run = (over = {}) => composeDraftWithFpt({ user: DOCTOR1, caseId: "CA-001", env: ENV, ...over });
+const run = (over = {}) => composeDraftWithProvider({ user: DOCTOR1, caseId: "CA-001", provider: "fpt-llm", env: ENV, ...over });
 const DOCTOR2 = { id: "user_bacsi2_demo", role: "doctor" };
 
-describe("T114 — cờ và quyền", () => {
-  beforeEach(() => resetFptDraftLimitsForTest());
+describe("T114/T116 — danh sách nhà và quyền", () => {
+  beforeEach(() => resetDraftLimitsForTest());
 
-  test("isFptDraftEnabled: mặc định tắt, chỉ 'true' mới bật", () => {
-    assert.equal(isFptDraftEnabled({}), false);
-    assert.equal(isFptDraftEnabled({ FPT_DRAFT_ENABLED: "false" }), false);
-    assert.equal(isFptDraftEnabled({ FPT_DRAFT_ENABLED: " TRUE " }), true);
-  });
-
-  test("cờ tắt: 403, không đọc kho, không gọi FPT", async () => {
+  test("nhà không có trong DRAFT_PROVIDERS: 400, không đọc kho, không gọi mạng", async () => {
     const f = fakeFetch({ content: jsonReply(draftWith(GOOD_LINE)) });
     const stores = makeStores([transcriptRow()]);
-    const result = await run({ ...stores, env: { ...ENV, FPT_DRAFT_ENABLED: "false" }, fetchImpl: f.impl });
-    assert.equal(result.status, 403);
+    const result = await run({ ...stores, env: { ...ENV, DRAFT_PROVIDERS: "" }, fetchImpl: f.impl });
+    assert.equal(result.status, 400);
     assert.equal(f.calls.length, 0);
     assert.equal(stores.draftStore.saved.length, 0);
   });
@@ -43,7 +36,7 @@ describe("T114 — cờ và quyền", () => {
   });
 
   test("thiếu khóa FPT: 503 câu cố định", async () => {
-    const result = await run({ ...makeStores([transcriptRow()]), env: { FPT_DRAFT_ENABLED: "true" }, fetchImpl: fakeFetch().impl });
+    const result = await run({ ...makeStores([transcriptRow()]), env: { DRAFT_PROVIDERS: "fpt-llm" }, fetchImpl: fakeFetch().impl });
     assert.equal(result.status, 503);
   });
 
@@ -57,7 +50,7 @@ describe("T114 — cờ và quyền", () => {
 });
 
 describe("T114 — nguồn và giới hạn", () => {
-  beforeEach(() => resetFptDraftLimitsForTest());
+  beforeEach(() => resetDraftLimitsForTest());
 
   test("chưa có nguồn nào: 400; chỉ có PDF cũng 400", async () => {
     const f = fakeFetch({ content: jsonReply(draftWith(GOOD_LINE)) });
@@ -99,20 +92,20 @@ describe("T114 — nguồn và giới hạn", () => {
   });
 });
 
-describe("T114 — kết quả FPT và lưu bản nháp", () => {
-  beforeEach(() => resetFptDraftLimitsForTest());
+describe("T116 — kết quả nhà cung cấp và lưu bản nháp", () => {
+  beforeEach(() => resetDraftLimitsForTest());
   const ok = (content) => ({ ...makeStores([transcriptRow()]), fetchImpl: fakeFetch({ content }).impl });
 
   test("JSON hợp lệ: 200, lưu qua kho nháp, có nhãn FPT, link đúng, khóa không nằm trong URL", async () => {
     const f = fakeFetch({ content: jsonReply(draftWith(GOOD_LINE), { cho_chua_chac: ["Chữ 'ho' mờ"], canh_bao: ["Thiếu phiếu"] }) });
     const stores = makeStores([transcriptRow()]);
     const result = await run({ ...stores, fetchImpl: f.impl });
-    assert.deepEqual(result, { status: 200, body: { ok: true, removedCount: 0, link: "/?ca=CA-001&tab=claude" } });
+    assert.deepEqual(result, { status: 200, body: { ok: true, provider: "fpt-llm", label: "FPT AI", removedCount: 0, link: "/?ca=CA-001&tab=claude" } });
     const saved = stores.draftStore.saved;
     assert.equal(saved.length, 1);
     assert.equal(saved[0].userId, DOCTOR1.id);
     assert.match(saved[0].payload.banNhap, /Ho khan 3 ngày/);
-    assert.equal(saved[0].payload.canhBao[0], FPT_DRAFT_NOTICE);
+    assert.equal(saved[0].payload.canhBao[0], buildDraftNotice("FPT AI"));
     assert.ok(saved[0].payload.canhBao.includes("Thiếu phiếu"));
     assert.deepEqual(saved[0].payload.choChuaChac, ["Chữ 'ho' mờ"]);
     assert.equal(f.calls[0].url.includes(KEY), false);
@@ -131,7 +124,7 @@ describe("T114 — kết quả FPT và lưu bản nháp", () => {
 
   test("chữ hỏng (JSON cụt) hoặc rỗng: 502 câu chung, không lưu, không lặp nội dung", async () => {
     for (const content of ['{"ban_nhap": "Bệnh nhân Nguyen Van A bị', "", "   "]) {
-      resetFptDraftLimitsForTest();
+      resetDraftLimitsForTest();
       const stores = makeStores([transcriptRow()]);
       const result = await run({ ...stores, fetchImpl: fakeFetch({ content }).impl });
       assert.equal(result.status, 502);

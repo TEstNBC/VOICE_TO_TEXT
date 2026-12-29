@@ -35,7 +35,14 @@ Tạo tệp `.env` trực tiếp trên VPS từ mẫu `.env.example`, phân quy�
 | `FPT_LLM_API_KEY` | Khóa API FPT AI (token-api), dùng khi `OCR_PROVIDER` hoặc `LAB_PROVIDER` là `fpt-llm`. |
 | `FPT_LLM_MODEL` | Model đọc ảnh của FPT AI (bỏ trống dùng `Qwen4-35B-A3B`). |
 | `FPT_LLM_URL` | Địa chỉ API FPT AI, bắt buộc https và là máy chủ FPT (`*.fpt.ai`, `*.fptcloud.com`) (bỏ trống dùng `https://token-api.fpt.ai/v1`). |
-| `FPT_DRAFT_ENABLED` | `true` = bật nút và API `/api/nhap-fpt` để FPT soạn nháp HSBA thử thay Claude (dùng `FPT_LLM_*`, chỉ dữ liệu giả; mặc định tắt). |
+| `DRAFT_PROVIDERS` | Nhà cung cấp soạn nháp HSBA thử (nút "Soạn nháp bằng ... (thử)", API `/api/nhap-ai`), cách nhau dấu phẩy: `fpt-llm`, `openai-compatible`, `gemini`, `claude`. Để trống = tắt hết, tên lạ bị bỏ; chỉ nhà được liệt kê mới gọi được. Thiếu khóa/cấu hình thì nhà đó không hiện ở giao diện. `claude` mặc định tắt (không dùng API trả phí). Chỉ dữ liệu giả cho tới khi người phụ trách pháp lý duyệt. |
+| `FPT_DRAFT_ENABLED` | Cũ, nên dùng `DRAFT_PROVIDERS`: `true` = bật thêm `fpt-llm` (dùng `FPT_LLM_*`). `/api/nhap-fpt` giữ lại, tương đương `provider: fpt-llm`. |
+| `DRAFT_OPENAI_COMPAT_URL` | Địa chỉ đầy đủ tới `.../chat/completions` của máy chủ tương thích OpenAI. Bắt buộc `https`; `http` chỉ cho `localhost`, `127.0.0.1`, `[::1]`; cấm tài khoản/mật khẩu, `#`, `?`. |
+| `DRAFT_OPENAI_COMPAT_API_KEY` | Khóa của máy chủ trên (tùy chọn; trống thì không gửi header Authorization, dành cho mô hình chạy cục bộ). |
+| `DRAFT_OPENAI_COMPAT_MODEL` | Tên model (bắt buộc, chỉ chữ, số và `. _ : / -`). |
+| `DRAFT_OPENAI_COMPAT_LABEL` | Tên hiển thị trên nút (tùy chọn, tối đa 30 ký tự; chữ, số, dấu cách, `. _ - ( )`). |
+| `GEMINI_DRAFT_MODEL` | Model Gemini soạn nháp (dùng `GEMINI_API_KEY`); trống dùng model mặc định của đọc chữ. |
+| `ANTHROPIC_DRAFT_MODEL` | Model Claude soạn nháp (dùng `ANTHROPIC_API_KEY`, chỉ khi `claude` có trong `DRAFT_PROVIDERS`); trống dùng model mặc định. |
 | `ANTHROPIC_OCR_MODEL` | Tên model Claude cho đọc chữ viết tay (bỏ trống dùng mặc định). |
 | `GEMINI_OCR_MODEL` | Tên model Gemini cho đọc chữ viết tay (bỏ trống dùng mặc định). |
 | `ANTHROPIC_MERGE_MODEL` | Tên model Claude cho gộp hồ sơ (bỏ trống dùng mặc định). |
