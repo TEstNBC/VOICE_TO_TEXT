@@ -17,6 +17,7 @@ Nhánh `t105-soat-cap-khong-noi-sat-tu-moi`. Người dùng đồng ý sửa l�
 - Bản có dấu cách vẫn soát như cũ. Mọi trường hợp khác vẫn soát cả bản nối sát.
 - Sau soát: nếu `bodyA` (bỏ dấu) kết thúc bằng động từ chỉnh thuốc (`ngưng`, `dừng`, `bỏ`, `giảm`, `tăng`, `thay`, `đổi`, `thêm`, có thể kèm `tự`/`tạm` phía trước, `liều` phía sau) thì vẫn soát bản nối sát, vì `Tự ngưng` / `Đang dùng amlodipin` là chỉnh thuốc.
 - Soát lần 2: danh sách động từ liệt kê tay còn sót (`Hạ liều`, `Cắt`, `Thôi`, `Chuyển`...). Đã mở rộng danh sách và thêm điều kiện: câu `A + phần sau "Đang dùng"` phải qua `isUnsafeClinicalBody` và mẫu T88 (`isClaudeExtraBlocked`) thì mới bỏ bản nối sát. Test dùng danh sách động từ viết độc lập với regex.
+- Soát lần 3 → vòng 4 (người dùng đồng ý): khi dựng câu soát, bỏ cả dấu câu/ký hiệu/ký tự ẩn ngay sau `Đang dùng/uống` (`[\s\p{P}\p{S}\p{Cf}]*`).
 - Lý do không dùng quy tắc "mọi từ mới viết hoa": cắt giữa từ rồi viết hoa phần sau (`Phác đ` / `Ồ lao`, `Họ tê` / `N: Nguyễn Văn An`) sẽ lọt.
 - Không đổi `isJoinedPairBlocked` của T88. Không sửa `lib/merge/**`.
 

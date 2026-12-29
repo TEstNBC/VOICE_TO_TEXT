@@ -99,6 +99,14 @@ describe("T105 — vẫn bỏ như cũ", () => {
     ]) assert.deepEqual(kept(pair), [false, false], pair.join(" / "));
   });
 
+  test("dấu câu ngay sau 'Đang dùng/uống' không làm lọt (soát lần 3)", () => {
+    for (const pair of [
+      ["Losartan ngày", "Đang uống,2 lần"], ["Đơn", "Đang dùng: thuốc paracetamol"], ["Kháng sinh", "Đang dùng (amlodipin"],
+      ["Kháng sinh", "Đang dùng – amlodipin"], ["Kháng sinh", "Đang dùng / amlodipin"], ["Kháng sinh", "Đang dùng | amlodipin"],
+    ]) assert.deepEqual(kept(pair), [false, false], pair.join(" / "));
+    assert.deepEqual(kept(["Ho khan", "Đang dùng: metformin"]), [true, true]);
+  });
+
   test("dòng 'Đang dùng' kèm liều luôn bị bỏ", () => {
     assert.equal(kept(["Kê", "Đang dùng amoxicillin 500mg"])[1], false);
     assert.equal(kept(["Ho khan", "Đang uống metformin 500mg"])[1], false);
