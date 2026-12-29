@@ -563,3 +563,8 @@
 - Việc: (1) bộ `Tăng huyết áp` / `Đang dùng amlodipin` / `3 lần nhập viện` làm mất dòng 3 mà bản trước T150 giữ: nay lọc theo luật cũ trước, phần nới chỉ cứu thêm dòng; (2) `stoplosartan`, `bidamlodipin`, `x2amlodipin`... lọt vì tên thuốc khớp theo đuôi: phần nới nay chỉ nhận token toàn chữ, không mở đầu bằng chữ ra lệnh (tên có nguyên trong danh sách thuốc thì luôn nhận).
 - File: `lib/claude-draft/filter-block-lines.js` (mới, chuyển `filterBlockLines` ra khỏi `draft-format.js`), `draft-format.js`, `draft-line-filter.js`, `underscore-guard.js`, `lib/merge/new-order-intent.js`; test mới `test/t151-bo-ba-dong-va-chu-dinh.test.js`; brief `docs/giao-viec/t151-bo-ba-dong-va-chu-dinh.md`.
 - Còn lại: chữ dính với tiền tố ngoài danh sách (ví dụ `kelosartan`) vẫn lọt ở phần nới.
+
+## 2026-12-29 - T152: vá 3 lỗ có sẵn của bộ lọc nháp Claude và bộ gộp A5
+- Việc: (1) nhiều dòng bị bỏ dây chuyền làm lọc chạy bậc hai (20 000 ký tự mất khoảng 10 giây, 60 000 ký tự khoảng 88 giây; nay dưới 0,5 giây); (2) y lệnh tách 3 dòng (`Ngưng` / `Tăng huyết áp đang dùng` / `amlodipin`) vẫn được giữ; (3) `kelosartan`, `neustatin`... lọt phần nới vì tên khớp theo đuôi.
+- File: mới `lib/claude-draft/command-fragment.js`, `lib/merge/relaxed-drug-names.js`, `test/t152-va-lo-bo-loc-nhap.test.js`; sửa `drop-blocked-pairs.js`, `filter-block-lines.js`, `lib/merge/new-order-intent.js`; brief `docs/giao-viec/t152-va-lo-bo-loc-nhap.md`.
+- Còn lại: đầu vào 60 000 ký tự toàn dòng ngắn vẫn mất 0,4–2 giây (tăng tuyến tính, do mỗi dòng và cặp qua nhiều lượt soát); mảnh y lệnh chỉ nhận theo danh sách từ, cách viết lạ vẫn có thể lọt.
