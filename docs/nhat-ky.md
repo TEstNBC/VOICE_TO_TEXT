@@ -541,3 +541,8 @@
 - Việc: xử lý 2 tồn đọng từ T110/T113 — `attr()` chỉ đọc thuộc tính dùng dấu nháy kép (XML hợp lệ còn dùng nháy đơn) và bảng khai bề rộng theo `%` nhưng thiếu `tblGrid` bị tính `width: 0px`. Đã cho `attr()` quét tuần tự từng thuộc tính, nhận cả nháy đơn/nháy kép và không đọc nhầm thuộc tính nằm trong giá trị thuộc tính khác; bảng `%` thiếu `tblGrid` chia đều bề rộng mục tiêu theo số cột thật đếm từ các hàng. Ghi chú: `w:del` không nằm trong `WRAPPERS` là có chủ ý (bị bỏ qua nguyên khối nên không hiện phần đã xóa, test T110 đang khóa hành vi này).
 - File: sửa `lib/word-preview/docx-xml.js` (129 → 157 dòng), `lib/word-preview/docx-table.js` (127 → 138 dòng); test mới `test/t117-docx-xml-attr-bang-pct.test.js` (70 dòng).
 - Kiểm: 4 test mới và 55 test xem trước Word liên quan đạt; lint/test/build chạy trước khi tạo PR.
+
+## 2026-12-29 - T118: "ăn uống được" không còn bị hiểu là lệnh dùng thuốc
+- Việc: xử lý tồn đọng T105 — cặp `Ăn uống được` + `Đang dùng amlodipin` trước đây bị bỏ cả hai vì bản soát cặp bỏ chữ "Đang dùng" rồi bộ chặn gộp hồ sơ hiểu `uống ... amlodipin` là lệnh dùng thuốc. Đã thêm ngoại lệ hẹp trong `findDrugOrdersInClause`: bỏ qua động từ `uống` khi nằm đúng cụm `ăn uống được` (cả chữ NFD). `uống amlodipin`, `ăn uống amlodipin`, `uống được amlodipin` và câu kèm liều vẫn bị chặn như cũ.
+- File: sửa `lib/merge/bare-drug-order.js` (155 → 157 dòng), cập nhật kỳ vọng test T105 (`Ăn uống được` + `Đang dùng amlodipin` nay giữ cả hai), test mới `test/t118-an-uong-duoc-dang-dung.test.js`.
+- Kiểm: test T105/T118/T150 đạt; lint/test/build chạy trước khi tạo PR.
