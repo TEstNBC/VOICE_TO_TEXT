@@ -34,7 +34,7 @@ export async function POST(request) {
     });
   }
 
-  const apiModeError = checkAiApiMode(process.env);
+  const apiModeError = checkAiApiMode(process.env, { fptOcr: "lab" });
   if (apiModeError) {
     return NextResponse.json(apiModeError.body, {
       status: apiModeError.status,

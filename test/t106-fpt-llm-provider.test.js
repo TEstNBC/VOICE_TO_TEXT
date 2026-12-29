@@ -56,8 +56,8 @@ describe("T106 — adapter recognizeWithFptLlm", () => {
 
   test("dùng FPT_LLM_MODEL, FPT_LLM_URL và bỏ dấu / thừa ở cuối", async () => {
     const { calls, impl } = fakeFetch("ok");
-    await run(impl, { env: { ...ENV, FPT_LLM_MODEL: "model-khac_1.0", FPT_LLM_URL: "https://may.example/v1///" } });
-    assert.equal(calls[0].url, "https://may.example/v1/chat/completions");
+    await run(impl, { env: { ...ENV, FPT_LLM_MODEL: "model-khac_1.0", FPT_LLM_URL: "https://mkp-api.fptcloud.com/v1///" } });
+    assert.equal(calls[0].url, "https://mkp-api.fptcloud.com/v1/chat/completions");
     assert.equal(JSON.parse(calls[0].options.body).model, "model-khac_1.0");
   });
 
@@ -118,6 +118,8 @@ describe("T106 — adapter recognizeWithFptLlm", () => {
       { FPT_LLM_URL: "https://user:pass@token-api.fpt.ai/v1" },
       { FPT_LLM_URL: "https://token-api.fpt.ai/v1?key=abc" },
       { FPT_LLM_URL: "https://token-api.fpt.ai/v1#x" },
+      { FPT_LLM_URL: "https://api.openai.com/v1" },
+      { FPT_LLM_URL: "https://fpt.ai.example.com/v1" },
       { FPT_LLM_URL: "khong-phai-url" },
       { FPT_LLM_MODEL: "model?key=lo" },
     ];

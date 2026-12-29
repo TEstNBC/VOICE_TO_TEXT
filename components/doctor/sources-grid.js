@@ -19,6 +19,8 @@ export default function SourcesGrid({
   currentDraft,
   isLocked = false,
   aiApiEnabled = false,
+  ocrAiEnabled = aiApiEnabled,
+  labAiEnabled = aiApiEnabled,
   speechStatusLabel,
   recorder,
   symptomsHook,
@@ -68,7 +70,7 @@ export default function SourcesGrid({
         }
       />
       <HandwritingSource
-        aiApiEnabled={aiApiEnabled}
+        aiApiEnabled={ocrAiEnabled}
         caseId={caseId}
         statusText={currentDraft.handwritingStatus}
         text={currentDraft.handwritingText}
@@ -98,7 +100,7 @@ export default function SourcesGrid({
         }
       />
       <LabSource
-        aiApiEnabled={aiApiEnabled}
+        aiApiEnabled={labAiEnabled}
         caseId={caseId}
         fileName={currentDraft.labFileName}
         statusText={currentDraft.labStatus}

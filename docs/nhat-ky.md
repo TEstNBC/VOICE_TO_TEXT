@@ -466,3 +466,5 @@
 - Kiểm: reviewer độc lập ĐẠT. 80 câu cần chặn đều bị bỏ; 108 câu vô hại được giữ (kể cả 55 dòng ví dụ của skill T72); không ReDoS (dòng 60.000 ký tự dưới 10 ms); 94 test liên quan đạt.
 - Chặn nhầm mới (nhẹ, theo hướng an toàn): "Dùng Bisolvon 2 lần trong tuần qua", "Dùng Smecta hôm nay 2 lần" (mẫu chưa phân biệt kiểu kê với kiểu kể tiền sử). Test chưa bắt lỗi bỏ điều kiện `inExtra` (làm mẫu "N lần" chặt hơn, không nới).
 - Ghi chú về "tập con": ở mức một dòng và cặp dòng không có hồi quy nào. Ở mức văn bản nhiều dòng, khi mẫu mới bỏ sớm một dòng nguy hiểm thì mảnh vô hại kề bên (ví dụ "tối") không còn bị bỏ "kéo theo" như ở T103; dòng nguy hiểm vẫn bị bỏ, và so với `main` trước T88 không có dòng nào được giữ thêm.
+
+- Bước 2 (cùng ngày): cờ `FPT_OCR_ENABLED=true` bật riêng mục 2/3 khi mục đó dùng `fpt-llm`, không mở gộp hồ sơ, lọc triệu chứng, chuỗi agent (vẫn theo `AI_API_ENABLED`). File: `lib/ai/fpt-ocr-mode.js`, `lib/ai/ai-api-mode.js`, route `doc-chu`/`doc-phieu-xn`, `app/page.js`, `doctor-workspace.js`, `sources-grid.js`, `.env.example`, `trien-khai-vps.md`; test `test/t106-fpt-ocr-mode.test.js`.
