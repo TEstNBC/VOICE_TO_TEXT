@@ -11,7 +11,8 @@ const URL_ = "http://localhost:3000/api/nhap-fpt";
 const req = (body, headers = {}, raw = null) =>
   new Request(URL_, {
     method: "POST",
-    headers: { "content-type": "application/json", host: "localhost:3000", ...headers },
+    // Sau T98 CSRF fail-closed: yêu cầu hợp lệ phải có sec-fetch-site (hoặc Origin cùng nguồn)
+    headers: { "content-type": "application/json", host: "localhost:3000", "sec-fetch-site": "same-origin", ...headers },
     body: raw ?? JSON.stringify(body),
   });
 const handle = (request, over = {}) =>
@@ -39,6 +40,8 @@ describe("T114 — route /api/nhap-fpt", () => {
     const over = { fetchImpl: f.impl };
     assert.equal((await handle(req({ caseId: "CA-001" }, { origin: "http://evil.example" }), over)).status, 403);
     assert.equal((await handle(req({ caseId: "CA-001" }, { "sec-fetch-site": "cross-site" }), over)).status, 403);
+    // Vắng cả sec-fetch-site lẫn Origin: không xác định được nguồn thì từ chối (fail-closed)
+    assert.equal((await handle(req({ caseId: "CA-001" }, { "sec-fetch-site": "" }), over)).status, 403);
     assert.equal((await handle(req({ caseId: "CA-001" }, { "content-type": "text/plain" }), over)).status, 415);
     const big = req({ caseId: "CA-001", pad: "x".repeat(4000) });
     assert.equal((await handle(big, over)).status, 413);
