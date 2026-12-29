@@ -25,9 +25,9 @@ Tạo tệp `.env` trực tiếp trên VPS từ mẫu `.env.example`, phân quy�
 | `DEMO_PASSWORD` | Mật khẩu tài khoản mẫu cho `npm run db:seed` (tối thiểu 8 ký tự). Chỉ dùng ở môi trường thử. |
 | `SONIOX_API_KEY` | Khóa API Soniox chỉ dùng ở server để cấp khóa tạm qua `/api/soniox-key`. |
 | `AI_API_ENABLED` | `true` = cho phép các route AI (đọc chữ, đọc phiếu, lọc triệu chứng, gộp, chuỗi agent) gọi API ngoài khi `DEMO_MODE=false`; mặc định `false` (các route trả `403`). |
-| `OCR_PROVIDER` | Dịch vụ đọc chữ viết tay mặc định: `claude`, `gemini`, `fpt` hoặc `fpt-llm` (`fpt-llm` chỉ đọc ảnh, chưa đọc PDF). |
-| `LAB_PROVIDER` | Dịch vụ đọc phiếu xét nghiệm: `claude`, `gemini` hoặc `fpt-llm` (bỏ trống lấy theo `OCR_PROVIDER`; nếu là `fpt` tự dùng `claude`). |
-| `MERGE_PROVIDER` | Dịch vụ gộp hồ sơ: `claude` hoặc `gemini` (bỏ trống lấy theo `OCR_PROVIDER`; nếu là `fpt` hoặc `fpt-llm` tự dùng `claude`). |
+| `OCR_PROVIDER` | Dịch vụ đọc chữ viết tay mặc định: `claude`, `gemini`, `fpt`, `fpt-llm` hoặc `openai-compatible` (hai nhà sau chỉ đọc ảnh, chưa đọc PDF). |
+| `LAB_PROVIDER` | Dịch vụ đọc phiếu xét nghiệm: `claude`, `gemini`, `fpt-llm` hoặc `openai-compatible` (bỏ trống lấy theo `OCR_PROVIDER`; nếu là `fpt` tự dùng `claude`). |
+| `MERGE_PROVIDER` | Dịch vụ gộp hồ sơ: `claude`, `gemini` hoặc `openai-compatible` (bỏ trống lấy theo `OCR_PROVIDER`; nếu là `fpt` hoặc `fpt-llm` tự dùng `claude`). |
 | `ANTHROPIC_API_KEY` | Khóa API Anthropic (Claude), chỉ lưu ở server. |
 | `GEMINI_API_KEY` | Khóa API Google Gemini (chỉ dùng gói trả phí nếu có dữ liệu thật). |
 | `FPT_AI_API_KEY` | Khóa API FPT.AI Reader (khi `OCR_PROVIDER=fpt`). |
@@ -43,6 +43,7 @@ Tạo tệp `.env` trực tiếp trên VPS từ mẫu `.env.example`, phân quy�
 | `DRAFT_OPENAI_COMPAT_LABEL` | Tên hiển thị trên nút (tùy chọn, tối đa 30 ký tự; chữ, số, dấu cách, `. _ - ( )`). |
 | `GEMINI_DRAFT_MODEL` | Model Gemini soạn nháp (dùng `GEMINI_API_KEY`); trống dùng model mặc định của đọc chữ. |
 | `ANTHROPIC_DRAFT_MODEL` | Model Claude soạn nháp (dùng `ANTHROPIC_API_KEY`, chỉ khi `claude` có trong `DRAFT_PROVIDERS`); trống dùng model mặc định. |
+| `OPENAI_COMPAT_URL`, `OPENAI_COMPAT_API_KEY`, `OPENAI_COMPAT_MODEL` | Máy chủ AI bất kỳ chuẩn OpenAI cho đọc chữ, đọc phiếu, gộp hồ sơ, lọc triệu chứng (`openai-compatible`): địa chỉ đầy đủ `.../chat/completions` (https; http chỉ loopback), khóa tùy chọn, model; model riêng từng việc: `OCR_`/`LAB_`/`MERGE_OPENAI_COMPAT_MODEL`. Vẫn sau `AI_API_ENABLED`; chỉ dữ liệu giả. |
 | `ANTHROPIC_OCR_MODEL` | Tên model Claude cho đọc chữ viết tay (bỏ trống dùng mặc định). |
 | `GEMINI_OCR_MODEL` | Tên model Gemini cho đọc chữ viết tay (bỏ trống dùng mặc định). |
 | `ANTHROPIC_MERGE_MODEL` | Tên model Claude cho gộp hồ sơ (bỏ trống dùng mặc định). |

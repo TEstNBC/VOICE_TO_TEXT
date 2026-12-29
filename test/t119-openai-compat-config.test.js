@@ -82,3 +82,18 @@ describe("T119 callOpenAiCompat", () => {
     }
   });
 });
+
+describe("T119 prompt hệ thống riêng", () => {
+  const config = { endpoint: "https://ai.example.test/v1/chat/completions", model: "m", apiKey: "" };
+  const reply = async () => ({ ok: true, json: async () => ({ choices: [{ message: { content: "ok" }, finish_reason: "stop" }] }) });
+
+  test("có system thì thêm vai system đứng trước; không có thì chỉ vai user (như T116)", async () => {
+    const bodies = [];
+    const fetchImpl = async (u, init) => { bodies.push(JSON.parse(init.body)); return reply(); };
+    await callOpenAiCompat({ config, prompt: "P", system: "S", fetchImpl, timeoutMs: 1000, maxTokens: 5 });
+    await callOpenAiCompat({ config, prompt: "P", fetchImpl, timeoutMs: 1000, maxTokens: 5 });
+    assert.deepEqual(bodies[0].messages.map((m) => m.role), ["system", "user"]);
+    assert.equal(bodies[0].messages[0].content, "S");
+    assert.deepEqual(bodies[1].messages.map((m) => m.role), ["user"]);
+  });
+});
