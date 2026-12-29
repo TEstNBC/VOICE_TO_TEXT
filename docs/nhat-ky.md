@@ -459,6 +459,11 @@
 - Kiểm: reviewer độc lập ĐẠT, 99 chuỗi tấn công không chuỗi nào ra ngoài origin hay vào /login, /api, /_next; 6 lỗi cố ý đều bị test bắt; test mới 9 ca, các test T74, OAuth và đọc tĩnh đạt.
 - Giới hạn đã biết (nhẹ): `next` có ký tự `%` mã hóa hợp lệ (ví dụ `/a%20b`) bị đưa về "/"; với `ca=CA-xxx` không ảnh hưởng. Chưa thử trên trình duyệt thật.
 
+## 2026-12-29 - T112: test trực tiếp cho `viet-y-draft-sections.js` và công cụ MCP `ghi-nhap-hsba.js`, `danh-sach-ca.js`
+- Việc: thêm `test/viet-y-draft-sections.test.js` (195 dòng) và `test/mcp-tools-ghi-nhap-danh-sach.test.js` (175 dòng), 18 test; không sửa code sản phẩm. Công cụ MCP: kiểm quyền (ca của bác sĩ khác, ca không tồn tại, admin, chưa đăng nhập, thiếu scope), đầu vào sai kiểu, đầu ra không rò lời thoại hay ca người khác; dùng kho giả trong bộ nhớ, không ghi đĩa.
+- Kiểm: agy viết; lint, build, test đạt (chỉ lỗi `.git` của worktree); reviewer độc lập tìm 1 lỗi nặng: mốc hết hạn cố định `2026-12-31` làm test đỏ sau ngày đó (đã đổi sang `2099-01-01`, thử tua đồng hồ +30 ngày vẫn đạt). 40 đột biến toán tử: 0 sống sót.
+- Còn lại (nhẹ, chưa khóa): nhánh "lời thoại chưa" và phiếu XN có của `danh-sach-ca`; nhánh `removed` của `ghi-nhap-hsba` (đã có test cũ); vài nhánh của `viet-y-draft-sections` (ngưỡng `>= 5` dòng lưu ý thẻ máy, huyết áp chung, dòng tham chiếu palm/sole/spo2).
+
 ## 2026-12-28 - T106: thêm nhà cung cấp `fpt-llm` cho đọc chữ viết tay và phiếu xét nghiệm
 - Nhánh: `t106-thu-fpt-llm`. Bước 0 (người dùng tự chạy với ảnh giả): đạt 10/10 ý ở cả 2 ảnh. Bước 1: agent Claude viết code.
 - File: `lib/ocr/providers/fpt-llm.js` (mới), `lib/ocr/providers/index.js`, `lib/ocr/constants.js`, `lib/labs/constants.js`, `lib/labs/lab-service.js`, `lib/merge/providers.js` (`fpt-llm` chuyển sang claude), `.env.example`, `test/t106-fpt-llm-provider.test.js`, `docs/04-van-hanh/`, brief `docs/giao-viec/t106-thu-fpt-llm.md`.
