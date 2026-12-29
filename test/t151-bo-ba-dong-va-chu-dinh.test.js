@@ -25,6 +25,7 @@ describe("T151 — chữ ra lệnh dính tên thuốc", () => {
   const GLUED = [
     "stoplosartan", "themlosartan", "ngunglosartan", "gapdoiamlodipin", "bidamlodipin",
     "2vamlodipin", "x2amlodipin", "dunglosartan", "tanglosartan", "giamlosartan", "addlosartan",
+    "+amlodipin", "stoplosartan+amlodipin", "losartan/ngunglosartan",
   ];
 
   test("bị chặn ở bộ lọc Claude", () => {
@@ -42,6 +43,9 @@ describe("T151 — chữ ra lệnh dính tên thuốc", () => {
       "Đang dùng metformin tăng men gan",
       "Tăng huyết áp 5 năm đang dùng amlodipin",
       `${PREFIX}, lisinopril, rosuvastatin`,
+      "Tăng huyết áp đang dùng losartan/amlodipin",
+      "Tăng huyết áp đang dùng perindopril+amlodipin",
+      "Tăng huyết áp đang dùng amlodipin/atorvastatin",
     ]) {
       assert.equal(containsUnauthorisedDiagnosisOrRx(line), false, line);
       for (const key of KEYS) assert.deepEqual(kept([line], key), [true], `${key}: ${line}`);
