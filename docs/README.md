@@ -38,6 +38,7 @@ Mở một tệp này là thấy toàn bộ tài liệu và sơ đồ/prototype 
 | `05-mau/README.md` | Chỉ dẫn ngăn chứa mẫu tài liệu, checklist và prompt tái sử dụng. |
 | `05-mau/soat-cheo-antigravity.md` | Mẫu prompt chỉ đọc dán vào Antigravity để soát chéo độc lập sau mỗi hạng mục code. |
 | `05-mau/skill-claude-hsba.md` | Skill hướng dẫn Claude dùng connector MCP "Trợ lý bác sĩ" để nháp HSBA Việt Y đúng khung và bộ lọc an toàn (T72). |
+| `05-mau/phieu-khao-sat-may-do-phong-kham.md` | Phiếu khảo sát máy đo huyết áp và máy đo chỉ số tại phòng khám (cổng, Bluetooth, giao thức), chỉ ghi thông tin máy. |
 | `06-design/README.md` | Quy chuẩn giao diện Tailwind v4 (`@theme`), font `Be Vietnam Pro` và tương thích `360px`. |
 | `06-design/ban-bac-si.html` | Prototype HTML gốc của màn hình bàn làm việc bác sĩ (4 nguồn thông tin & duyệt 5 bước). |
 | `06-design/phong-kham-demo.html` | Prototype HTML gốc của màn hình khu quản trị `/admin` (tài khoản, ma trận quyền, nhật ký). |

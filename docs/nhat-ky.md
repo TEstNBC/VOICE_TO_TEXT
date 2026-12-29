@@ -568,3 +568,7 @@
 - Làm: 4 module trước chỉ được test gián tiếp nay có test riêng, KHÔNG sửa mã nguồn: `underscore-guard` và `drop-blocked-pairs` (bộ lọc nháp Claude), `draft-sources` (gom lời thoại và ảnh cho AI soạn nháp: trần ký tự/ảnh/dung lượng, bỏ PDF, thứ tự `seq`, lỗi quyền xem ca không lộ nội dung) và `openai-chat` (header khóa chỉ khi có khóa, vai `system`, `max_tokens`, `redirect:"error"`, lỗi chỉ mang mã `reason`, không lộ thân phản hồi/khóa/địa chỉ).
 - File: test mới `test/t120-claude-draft-guards.test.js` (13 test), `test/t120-draft-sources.test.js` (13), `test/t120-openai-chat.test.js` (10).
 - Kiểm: lint sạch, build đạt, `npm test` chỉ đỏ đúng 1 lỗi `.git` của worktree. Thử 11 lỗi cố ý trên bản sao mã nguồn: ban đầu sót 1 (bước thay `_` bằng dấu cách), đã thêm test dòng `Chẩn_đoán:_viêm_phổi`, nay cả 11 đều làm test đỏ. Reviewer độc lập ĐẠT (không lỗi nặng).
+
+## 2026-12-29 - T121: phiếu khảo sát máy đo tại phòng khám
+- Làm: soạn phiếu để 2 bạn mang qua phòng khám ghi thông tin máy đo huyết áp và máy đo chỉ số: nhận diện máy, cổng/Bluetooth/phần mềm, tài liệu giao thức, dữ liệu máy cho ra, môi trường, đánh giá nhanh. Quy tắc: chỉ ghi thông tin máy, không ghi/chụp kết quả bệnh nhân thật. Chỉ tài liệu, không mã.
+- File: mới `docs/05-mau/phieu-khao-sat-may-do-phong-kham.md`; thêm 1 dòng `docs/README.md`.
