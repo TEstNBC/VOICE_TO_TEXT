@@ -546,3 +546,8 @@
 - Việc: xử lý tồn đọng T105 — cặp `Ăn uống được` + `Đang dùng amlodipin` trước đây bị bỏ cả hai vì bản soát cặp bỏ chữ "Đang dùng" rồi bộ chặn gộp hồ sơ hiểu `uống ... amlodipin` là lệnh dùng thuốc. Đã thêm ngoại lệ hẹp trong `findDrugOrdersInClause`: bỏ qua động từ `uống` khi nằm đúng cụm `ăn uống được` (cả chữ NFD). `uống amlodipin`, `ăn uống amlodipin`, `uống được amlodipin` và câu kèm liều vẫn bị chặn như cũ.
 - File: sửa `lib/merge/bare-drug-order.js` (155 → 157 dòng), cập nhật kỳ vọng test T105 (`Ăn uống được` + `Đang dùng amlodipin` nay giữ cả hai), test mới `test/t118-an-uong-duoc-dang-dung.test.js`.
 - Kiểm: test T105/T118/T150 đạt; lint/test/build chạy trước khi tạo PR.
+
+## 2026-12-29 - T119: che dòng chỉ có họ tên người không kèm nhãn
+- Việc: xử lý tồn đọng T107/T115 — dòng chỉ có họ tên người (`Nguyễn Văn An`) không nhãn vẫn lọt bộ che PII. Thêm bước che theo dòng sau các mẫu cũ: chỉ che khi cả dòng (sau khi tách gạch đầu dòng, dấu câu, thẻ `[Nguồn: ...]`) gồm 2–5 từ viết hoa chữ đầu (hoặc IN HOA toàn bộ), từ đầu là họ phổ biến và từ thứ hai là tên đệm hợp lệ nếu có từ 3 từ trở lên, không trùng từ y khoa. Không che câu lâm sàng, tiêu đề mục in hoa, tên bệnh, tên mẫu `Việt Y`; tên nằm trong câu dài hơn vẫn chưa che (ghi giới hạn). Sửa luôn câu mô tả trong `docs/05-mau/skill-claude-hsba.md` cho đúng hành vi mới.
+- File: mới `lib/merge/bare-name-mask.js` (102 dòng); sửa `lib/merge/pii-and-rx-guard.js` (184 → 186 dòng); test mới `test/t119-che-ten-dung-mot-minh.test.js` (8 ca).
+- Kiểm: test T119 và 65 test liên quan đạt; lint/test/build chạy trước khi tạo PR.
