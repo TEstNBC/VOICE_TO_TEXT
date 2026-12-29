@@ -1,0 +1,211 @@
+<!doctype html>
+<html lang="vi">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>So sánh trước / sau · T98</title>
+<style>
+:root{
+  color-scheme:light;
+  --ink:#202a3b;--muted:#566175;--line:#e5e8ed;--page:#f6f7f8;--paper:#fff;
+  --brand:#4168c8;--brand-soft:#eff3ff;--brand-soft-line:#d9e2fa;--brand-ink:#3555a1;
+  --ok:#26866f;--ok-ink:#26795f;--ok-soft:#eaf6f1;
+  --danger:#bd4b39;--alert-ink:#ad4a27;--alert-soft:#fff1eb;--alert-line:#f1d0c5;
+  --warn-line:#f0d9a8;--warn-line-strong:#d9a441;--warn-soft:#fff8e6;--warn-mark:#f7e3a3;--warn-ink:#6b4a12;
+  --frame:#cbd5e1;--sheet:#fff;--sheet-ink:#000;
+  font-family:Inter,"Be Vietnam Pro",-apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif;
+  color:var(--ink);background:var(--page);
+}
+*{box-sizing:border-box}
+body{margin:0;line-height:1.45}
+button{font:inherit;cursor:pointer}
+.wrap{max-width:1160px;margin:0 auto;padding:24px 16px 48px}
+.hero{display:flex;flex-wrap:wrap;align-items:flex-start;justify-content:space-between;gap:16px;margin-bottom:16px}
+.eyebrow{margin:0;color:var(--brand);font-size:12px;font-weight:700;letter-spacing:1.1px;text-transform:uppercase}
+h1{margin:6px 0 4px;font-size:26px;line-height:1.2;letter-spacing:-.4px}
+.hero p{margin:0;max-width:720px;font-size:14px;color:var(--muted)}
+.branch{font-family:ui-monospace,SFMono-Regular,Consolas,monospace;font-size:12px;color:var(--muted);background:var(--paper);border:1px solid var(--line);border-radius:8px;padding:6px 10px}
+.toolbar{display:flex;flex-wrap:wrap;gap:8px;margin:14px 0 18px}
+.toolbar button{min-height:44px;border-radius:10px;border:1px solid var(--line);background:var(--paper);color:var(--ink);padding:8px 14px;font-weight:600;font-size:14px}
+.toolbar button[aria-pressed="true"]{border-color:var(--brand);background:var(--brand);color:var(--paper)}
+.compare{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:14px;align-items:start}
+body[data-view="old"] .panel.new{display:none}
+body[data-view="new"] .panel.old{display:none}
+body[data-view="old"] .compare,body[data-view="new"] .compare{grid-template-columns:minmax(0,1fr)}
+.panel{min-width:0;border:1px solid var(--line);border-radius:14px;background:var(--paper);overflow:hidden}
+.panel-head{display:flex;align-items:center;justify-content:space-between;gap:8px;padding:11px 14px;border-bottom:1px solid var(--line);font-size:13px;font-weight:700}
+.panel.old .panel-head{background:var(--page);color:var(--muted)}
+.panel.new .panel-head{background:var(--ok-soft);color:var(--ok-ink)}
+.chip{font-size:11px;font-weight:700;border-radius:999px;padding:3px 8px;border:1px solid currentColor}
+.panel-body{padding:14px;display:flex;flex-direction:column;gap:12px;min-width:0}
+.label{display:block;margin:0 0 5px;font-size:12px;font-weight:700;color:var(--muted)}
+.note{font-size:13px;line-height:1.5;border-radius:10px;padding:10px 12px;margin:0}
+.note.old{background:#fff1eb;border:1px solid #f1d0c5;color:#6b3a1c}
+.note.new{background:var(--warn-soft);border:1px solid var(--warn-line-strong);color:var(--warn-ink)}
+.actions{display:flex;flex-wrap:wrap;gap:8px}
+.btn{border-radius:9px;border:1px solid var(--brand);background:var(--brand);color:var(--paper);padding:0 14px;font-size:14px;font-weight:600}
+.btn.secondary{border-color:var(--line);background:var(--paper);color:var(--ink)}
+.btn.old{min-height:36px}
+.btn.new{min-height:44px}
+.measure{font-size:12px;color:var(--muted);margin:6px 0 0}
+.mock{display:grid;grid-template-columns:minmax(0,1fr);gap:10px}
+.field{min-width:0}
+.textarea{border:1px solid var(--line);border-radius:9px;background:var(--paper);padding:9px 11px;font-size:14px;color:var(--ink)}
+.textarea.old{min-height:54px}
+.textarea.new{min-height:76px;border-color:var(--brand-soft-line)}
+.aria{font-size:11px;color:var(--muted);margin-top:4px}
+.sheet-frame{border-radius:10px;padding:10px;border:1px solid var(--line)}
+.sheet-frame.old{background:#cbd5e1}
+.sheet-frame.new{background:var(--frame)}
+.sheet{border-radius:4px;padding:10px;font-family:"Times New Roman",serif;font-size:13px;line-height:1.45}
+.sheet.old{background:#fff;color:#000}
+.sheet.new{background:var(--sheet);color:var(--sheet-ink)}
+.confirm{border-radius:10px;padding:10px 12px;font-size:13px}
+.confirm.old{background:#fffbeb;border:1px solid #fbbf24;color:#451a03}
+.confirm.new{background:var(--warn-soft);border:1px solid var(--warn-line-strong);color:var(--warn-ink)}
+.confirm p{margin:0 0 8px;font-weight:600}
+.legend{display:flex;flex-wrap:wrap;gap:6px}
+.legend span{font-size:11px;border-radius:999px;padding:2px 8px;border:1px solid currentColor}
+.legend .ok{color:var(--ok-ink);background:var(--ok-soft)}
+.legend .alert{color:var(--alert-ink);background:var(--alert-soft)}
+.legend .brand{color:var(--brand-ink);background:var(--brand-soft)}
+h2{margin:28px 0 10px;font-size:19px}
+.lead{margin:0 0 12px;font-size:13px;color:var(--muted)}
+.table-wrap{overflow-x:auto;border:1px solid var(--line);border-radius:12px;background:var(--paper)}
+table{width:100%;border-collapse:collapse;font-size:13px;min-width:680px}
+th,td{padding:10px 12px;border-bottom:1px solid var(--line);text-align:left;vertical-align:top}
+th{background:var(--page);font-size:12px;color:var(--muted)}
+tr:last-child td{border-bottom:0}
+td.before{color:var(--alert-ink)}
+td.after{color:var(--ok-ink)}
+.cards{display:grid;grid-template-columns:repeat(auto-fit,minmax(240px,1fr));gap:12px}
+.card{border:1px solid var(--line);border-radius:12px;background:var(--paper);padding:14px}
+.card h3{margin:0 0 6px;font-size:14px}
+.card p{margin:0;font-size:13px;color:var(--muted)}
+.foot{margin-top:18px;font-size:12px;color:var(--muted)}
+@media (max-width:760px){
+  .compare{grid-template-columns:minmax(0,1fr)}
+  h1{font-size:22px}
+  .wrap{padding:16px 10px 40px}
+}
+</style>
+</head>
+<body data-view="split">
+<div class="wrap">
+  <header class="hero">
+    <div>
+      <p class="eyebrow">T98 · So sánh trước / sau</p>
+      <h1>Giao diện &amp; logic sau rà soát</h1>
+      <p>Trang tĩnh để bác sĩ xem nhanh khác biệt giữa bản cũ (<code>main</code> tại <code>7727d25</code>) và bản sửa trên nhánh riêng trước khi duyệt PR. Chỉ dùng dữ liệu giả, mã ca giả.</p>
+    </div>
+    <div class="branch">t98-sua-logic-va-so-sanh-giao-dien</div>
+  </header>
+
+  <div class="toolbar" role="group" aria-label="Chế độ xem so sánh">
+    <button type="button" data-mode="old" aria-pressed="false">Bản cũ (main)</button>
+    <button type="button" data-mode="new" aria-pressed="false">Bản mới (T98)</button>
+    <button type="button" data-mode="split" aria-pressed="true">So sánh cạnh nhau</button>
+  </div>
+
+  <section class="compare" aria-label="So sánh giao diện khối bản nháp">
+    <article class="panel old">
+      <div class="panel-head"><span>Bản cũ · main</span><span class="chip">36–40px / màu mặc định</span></div>
+      <div class="panel-body">
+        <div class="legend"><span class="brand">Chờ duyệt</span><span class="alert">Cần chỉnh sửa</span><span class="ok">Đã duyệt</span></div>
+        <div class="actions">
+          <button type="button" class="btn old">✦ Gộp bằng AI</button>
+          <button type="button" class="btn secondary old">Ghép lại từ đầu</button>
+        </div>
+        <p class="measure">Nút cao 36–40px (min-h-10 hoặc thiếu min-h-11), khó bấm trên màn 360px.</p>
+        <div class="confirm old">
+          <p>Gộp lại sẽ thay thế bản nháp hiện có (kể cả phần bạn đã sửa). Tiếp tục?</p>
+          <div class="actions">
+            <button type="button" class="btn old">Tiếp tục</button>
+            <button type="button" class="btn secondary old">Giữ nguyên</button>
+          </div>
+        </div>
+        <div class="field">
+          <span class="label">Văn bản bản nháp</span>
+          <div class="textarea old">- Ho khan 3 ngày, không sốt. [Nguồn: ghi âm]</div>
+          <div class="aria">Ô <code>#merged-draft</code> chưa có <code>aria-label</code>.</div>
+        </div>
+        <div class="sheet-frame old">
+          <div class="sheet old"><strong>BỆNH ÁN</strong> · CA-001 · Mã ca giả</div>
+        </div>
+        <p class="measure">Khung tờ dùng <code>bg-slate-300</code>, tờ dùng <code>bg-white text-black</code> (ngoài token <code>@theme</code>).</p>
+      </div>
+    </article>
+
+    <article class="panel new">
+      <div class="panel-head"><span>Bản mới · T98</span><span class="chip">44px / token @theme</span></div>
+      <div class="panel-body">
+        <div class="legend"><span class="brand">Chờ duyệt</span><span class="alert">Cần chỉnh sửa</span><span class="ok">Đã duyệt</span></div>
+        <div class="actions">
+          <button type="button" class="btn new">✦ Gộp bằng AI</button>
+          <button type="button" class="btn secondary new">Ghép lại từ đầu</button>
+        </div>
+        <p class="measure">Mọi nút đạt <code>min-h-11</code> (44px), dùng được ở màn 360px.</p>
+        <div class="confirm new">
+          <p>Gộp lại sẽ thay thế bản nháp hiện có (kể cả phần bạn đã sửa). Tiếp tục?</p>
+          <div class="actions">
+            <button type="button" class="btn new">Tiếp tục</button>
+            <button type="button" class="btn secondary new">Giữ nguyên</button>
+          </div>
+        </div>
+        <div class="field">
+          <span class="label">Văn bản bản nháp</span>
+          <div class="textarea new">- Ho khan 3 ngày, không sốt. [Nguồn: ghi âm]</div>
+          <div class="aria">Ô <code>#merged-draft</code> có <code>aria-label="Văn bản bản nháp hồ sơ"</code>.</div>
+        </div>
+        <div class="sheet-frame new">
+          <div class="sheet new"><strong>BỆNH ÁN</strong> · CA-001 · Mã ca giả</div>
+        </div>
+        <p class="measure">Khung dùng <code>bg-frame</code>, tờ dùng <code>bg-sheet text-sheet-ink</code>; màu cảnh báo dùng token <code>warn-*</code>.</p>
+      </div>
+    </article>
+  </section>
+
+  <h2>Thay đổi logic &amp; bảo mật</h2>
+  <p class="lead">Các mục dưới đây đã có test tự động trong <code>test/t98-*.test.js</code> và bộ test hiện có.</p>
+  <div class="table-wrap">
+    <table>
+      <thead><tr><th>Hạng mục</th><th>Trước (main)</th><th>Sau (T98)</th></tr></thead>
+      <tbody>
+        <tr><td><strong>Che PII còn sót</strong></td><td class="before">Chữ NFD có thể lọt; “Bệnh nhân: / BN: / Họ tên bệnh nhân:” chưa che; địa chỉ có phẩy bị cắt giữa chừng.</td><td class="after">Chuẩn hóa NFC; nhận thêm nhãn Bệnh nhân/BN/Họ tên bệnh nhân (chỉ khi theo sau là tên viết hoa ≥ 2 từ); che trọn địa chỉ có phẩy.</td></tr>
+        <tr><td><strong>Sửa bản nháp cũ</strong></td><td class="before">EDIT_DRAFT có chữ có thể còn sót <code>approvedAt</code>, <code>approvedBy</code>, <code>exportedAt</code>.</td><td class="after">Xóa sạch dấu ký cũ bằng <code>CLEARED_SIGN_FIELDS</code>; TOGGLE_APPROVAL_CONFIRM cũng dọn dấu ký sót.</td></tr>
+        <tr><td><strong>Race ghi chú viết tay</strong></td><td class="before">GET ban đầu về muộn có thể đè mốc thời gian mới; mở bản lưu về muộn sau khi đổi ca vẫn gọi <code>onLoaded</code>; hai thao tác chồng nhau tranh cập nhật.</td><td class="after">Đánh số phiên bản <code>savedAt</code> và mã thao tác <code>runId</code>; chỉ thao tác mới nhất, đúng ca mới được cập nhật giao diện.</td></tr>
+        <tr><td><strong>Đọc ZIP OOXML</strong></td><td class="before">Tệp ZIP hỏng/cụt có thể ném <code>RangeError</code> hoặc lỗi zlib khó hiểu.</td><td class="after">Kiểm biên Central Directory, Local header, độ dài tên/chú thích, offset, kích thước nén; chỉ nhận method 0 hoặc 8, báo lỗi “ZIP không hợp lệ…”.</td></tr>
+        <tr><td><strong>Lỗi bất ngờ ở API</strong></td><td class="before">10 route thiếu <code>try/catch</code>, có thể lộ lỗi gốc hoặc không có <code>no-store</code>.</td><td class="after">Bọc toàn bộ handler; trả 503 với câu cố định và <code>Cache-Control: no-store</code>, không log nội dung khám.</td></tr>
+        <tr><td><strong>Header bảo mật</strong></td><td class="before">Chưa có header bảo mật, còn <code>X-Powered-By</code>.</td><td class="after"><code>poweredByHeader:false</code>; thêm <code>nosniff</code>, <code>X-Frame-Options: DENY</code>, <code>Referrer-Policy</code>, <code>Permissions-Policy</code> (giữ micro cho chính trang) và HSTS khi production.</td></tr>
+        <tr><td><strong>Đọc JSON Soniox</strong></td><td class="before"><code>request.json()</code> không giới hạn dung lượng, không kiểm Content-Type.</td><td class="after">Chỉ nhận <code>application/json</code>; đọc stream tối đa 16KB (chặn cả Content-Length lẫn chunked); trả 415/413/400 rõ ràng.</td></tr>
+        <tr><td><strong>Chống CSRF</strong></td><td class="before">Vắng cả <code>Sec-Fetch-Site</code> lẫn <code>Origin</code> vẫn được cho qua.</td><td class="after">Fail-closed: thiếu cả hai tín hiệu nguồn → 403; vẫn cho qua khi chỉ có <code>Origin</code> khớp host.</td></tr>
+        <tr><td><strong>Giao diện &amp; a11y</strong></td><td class="before">Còn nút 36–40px, màu amber/slate/white/black ngoài token, comment chứa từ khóa bị cấm.</td><td class="after">Thêm <code>min-h-11</code> cho nút còn thiếu, token <code>warn-*</code>/<code>frame</code>/<code>sheet</code> trong <code>@theme</code>, <code>aria-label</code> cho ô nháp, làm sạch comment.</td></tr>
+      </tbody>
+    </table>
+  </div>
+
+  <h2>Ghi chú phạm vi</h2>
+  <div class="cards">
+    <div class="card"><h3>Chưa tự áp đặt</h3><p>Hạn mức rate limit cụ thể và hướng token duyệt HMAC/DB là quyết định nghiệp vụ, để vòng sau chốt riêng.</p></div>
+    <div class="card"><h3>Dữ liệu</h3><p>Toàn bộ ví dụ dùng mã ca giả CA-001 và chữ giả; không có tên bệnh nhân thật hay nội dung khám thật.</p></div>
+    <div class="card"><h3>Cách duyệt</h3><p>Mở PR từ nhánh <code>t98-sua-logic-va-so-sanh-giao-dien</code> vào <code>main</code>, xem trang này rồi bấm merge nếu đồng ý.</p></div>
+  </div>
+  <p class="foot">Tệp nằm trong <code>docs/06-design/</code> theo quy tắc đặt tài liệu; không được gói vào build ứng dụng.</p>
+</div>
+<script>
+(function () {
+  var buttons = Array.prototype.slice.call(document.querySelectorAll(".toolbar button"));
+  function apply(mode) {
+    document.body.setAttribute("data-view", mode);
+    buttons.forEach(function (btn) {
+      btn.setAttribute("aria-pressed", btn.getAttribute("data-mode") === mode ? "true" : "false");
+    });
+  }
+  buttons.forEach(function (btn) {
+    btn.addEventListener("click", function () { apply(btn.getAttribute("data-mode")); });
+  });
+  apply("split");
+})();
+</script>
+</body>
+</html>

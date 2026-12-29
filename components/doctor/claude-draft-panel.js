@@ -8,7 +8,7 @@ import { splitUncertainParts } from "@/lib/claude-draft/client";
 import { formatExpiry } from "@/lib/temp-sources/source-summary";
 
 const BTN_PRIMARY =
-  "min-h-11 w-full sm:w-auto rounded-lg bg-brand px-4 py-2 text-sm font-semibold text-white hover:bg-brand-ink disabled:cursor-not-allowed disabled:opacity-60";
+  "min-h-11 w-full sm:w-auto rounded-lg bg-brand px-4 py-2 text-sm font-semibold text-paper hover:bg-brand-ink disabled:cursor-not-allowed disabled:opacity-60";
 const BTN_SECONDARY =
   "min-h-11 w-full sm:w-auto rounded-lg border border-line bg-paper px-4 py-2 text-sm font-semibold text-ink hover:border-brand disabled:cursor-not-allowed disabled:opacity-60";
 const BTN_DANGER =
@@ -88,7 +88,7 @@ export default function ClaudeDraftPanel({
       ) : null}
 
       {uncertainItems.length > 0 ? (
-        <div className="min-w-0 rounded-lg border border-amber-200 bg-amber-50/80 p-3 text-sm text-amber-950">
+        <div className="min-w-0 rounded-lg border border-warn-line bg-warn-soft p-3 text-sm text-warn-ink">
           <p className="font-semibold">Chỗ chưa chắc cần đối chiếu ({uncertainItems.length}):</p>
           <ul className="mt-1 list-disc space-y-1 pl-5">
             {uncertainItems.map((item, index) => (
@@ -177,7 +177,7 @@ export default function ClaudeDraftPanel({
       <div className="min-w-0 whitespace-pre-wrap break-words rounded-lg border border-line bg-paper p-3 text-sm leading-relaxed text-ink">
         {draftParts.map((part, index) =>
           part?.uncertain || part?.isUncertain ? (
-            <mark key={index} className="rounded bg-amber-200 px-0.5 text-ink">
+            <mark key={index} className="rounded bg-warn-mark px-0.5 text-ink">
               {part.text}
             </mark>
           ) : (

@@ -15,6 +15,7 @@ const NO_STORE_HEADERS = { "Cache-Control": "no-store" };
 
 // Xử lý yêu cầu đọc chữ viết tay cho ca khám đang mở theo đúng thứ tự header -> auth -> đọc body có giới hạn
 export async function POST(request) {
+  try {
   // Bước A: chặn CSRF, kiểm tra multipart và Content-Length trước khi chạm vào session/body
   const headerCheck = validateOcrRequestHeaders(request);
   if (!headerCheck.ok) {
@@ -62,4 +63,11 @@ export async function POST(request) {
     status: result.status,
     headers: NO_STORE_HEADERS,
   });
+  } catch {
+    // Lỗi bất ngờ: trả câu cố định, không lộ lỗi gốc và vẫn no-store
+    return NextResponse.json(
+      { error: "Không đọc được chữ viết tay lúc này, vui lòng thử lại." },
+      { status: 503, headers: NO_STORE_HEADERS }
+    );
+  }
 }

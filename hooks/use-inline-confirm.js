@@ -1,6 +1,6 @@
 "use client";
 
-// Giữ câu hỏi xác nhận đang chờ bác sĩ trả lời ngay trên trang (thay window.confirm làm treo trang).
+// Giữ câu hỏi xác nhận đang chờ bác sĩ trả lời ngay trên trang (tránh hộp xác nhận mặc định làm treo trang).
 // Câu hỏi gắn với mã ca: đổi ca thì câu hỏi cũ tự ẩn, không áp nhầm sang ca khác.
 
 import { useCallback, useRef, useState } from "react";

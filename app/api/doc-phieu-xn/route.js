@@ -15,6 +15,7 @@ const NO_STORE_HEADERS = { "Cache-Control": "no-store" };
 
 // Xử lý yêu cầu đọc phiếu xét nghiệm theo đúng thứ tự: kiểm tra header/CSRF -> xác thực -> đọc body có giới hạn -> đọc phiếu
 export async function POST(request) {
+  try {
   // Bước A: chặn CSRF, kiểm tra multipart và Content-Length trước khi chạm vào session hoặc body
   const headerCheck = validateOcrRequestHeaders(request);
   if (!headerCheck.ok) {
@@ -64,4 +65,11 @@ export async function POST(request) {
     status: result.status,
     headers: NO_STORE_HEADERS,
   });
+  } catch {
+    // Lỗi bất ngờ: trả câu cố định, không lộ lỗi gốc và vẫn no-store
+    return NextResponse.json(
+      { error: "Không đọc được phiếu xét nghiệm lúc này, vui lòng thử lại." },
+      { status: 503, headers: NO_STORE_HEADERS }
+    );
+  }
 }

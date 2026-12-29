@@ -268,7 +268,7 @@ describe("validateSonioxKeyRequest", () => {
   test("chặn body rỗng, JSON lỗi hoặc JSON mảng với mã 400", async () => {
     const reqEmpty = new Request("https://app.local/api/soniox-key", {
       method: "POST",
-      headers: { origin: "https://app.local" },
+      headers: { origin: "https://app.local", "content-type": "application/json" },
       body: "",
     });
     const resEmpty = await validateSonioxKeyRequest(reqEmpty);
@@ -277,7 +277,7 @@ describe("validateSonioxKeyRequest", () => {
 
     const reqInvalidJson = new Request("https://app.local/api/soniox-key", {
       method: "POST",
-      headers: { origin: "https://app.local" },
+      headers: { origin: "https://app.local", "content-type": "application/json" },
       body: "{bad-json",
     });
     const resInvalidJson = await validateSonioxKeyRequest(reqInvalidJson);
@@ -286,7 +286,7 @@ describe("validateSonioxKeyRequest", () => {
 
     const reqArray = new Request("https://app.local/api/soniox-key", {
       method: "POST",
-      headers: { origin: "https://app.local" },
+      headers: { origin: "https://app.local", "content-type": "application/json" },
       body: JSON.stringify(["CA-001"]),
     });
     const resArray = await validateSonioxKeyRequest(reqArray);

@@ -86,7 +86,7 @@ export default function MergePanel({
               type="button"
               onClick={handleClickMerge}
               disabled={disableMerge}
-              className={`rounded-lg border px-3.5 py-2 text-sm font-semibold ${
+              className={`min-h-11 rounded-lg border px-3.5 py-2 text-sm font-semibold ${
                 disableMerge ? "cursor-not-allowed border-line bg-page text-muted opacity-60" : "border-brand bg-brand text-paper"
               }`}
             >
@@ -98,7 +98,7 @@ export default function MergePanel({
               type="button"
               onClick={handleClickRunAgentChain}
               disabled={disableMerge}
-              className={`rounded-lg border px-3 py-2 text-sm font-semibold ${
+              className={`min-h-11 rounded-lg border px-3 py-2 text-sm font-semibold ${
                 disableMerge ? "cursor-not-allowed border-line bg-page text-muted opacity-60" : "border-brand bg-paper text-brand-ink hover:bg-brand-soft"
               }`}
             >
@@ -150,7 +150,7 @@ export default function MergePanel({
         {isAutoPaused && !isLocked ? (
           <div role="status" className="rounded-lg border border-alert-line bg-alert-soft p-3 text-sm text-alert-ink">
             <p>Bản nháp thiếu tiêu đề mục của mẫu nên hệ thống không tự ghép thêm. Chữ hiện có được giữ nguyên.</p>
-            <button type="button" onClick={onRestartDraft} disabled={disableMerge} className="mt-2 min-h-10 rounded-lg border border-line bg-paper px-3 py-2 font-semibold text-ink hover:border-brand disabled:opacity-60">
+            <button type="button" onClick={onRestartDraft} disabled={disableMerge} className="mt-2 min-h-11 rounded-lg border border-line bg-paper px-3 py-2 font-semibold text-ink hover:border-brand disabled:opacity-60">
               Ghép lại từ đầu
             </button>
           </div>
@@ -172,6 +172,7 @@ export default function MergePanel({
         ) : (
           <textarea
             id="merged-draft"
+            aria-label="Văn bản bản nháp hồ sơ"
             value={mergedDraft}
             readOnly={isLocked || isBusyMerging}
             onChange={(event) => onChangeMergedDraft(event.target.value)}
