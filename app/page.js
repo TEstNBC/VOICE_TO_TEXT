@@ -12,6 +12,7 @@ import { listCasesForUser } from "@/lib/cases";
 import { buildReturnPath, pickInitialView } from "@/lib/doctor-initial-view";
 import { isAgentChainEnabled } from "@/lib/agents/agent-run-service";
 import { checkAiApiMode, isAiApiEnabled } from "@/lib/ai/ai-api-mode";
+import { isFptOcrOnlyEnabled } from "@/lib/ai/fpt-ocr-mode";
 import DoctorWorkspace from "@/components/doctor/doctor-workspace";
 import LogoutButton from "@/components/auth/logout-button";
 
@@ -59,6 +60,9 @@ async function HomeContent({ searchParams }) {
         initialTab={initialView.tab}
         agentChainEnabled={agentChainEnabled}
         aiApiEnabled={isAiApiEnabled(process.env)}
+        // T106: mục 2/3 có thể bật riêng bằng FPT (FPT_OCR_ENABLED) khi các phần AI khác vẫn tắt
+        ocrAiEnabled={isAiApiEnabled(process.env) || isFptOcrOnlyEnabled(process.env, "ocr")}
+        labAiEnabled={isAiApiEnabled(process.env) || isFptOcrOnlyEnabled(process.env, "lab")}
       />
     );
   }

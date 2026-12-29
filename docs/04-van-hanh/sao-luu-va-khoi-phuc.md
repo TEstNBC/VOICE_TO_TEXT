@@ -15,7 +15,7 @@ Tài liệu này mô tả phạm vi sao lưu, lệnh mẫu `pg_dump`/`pg_restore
 
 ### Cố ý KHÔNG sao lưu dữ liệu tạm và các thành phần phải tách riêng
 - **Bảng kho lưu tạm (`case_source_temp`, `hsba_draft` từ T69)**: cố ý loại trừ dữ liệu khỏi `pg_dump` bằng cờ `--exclude-table-data=case_source_temp --exclude-table-data=hsba_draft` (chỉ giữ cấu trúc bảng) để dữ liệu tạm tối đa 72 giờ không tồn lưu dài ngày trong bản sao lưu.
-- **Tệp `.env`**: chứa `BETTER_AUTH_SECRET`, `DATABASE_URL`, `TEMP_SOURCE_KEY` và các khóa API (`SONIOX_API_KEY`, `ANTHROPIC_API_KEY`, `GEMINI_API_KEY`, `FPT_AI_API_KEY`).
+- **Tệp `.env`**: chứa `BETTER_AUTH_SECRET`, `DATABASE_URL`, `TEMP_SOURCE_KEY` và các khóa API (`SONIOX_API_KEY`, `ANTHROPIC_API_KEY`, `GEMINI_API_KEY`, `FPT_AI_API_KEY`, `FPT_LLM_API_KEY`).
   - Lưu `.env` riêng trong kho quản lý bí mật (password manager) của quản trị viên, có kiểm soát truy cập riêng.
   - **Không** nén `.env` chung vào tệp sao lưu database và không đưa lên Git, để nếu lộ bản sao lưu DB cũng không lộ khóa API, khóa ký phiên hay khóa giải mã kho tạm.
 - **Tệp âm thanh và tệp nguồn tạm**: hệ thống không lưu tệp âm thanh trên máy chủ; ảnh ghi chú, phiếu xét nghiệm và lời thoại chỉ lưu tạm tối đa 72 giờ ở dạng mã hóa trong `case_source_temp` và cố ý không sao lưu.

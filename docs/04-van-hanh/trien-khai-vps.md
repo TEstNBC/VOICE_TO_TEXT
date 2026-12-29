@@ -25,12 +25,16 @@ Tạo tệp `.env` trực tiếp trên VPS từ mẫu `.env.example`, phân quy�
 | `DEMO_PASSWORD` | Mật khẩu tài khoản mẫu cho `npm run db:seed` (tối thiểu 8 ký tự). Chỉ dùng ở môi trường thử. |
 | `SONIOX_API_KEY` | Khóa API Soniox chỉ dùng ở server để cấp khóa tạm qua `/api/soniox-key`. |
 | `AI_API_ENABLED` | `true` = cho phép các route AI (đọc chữ, đọc phiếu, lọc triệu chứng, gộp, chuỗi agent) gọi API ngoài khi `DEMO_MODE=false`; mặc định `false` (các route trả `403`). |
-| `OCR_PROVIDER` | Dịch vụ đọc chữ viết tay mặc định: `claude`, `gemini` hoặc `fpt`. |
-| `LAB_PROVIDER` | Dịch vụ đọc phiếu xét nghiệm: `claude` hoặc `gemini` (bỏ trống lấy theo `OCR_PROVIDER`; nếu là `fpt` tự dùng `claude`). |
-| `MERGE_PROVIDER` | Dịch vụ gộp hồ sơ: `claude` hoặc `gemini` (quy tắc mặc định giống `LAB_PROVIDER`). |
+| `OCR_PROVIDER` | Dịch vụ đọc chữ viết tay mặc định: `claude`, `gemini`, `fpt` hoặc `fpt-llm` (`fpt-llm` chỉ đọc ảnh, chưa đọc PDF). |
+| `LAB_PROVIDER` | Dịch vụ đọc phiếu xét nghiệm: `claude`, `gemini` hoặc `fpt-llm` (bỏ trống lấy theo `OCR_PROVIDER`; nếu là `fpt` tự dùng `claude`). |
+| `MERGE_PROVIDER` | Dịch vụ gộp hồ sơ: `claude` hoặc `gemini` (bỏ trống lấy theo `OCR_PROVIDER`; nếu là `fpt` hoặc `fpt-llm` tự dùng `claude`). |
 | `ANTHROPIC_API_KEY` | Khóa API Anthropic (Claude), chỉ lưu ở server. |
 | `GEMINI_API_KEY` | Khóa API Google Gemini (chỉ dùng gói trả phí nếu có dữ liệu thật). |
 | `FPT_AI_API_KEY` | Khóa API FPT.AI Reader (khi `OCR_PROVIDER=fpt`). |
+| `FPT_OCR_ENABLED` | `true` = chỉ mở mục 2/3 khi mục đó dùng `fpt-llm`, các phần AI khác vẫn tắt theo `AI_API_ENABLED`. |
+| `FPT_LLM_API_KEY` | Khóa API FPT AI (token-api), dùng khi `OCR_PROVIDER` hoặc `LAB_PROVIDER` là `fpt-llm`. |
+| `FPT_LLM_MODEL` | Model đọc ảnh của FPT AI (bỏ trống dùng `Qwen4-35B-A3B`). |
+| `FPT_LLM_URL` | Địa chỉ API FPT AI, bắt buộc https và là máy chủ FPT (`*.fpt.ai`, `*.fptcloud.com`) (bỏ trống dùng `https://token-api.fpt.ai/v1`). |
 | `ANTHROPIC_OCR_MODEL` | Tên model Claude cho đọc chữ viết tay (bỏ trống dùng mặc định). |
 | `GEMINI_OCR_MODEL` | Tên model Gemini cho đọc chữ viết tay (bỏ trống dùng mặc định). |
 | `ANTHROPIC_MERGE_MODEL` | Tên model Claude cho gộp hồ sơ (bỏ trống dùng mặc định). |
