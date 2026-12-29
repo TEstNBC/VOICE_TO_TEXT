@@ -11,7 +11,7 @@ import {
   CLAUDE_CHROME_PANEL_TITLE,
 } from "@/lib/claude-chrome/constants";
 import ClaudeChromeHeader from "./claude-chrome-header";
-import FptDraftButton from "./fpt-draft-button";
+import AiDraftButton from "./ai-draft-button";
 import ClaudeChromeMedia from "./claude-chrome-media";
 import ClaudeChromeResultBox from "./claude-chrome-result-box";
 
@@ -23,7 +23,7 @@ export default function ClaudeChromePanel({
   isSourceBusy = false,
   isRecordingBusy = false,
   aiApiEnabled = false,
-  fptDraftEnabled = false,
+  draftProviders = [],
 }) {
   const { currentDraft, isLocked } = drafts;
   const { selectedFiles: handwritingFiles, isRedactedConfirmed: handwritingRedacted } = handwritingOcr;
@@ -117,9 +117,9 @@ export default function ClaudeChromePanel({
             ) : null}
           </div>
 
-          {/* T114: nút soạn nháp thử bằng FPT, chỉ hiện khi cờ FPT_DRAFT_ENABLED bật */}
-          {fptDraftEnabled ? (
-            <FptDraftButton caseId={caseId} isLocked={isLocked} isSourceBusy={isSourceBusy} isRecordingBusy={isRecordingBusy} />
+          {/* T116: nút soạn nháp thử; 0 nhà thì không dựng, nhiều nhà thì có ô chọn */}
+          {draftProviders.length > 0 ? (
+            <AiDraftButton caseId={caseId} providers={draftProviders} isLocked={isLocked} isSourceBusy={isSourceBusy} isRecordingBusy={isRecordingBusy} />
           ) : null}
 
           <ClaudeChromeMedia

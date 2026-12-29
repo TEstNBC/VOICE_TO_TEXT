@@ -489,6 +489,13 @@
 
 - Bước 2 (cùng ngày): cờ `FPT_OCR_ENABLED=true` bật riêng mục 2/3 khi mục đó dùng `fpt-llm`, không mở gộp hồ sơ, lọc triệu chứng, chuỗi agent (vẫn theo `AI_API_ENABLED`). File: `lib/ai/fpt-ocr-mode.js`, `lib/ai/ai-api-mode.js`, route `doc-chu`/`doc-phieu-xn`, `app/page.js`, `doctor-workspace.js`, `sources-grid.js`, `.env.example`, `trien-khai-vps.md`; test `test/t106-fpt-ocr-mode.test.js`.
 
+## 2026-12-29 - T116: nút soạn nháp chọn được nhiều nhà cung cấp AI
+
+- Đổi `lib/fpt-draft/` thành `lib/draft-providers/` (git mv): sổ đăng ký `index.js` + 4 bộ chuyển đổi `fpt-llm`, `openai-compatible`, `gemini`, `claude`. Bật bằng `DRAFT_PROVIDERS=` (mặc định rỗng = tắt; `FPT_DRAFT_ENABLED=true` cũ vẫn bật `fpt-llm`). Route mới `POST /api/nhap-ai {caseId, provider}`; `/api/nhap-fpt` giữ làm đường tương thích. Giao diện: `ai-draft-button.js` (0 nhà ẩn, 1 nhà chỉ nút, nhiều nhà có ô chọn), prop `draftProviders`.
+- An toàn: trình duyệt chỉ nhận tên và nhãn; địa chỉ openai-compatible chỉ https (http chỉ loopback), cấm tài khoản/`?`/`#`, không theo chuyển hướng; `claude` mặc định tắt (quy định công ty). Quyền ca, CSRF, giới hạn lượt giữ như T114. Chỉ dữ liệu giả. Chưa gọi nhà thật.
+- Test: 85 test `t116-*`, 12 lỗi cố ý ở server và 6 ở giao diện đều làm test đỏ. Reviewer độc lập ĐẠT, 3 lỗi nhẹ không chặn (danh sách loopback chặt hơn mức cần; `readSetting` import từ adapter OCR FPT; lượt lỗi vẫn tính vào hạn mức, như T114).
+- Lưu ý: `/api/nhap-fpt` khi `fpt-llm` chưa bật nay trả 400 (trước là 403). Test giao diện đọc mã nguồn bằng regex, chưa render React.
+
 ## 2026-12-29 - T113: test trực tiếp cho `measure-rows.js`, `docx-para-style.js` và các hàm phụ của `docx-xml.js`
 - Việc: thêm `test/word-preview-measure-rows.test.js` (182 dòng), `test/word-preview-measure-rows-more.test.js` (114 dòng), `test/word-preview-para-style-xml.test.js` (181 dòng), 23 test; không sửa code sản phẩm.
 - Kiểm: agy viết, sau đó giao lại một vòng sửa vì 23/66 đột biến tự động còn sống; sau vòng sửa còn 0 sống sót. lint, build, test đạt (chỉ lỗi `.git` của worktree); reviewer độc lập ĐẠT, thêm test giải mã thực thể trong chữ của thẻ (đột biến bỏ `decodeEntities` bị bắt).
@@ -500,6 +507,13 @@
 - File: `lib/claude-draft/draft-line-filter.js` (`isJoinedPairBlockedBase`); test mới `test/t105-soat-cap-khong-noi-sat.test.js`; `test/t72-skill-claude-hsba-loc.test.js` (cặp `Ho khan` giờ giữ cả hai); `docs/05-mau/skill-claude-hsba.md` (giữ dặn dấu chấm, sửa lý do); `docs/02-ky-thuat/dinh-dang-nhap-claude.md`; brief `docs/giao-viec/t105-soat-cap-khong-noi-sat-tu-moi.md`.
 - Kiểm: 29 câu cắt giữa từ và 6 cặp tách từ/số vẫn bị bỏ; 2000 cặp ngẫu nhiên: 18 cặp được nới, đều đúng điều kiện (không có động từ chỉnh thuốc ở dòng trước), không cặp 2 dòng nào chặt hơn; lint/test/build đạt.
 - Còn lại (có sẵn, ngoài phạm vi): `Tiền sử tăng huyết áp 5 năm` + `Đang dùng amlodipin` không dấu chấm vẫn bị bỏ (chữ "tăng" khớp `NEW_ORDER_PATTERN` ở `lib/merge`); dòng chỉ có tên người (`Nguyễn Văn An`) không bị chặn; cắt từ qua 3 dòng vẫn lách được; chỉ xét cặp 2 dòng (chuỗi 3–4 dòng có thể khác main ở dòng nào được giữ, đều là lối lách có sẵn); `Ăn uống được` + `Đang dùng amlodipin` vẫn bỏ (đọc như "uống <thuốc>"); danh sách động từ chỉnh thuốc liệt kê tay, có bộ chặn của main làm lớp dự phòng.
+
+## 2026-12-29 - T119: đọc chữ viết tay, đọc phiếu xét nghiệm, gộp hồ sơ dùng được model bất kỳ chuẩn OpenAI
+
+- Thêm nhà `openai-compatible` vào `OCR_PROVIDER`, `LAB_PROVIDER`, `MERGE_PROVIDER` (lọc triệu chứng đi theo merge). Cấu hình ở `.env`: `OPENAI_COMPAT_URL`, `OPENAI_COMPAT_API_KEY` (tùy chọn), `OPENAI_COMPAT_MODEL`, và model riêng `OCR_/LAB_/MERGE_OPENAI_COMPAT_MODEL` (model đọc ảnh khác model chỉ đọc chữ). Mã: `lib/ai/openai-compat.js` (dùng chung), `lib/ocr/providers/openai-compatible.js`, `lib/merge/providers-openai-compatible.js`.
+- An toàn: vẫn sau cổng `AI_API_ENABLED`, KHÔNG mở ngoại lệ `FPT_OCR_ENABLED` cho nhà này; địa chỉ https (http chỉ loopback), cấm tài khoản/`?`/`#`, không theo chuyển hướng; ảnh chỉ PNG/JPG/WebP (PDF bị chặn trước khi gọi mạng); lỗi chỉ là câu cố định; nhà cũ không đổi hành vi. Chỉ dữ liệu giả, chưa gọi nhà thật.
+- Prompt hệ thống của gộp hồ sơ gửi bằng vai `system` riêng (thêm tham số `system` tùy chọn cho lớp gọi chung; không truyền thì T116 giữ y như cũ). Kết quả bị cắt dở: OCR cảnh báo, phiếu và gộp hồ sơ coi là lỗi `too_long`.
+- Test: 40 test `t119-*` mới, lỗi cố ý ở cả hai nửa đều làm test đỏ. Reviewer độc lập ĐẠT. Còn việc nhẹ để sau: câu báo lỗi PDF viết ở 3 nơi (chưa gom hằng chung).
 
 ## 2026-12-29 - T109: loại ký tự tàng hình và dấu `_` lách bộ lọc nháp Claude (chỉ chặn thêm)
 - Việc: ký tự không hiển thị (điều khiển C0/C1, U+034F, U+3164, U+2800, variation selector, U+FFFC, vùng riêng...), dấu cách đặc biệt (NBSP, U+2000-200A, U+202F, U+3000...) và dấu `_` thay dấu cách từng lách được luật T88/T103/T107. File: `lib/claude-draft/invisible-chars.js` (mới), `lib/claude-draft/underscore-guard.js` (mới), `lib/claude-draft/draft-format.js` (gọi bước xóa ở đầu và bước 5 `_` ở cuối, cả mục choChuaChac/canhBao), `docs/02-ky-thuat/dinh-dang-nhap-claude.md`; test `test/t109-ky-tu-tang-hinh.test.js` (33 test). Không đổi `lib/merge/**`, `draft-line-filter.js`.
@@ -534,6 +548,16 @@
 - Việc: xử lý 2 tồn đọng từ T110/T113 — `attr()` chỉ đọc thuộc tính dùng dấu nháy kép (XML hợp lệ còn dùng nháy đơn) và bảng khai bề rộng theo `%` nhưng thiếu `tblGrid` bị tính `width: 0px`. Đã cho `attr()` quét tuần tự từng thuộc tính, nhận cả nháy đơn/nháy kép và không đọc nhầm thuộc tính nằm trong giá trị thuộc tính khác; bảng `%` thiếu `tblGrid` chia đều bề rộng mục tiêu theo số cột thật đếm từ các hàng. Ghi chú: `w:del` không nằm trong `WRAPPERS` là có chủ ý (bị bỏ qua nguyên khối nên không hiện phần đã xóa, test T110 đang khóa hành vi này).
 - File: sửa `lib/word-preview/docx-xml.js` (129 → 157 dòng), `lib/word-preview/docx-table.js` (127 → 138 dòng); test mới `test/t117-docx-xml-attr-bang-pct.test.js` (70 dòng).
 - Kiểm: 4 test mới và 55 test xem trước Word liên quan đạt; lint/test/build chạy trước khi tạo PR.
+
+## 2026-12-29 - T118: "ăn uống được" không còn bị hiểu là lệnh dùng thuốc
+- Việc: xử lý tồn đọng T105 — cặp `Ăn uống được` + `Đang dùng amlodipin` trước đây bị bỏ cả hai vì bản soát cặp bỏ chữ "Đang dùng" rồi bộ chặn gộp hồ sơ hiểu `uống ... amlodipin` là lệnh dùng thuốc. Đã thêm ngoại lệ hẹp trong `findDrugOrdersInClause`: bỏ qua động từ `uống` khi nằm đúng cụm `ăn uống được` (cả chữ NFD). `uống amlodipin`, `ăn uống amlodipin`, `uống được amlodipin` và câu kèm liều vẫn bị chặn như cũ.
+- File: sửa `lib/merge/bare-drug-order.js` (155 → 157 dòng), cập nhật kỳ vọng test T105 (`Ăn uống được` + `Đang dùng amlodipin` nay giữ cả hai), test mới `test/t118-an-uong-duoc-dang-dung.test.js`.
+- Kiểm: test T105/T118/T150 đạt; lint/test/build chạy trước khi tạo PR.
+
+## 2026-12-29 - T119: che dòng chỉ có họ tên người không kèm nhãn
+- Việc: xử lý tồn đọng T107/T115 — dòng chỉ có họ tên người (`Nguyễn Văn An`) không nhãn vẫn lọt bộ che PII. Thêm bước che theo dòng sau các mẫu cũ: chỉ che khi cả dòng (sau khi tách gạch đầu dòng, dấu câu, thẻ `[Nguồn: ...]`) gồm 2–5 từ viết hoa chữ đầu (hoặc IN HOA toàn bộ), từ đầu là họ phổ biến và từ thứ hai là tên đệm hợp lệ nếu có từ 3 từ trở lên, không trùng từ y khoa. Không che câu lâm sàng, tiêu đề mục in hoa, tên bệnh, tên mẫu `Việt Y`; tên nằm trong câu dài hơn vẫn chưa che (ghi giới hạn). Sửa luôn câu mô tả trong `docs/05-mau/skill-claude-hsba.md` cho đúng hành vi mới.
+- File: mới `lib/merge/bare-name-mask.js` (102 dòng); sửa `lib/merge/pii-and-rx-guard.js` (184 → 186 dòng); test mới `test/t119-che-ten-dung-mot-minh.test.js` (8 ca).
+- Kiểm: test T119 và 65 test liên quan đạt; lint/test/build chạy trước khi tạo PR.
 
 ## 2026-12-29 - T151: sửa bộ 3 dòng chặt hơn bản cũ và chữ ra lệnh dính tên thuốc
 - Việc: (1) bộ `Tăng huyết áp` / `Đang dùng amlodipin` / `3 lần nhập viện` làm mất dòng 3 mà bản trước T150 giữ: nay lọc theo luật cũ trước, phần nới chỉ cứu thêm dòng; (2) `stoplosartan`, `bidamlodipin`, `x2amlodipin`... lọt vì tên thuốc khớp theo đuôi: phần nới nay chỉ nhận token toàn chữ, không mở đầu bằng chữ ra lệnh (tên có nguyên trong danh sách thuốc thì luôn nhận).

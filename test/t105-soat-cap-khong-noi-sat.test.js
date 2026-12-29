@@ -64,8 +64,8 @@ describe("T105 — giữ lại hai dòng hợp lệ", () => {
     assert.equal(isJoinedPairBlockedBase(bullet("Ho khan"), bullet("Đang dùng metformin".normalize("NFD"))), false);
   });
 
-  test("giới hạn đã biết: 'Ăn uống được' + tên thuốc đọc như 'uống <thuốc>' nên vẫn bỏ như main", () => {
-    assert.deepEqual(kept(["Ăn uống được", "Đang dùng amlodipin"]), [false, false]);
+  test("T118: 'Ăn uống được' + 'Đang dùng amlodipin' nay giữ cả hai", () => {
+    assert.deepEqual(kept(["Ăn uống được", "Đang dùng amlodipin"]), [true, true]);
   });
 
   test("T150: 'tăng huyết áp' là tên bệnh nên cặp thiếu dấu chấm nay được giữ", () => {
