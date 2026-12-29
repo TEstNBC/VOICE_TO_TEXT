@@ -176,5 +176,6 @@ Mở một tệp này là thấy toàn bộ tài liệu và sơ đồ/prototype 
 | `giao-viec/t114-soan-nhap-bang-fpt.md` | Brief T114: nút 'Soạn nháp bằng FPT' trong Khu vực cho Claude (thử FPT thay Claude, bác sĩ vẫn duyệt). |
 | `giao-viec/t150-tang-truoc-ten-benh.md` | Brief T150: chữ `tăng` trước tên bệnh (ví dụ tăng huyết áp) không còn bị hiểu là kê thêm thuốc. |
 | `giao-viec/t116-nhieu-nha-cung-cap-soan-nhap.md` | Brief T116: Khu vực soạn nháp chọn được nhiều nhà cung cấp AI (FPT, tương thích OpenAI, Gemini, Claude API tùy chọn). |
+| `giao-viec/t119-openai-compatible-ocr-merge.md` | Brief T119: đọc chữ viết tay, đọc phiếu xét nghiệm và gộp hồ sơ dùng được model bất kỳ chuẩn OpenAI (openai-compatible). |
 
 > **Mẹo mở nhanh trong 10 giây:** Nhấn `Ctrl + P` (Windows) / `Cmd + P` (Mac), gõ tên tệp rồi nhấn `Enter`; nhấn `Ctrl + Shift + V` để xem bản preview Markdown.
