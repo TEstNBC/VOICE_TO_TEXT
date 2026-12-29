@@ -34,6 +34,7 @@ Mở một tệp này là thấy toàn bộ tài liệu và sơ đồ/prototype 
 | `04-van-hanh/huong-dan-khoi-tao.md` | Hướng dẫn thiết lập ban đầu cho máy phát triển (Node.js, Git, Claude Code, Antigravity CLI). |
 | `04-van-hanh/trien-khai-vps.md` | Sổ tay triển khai VPS Việt Nam, biến môi trường, PostgreSQL `127.0.0.1`, reverse proxy HTTPS và quay lui. |
 | `04-van-hanh/sao-luu-va-khoi-phuc.md` | Sổ tay sao lưu/khôi phục PostgreSQL (`pg_dump`/`pg_restore`), tách riêng `.env` và ràng buộc pháp lý thời hạn tự xóa. |
+| `04-van-hanh/2026-12-29-nghiem-thu-t73-buoc-1.md` | Nghiệm thu T73 bước 1: connector MCP với MCP Inspector (OAuth, 6 công cụ, ghi nháp); khối PDF/ảnh để bước 2. |
 | `05-mau/README.md` | Chỉ dẫn ngăn chứa mẫu tài liệu, checklist và prompt tái sử dụng. |
 | `05-mau/soat-cheo-antigravity.md` | Mẫu prompt chỉ đọc dán vào Antigravity để soát chéo độc lập sau mỗi hạng mục code. |
 | `05-mau/skill-claude-hsba.md` | Skill hướng dẫn Claude dùng connector MCP "Trợ lý bác sĩ" để nháp HSBA Việt Y đúng khung và bộ lọc an toàn (T72). |
@@ -169,6 +170,7 @@ Mở một tệp này là thấy toàn bộ tài liệu và sơ đồ/prototype 
 | `giao-viec/t107-chan-them-lieu-chan-doan-con-lot.md` | Brief T107: bổ sung mẫu chặn thêm còn lọt ở bộ lọc nháp Claude (chỉ chặn thêm). |
 | `giao-viec/t110-test-docx-styles-docx-table.md` | Brief T110: test trực tiếp cho lib/word-preview/docx-styles.js và docx-table.js. |
 | `giao-viec/t111-test-measure-line-cell-map-preconditions.md` | Brief T111: test trực tiếp cho measure-line, measure-cell-map và agent-run-preconditions. |
+| `giao-viec/t112-test-draft-sections-mcp-tools.md` | Brief T112: test trực tiếp cho viet-y-draft-sections và hai công cụ MCP ghi-nhap-hsba, danh-sach-ca. |
 | `giao-viec/t112-tang-truoc-ten-benh.md` | Brief T112: chữ `tăng` trước tên bệnh (ví dụ tăng huyết áp) không còn bị hiểu là kê thêm thuốc. |
 
 > **Mẹo mở nhanh trong 10 giây:** Nhấn `Ctrl + P` (Windows) / `Cmd + P` (Mac), gõ tên tệp rồi nhấn `Enter`; nhấn `Ctrl + Shift + V` để xem bản preview Markdown.
