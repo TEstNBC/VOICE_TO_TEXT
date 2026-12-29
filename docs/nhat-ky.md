@@ -569,6 +569,10 @@
 - File: test mới `test/t120-claude-draft-guards.test.js` (13 test), `test/t120-draft-sources.test.js` (13), `test/t120-openai-chat.test.js` (10).
 - Kiểm: lint sạch, build đạt, `npm test` chỉ đỏ đúng 1 lỗi `.git` của worktree. Thử 11 lỗi cố ý trên bản sao mã nguồn: ban đầu sót 1 (bước thay `_` bằng dấu cách), đã thêm test dòng `Chẩn_đoán:_viêm_phổi`, nay cả 11 đều làm test đỏ. Reviewer độc lập ĐẠT (không lỗi nặng).
 
+## 2026-12-29 - T121: phiếu khảo sát máy đo tại phòng khám
+- Làm: soạn phiếu để 2 bạn mang qua phòng khám ghi thông tin máy đo huyết áp và máy đo chỉ số: nhận diện máy, cổng/Bluetooth/phần mềm, tài liệu giao thức, dữ liệu máy cho ra, môi trường, đánh giá nhanh. Quy tắc: chỉ ghi thông tin máy, không ghi/chụp kết quả bệnh nhân thật. Chỉ tài liệu, không mã.
+- File: mới `docs/05-mau/phieu-khao-sat-may-do-phong-kham.md`; thêm 1 dòng `docs/README.md`.
+
 ## 2026-12-29 - T152: vá 3 lỗ có sẵn của bộ lọc nháp Claude và bộ gộp A5
 - Việc: (1) nhiều dòng bị bỏ dây chuyền làm lọc chạy bậc hai (20 000 ký tự mất khoảng 10 giây, 60 000 ký tự khoảng 88 giây; nay dưới 0,5 giây); (2) y lệnh tách 3 dòng (`Ngưng` / `Tăng huyết áp đang dùng` / `amlodipin`) vẫn được giữ; (3) `kelosartan`, `neustatin`... lọt phần nới vì tên khớp theo đuôi.
 - File: mới `lib/claude-draft/command-fragment.js`, `lib/merge/relaxed-drug-names.js`, `test/t152-va-lo-bo-loc-nhap.test.js`; sửa `drop-blocked-pairs.js`, `filter-block-lines.js`, `lib/merge/new-order-intent.js`; brief `docs/giao-viec/t152-va-lo-bo-loc-nhap.md`.
