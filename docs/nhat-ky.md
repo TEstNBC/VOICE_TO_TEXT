@@ -534,3 +534,8 @@
 - Việc: xử lý 2 tồn đọng từ T110/T113 — `attr()` chỉ đọc thuộc tính dùng dấu nháy kép (XML hợp lệ còn dùng nháy đơn) và bảng khai bề rộng theo `%` nhưng thiếu `tblGrid` bị tính `width: 0px`. Đã cho `attr()` quét tuần tự từng thuộc tính, nhận cả nháy đơn/nháy kép và không đọc nhầm thuộc tính nằm trong giá trị thuộc tính khác; bảng `%` thiếu `tblGrid` chia đều bề rộng mục tiêu theo số cột thật đếm từ các hàng. Ghi chú: `w:del` không nằm trong `WRAPPERS` là có chủ ý (bị bỏ qua nguyên khối nên không hiện phần đã xóa, test T110 đang khóa hành vi này).
 - File: sửa `lib/word-preview/docx-xml.js` (129 → 157 dòng), `lib/word-preview/docx-table.js` (127 → 138 dòng); test mới `test/t117-docx-xml-attr-bang-pct.test.js` (70 dòng).
 - Kiểm: 4 test mới và 55 test xem trước Word liên quan đạt; lint/test/build chạy trước khi tạo PR.
+
+## 2026-12-29 - T151: sửa bộ 3 dòng chặt hơn bản cũ và chữ ra lệnh dính tên thuốc
+- Việc: (1) bộ `Tăng huyết áp` / `Đang dùng amlodipin` / `3 lần nhập viện` làm mất dòng 3 mà bản trước T150 giữ: nay lọc theo luật cũ trước, phần nới chỉ cứu thêm dòng; (2) `stoplosartan`, `bidamlodipin`, `x2amlodipin`... lọt vì tên thuốc khớp theo đuôi: phần nới nay chỉ nhận token toàn chữ, không mở đầu bằng chữ ra lệnh (tên có nguyên trong danh sách thuốc thì luôn nhận).
+- File: `lib/claude-draft/filter-block-lines.js` (mới, chuyển `filterBlockLines` ra khỏi `draft-format.js`), `draft-format.js`, `draft-line-filter.js`, `underscore-guard.js`, `lib/merge/new-order-intent.js`; test mới `test/t151-bo-ba-dong-va-chu-dinh.test.js`; brief `docs/giao-viec/t151-bo-ba-dong-va-chu-dinh.md`.
+- Còn lại: chữ dính với tiền tố ngoài danh sách (ví dụ `kelosartan`) vẫn lọt ở phần nới.

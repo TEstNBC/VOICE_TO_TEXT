@@ -175,5 +175,6 @@ Mở một tệp này là thấy toàn bộ tài liệu và sơ đồ/prototype 
 | `giao-viec/t113-test-measure-rows-para-style-xml.md` | Brief T113: test trực tiếp cho measure-rows, docx-para-style và các hàm phụ của docx-xml. |
 | `giao-viec/t114-soan-nhap-bang-fpt.md` | Brief T114: nút 'Soạn nháp bằng FPT' trong Khu vực cho Claude (thử FPT thay Claude, bác sĩ vẫn duyệt). |
 | `giao-viec/t150-tang-truoc-ten-benh.md` | Brief T150: chữ `tăng` trước tên bệnh (ví dụ tăng huyết áp) không còn bị hiểu là kê thêm thuốc. |
+| `giao-viec/t151-bo-ba-dong-va-chu-dinh.md` | Brief T151: phần nới T150 không làm mất dòng mà bản cũ giữ; chữ ra lệnh dính tên thuốc (`stoplosartan`) vẫn bị chặn. |
 
 > **Mẹo mở nhanh trong 10 giây:** Nhấn `Ctrl + P` (Windows) / `Cmd + P` (Mac), gõ tên tệp rồi nhấn `Enter`; nhấn `Ctrl + Shift + V` để xem bản preview Markdown.
