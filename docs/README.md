@@ -178,5 +178,6 @@ Mở một tệp này là thấy toàn bộ tài liệu và sơ đồ/prototype 
 | `giao-viec/t116-nhieu-nha-cung-cap-soan-nhap.md` | Brief T116: Khu vực soạn nháp chọn được nhiều nhà cung cấp AI (FPT, tương thích OpenAI, Gemini, Claude API tùy chọn). |
 | `giao-viec/t119-openai-compatible-ocr-merge.md` | Brief T119: đọc chữ viết tay, đọc phiếu xét nghiệm và gộp hồ sơ dùng được model bất kỳ chuẩn OpenAI (openai-compatible). |
 | `giao-viec/t151-bo-ba-dong-va-chu-dinh.md` | Brief T151: phần nới T150 không làm mất dòng mà bản cũ giữ; chữ ra lệnh dính tên thuốc (`stoplosartan`) vẫn bị chặn. |
+| `giao-viec/t120-test-bo-loc-nhap-va-nguon-soan-nhap.md` | Brief T120: test trực tiếp cho bộ lọc nháp Claude (underscore-guard, drop-blocked-pairs), nguồn soạn nháp và lớp gọi OpenAI. |
 
 > **Mẹo mở nhanh trong 10 giây:** Nhấn `Ctrl + P` (Windows) / `Cmd + P` (Mac), gõ tên tệp rồi nhấn `Enter`; nhấn `Ctrl + Shift + V` để xem bản preview Markdown.
