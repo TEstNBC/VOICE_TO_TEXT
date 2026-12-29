@@ -448,6 +448,10 @@
 
 
 
+## 2026-12-29 - T111: test trực tiếp cho `measure-line.js`, `measure-cell-map.js`, `agent-run-preconditions.js`
+- Việc: thêm `test/word-preview-measure-line-cell-map.test.js` (197 dòng) và `test/agent-run-preconditions.test.js` (170 dòng), 34 test; không sửa code sản phẩm. Phủ `readRowLine`/`writeTempLine`/`writePiLine`, ánh xạ 3+40 ô, `checkChainPayloadSupport`, `checkLiveConfig`, `safeRecordRun` (ném đồng bộ và Promise bị từ chối đều không làm vỡ luồng).
+- Kiểm: agy viết; lint, build, test đạt (chỉ lỗi `.git` của worktree); reviewer độc lập ĐẠT có điều kiện, đã thêm test cho 3 đột biến sống sót (tách theo `=`, nhãn không giá trị, cột ghi chú); tệp đo rút từ 203 xuống 197 dòng.
+
 ## 2026-12-28 - T104: giữ ca/tab khi chưa đăng nhập mà mở `/?ca=...&tab=claude`
 - Nhánh: `t104-giu-tham-so-khi-chuyen-login` (xếp chồng trên T103). Agent Claude (sonnet) làm; reviewer độc lập tấn công open redirect.
 - Mới `lib/auth/safe-next-path.js`: `sanitizeNextPath` chỉ nhận đường dẫn tương đối ASCII bắt đầu đúng một "/", cấm dấu `\` và `%` ở mọi vị trí, cấm "//", kiểm lại origin và pathname sau chuẩn hóa dấu chấm, chặn /login, /api, /_next (không phân biệt hoa thường), bỏ hash, tối đa 300 ký tự; `buildLoginPath` dựng `/login?next=...` (next là "/" thì giữ `/login` trơn).
