@@ -4,7 +4,7 @@ import { describe, test } from "node:test";
 import assert from "node:assert/strict";
 import { hasNewOrderIntent } from "../lib/merge/new-order-intent.js";
 import { containsUnauthorisedDiagnosisOrRx, normalizeNoAccent } from "../lib/merge/pii-and-rx-guard.js";
-import { DISEASES, kept, mainLogic } from "./t150-helpers.js";
+import { DISEASES, kept, mainLogic, SKIP_NO_MAIN } from "./t150-helpers.js";
 
 describe("T150 — liều chèn sau tên bệnh vẫn bị bỏ như main", () => {
   const AFTER_DRUG = [
@@ -29,7 +29,7 @@ describe("T150 — liều chèn sau tên bệnh vẫn bị bỏ như main", () =
       for (const line of DRAFT_LINES) assert.deepEqual(kept([line], key), [false], `${key}: ${line}`);
   });
 
-  test("gộp hồ sơ A5 chặn, kể cả khi liều nằm ở vế khác của cùng dòng", () => {
+  test("gộp hồ sơ A5 chặn, kể cả khi liều nằm ở vế khác của cùng dòng", { skip: SKIP_NO_MAIN }, () => {
     for (const line of [...A5, "Đang dùng amlodipin tăng huyết áp, 2v", "Tăng huyết áp, đang dùng amlodipin x2"])
       assert.equal(containsUnauthorisedDiagnosisOrRx(line), mainLogic.guard(line), line);
     for (const line of A5) assert.equal(containsUnauthorisedDiagnosisOrRx(line), true, line);
@@ -47,7 +47,7 @@ describe("T150 — liều chèn sau tên bệnh vẫn bị bỏ như main", () =
 });
 
 describe("T150 — cặp dòng không chặt hơn main", () => {
-  test("dòng sau mở đầu 'Tăng <tên bệnh>' không bị nối sát làm mất ranh giới từ", () => {
+  test("dòng sau mở đầu 'Tăng <tên bệnh>' không bị nối sát làm mất ranh giới từ", { skip: SKIP_NO_MAIN }, () => {
     for (const first of ["Tiền sử tăng huyết áp", "Tăng huyết áp", "Tăng men gan", "Tăng tiểu cầu"]) {
       const pair = [first, "Tăng huyết áp đang dùng amlodipin"];
       for (const key of ["sec2a", "sec4fg", "sec2b"]) {
@@ -59,7 +59,7 @@ describe("T150 — cặp dòng không chặt hơn main", () => {
     }
   });
 
-  test("dòng được nới ghép với dòng cạnh bị chặn thì chỉ bỏ dòng được nới, dòng cạnh giữ như main", () => {
+  test("dòng được nới ghép với dòng cạnh bị chặn thì chỉ bỏ dòng được nới, dòng cạnh giữ như main", { skip: SKIP_NO_MAIN }, () => {
     for (const pair of [
       ["Tăng huyết áp đang dùng amlodipin", "Mạch 80"],
       ["Tăng huyết áp đang dùng amlodipin", "Đang uống 2v amlodipin"],
@@ -83,7 +83,7 @@ const TEMPLATES = [
 const TANG_DISEASE = new RegExp(`\\btang (?:${DISEASES.join("|")})`);
 
 describe("T150 — chỉ nới đúng chỗ (ngẫu nhiên, so ở cấp sanitizeClaudeDraft)", () => {
-  test("không dòng hay cặp nào chặt hơn main; dòng được nới có tên bệnh và không có liều", (t) => {
+  test("không dòng hay cặp nào chặt hơn main; dòng được nới có tên bệnh và không có liều", { skip: SKIP_NO_MAIN }, (t) => {
     let seed = 150;
     const rnd = (n) => (seed = (seed * 48271) % 2147483647) % n;
     // 1/3 số dòng ghép từ câu mẫu "bệnh + thuốc đang dùng" để vòng ngẫu nhiên có đủ dòng được nới

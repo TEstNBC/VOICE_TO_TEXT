@@ -45,7 +45,7 @@ describe("T150 — hasNewOrderIntent", () => {
   const intent = (s) => hasNewOrderIntent(normalizeNoAccent(s));
 
   test("tên bệnh trong danh sách không phải ý kê thêm", () => {
-    for (const d of DISEASES) assert.equal(hasNewOrderIntent(`tang ${d} dang dung thuoc`), false, d);
+    for (const d of DISEASES) assert.equal(hasNewOrderIntent(`tang ${d} dang dung amlodipin`), false, d);
   });
 
   test("chỉnh thuốc, liều, tần suất, tên ngoài danh sách vẫn là ý kê thêm", () => {
