@@ -20,6 +20,7 @@ function jsonNoStore(body, status) {
 
 // Xử lý POST /api/loc-trieu-chung theo đúng thứ tự: kiểm tra header/CSRF -> xác thực -> đọc JSON <= 128KB -> lọc triệu chứng
 export async function POST(request) {
+  try {
   const headerCheck = validateMergeRequestHeaders(request);
   if (!headerCheck.ok) {
     return jsonNoStore(headerCheck.body, headerCheck.status);
@@ -48,4 +49,8 @@ export async function POST(request) {
   });
 
   return jsonNoStore(result.body, result.status);
+  } catch {
+    // Lỗi bất ngờ: trả câu cố định, không lộ lỗi gốc và vẫn no-store
+    return jsonNoStore({ error: "Không lọc được triệu chứng lúc này, vui lòng thử lại." }, 503);
+  }
 }

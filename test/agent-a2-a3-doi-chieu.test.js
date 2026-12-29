@@ -161,7 +161,12 @@ describe("T36 — A2/A3 đối chiếu ảnh", () => {
   test("header multipart: chặn CSRF, giới hạn dung lượng; route chỉ JSON vẫn từ chối multipart", () => {
     const req = (extra) => ({
       url: "http://localhost/api/agent-runs",
-      headers: new Headers({ "content-type": "multipart/form-data; boundary=x", host: "localhost", ...extra }),
+      headers: new Headers({
+        "content-type": "multipart/form-data; boundary=x",
+        host: "localhost",
+        "sec-fetch-site": "same-origin",
+        ...extra,
+      }),
     });
     const options = { multipartMaxBytes: 11 * 1024 * 1024 };
     assert.equal(validateMergeRequestHeaders(req(), options).ok, true);

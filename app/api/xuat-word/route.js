@@ -20,6 +20,7 @@ function jsonNoStore(body, status) {
 
 // Xử lý POST /api/xuat-word theo thứ tự: kiểm tra CSRF/header -> xác thực bác sĩ -> đọc JSON <= 128KB -> tạo .docx
 export async function POST(request) {
+  try {
   const headerCheck = validateMergeRequestHeaders(request);
   if (!headerCheck.ok) {
     return jsonNoStore(headerCheck.body, headerCheck.status);
@@ -54,4 +55,8 @@ export async function POST(request) {
       "Cache-Control": "no-store",
     },
   });
+  } catch {
+    // Lỗi bất ngờ: trả câu cố định, không lộ lỗi gốc và vẫn no-store
+    return jsonNoStore({ error: "Không xuất được hồ sơ Word lúc này, vui lòng thử lại." }, 503);
+  }
 }

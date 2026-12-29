@@ -50,7 +50,7 @@ describe("admin security edge cases", () => {
   beforeEach(() => clearAdminAuditEventsForTest());
 
   test("chặn bypass Origin (null, sai URL, subdomain giả, X-Forwarded-Host lệch) và Content-Length hỏng", () => {
-    const base = { host: "localhost:3000", "content-type": "application/json" };
+    const base = { host: "localhost:3000", "content-type": "application/json", "sec-fetch-site": "same-origin" };
     assert.equal(validateAdminMutationHeaders(makeHeaderRequest({ ...base, origin: "null" })).status, 403);
     assert.equal(validateAdminMutationHeaders(makeHeaderRequest({ ...base, origin: "not-a-url" })).status, 403);
     assert.equal(

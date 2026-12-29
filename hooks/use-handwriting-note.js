@@ -26,6 +26,10 @@ export function useHandwritingNote({ caseId, onLoaded }) {
   const [message, setMessage] = useState("");
   const caseIdRef = useRef(caseId);
   const onLoadedRef = useRef(onLoaded);
+  // Tăng mỗi khi có thao tác của người dùng để phản hồi GET ban đầu về muộn không ghi đè savedAt
+  const savedAtVersionRef = useRef(0);
+  // Mỗi thao tác có mã riêng; chỉ thao tác mới nhất được cập nhật giao diện
+  const runIdRef = useRef(0);
 
   useEffect(() => {
     caseIdRef.current = caseId;
@@ -36,24 +40,34 @@ export function useHandwritingNote({ caseId, onLoaded }) {
   useEffect(() => {
     if (!caseId) return undefined;
     let cancelled = false;
+    const versionAtStart = savedAtVersionRef.current;
     callNoteApi(`${API_URL}?caseId=${encodeURIComponent(caseId)}`).then(({ ok, data }) => {
-      if (!cancelled && ok) setSavedAt(data?.note?.updatedAt ?? "");
+      if (cancelled || !ok) return;
+      // Đã có lưu/xóa/mở sau khi GET này được gửi thì bỏ qua mốc thời gian cũ
+      if (savedAtVersionRef.current !== versionAtStart) return;
+      setSavedAt(data?.note?.updatedAt ?? "");
     });
     return () => {
       cancelled = true;
     };
   }, [caseId]);
 
-  // Chạy một thao tác với khóa nút, bỏ kết quả nếu bác sĩ đã đổi sang ca khác giữa chừng
+  // Chạy một thao tác với khóa nút, chỉ áp dụng kết quả nếu vẫn đúng ca và là thao tác mới nhất
   const run = useCallback(async (action) => {
     const startedCaseId = caseIdRef.current;
+    const runId = ++runIdRef.current;
+    savedAtVersionRef.current += 1;
     setIsBusy(true);
     setMessage("");
-    const result = await action(startedCaseId);
-    setIsBusy(false);
-    // Đã đổi ca giữa chừng thì không hiện thông báo của ca cũ
-    if (caseIdRef.current !== startedCaseId) return result;
+    const outcome = await action(startedCaseId);
+    const result = outcome.result;
+    const isLatest = runIdRef.current === runId;
+    // Thao tác cũ hơn không được tắt trạng thái bận của thao tác mới hơn
+    if (isLatest) setIsBusy(false);
+    // Đã đổi ca giữa chừng hoặc có thao tác mới hơn thì không hiện thông báo/kết quả của thao tác cũ
+    if (caseIdRef.current !== startedCaseId || !isLatest) return result;
     if (!result.ok) setMessage(result.data?.error || "Không thực hiện được lúc này.");
+    else outcome.apply?.();
     return result;
   }, []);
 
@@ -65,11 +79,13 @@ export function useHandwritingNote({ caseId, onLoaded }) {
           headers: JSON_HEADERS,
           body: JSON.stringify({ caseId: id, text, fileCount, provider }),
         });
-        if (result.ok) {
-          setSavedAt(result.data.updatedAt);
-          setMessage("Đã lưu văn bản.");
-        }
-        return result;
+        return {
+          result,
+          apply: () => {
+            setSavedAt(result.data.updatedAt ?? "");
+            setMessage("Đã lưu văn bản.");
+          },
+        };
       }),
     [run]
   );
@@ -78,14 +94,20 @@ export function useHandwritingNote({ caseId, onLoaded }) {
     () =>
       run(async (id) => {
         const result = await callNoteApi(`${API_URL}?caseId=${encodeURIComponent(id)}`);
-        if (result.ok && result.data?.note) {
-          onLoadedRef.current?.(result.data.note.text);
-          setMessage("Đã mở bản đã lưu, hãy rà soát lại.");
-        } else if (result.ok) {
-          setSavedAt("");
-          setMessage("Ca này chưa có bản đã lưu.");
-        }
-        return result;
+        const note = result.ok ? result.data?.note : null;
+        return {
+          result,
+          apply: () => {
+            if (note) {
+              onLoadedRef.current?.(note.text);
+              setSavedAt(note.updatedAt ?? "");
+              setMessage("Đã mở bản đã lưu, hãy rà soát lại.");
+            } else {
+              setSavedAt("");
+              setMessage("Ca này chưa có bản đã lưu.");
+            }
+          },
+        };
       }),
     [run]
   );
@@ -98,11 +120,13 @@ export function useHandwritingNote({ caseId, onLoaded }) {
           headers: JSON_HEADERS,
           body: JSON.stringify({ caseId: id }),
         });
-        if (result.ok) {
-          setSavedAt("");
-          setMessage("Đã xóa bản đã lưu.");
-        }
-        return result;
+        return {
+          result,
+          apply: () => {
+            setSavedAt("");
+            setMessage("Đã xóa bản đã lưu.");
+          },
+        };
       }),
     [run]
   );

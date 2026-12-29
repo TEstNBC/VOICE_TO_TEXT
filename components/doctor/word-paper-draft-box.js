@@ -125,7 +125,7 @@ export default function PaperDraftBox({ block, children }) {
             aria-label={`Sửa ${title}`}
             style={counterZoom(zoom)}
             // Nút che chữ cuối dòng khi tờ bị thu nhỏ: chỉ hiện khi rê chuột hoặc dùng bàn phím; trên màn cảm ứng bấm thẳng vào khung
-            className="absolute right-0 top-0 rounded-bl bg-brand px-1.5 py-0.5 font-sans text-xs font-semibold text-paper opacity-0 transition-opacity focus:opacity-100 group-hover:opacity-100 [@media(pointer:coarse)]:pointer-events-none"
+            className="absolute right-0 top-0 min-h-11 rounded-bl bg-brand px-1.5 py-0.5 font-sans text-xs font-semibold text-paper opacity-0 transition-opacity focus:opacity-100 group-hover:opacity-100 [@media(pointer:coarse)]:pointer-events-none"
           >
             Sửa
           </button>

@@ -23,6 +23,7 @@ function jsonNoStore(body, status) {
 
 // Chuỗi bảo vệ chung cho PUT và DELETE: headers -> quyền bác sĩ -> đọc body JSON -> xử lý nghiệp vụ
 async function handleMutation(request, handler) {
+  try {
   const headerCheck = validateAdminMutationHeaders(request, NOTE_MAX_BODY_BYTES);
   if (!headerCheck.ok) return jsonNoStore({ error: headerCheck.error }, headerCheck.status);
 
@@ -35,14 +36,23 @@ async function handleMutation(request, handler) {
 
   const result = await handler({ user, body: bodyCheck.body, store: handwritingNoteStore });
   return jsonNoStore(result.body, result.status);
+  } catch {
+    // Lỗi bất ngờ: trả câu cố định, không lộ lỗi gốc và vẫn no-store
+    return jsonNoStore({ error: "Chưa lưu hoặc mở được bản ghi lúc này, vui lòng thử lại." }, 503);
+  }
 }
 
 // Mở bản đã lưu của bác sĩ cho một ca
 export async function GET(request) {
-  const user = await getSessionUser(request.headers);
-  const caseId = new URL(request.url).searchParams.get("caseId");
-  const result = await loadHandwritingNote({ user, caseId, store: handwritingNoteStore });
-  return jsonNoStore(result.body, result.status);
+  try {
+    const user = await getSessionUser(request.headers);
+    const caseId = new URL(request.url).searchParams.get("caseId");
+    const result = await loadHandwritingNote({ user, caseId, store: handwritingNoteStore });
+    return jsonNoStore(result.body, result.status);
+  } catch {
+    // Lỗi bất ngờ: trả câu cố định, không lộ lỗi gốc và vẫn no-store
+    return jsonNoStore({ error: "Chưa lưu hoặc mở được bản ghi lúc này, vui lòng thử lại." }, 503);
+  }
 }
 
 // Lưu (ghi đè) văn bản chữ viết tay cho một ca

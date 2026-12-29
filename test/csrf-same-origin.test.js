@@ -37,15 +37,34 @@ describe("CSRF same-origin", () => {
     });
   }
 
-  for (const site of ["same-origin", "none", undefined]) {
-    test(`admin cho qua kiểm CSRF với ${site ?? "vắng header"}`, () => {
+  for (const site of ["same-origin", "none"]) {
+    test(`admin cho qua kiểm CSRF với ${site}`, () => {
       assert.equal(validateAdminMutationHeaders(makeRequest(site)).ok, true);
     });
 
-    test(`soniox cho qua kiểm CSRF với ${site ?? "vắng header"}`, async () => {
+    test(`soniox cho qua kiểm CSRF với ${site}`, async () => {
       assert.equal((await validateSonioxKeyRequest(makeRequest(site))).ok, true);
     });
   }
+
+  test("fail-closed: vắng cả Sec-Fetch-Site lẫn Origin thì chặn 403", async () => {
+    const adminResult = validateAdminMutationHeaders(makeRequest(undefined));
+    assert.equal(adminResult.ok, false);
+    assert.equal(adminResult.status, 403);
+    const sonioxResult = await validateSonioxKeyRequest(makeRequest(undefined));
+    assert.equal(sonioxResult.ok, false);
+    assert.equal(sonioxResult.status, 403);
+  });
+
+  test("vắng Sec-Fetch-Site nhưng có Origin cùng host vẫn được qua", async () => {
+    const req = new Request("http://demo.local/api/x", {
+      method: "POST",
+      headers: { "content-type": "application/json", origin: "http://demo.local" },
+      body: JSON.stringify({ caseId: "CA-001" }),
+    });
+    assert.equal(validateAdminMutationHeaders(req).ok, true);
+    assert.equal((await validateSonioxKeyRequest(req)).ok, true);
+  });
 
   test("pick-files không để tên tệp lọt vào thông báo lỗi", () => {
     const bad = { name: "ten-benh-nhan-gia.exe", size: 10, type: "application/x-msdownload" };

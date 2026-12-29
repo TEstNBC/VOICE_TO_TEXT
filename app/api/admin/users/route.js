@@ -22,6 +22,7 @@ function jsonNoStore(body, status) {
 
 // Chuỗi bảo vệ dùng chung cho POST và PATCH: kiểm tra headers -> kiểm quyền -> đọc body giới hạn -> xử lý nghiệp vụ
 async function handleAdminMutation(request, targetLabel, handler) {
+  try {
   const headerCheck = validateAdminMutationHeaders(request);
   if (!headerCheck.ok) {
     return jsonNoStore({ error: headerCheck.error }, headerCheck.status);
@@ -50,6 +51,10 @@ async function handleAdminMutation(request, targetLabel, handler) {
 
   const result = await handler({ actor: user, body: bodyCheck.body });
   return jsonNoStore(result.body, result.status);
+  } catch {
+    // Lỗi bất ngờ: trả câu cố định, không lộ lỗi gốc và vẫn no-store
+    return jsonNoStore({ error: "Không thể xử lý tài khoản lúc này." }, 503);
+  }
 }
 
 // Tạo tài khoản nội bộ mới (chỉ Quản trị viên được phép)
