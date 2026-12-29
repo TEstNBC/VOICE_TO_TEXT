@@ -57,7 +57,7 @@ Các mục dưới, trừ "Không định danh", làm máy chủ bỏ cả dòng
 - **Theo dõi:** viết đầy đủ, không viết tắt, không kèm tên bệnh hay tần suất.
 - **Thuốc**, kể cả thuốc bệnh nhân tự uống: không ghi liều, hàm lượng, số lần; không ghi chỉnh thuốc (`tăng`, `giảm`, `đổi`, `ngưng`, `thêm` + thuốc). Chỉ viết `Đang dùng <tên thuốc>` khi nguồn nói bệnh nhân đang dùng; dùng một lần trong quá khứ thì không nêu tên (`BN có tự dùng thuốc hạ sốt, thấy đỡ`). Cách `Uống <thuốc>`, `Đã dùng <thuốc>`, `Có dùng <thuốc>` có thể bị bỏ.
 - **Bệnh nền:** viết `Tiền sử <bệnh> <n> năm` hoặc `<n> năm nay bị <bệnh>`; nguồn chỉ có năm mắc thì viết `Tiền sử <bệnh> từ năm 2023`. Ghi ở 4(g).
-- **Không định danh (Claude phải tự tránh):** chỉ ghi mã ca; không ghi họ tên, SĐT, CCCD, email, địa chỉ. Máy chủ chỉ che một phần số điện thoại/email và **không** chặn tên người, nên đừng trông vào bộ lọc.
+- **Không định danh (Claude phải tự tránh):** chỉ ghi mã ca; không ghi họ tên, SĐT, CCCD, email, địa chỉ. Máy chủ che SĐT/CCCD/email, tên có nhãn hoặc đứng một mình cả dòng, nhưng **không** che hết tên nằm trong câu, nên đừng trông vào bộ lọc.
 - **Không bịa số liệu.** Không tách nội dung cấm sang hai dòng, không trộn chữ Kirin/Hy Lạp (trừ `γGT`, `αFP`).
 
 ### Đầu dòng đặt sai ô cũng bị bỏ
