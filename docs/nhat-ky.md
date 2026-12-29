@@ -558,3 +558,8 @@
 - Việc: xử lý tồn đọng T107/T115 — dòng chỉ có họ tên người (`Nguyễn Văn An`) không nhãn vẫn lọt bộ che PII. Thêm bước che theo dòng sau các mẫu cũ: chỉ che khi cả dòng (sau khi tách gạch đầu dòng, dấu câu, thẻ `[Nguồn: ...]`) gồm 2–5 từ viết hoa chữ đầu (hoặc IN HOA toàn bộ), từ đầu là họ phổ biến và từ thứ hai là tên đệm hợp lệ nếu có từ 3 từ trở lên, không trùng từ y khoa. Không che câu lâm sàng, tiêu đề mục in hoa, tên bệnh, tên mẫu `Việt Y`; tên nằm trong câu dài hơn vẫn chưa che (ghi giới hạn). Sửa luôn câu mô tả trong `docs/05-mau/skill-claude-hsba.md` cho đúng hành vi mới.
 - File: mới `lib/merge/bare-name-mask.js` (102 dòng); sửa `lib/merge/pii-and-rx-guard.js` (184 → 186 dòng); test mới `test/t119-che-ten-dung-mot-minh.test.js` (8 ca).
 - Kiểm: test T119 và 65 test liên quan đạt; lint/test/build chạy trước khi tạo PR.
+
+## 2026-12-29 - T151: sửa bộ 3 dòng chặt hơn bản cũ và chữ ra lệnh dính tên thuốc
+- Việc: (1) bộ `Tăng huyết áp` / `Đang dùng amlodipin` / `3 lần nhập viện` làm mất dòng 3 mà bản trước T150 giữ: nay lọc theo luật cũ trước, phần nới chỉ cứu thêm dòng; (2) `stoplosartan`, `bidamlodipin`, `x2amlodipin`... lọt vì tên thuốc khớp theo đuôi: phần nới nay chỉ nhận token toàn chữ, không mở đầu bằng chữ ra lệnh (tên có nguyên trong danh sách thuốc thì luôn nhận).
+- File: `lib/claude-draft/filter-block-lines.js` (mới, chuyển `filterBlockLines` ra khỏi `draft-format.js`), `draft-format.js`, `draft-line-filter.js`, `underscore-guard.js`, `lib/merge/new-order-intent.js`; test mới `test/t151-bo-ba-dong-va-chu-dinh.test.js`; brief `docs/giao-viec/t151-bo-ba-dong-va-chu-dinh.md`.
+- Còn lại: chữ dính với tiền tố ngoài danh sách (ví dụ `kelosartan`) vẫn lọt ở phần nới.
