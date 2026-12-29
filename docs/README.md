@@ -167,5 +167,6 @@ Mở một tệp này là thấy toàn bộ tài liệu và sơ đồ/prototype 
 | `giao-viec/t91a-xac-nhan-tai-cho-va-reset-che-do.md` | Brief T91a: hỏi xác nhận ngay trên trang thay `window.confirm`, chế độ nháp về auto khi đổi ca, build sạch cảnh báo đọc mẫu Word. |
 | `giao-viec/t106-thu-fpt-llm.md` | T106: thử API FPT token-api cho mục 2 (chữ viết tay) và mục 3 (phiếu xét nghiệm); bước 0 script thử với ảnh giả, bước 1 nhà cung cấp `fpt-llm`. |
 | `giao-viec/t107-chan-them-lieu-chan-doan-con-lot.md` | Brief T107: bổ sung mẫu chặn thêm còn lọt ở bộ lọc nháp Claude (chỉ chặn thêm). |
+| `giao-viec/t110-test-docx-styles-docx-table.md` | Brief T110: test trực tiếp cho lib/word-preview/docx-styles.js và docx-table.js. |
 
 > **Mẹo mở nhanh trong 10 giây:** Nhấn `Ctrl + P` (Windows) / `Cmd + P` (Mac), gõ tên tệp rồi nhấn `Enter`; nhấn `Ctrl + Shift + V` để xem bản preview Markdown.
