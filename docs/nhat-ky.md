@@ -460,6 +460,11 @@
 - File: `lib/ocr/providers/fpt-llm.js` (mới), `lib/ocr/providers/index.js`, `lib/ocr/constants.js`, `lib/labs/constants.js`, `lib/labs/lab-service.js`, `lib/merge/providers.js` (`fpt-llm` chuyển sang claude), `.env.example`, `test/t106-fpt-llm-provider.test.js`, `docs/04-van-hanh/`, brief `docs/giao-viec/t106-thu-fpt-llm.md`.
 - Còn lại: chưa xác nhận gói miễn phí và điều khoản dữ liệu (chỉ dùng dữ liệu giả); chưa đọc PDF; chỉ thử bằng ảnh giả chữ in, chưa thử chữ viết tay thật hay ảnh chụp; code web chưa gọi FPT thật; gộp hồ sơ chưa dùng FPT.
 
+## 2026-12-29 - T110: test trực tiếp cho `docx-styles.js` và `docx-table.js` (bản xem trước Word)
+- Việc: thêm `test/word-preview-docx-styles.test.js` (178 dòng) và `test/word-preview-docx-table.test.js` (194 dòng), 14 test; không sửa code sản phẩm. Phủ kế thừa style, đánh số đa cấp, cột/lề/căn bảng, gộp ngang dọc, viền, ô đệm `gridBefore`.
+- Kiểm: agy (gemini-4-neon-medium) viết; lint, build, test đạt (chỉ lỗi `.git` của worktree); reviewer độc lập ĐẠT, chỉ ra 2 lỗ hổng, đã thêm test cho `vMerge` khác cột (đột biến bị bắt). 41 đột biến tự động: chỉ còn 1 sống sót.
+- Còn lại: dòng `total > 0 && target !== total` của `docx-table.js` chưa khóa vì bảng theo % không có `tblGrid` cho `width: 0px` (hành vi trông như lỗi, không khóa bằng test; nên xem lại ở việc riêng).
+
 ## 2026-12-28 - T107: chặn thêm các dạng liều/chẩn đoán còn lọt ở bộ lọc nháp Claude (chỉ chặn thêm)
 - Nhánh: `t107-chan-them-lieu-chan-doan-con-lot`. Agy (`gemini-4-neon-medium`) làm theo brief `t107`; Claude soát. Chỉ sửa `lib/claude-draft/claude-extra-block-more.js` (108 → 158 dòng, chỉ THÊM mẫu `OR`, không sửa mẫu T103) và thêm `test/t107-chan-them-con-lot.test.js` (133 dòng).
 - Mẫu mới: đơn vị `gam` sau tên thuốc; số lần dùng ("N lần") sau biệt dược trong `EXTRA_DRUGS` (Bisolvon, Smecta...); viết tắt tần suất có dấu chấm (`b.i.d`, `t.i.d`, `q.i.d`, `q.d`, `q.8h`); khoảng cách giờ ("mỗi 8 giờ", "8 giờ/lần", "mỗi 6-8 giờ") CHỈ khi dòng có tên thuốc; nhãn nhóm thuốc có tiền tố gạch/sao/số ("- - Kháng sinh amoxicillin", "1) Hạ sốt paracetamol"); nhãn "Đánh giá:" và "Nhận định:" đứng một mình.
