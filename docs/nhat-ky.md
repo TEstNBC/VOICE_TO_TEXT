@@ -516,6 +516,12 @@
 - File: mới `lib/merge/grouped-pii-mask.js` (quét cụm số theo tuyến tính, chỉ che SĐT di động/cố định và CCCD 12 số đúng nhóm, bỏ qua ngày giờ/huyết áp/chỉ số xét nghiệm), sửa `lib/merge/pii-and-rx-guard.js` (gọi bước che mới trước các mẫu cũ), `lib/merge/pii-guard-patterns.js` (`EMAIL_PATTERN` cho phép dấu cách quanh `@` và quanh dấu chấm nhưng không nuốt dấu chấm cuối câu); test mới `test/t114-pii-nhom-so.test.js`.
 - Kiểm: test riêng 7 ca và các test PII/T109/nguồn tạm/agent fullwidth đạt; không che nhầm ngày giờ viết tách, HA 120/80, 10⁹/L, 1.8 m²; chuỗi dài 60 000 ký tự xử lý dưới 100 ms; lint sạch lỗi.
 
+## 2026-12-29 - T115: che PII cài dấu kết hợp (tồn đọng T109)
+- Việc: SĐT/CCCD/họ tên/email bị chèn dấu kết hợp (ví dụ `09\u030112 34 56 78`) trước đây lọt mọi mẫu PII vì `maskResidualPii` chỉ chuẩn hóa NFC. Đã bỏ dấu kết hợp còn sót sau NFC trước khi quét PII: chữ Việt hợp lệ (kể cả đầu vào dạng NFD) đã được NFC dựng thành ký tự sẵn nên giữ nguyên, chỉ dấu rời còn sót mới bị bỏ.
+- File: sửa `lib/merge/pii-and-rx-guard.js` (`LEFTOVER_COMBINING_MARK_PATTERN`), test mới `test/t115-pii-dau-ket-hop.test.js`.
+- Kiểm: test riêng 6 ca (SĐT/CCCD/họ tên/email cài dấu, lọc dòng nháp Claude, lời thoại kho tạm, toàn bộ ký tự tiếng Việt dạng NFD giữ nguyên, ký hiệu lâm sàng 10⁹/L, m², °C, µmol/L giữ nguyên); chuỗi 52 500 ký tự xử lý dưới 20 ms; lint/test/build sẽ chạy trước khi tạo PR.
+- Còn tồn đọng liên quan (có từ trước): tên người đứng một mình không có nhãn vẫn có thể lọt; kết hợp với `draft-format.js` (198 dòng) cần tách khi sửa tiếp.
+
 - Còn lại: chưa ghi nhận kết quả khối PDF (`lay_phieu_xet_nghiem`) và ảnh (`lay_anh_ghi_chu`), để bước 2 với Claude thật (cần HTTPS công khai); lỗi `Tăng huyết áp` + `Đang dùng` bị bỏ cả hai dòng chuyển sang T150.
 
 ## 2026-12-29 - T150: "tăng" đứng trước tên bệnh không còn bị hiểu là kê thêm thuốc
