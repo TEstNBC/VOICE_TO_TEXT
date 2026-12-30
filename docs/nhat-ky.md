@@ -585,3 +585,4 @@
 - Còn lại: danh sách mảnh y lệnh là danh sách cấm nên không bao giờ kín; y lệnh đã bị bộ lọc bỏ (ví dụ `Giảm amlodipin`) không làm mốc bỏ dòng bên cạnh (có từ T152).
 - Vòng 2: `giảm ...` và `... tự ngưng` mặc định là y lệnh, chỉ miễn triệu chứng/xét nghiệm trong danh sách ngắn; `Đã dặn: không dùng`, `Đã tư vấn ngưng`, `Tạm ngưng nhé`, `Không sử dụng nữa` được tính; `Ngừng kinh, ngưng thuốc` hết được ngoại lệ. Test `test/t154b-giam-va-tu-ngung.test.js`.
 - Rủi ro đã chấp nhận: chặn oan `Khi nghỉ thì ngưng`, `Sáng nay ngưng`, `Đến tối thì ngừng`; `Phù chân, tự ngưng` được miễn.
+- Vòng 3: `giảm <triệu chứng>` còn kèm ngưng/đổi/thuốc/liều/tên thuốc là y lệnh; `tự ngưng` chỉ miễn khi cả phần trước là đúng một triệu chứng hoặc thuốc lá/lào; `tu dung` không dấu được chặn lại. Còn chặn oan (về phía an toàn) triệu chứng ngoài danh sách như `Giảm Hb`, `Đau đầu tự ngưng`; gõ không dấu không được miễn; danh sách cấm nên không kín.

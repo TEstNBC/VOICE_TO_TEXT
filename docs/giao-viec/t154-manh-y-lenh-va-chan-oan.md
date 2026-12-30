@@ -29,6 +29,12 @@
 
 ## Rủi ro đã chấp nhận
 - `Khi nghỉ thì ngưng`, `Sáng nay ngưng`, `Đến tối thì ngừng` bị chặn oan (không phân biệt được với `Khi chóng mặt thì ngưng`); bác sĩ vẫn thấy cảnh báo "đã bỏ".
-- `Phù chân, tự ngưng` được miễn dù có thể là dặn dò; tên biệt dược lạ đứng trước triệu chứng cũng vậy.
+- `Phù chân, tự ngưng` được miễn dù có thể là dặn dò.
 - `Giảm` + từ ngoài danh sách miễn (`Giảm nhiều`, `Giảm thuốc lá`) bị coi là y lệnh.
 - Còn lọt như main: `Sáng mai ngưng giúp`, `Tháng sau ngưng`, `Chóng mặt thì ngưng`, `Không được dùng`, `Amlo ngưng`...; y lệnh bị bộ lọc tự bỏ (`Giảm amlodipine`, `Giảm Coversyl`) không làm mốc bỏ dòng bên cạnh.
+
+## Vòng 3 (vòng cuối)
+- Sau `giảm <triệu chứng>` còn ngưng/đổi/bỏ/thay/thêm/thuốc/viên/liều/tên thuốc thì không được miễn (`Giảm đau, ngưng thuốc`, `Giảm ho siro`).
+- `tự ngưng` chỉ miễn khi TOÀN BỘ phần trước (bỏ `rồi`, `đã`) là đúng một triệu chứng trong danh sách, hoặc thuốc lá/thuốc lào.
+- `tu dung` (không dấu) được coi là y lệnh.
+- Rủi ro còn lại: triệu chứng ngoài danh sách vẫn bị chặn về phía an toàn (`Giảm Hb`, `Đau đầu tự ngưng`, `BN nôn tự dừng`); gõ không dấu không được miễn (trừ vài từ vốn không dấu như `ho`, `run`); danh sách mảnh y lệnh là danh sách cấm nên không kín.

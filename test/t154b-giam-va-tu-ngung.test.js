@@ -29,7 +29,15 @@ const MORE_ORDERS = [
   "Không sử dụng nữa", "Tối nay không uống", "Không dùng từ mai",
   "Ngừng kinh, ngưng thuốc", "Ngưng đau thì ngưng", "Ngưng kinh và thuốc",
 ];
+// Vòng 3: triệu chứng sau "giảm" còn kèm y lệnh, "tự ngưng" sau cụm không phải triệu chứng, "tu dung" không dấu
+const ROUND3_ORDERS = [
+  "Giảm đau, ngưng thuốc", "Giảm phù, ngưng thuốc", "Giảm đau, đổi thuốc", "Giảm đau thuốc", "Giảm ho siro",
+  "Mỡ máu tự ngưng", "Chống đông máu tự ngưng", "Loãng máu tự ngưng", "Hạ mỡ máu: tự ngưng", "Hạ sốt tự ngưng",
+  "Trị ho tự ngưng", "Giảm đau tự ngưng", "Thần kinh tự ngưng", "Động kinh tự ngưng", "Amlor gây phù chân tự ngưng",
+  "Exforge gây ho, tự ngưng", "Amlor: phù tự ngưng", "Thuoc huyet ap tu dung", "Vien tu dung lai",
+];
 const NOT_ORDERS = [
+  "Hút thuốc lá, đã tự ngưng", "Thuốc lào đã tự ngưng", "Đang dùng amlodipin",
   "Giảm bạch cầu", "Giảm tiểu cầu", "Giảm Kali máu", "Giảm HDL", "Giảm ăn", "Giảm phản xạ gân xương",
   "Giảm cảm giác 2 chân", "Tiêu chảy tự ngưng", "Nôn tự dừng", "Cơn đau tự dừng", "Chảy máu tự cầm rồi ngừng",
   "Ho đã tự ngưng", "Đã ngưng 1 tuần", "Chưa dùng", "Ăn kiêng giảm liều",
@@ -62,6 +70,13 @@ describe("T154 vòng 2 — y lệnh", () => {
   test("chen 'đã', từ đệm mới, 'không sử dụng'", () => {
     for (const line of MORE_ORDERS) assert.equal(isCommandFragment(line), true, line);
     assertDropsRescued(MORE_ORDERS);
+  });
+});
+
+describe("T154 vòng 3 — y lệnh từng lọt", () => {
+  test("là y lệnh, bỏ dòng được cứu", () => {
+    for (const line of ROUND3_ORDERS) assert.equal(isCommandFragment(line), true, line);
+    assertDropsRescued(ROUND3_ORDERS);
   });
 });
 
