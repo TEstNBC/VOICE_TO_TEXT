@@ -605,3 +605,10 @@
 - Trang mới `/hoi-benh` (bác sĩ đăng nhập): 3 màn Chuẩn bị, Hỏi, Xem lại; chọn mã ca từ danh sách ca được xem; một phiên Soniox cho cả buổi; chọn đáp án tự sang câu kế sau 150 ms; câu nói tự do/số tự sang câu sau ~1,2 giây im lặng; đọc to bằng `speechSynthesis`; nhập tay, bỏ qua, câu trước, kết thúc sớm.
 - Logic thuần ở `lib/hoi-benh/` (ngân hàng 8 câu giả, reducer, cắt chữ theo câu, khớp lời nói với đáp án) có 22 test `test/t124-*.test.js`; giao diện ở `components/hoi-benh/`, `hooks/use-hoi-benh-*.js`, `app/hoi-benh/page.js`.
 - Chưa lưu gì lên server, không ghi trình duyệt, không lưu âm thanh (P2 mới lưu kho tạm). Cần thử micro/giọng đọc thật trên Chrome hoặc Edge (localhost/HTTPS) vì chưa kiểm được ở đây.
+
+## 2026-12-30 - T125: Tách và thêm test cho quyết định khi im lặng của trang Hỏi bệnh
+
+- Tách luật "bệnh nhân nói xong thì làm gì" từ hook ra hàm thuần `decideOnSilence` (`lib/hoi-benh/silence-decision.js`); hook `use-hoi-benh-session.js` dùng hàm này, hành vi giữ nguyên.
+- Sửa nhỏ: câu nói tự do và câu số nay NỐI lời mới vào lời cũ (trước đây ghi đè, quay lại Câu trước rồi nói tiếp thì mất lời cũ).
+- 16 test mới (`test/t125-*.test.js`): đủ 4 kiểu câu, khớp/không khớp/nhập nhằng, nối ghi chú, ca biên reducer và segmenter. Lỗi cố ý đều làm test đỏ.
+- Còn lại: reducer vẫn cho `next` tăng index sau khi `finish` sớm (vô hại, giao diện không gửi); hook ghép mic/hẹn giờ vẫn chưa có test vì chưa có bộ render React.
