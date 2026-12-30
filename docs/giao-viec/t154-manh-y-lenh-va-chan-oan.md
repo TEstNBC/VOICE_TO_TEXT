@@ -38,3 +38,4 @@
 - `tự ngưng` chỉ miễn khi TOÀN BỘ phần trước (bỏ `rồi`, `đã`) là đúng một triệu chứng trong danh sách, hoặc thuốc lá/thuốc lào.
 - `tu dung` (không dấu) được coi là y lệnh.
 - Rủi ro còn lại: triệu chứng ngoài danh sách vẫn bị chặn về phía an toàn (`Giảm Hb`, `Đau đầu tự ngưng`, `BN nôn tự dừng`); gõ không dấu không được miễn (trừ vài từ vốn không dấu như `ho`, `run`); danh sách mảnh y lệnh là danh sách cấm nên không kín.
+- Soát vòng 3 (ĐẠT) ghi thêm 2 nhóm còn lọt, chỉ làm giữ thêm dòng tiền sử bên cạnh (dòng y lệnh tự nó vẫn xử lý như bản trước T152): `Nôn tự ngưng thuốc`, `Phù chân tự ý ngưng thuốc` (miễn chỉ xét phần trước `tự`); `Giảm đau còn nửa`, `Giảm đau 1/2`, `Giảm đau, hold`, `Giảm đau Amlor` (cách viết ngoài danh sách). Đề xuất việc sau.
