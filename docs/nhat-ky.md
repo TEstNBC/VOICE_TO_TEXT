@@ -582,3 +582,7 @@
 ## 2026-12-30 - T122: đề xuất thiết kế AI hỏi bệnh và mẫu giao diện
 - Làm: viết đề xuất thiết kế AI hỏi bệnh khi bệnh nhân ngồi chờ, dựa trên bản demo "Hỏi bệnh bằng giọng nói" (chỉ đọc được chữ hiển thị, không đọc được mã nguồn demo). Gồm giao diện 3 màn 360px, cách làm không trễ (một phiên Soniox cho cả buổi, chuyển câu ngay khi chọn hoặc nói xong, giọng đọc sẵn của trình duyệt), dữ liệu cần lưu và các quyết định cần duyệt. Lưu CHỮ bệnh nhân nói và đáp án đã chọn, KHÔNG lưu âm thanh; đề xuất thêm loại `hoi_benh` vào kho tạm 72 giờ (mở rộng Ngoại lệ 2, chỉ dữ liệu giả cho tới khi pháp lý duyệt). Chỉ tài liệu và mẫu HTML, chưa có mã chạy thật.
 - File: mới `docs/03-san-pham/ai-hoi-benh-de-xuat-thiet-ke.md`, `docs/06-design/ai-hoi-benh-mau-giao-dien.html`; thêm 2 dòng `docs/README.md`.
+
+## 2026-12-30 - T123: thuốc candesartan không còn bị chặn nhầm
+- Làm: thêm `candesartan` vào danh sách tên thuốc thường gặp. Trước đó dòng "Tăng huyết áp đang dùng candesartan" bị chặn nhầm ở phần nới (A5 và bộ lọc nháp Claude). Phần chữ ra lệnh dính tên thuốc (`kelosartan`, `cholosartan`...) đã được PR #145 xử lý; PR #146 trở nên thừa (xung đột với main), việc còn lại của nó chỉ là dòng này.
+- File: sửa `lib/merge/bare-drug-order-data.js` (1 dòng); test mới `test/t123-candesartan-khong-chan-nham.test.js` (4 test, bỏ `candesartan` thì đỏ).
