@@ -67,7 +67,7 @@ describe("T154 V2 — câu triệu chứng, câu kể không làm mất câu đ�
 
 describe("T154 — dòng rất dài", () => {
   test("isCommandFragment 60 000 ký tự dưới 50 ms", () => {
-    const units = ["ngưng ", "a ", "a", "tự ngưng ", "khi ", "nên ", "1 ", "không dùng ", "dặn ", "d/", "giảm "];
+    const units = ["ngưng ", "a ", "a", "tự ngưng ", "khi ", "nên ", "1 ", "không dùng ", "dặn ", "d/", "giảm ", "đã ", "nếu a ", "tự ", "tối ", "bs "];
     for (const unit of units)
       for (const head of ["", "khi ", "ngưng ", "tự "]) {
         const line = `${head}${unit.repeat(Math.ceil(60000 / unit.length))}`.slice(0, 60000);

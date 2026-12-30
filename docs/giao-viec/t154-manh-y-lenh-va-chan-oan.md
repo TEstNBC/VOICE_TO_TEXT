@@ -19,3 +19,16 @@
 
 ## Còn lại
 - Danh sách mảnh y lệnh là danh sách cấm nên không bao giờ kín.
+
+## Vòng 2: đổi chiều `giảm` và `tự ngưng` (mặc định là y lệnh)
+- Dòng tối đa 8 từ mở đầu `giảm` là y lệnh, trừ khi ngay sau là triệu chứng/xét nghiệm trong danh sách miễn.
+- `tự ngưng/dừng/ngừng` là y lệnh, trừ khi ngay trước là triệu chứng đã biết và dòng không nhắc thuốc.
+- `đã` chỉ biến dòng thành câu kể khi đứng ngay trước `ngưng`/`dừng`; thêm từ đệm và `không sử dụng`, `không dùng từ mai`.
+- `Ngừng kinh, ngưng thuốc`, `Ngưng đau thì ngưng` không còn được ngoại lệ `kinh`/`đau` cho qua.
+- Test: `test/t154b-giam-va-tu-ngung.test.js`.
+
+## Rủi ro đã chấp nhận
+- `Khi nghỉ thì ngưng`, `Sáng nay ngưng`, `Đến tối thì ngừng` bị chặn oan (không phân biệt được với `Khi chóng mặt thì ngưng`); bác sĩ vẫn thấy cảnh báo "đã bỏ".
+- `Phù chân, tự ngưng` được miễn dù có thể là dặn dò; tên biệt dược lạ đứng trước triệu chứng cũng vậy.
+- `Giảm` + từ ngoài danh sách miễn (`Giảm nhiều`, `Giảm thuốc lá`) bị coi là y lệnh.
+- Còn lọt như main: `Sáng mai ngưng giúp`, `Tháng sau ngưng`, `Chóng mặt thì ngưng`, `Không được dùng`, `Amlo ngưng`...; y lệnh bị bộ lọc tự bỏ (`Giảm amlodipine`, `Giảm Coversyl`) không làm mốc bỏ dòng bên cạnh.
