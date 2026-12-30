@@ -599,3 +599,9 @@
 - Vòng 2: `giảm ...` và `... tự ngưng` mặc định là y lệnh, chỉ miễn triệu chứng/xét nghiệm trong danh sách ngắn; `Đã dặn: không dùng`, `Đã tư vấn ngưng`, `Tạm ngưng nhé`, `Không sử dụng nữa` được tính; `Ngừng kinh, ngưng thuốc` hết được ngoại lệ. Test `test/t154b-giam-va-tu-ngung.test.js`.
 - Rủi ro đã chấp nhận: chặn oan `Khi nghỉ thì ngưng`, `Sáng nay ngưng`, `Đến tối thì ngừng`; `Phù chân, tự ngưng` được miễn.
 - Vòng 3: `giảm <triệu chứng>` còn kèm ngưng/đổi/thuốc/liều/tên thuốc là y lệnh; `tự ngưng` chỉ miễn khi cả phần trước là đúng một triệu chứng hoặc thuốc lá/lào; `tu dung` không dấu được chặn lại. Còn chặn oan (về phía an toàn) triệu chứng ngoài danh sách như `Giảm Hb`, `Đau đầu tự ngưng`; gõ không dấu không được miễn; danh sách cấm nên không kín.
+
+## 2026-12-30 - T124: Trang Hỏi bệnh bước P1 (chưa lưu server)
+
+- Trang mới `/hoi-benh` (bác sĩ đăng nhập): 3 màn Chuẩn bị, Hỏi, Xem lại; chọn mã ca từ danh sách ca được xem; một phiên Soniox cho cả buổi; chọn đáp án tự sang câu kế sau 150 ms; câu nói tự do/số tự sang câu sau ~1,2 giây im lặng; đọc to bằng `speechSynthesis`; nhập tay, bỏ qua, câu trước, kết thúc sớm.
+- Logic thuần ở `lib/hoi-benh/` (ngân hàng 8 câu giả, reducer, cắt chữ theo câu, khớp lời nói với đáp án) có 22 test `test/t124-*.test.js`; giao diện ở `components/hoi-benh/`, `hooks/use-hoi-benh-*.js`, `app/hoi-benh/page.js`.
+- Chưa lưu gì lên server, không ghi trình duyệt, không lưu âm thanh (P2 mới lưu kho tạm). Cần thử micro/giọng đọc thật trên Chrome hoặc Edge (localhost/HTTPS) vì chưa kiểm được ở đây.
