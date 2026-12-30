@@ -577,3 +577,13 @@
 - Việc: người dùng chốt các cụm hợp lệ cần giữ (`sau ăn cách 2 giờ`, `sau ăn cách 3 giờ`, `đánh giá sau 5, 10 phút`). Tách mẫu `cách N giờ` khỏi `FREQ_RE`; chỉ bỏ qua khi ngay trước là `sau/trước (khi/bữa) ăn`, còn `cách 8 giờ`, `Amoxicillin cách 8 giờ`, `Uống cách 8 giờ`, `cách mỗi 8 giờ` vẫn bị chặn. `Đánh giá sau 5, 10 phút` vốn đã được giữ, thêm test khóa hành vi.
 - File: sửa `lib/claude-draft/claude-extra-block-more.js`; test mới `test/t153-bo-nham-sau-an-danh-gia.test.js` (2 ca); cập nhật `docs/02-ky-thuat/dinh-dang-nhap-claude.md`.
 - Kiểm: test T153/T103/T107/T151/T152 đạt; lint/test/build chạy trước khi tạo PR.
+
+## 2026-12-29 - T152: vá 3 lỗ có sẵn của bộ lọc nháp Claude và bộ gộp A5
+- Việc: (1) nhiều dòng bị bỏ dây chuyền làm lọc chạy bậc hai (20 000 ký tự mất khoảng 10 giây, 60 000 ký tự khoảng 88 giây; nay dưới 0,5 giây); (2) y lệnh tách 3 dòng (`Ngưng` / `Tăng huyết áp đang dùng` / `amlodipin`) vẫn được giữ; (3) `kelosartan`, `neustatin`... lọt phần nới vì tên khớp theo đuôi.
+- File: mới `lib/claude-draft/command-fragment.js`, `lib/merge/relaxed-drug-names.js`, `test/t152-va-lo-bo-loc-nhap.test.js`; sửa `drop-blocked-pairs.js`, `filter-block-lines.js`, `lib/merge/new-order-intent.js`; brief `docs/giao-viec/t152-va-lo-bo-loc-nhap.md`.
+- Còn lại: đầu vào 60 000 ký tự toàn dòng ngắn vẫn mất 0,4–2 giây (tăng tuyến tính, do mỗi dòng và cặp qua nhiều lượt soát); mảnh y lệnh chỉ nhận theo danh sách từ, cách viết lạ vẫn có thể lọt.
+- Vòng 2 sau soát: câu kể "đã ngưng" ("Ho đã ngưng"...) không còn làm mất câu 3 dòng (còn chặn oan "Giảm bạch cầu", "Tiêu chảy tự ngưng"... để việc sau); thêm cách viết y lệnh; thêm tên thuốc; sửa lỗi một dòng 57 000 ký tự làm treo máy chủ (bộ lọc nháp 30 giây, A5 15 giây ở vòng 1; nay dưới 0,1 giây). Số đo khác ở 60 000 ký tự nhiều dòng không đổi: 0,2–0,9 giây. Test mới `test/t152b-manh-y-lenh-va-dong-dai.test.js`. Danh sách mảnh y lệnh là danh sách cấm nên không bao giờ kín.
+
+## 2026-12-30 - T122: đề xuất thiết kế AI hỏi bệnh và mẫu giao diện
+- Làm: viết đề xuất thiết kế AI hỏi bệnh khi bệnh nhân ngồi chờ, dựa trên bản demo "Hỏi bệnh bằng giọng nói" (chỉ đọc được chữ hiển thị, không đọc được mã nguồn demo). Gồm giao diện 3 màn 360px, cách làm không trễ (một phiên Soniox cho cả buổi, chuyển câu ngay khi chọn hoặc nói xong, giọng đọc sẵn của trình duyệt), dữ liệu cần lưu và các quyết định cần duyệt. Lưu CHỮ bệnh nhân nói và đáp án đã chọn, KHÔNG lưu âm thanh; đề xuất thêm loại `hoi_benh` vào kho tạm 72 giờ (mở rộng Ngoại lệ 2, chỉ dữ liệu giả cho tới khi pháp lý duyệt). Chỉ tài liệu và mẫu HTML, chưa có mã chạy thật.
+- File: mới `docs/03-san-pham/ai-hoi-benh-de-xuat-thiet-ke.md`, `docs/06-design/ai-hoi-benh-mau-giao-dien.html`; thêm 2 dòng `docs/README.md`.

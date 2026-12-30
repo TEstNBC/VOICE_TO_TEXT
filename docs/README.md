@@ -30,6 +30,7 @@ Mở một tệp này là thấy toàn bộ tài liệu và sơ đồ/prototype 
 | `02-ky-thuat/2026-12-17-graph-report.md` | Báo cáo phân tích đồ thị kết nối các module, nút trung tâm và kiểm tra vòng lặp import. |
 | `03-san-pham/README.md` | Chỉ dẫn ngăn tài liệu PRD, đặc tả sản phẩm, lộ trình và phân công hạng mục. |
 | `03-san-pham/chia-viec.md` | Lộ trình công việc Giai đoạn 1 (`T0..T9`), quy tắc chọn model AI và quyết định sản phẩm. |
+| `03-san-pham/ai-hoi-benh-de-xuat-thiet-ke.md` | Đề xuất thiết kế AI hỏi bệnh khi bệnh nhân ngồi chờ (T122): giao diện, lưu câu trả lời bằng chữ, cách làm không trễ, các quyết định cần duyệt. |
 | `04-van-hanh/README.md` | Chỉ dẫn ngăn tài liệu cài đặt, triển khai VPS Việt Nam, giám sát và sao lưu. |
 | `04-van-hanh/huong-dan-khoi-tao.md` | Hướng dẫn thiết lập ban đầu cho máy phát triển (Node.js, Git, Claude Code, Antigravity CLI). |
 | `04-van-hanh/trien-khai-vps.md` | Sổ tay triển khai VPS Việt Nam, biến môi trường, PostgreSQL `127.0.0.1`, reverse proxy HTTPS và quay lui. |
@@ -43,6 +44,7 @@ Mở một tệp này là thấy toàn bộ tài liệu và sơ đồ/prototype 
 | `06-design/ban-bac-si.html` | Prototype HTML gốc của màn hình bàn làm việc bác sĩ (4 nguồn thông tin & duyệt 5 bước). |
 | `06-design/phong-kham-demo.html` | Prototype HTML gốc của màn hình khu quản trị `/admin` (tài khoản, ma trận quyền, nhật ký). |
 | `06-design/so-sanh-truoc-sau-t98.html` | Trang so sánh trước/sau T98: giao diện bác sĩ (nút 44px, màu token, hộp xác nhận) và các thay đổi logic/bảo mật trước khi duyệt PR. |
+| `06-design/ai-hoi-benh-mau-giao-dien.html` | Mẫu giao diện AI hỏi bệnh (T122): 3 màn, bấm thử được, dữ liệu giả, không ghi âm thật. |
 | `99-ghi-chu/README.md` | Ngăn lưu nháp, ghi chú họp và tài liệu chưa chắc nhóm phân loại. |
 | `99-ghi-chu/2026-12-24-soat-tong-the.md` | Báo cáo soát tổng thể dự án T50c đối chiếu `AGENTS.md` (chỉ đọc, không sửa mã). |
 | `ke-hoach.md` | *(Cố định cho `/giao-viec`)* Kế hoạch chi tiết và tiêu chí nghiệm thu của việc đang thực hiện. |
@@ -180,5 +182,6 @@ Mở một tệp này là thấy toàn bộ tài liệu và sơ đồ/prototype 
 | `giao-viec/t119-openai-compatible-ocr-merge.md` | Brief T119: đọc chữ viết tay, đọc phiếu xét nghiệm và gộp hồ sơ dùng được model bất kỳ chuẩn OpenAI (openai-compatible). |
 | `giao-viec/t151-bo-ba-dong-va-chu-dinh.md` | Brief T151: phần nới T150 không làm mất dòng mà bản cũ giữ; chữ ra lệnh dính tên thuốc (`stoplosartan`) vẫn bị chặn. |
 | `giao-viec/t120-test-bo-loc-nhap-va-nguon-soan-nhap.md` | Brief T120: test trực tiếp cho bộ lọc nháp Claude (underscore-guard, drop-blocked-pairs), nguồn soạn nháp và lớp gọi OpenAI. |
+| `giao-viec/t152-va-lo-bo-loc-nhap.md` | Brief T152: vá chạy chậm bậc hai, y lệnh tách 3 dòng và chữ dính tên thuốc trong bộ lọc nháp Claude, bộ gộp A5. |
 
 > **Mẹo mở nhanh trong 10 giây:** Nhấn `Ctrl + P` (Windows) / `Cmd + P` (Mac), gõ tên tệp rồi nhấn `Enter`; nhấn `Ctrl + Shift + V` để xem bản preview Markdown.
