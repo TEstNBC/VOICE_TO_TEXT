@@ -578,3 +578,8 @@
 - File: mới `lib/claude-draft/command-fragment.js`, `lib/merge/relaxed-drug-names.js`, `test/t152-va-lo-bo-loc-nhap.test.js`; sửa `drop-blocked-pairs.js`, `filter-block-lines.js`, `lib/merge/new-order-intent.js`; brief `docs/giao-viec/t152-va-lo-bo-loc-nhap.md`.
 - Còn lại: đầu vào 60 000 ký tự toàn dòng ngắn vẫn mất 0,4–2 giây (tăng tuyến tính, do mỗi dòng và cặp qua nhiều lượt soát); mảnh y lệnh chỉ nhận theo danh sách từ, cách viết lạ vẫn có thể lọt.
 - Vòng 2 sau soát: câu kể "đã ngưng" ("Ho đã ngưng"...) không còn làm mất câu 3 dòng (còn chặn oan "Giảm bạch cầu", "Tiêu chảy tự ngưng"... để việc sau); thêm cách viết y lệnh; thêm tên thuốc; sửa lỗi một dòng 57 000 ký tự làm treo máy chủ (bộ lọc nháp 30 giây, A5 15 giây ở vòng 1; nay dưới 0,1 giây). Số đo khác ở 60 000 ký tự nhiều dòng không đổi: 0,2–0,9 giây. Test mới `test/t152b-manh-y-lenh-va-dong-dai.test.js`. Danh sách mảnh y lệnh là danh sách cấm nên không bao giờ kín.
+
+## 2026-12-30 - T154: mảnh y lệnh còn lọt và chặn oan câu triệu chứng
+- Việc: (1) thêm cách viết y lệnh tách 3 dòng (`Tạm thời ngưng`, `Thuốc hạ áp ngưng`, `BS: không dùng`, `D.C`...); (2) `Giảm bạch cầu`, `Ngưng kinh`, `Nôn tự dừng` không còn làm mất câu tiền sử bên cạnh; (3) ngoại lệ `thở`/`tim` chỉ tính khi đứng ngay sau động từ.
+- File: `lib/claude-draft/command-fragment.js`; test mới `test/t154-manh-y-lenh-va-chan-oan.test.js`; brief `docs/giao-viec/t154-manh-y-lenh-va-chan-oan.md`.
+- Còn lại: danh sách mảnh y lệnh là danh sách cấm nên không bao giờ kín; y lệnh đã bị bộ lọc bỏ (ví dụ `Giảm amlodipin`) không làm mốc bỏ dòng bên cạnh (có từ T152).
