@@ -182,6 +182,7 @@ Mở một tệp này là thấy toàn bộ tài liệu và sơ đồ/prototype 
 | `giao-viec/t119-openai-compatible-ocr-merge.md` | Brief T119: đọc chữ viết tay, đọc phiếu xét nghiệm và gộp hồ sơ dùng được model bất kỳ chuẩn OpenAI (openai-compatible). |
 | `giao-viec/t151-bo-ba-dong-va-chu-dinh.md` | Brief T151: phần nới T150 không làm mất dòng mà bản cũ giữ; chữ ra lệnh dính tên thuốc (`stoplosartan`) vẫn bị chặn. |
 | `giao-viec/t120-test-bo-loc-nhap-va-nguon-soan-nhap.md` | Brief T120: test trực tiếp cho bộ lọc nháp Claude (underscore-guard, drop-blocked-pairs), nguồn soạn nháp và lớp gọi OpenAI. |
+| `giao-viec/t124-trang-hoi-benh-p1.md` | Brief T124: trang Hỏi bệnh bước P1 (3 màn, một phiên Soniox cả buổi, chọn đáp án + nói, dữ liệu giả, chưa lưu server). |
 | `giao-viec/t152-va-lo-bo-loc-nhap.md` | Brief T152: vá chạy chậm bậc hai, y lệnh tách 3 dòng và chữ dính tên thuốc trong bộ lọc nháp Claude, bộ gộp A5. |
 | `giao-viec/t154-manh-y-lenh-va-chan-oan.md` | Brief T154: chặn thêm cách viết y lệnh tách 3 dòng và thôi bỏ nhầm câu triệu chứng đứng cạnh câu được cứu. |
 
