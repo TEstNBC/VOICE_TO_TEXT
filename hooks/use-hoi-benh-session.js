@@ -7,8 +7,9 @@ import { useCallback, useEffect, useReducer, useRef, useState } from "react";
 import { useHoiBenhMic } from "./use-hoi-benh-mic.js";
 import { SAMPLE_QUESTIONS } from "../lib/hoi-benh/question-bank.js";
 import { createInitialState, getCurrentQuestion, reduce } from "../lib/hoi-benh/session-state.js";
+import { decideOnSilence } from "../lib/hoi-benh/silence-decision.js";
 import {
-  SILENCE_MS_DEFAULT, createSpeechSegmenter, isSilenceElapsed, matchSpokenOption,
+  SILENCE_MS_DEFAULT, createSpeechSegmenter, isSilenceElapsed,
 } from "../lib/hoi-benh/speech-utils.js";
 
 const TICK_MS = 200;
@@ -75,12 +76,6 @@ export function useHoiBenhSession({ caseId, active, readAloud, headset }) {
     }
   }, [act]);
 
-  // Câu chọn: nhiều lần nói liên tiếp thì NỐI vào ghi chú cũ, không ghi đè làm mất chữ đã nói
-  const addNote = useCallback((q, text) => {
-    const old = stateRef.current.answers[q.id]?.speech ?? "";
-    dispatch({ type: "speech", text: old ? `${old} ${text}` : text });
-  }, []);
-
   // Một setInterval duy nhất: im lặng đủ lâu sau lần chữ đổi cuối thì chốt câu trả lời bằng giọng nói
   useEffect(() => {
     if (!active) return undefined;
@@ -89,25 +84,15 @@ export function useHoiBenhSession({ caseId, active, readAloud, headset }) {
       if (!text || !isSilenceElapsed({ lastChangeAt: lastChangeRef.current, now: Date.now(), silenceMs: SILENCE_MS_DEFAULT })) return;
       const q = getCurrentQuestion(stateRef.current);
       if (!q) return;
-      if (q.kind === "chon_mot") {
-        const optionId = matchSpokenOption(q, text);
-        if (optionId) {
-          dispatch({ type: "select", optionId });
-          act({ type: "next" });
-        } else {
-          addNote(q, text); // không khớp: chỉ giữ làm ghi chú, KHÔNG tự sang câu
-          mark();
-        }
-      } else if (q.kind === "chon_nhieu") {
-        addNote(q, text);
-        mark();
-      } else {
-        dispatch({ type: "speech", text });
-        act({ type: "next" });
-      }
+      // Luật quyết định nằm ở lib/hoi-benh/silence-decision.js (có test)
+      const currentSpeech = stateRef.current.answers[q.id]?.speech ?? "";
+      const { actions, navigate } = decideOnSilence({ question: q, text, currentSpeech });
+      for (const action of actions) dispatch(action);
+      if (navigate) act({ type: "next" });
+      else mark(); // không sang câu: chỉ đặt mốc để không chốt lại cùng chữ
     }, TICK_MS);
     return () => clearInterval(id);
-  }, [active, act, mark, addNote]);
+  }, [active, act, mark]);
 
   // Đọc to câu hỏi mỗi khi đổi câu (trình duyệt không hỗ trợ thì bỏ qua êm)
   const questionId = getCurrentQuestion(state)?.id;
