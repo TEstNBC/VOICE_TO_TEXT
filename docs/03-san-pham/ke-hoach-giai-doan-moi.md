@@ -5,11 +5,28 @@ Thay cho file `KE-HOACH.md` gửi trước đó. Luật chung vẫn là `AGENTS.
 
 ## Phạm vi
 
-- Web điền mục 1 đến mục 6 của `assets/templates/viet-y-benh-an-mau.docx`.
+- Web điền mục 1 đến mục 6 của bản nháp, in ra form mới `assets/templates/viet-y-badt-chuan.docx`.
 - Bác sĩ tự điền: mọi dòng "YBS kết luận", mục 5 (mạch lý), mục 6 (định hướng điều trị). Từ mục 7 web không điền.
 - Phiếu đồng ý: bỏ qua trong bản demo, chờ phòng khám duyệt.
 - Chỉ dùng dữ liệu giả.
 - Làm tiếp trên code React + Next.js đang có trong repo. Không dựng dự án mới, không đổi công nghệ.
+
+## Cập nhật 2/1/2027: phòng khám đổi form bệnh án
+
+Phòng khám gửi form mới `Form_BADT_Viet_Y_CHUAN.docx` và skill `lap-benh-an-viet-y` v3. Form mới chia Phần I, rồi A. Y học hiện đại, B. Y học cổ truyền, C. Điều trị; không còn mục 1/ đến 12/.
+
+- Chỗ nào ghi vào đâu: `docs/02-ky-thuat/anh-xa-form-badt.md`. Bảng "Dữ liệu vào đâu trong bệnh án" bên dưới nay là mục của **bản nháp trong web**, không phải mục của file Word.
+- Bản nháp trong web giữ mục 1/ đến 6/, vì bộ lọc an toàn, connector và khối số đo đang dựa vào đó.
+- Bác sĩ vẫn tự điền: mọi chẩn đoán, khám bộ phận, biện chứng, toàn bộ phần C, tiên lượng, chữ ký.
+
+| Thứ tự | Việc | Trạng thái |
+| --- | --- | --- |
+| 1 | T131: file Word tải về dùng form mới, kèm skill | PR riêng, xem nhật ký |
+| 2 | T132: tờ Word trên màn hình dùng form mới, gỡ form cũ | Làm ngay sau khi T131 vào `main` |
+| 3 | T133: thêm ô nháp cho vọng, văn, vấn, xúc chẩn và khám bộ phận (web, connector, skill) | Viết brief sau T132 |
+| 4 | T134: đơn thuốc 1 trang từ toa bác sĩ đã kê | Chờ form `Form_DonThuoc_Viet_Y.docx` và pháp lý |
+
+Làm T131, T132 trước T129 (máy PI) và Việc 3, để không phải nối dữ liệu vào form cũ rồi sửa lại. Bốn câu cần phòng khám trả lời nằm cuối tài liệu ánh xạ.
 
 ## Thứ tự một ca khám
 

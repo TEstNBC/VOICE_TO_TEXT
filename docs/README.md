@@ -27,6 +27,7 @@ Mở một tệp này là thấy toàn bộ tài liệu và sơ đồ/prototype 
 | `02-ky-thuat/2026-12-21-buoc-5-noi-giao-dien-chuoi-agent.md` | Thiết kế chi tiết T29 bước 5: nối nút Gộp với chuỗi agent (quyết định, định dạng đầu ra A4, chia nhóm 5a-5d). |
 | `02-ky-thuat/2026-12-25-connector-oauth.md` | T70: máy chủ OAuth cho connector Claude (luồng cấp quyền, 3 scope, thu hồi, thử local với MCP Inspector). |
 | `02-ky-thuat/connector-mcp-cong-cu.md` | T71: route `/api/mcp`, chốt chặn chung, bảng `mcp_call` và 6 công cụ của connector Claude. |
+| `02-ky-thuat/anh-xa-form-badt.md` | Ánh xạ bản nháp web sang form BADT mới (2/1/2027), chữ in sẵn cần bác sĩ xác nhận, câu hỏi cho phòng khám. |
 | `02-ky-thuat/2026-12-17-graph-report.md` | Báo cáo phân tích đồ thị kết nối các module, nút trung tâm và kiểm tra vòng lặp import. |
 | `03-san-pham/README.md` | Chỉ dẫn ngăn tài liệu PRD, đặc tả sản phẩm, lộ trình và phân công hạng mục. |
 | `03-san-pham/chia-viec.md` | Lộ trình công việc Giai đoạn 1 (`T0..T9`), quy tắc chọn model AI và quyết định sản phẩm. |
@@ -189,6 +190,8 @@ Mở một tệp này là thấy toàn bộ tài liệu và sơ đồ/prototype 
 | `giao-viec/t124-trang-hoi-benh-p1.md` | Brief T124: trang Hỏi bệnh bước P1 (3 màn, một phiên Soniox cả buổi, chọn đáp án + nói, dữ liệu giả, chưa lưu server). |
 | `giao-viec/t125-test-quyet-dinh-hoi-benh.md` | Brief T125: tách logic quyết định khi im lặng của trang Hỏi bệnh ra hàm thuần và thêm test ca biên. |
 | `giao-viec/t126-word-chu-that-dung-form.md`, `giao-viec/t126-sua-mat-chu-word.md` | Brief T126: file Word tải về điền chữ thật vào đúng chỗ trong form (chế độ `final`), màn hình vẫn giữ khung nháp; tệp thứ hai là vòng sửa để không mất chữ bác sĩ đã ghi. |
+| `giao-viec/t131-word-form-badt-moi.md` | Brief T131: file Word tải về dùng form BADT mới. |
+| `giao-viec/t132-man-hinh-form-badt-moi.md` | Brief T132: tờ Word trên màn hình dùng form BADT mới, gỡ form cũ. |
 | `giao-viec/t127-khoi-so-do-nhap-tay.md` | Brief T127: khối "Số đo" nhập tay, nền cho các máy đo. |
 | `giao-viec/t128-tu-vung-y-khoa-soniox.md` | Brief T128: gửi từ vựng y khoa (`context.terms`) cho Soniox khi ghi âm và hỏi bệnh. |
 | `giao-viec/t129-may-pi-cms70a.md` | Brief T129: nối máy PI Contec CMS70A vào khối "Số đo" (sau T127 và sau khi thử máy thật). |
