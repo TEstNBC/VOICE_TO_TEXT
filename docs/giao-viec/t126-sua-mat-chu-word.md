@@ -78,3 +78,37 @@ Các ca 1 đến 6 chạy qua file `.docx` thật (`exportApprovedCaseDocx`).
 Chỉ chạy các lệnh được phép: `git status --short`, `git diff`, `git diff --stat`, `git log --oneline -5`, `git branch --show-current`, `npm run lint`, `npm test`, `npm run build`. Không commit, không push. Không gọi `codex_delegate`. Không đọc `.env*` và `node_modules`.
 
 Báo cáo cuối bằng tiếng Việt: tệp đã sửa, kết quả lint, test, build, nhãn đã thêm ngoài danh sách (nếu có), việc chưa làm được.
+
+---
+
+# Vòng 2 (2/1/2027): làm tiếp trên phần sửa dở
+
+Phần trên đã làm xong và đang nằm ở cây làm việc, chưa commit. **Giữ nguyên phần đó, chỉ sửa thêm các điểm dưới đây.** Chỗ nào khác phần trên thì theo phần này.
+
+## A (nặng): ngoặc vuông có chữ thật bị xóa
+- `Thuốc [BS điền: amlodipin 5mg] uống tối` đang in `Thuốc …… uống tối`. `Áp huyết: T: [BS điền: 128/82]` mất số. Dòng `[BS điền: cao huyết áp 2019]` mất cả dòng.
+- Nguyên nhân: `PLACEHOLDER_TOKEN_RE` dùng `[^\]]*` nên nhận mọi chữ nằm sau `BS điền`.
+- Sửa: chỉ nhận **đúng trọn** các cụm code sinh ra, không phân biệt hoa thường, cho phép thừa khoảng trắng:
+  - `[trống]`, `(trống)`, `[chờ ghi âm]`
+  - `[chưa có]`, `[chưa có trong nguồn]`, `[chưa có dữ liệu]`, `[chưa có thông tin]`, `[chưa có ý tóm tắt từ ghi âm/viết tay]`
+  - `[BS điền]`, `[BS điền khi thăm khám]`, `[BS điền khi duyệt & xuất Word]`
+  - `[BS đánh dấu trên mẫu Word / chưa có dữ liệu Stick]`
+- Ngoặc có chữ khác thì là chữ thật: in nguyên cả ngoặc và **tô vàng**, ở cả ô bảng lẫn câu thường. Mục 4a có `T: [BS điền: 128/82]` thì số phải còn trong file, ở ô hoặc ở dòng dưới.
+
+## B: `[BS xác nhận]`
+- Cả dòng, hoặc cả ô, chỉ có `[BS xác nhận]`: coi là trống, bỏ như hiện nay.
+- Đứng cạnh chữ thật (`36,5 [BS xác nhận]`): giữ nguyên và tô vàng, **không** đổi thành `……`. Đây là lời nhắc số chưa được xác nhận.
+
+## C (nhẹ): `YBS kết luận tăng huyết áp độ 1: [BS điền]` bị bỏ cả dòng
+- Chỉ bỏ khi phần trước dấu `:` hoặc `=` đúng trọn là `YBS kết luận` hoặc `YBS nhận định`. Có thêm chữ thì giữ dòng, in `……`.
+
+## D: test
+- Thêm vào `test/t126b-khong-mat-chu.test.js` các ca cho A (câu thường, ô mạch, 4a, cả dòng), B (cả hai trường hợp) và C. Các ca này phải đỏ với code hiện tại.
+- Ca 8: so số lượng `……` bằng `assert.equal` thay cho `<=`.
+- Ca 10 của `test/t126-word-chu-that.test.js` đã được người điều phối cập nhật. Không sửa tệp đó nữa.
+- Nếu tệp test sắp quá 200 dòng thì đưa ca mới sang `test/t126c-ngoac-vuong-co-chu.test.js`.
+
+## Được sửa ở vòng 2
+`lib/word-export/viet-y-inline-fill.js`, `lib/word-export/viet-y-tables-fill.js`, `lib/word-export/viet-y-inline-vitals.js` (chỉ khi A cần), tách `lib/word-export/viet-y-placeholder.js` nếu cần, các tệp test mới nói trên, và dòng "Vòng 3" của T126 trong `docs/nhat-ky.md`. Không sửa `docs/README.md`, không đụng chế độ `"draft"`.
+
+Xong khi `npm run lint`, `npm test`, `npm run build` đều đạt. Các quy định về lệnh được phép, không commit, không push, không đọc `.env*` như phần trên.

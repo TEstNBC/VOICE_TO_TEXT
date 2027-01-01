@@ -207,11 +207,13 @@ describe("T126 — file Word tải về chữ thật đúng form", () => {
   test("10. 'không có', '—' là dữ liệu thật phải giữ; chỉ bỏ cụm giữ chỗ trong ngoặc vuông", async () => {
     const draft = [
       "2/ HIỆN TRẠNG", "(a) Nguyên nhân", "- Sốt: không có [Nguồn: ghi âm]", "- Dị ứng thuốc: không có", "- Tiền căn mổ: —",
-      "- Ghi chú trống: [BS điền]", "- Ghi chú khác: [chưa có trong nguồn]",
+      "- Ghi chú trống: [BS điền]", "- Ghi chú khác: [chưa có trong nguồn]", "  Ghi âm hội thoại: [chờ ghi âm]",
     ].join("\n");
     const below = textOf(afterPara(await exportXml(draft), "3CEAE458", "1A46CA2E"));
     for (const kept of ["Sốt: không có", "Dị ứng thuốc: không có", "Tiền căn mổ: —"]) assert.ok(below.includes(kept), kept);
-    assert.equal(below.includes("Ghi chú"), false);
+    // Vòng 3: nhãn ngoài danh sách code sinh thì giữ dòng, in "……"; nhãn do code sinh thì bỏ cả dòng
+    for (const kept of ["Ghi chú trống: ……", "Ghi chú khác: ……"]) assert.ok(below.includes(kept), kept);
+    for (const bad of ["Ghi âm hội thoại", "[BS điền]", "[chưa có"]) assert.equal(below.includes(bad), false, bad);
   });
 
   test("11. YBS kết luận / nhận định có chữ bác sĩ thì in dưới mục, chỉ giữ chỗ thì bỏ", async () => {
