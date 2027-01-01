@@ -70,6 +70,13 @@ function Paper({ mergedDraft, currentCase, labItems, readOnly, onChangeMergedDra
       )}
       {unplacedOffers.map(([key, offer]) => <DraftOffer key={key} blockKey={key} offer={offer} onResolve={onResolveOffer} />)}
 
+      {/* Nháp vượt giới hạn bị cắt: báo rõ để bác sĩ không mất chữ mà không biết */}
+      {model?.isTooLong ? (
+        <p role="alert" className="rounded-lg border border-alert-line bg-alert-soft p-2.5 text-sm leading-relaxed text-alert-ink">
+          Bản nháp dài hơn 12.000 ký tự. Phần cuối không hiện trên tờ này và không có trong file Word tải về. Hãy rút bớt chữ.
+        </p>
+      ) : null}
+
       {/* Khung cuộn riêng của tờ giấy: phóng to chỉ cuộn trong khung, trang web không tràn ngang */}
       <div
         ref={frameRef}

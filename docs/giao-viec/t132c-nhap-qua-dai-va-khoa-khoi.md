@@ -10,3 +10,7 @@ Test viết sẵn: `test/t132c-ca-bien.test.js`, KHÔNG sửa. Không đổi mod
 3. **`splitSec4fg` sai thứ tự khi (g) đứng trước (f) và có dòng trùng.** Chia theo thứ tự ô trong nháp: ô nào đứng trước thì lấy dòng trước.
 
 Mỗi tệp dưới 200 dòng, comment tiếng Việt. Xong khi `npm run lint`, `npm test` đạt hết.
+
+## Bổ sung sau khi soát
+
+Các mục 1–3 đã làm xong, giữ nguyên. Chỉ còn một chỗ ở `toDraftLines` (`lib/word-preview/preview-data.js`): chuỗi bị cắt lần đầu ở `WORD_MAX_DRAFT_LEN + 128`, sau đó che PII và bỏ dấu cách cuối dòng có thể co lại dưới 12.000, nên đã mất chữ mà `isTooLong` vẫn là `false`. Sửa: `isTooLong` cũng là `true` khi lần cắt đầu có bỏ chữ. Chỉ sửa tệp này.

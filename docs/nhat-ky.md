@@ -658,3 +658,11 @@
 - Hai vòng sửa sau soát: dòng không tách được số vẫn in nguyên văn, số nhiệt lấy theo nhãn đầu dòng (ghi chú nhắc vùng khác không làm nhảy số), không ghép sai đơn vị, nhãn "khi đói" chỉ bật khi mọi số đều ghi chắc chắn.
 - Test: `test/t131*.test.js` (5 tệp); test form cũ chuyển sang kiểm qua `buildMedicalRecordDocxBuffer`. Mở bằng Microsoft Word thật được, 10 trang với ca giả CA-001.
 - Còn lại: bộ đọc nháp dùng chung còn bỏ vài dòng (việc riêng T126d); sóng PI có dấu `;` thì dòng đó in lặp; `npm run build` (Turbopack) chưa chạy trên nhánh này vì worktree dùng `node_modules` liên kết, build webpack đạt.
+
+## 2027-01-02 - T132: tờ Word trên màn hình dùng form BADT mới
+
+- `buildPaperModel` dựng tờ bằng `fillBadtTemplateXml(..., { mode: "draft" })` và gắn 14 khung sửa bằng `lib/word-preview/badt-edit-regions.js` (nhận khung theo neo `w14:paraId`). `/api/mau-word?v=badt` trả mẫu mới; mẫu thiếu neo thì hiện thông báo lỗi. File tải về không đổi so với T131. Code và mẫu form cũ CHƯA gỡ, chờ người dùng xem form mới.
+- Vòng 1: dòng ở 4d, 4e không in được ra Word có cảnh báo trên khung; khung 4f và 4g hiện đúng chữ khi (g) viết trước (f).
+- Vòng 2: nháp quá 12.000 ký tự có cảnh báo trên tờ; thêm dòng ở một khung không đổi khóa React của khối khác, tránh ngắt bộ gõ tiếng Việt.
+- Test: `test/t132*.test.js` (3 tệp). Đã xem tờ và sửa thử trên trình duyệt bằng trang tạm, cả khổ 360px, trước hai vòng sửa. CHƯA thử trên trang bác sĩ sau đăng nhập, ca khoá, và bộ gõ tiếng Việt thật.
+- Còn lại: số đo và dòng YBS hiện cả trên form lẫn trong khung xanh, chờ người dùng quyết. Lỗi có sẵn trên `main`: mục 5 trống mà gõ "5/12 tái khám" thì mất số đo (T126e).

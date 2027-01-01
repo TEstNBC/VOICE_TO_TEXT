@@ -27,6 +27,42 @@ function collectPlaces(blocks, places = { drafts: new Set(), tables: new Set() }
   return places;
 }
 
+// Tên cố định của khối: theo khóa ô hoặc paraId của mẫu. Khối không có tên cố định trả null
+function fixedAnchorOf(block) {
+  if (block.type === "draft") return block.key ? `draft-${block.key}` : null;
+  if (block.type === "p") return block.paraId ? `p-${block.paraId}` : null;
+  for (const { cells } of block.rows ?? []) {
+    for (const cell of cells) {
+      const paraId = cell.blocks.find((item) => item.paraId)?.paraId;
+      if (paraId) return `table-${paraId}`;
+    }
+  }
+  return null;
+}
+
+// Đặt khóa React cho các khối. Khối có tên cố định giữ khóa theo tên đó; khối không tên
+// đánh số theo khối có tên đứng ngay trước (p-after-<khóa khối trước>-0...), đếm riêng từng loại.
+// Nhờ vậy gõ thêm dòng ở một khung không làm đổi khóa khối ở chỗ khác, khung đang gõ không bị dời
+export function keyedBlocks(blocks) {
+  const seen = new Map();
+  let previous = "start";
+  let sinceFixed = new Map();
+  return blocks.map((block) => {
+    const anchor = fixedAnchorOf(block);
+    if (anchor) {
+      const count = seen.get(anchor) ?? 0;
+      seen.set(anchor, count + 1);
+      previous = `${anchor}-${count}`;
+      sinceFixed = new Map();
+      return { block, key: previous };
+    }
+    const kind = block.type === "draft" || block.type === "p" ? block.type : "table";
+    const count = sinceFixed.get(kind) ?? 0;
+    sinceFixed.set(kind, count + 1);
+    return { block, key: `${kind}-after-${previous}-${count}` };
+  });
+}
+
 // Mẫu phải có đủ mọi neo khung nháp của form BADT; thiếu (ví dụ trình duyệt còn giữ form cũ) thì coi là mẫu hỏng
 const hasBadtAnchors = (documentXml) =>
   typeof documentXml === "string" && BADT_BOX_GROUPS.every(([paraId]) => documentXml.includes(`w14:paraId="${paraId}"`));
@@ -39,7 +75,7 @@ export function buildPaperModel({ template, mergedDraft, currentCase, labItems }
     const documentXml = fillBadtTemplateXml(template.documentXml, data, { mode: "draft" });
     const sheet = buildSheetModel({ documentXml, stylesXml: template.stylesXml, numberingXml: template.numberingXml, links: template.links });
     const blocks = attachBadtEditRegions(sheet.blocks, mergedDraft);
-    return { page: sheet.page, blocks, places: collectPlaces(blocks) };
+    return { page: sheet.page, blocks, places: collectPlaces(blocks), isTooLong: data.isDraftTooLong === true };
   } catch {
     return null; // không log vì thông báo lỗi có thể chứa nội dung khám
   }

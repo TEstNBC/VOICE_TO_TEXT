@@ -33,6 +33,13 @@ describe("T132c: nháp quá dài", () => {
     assert.equal(modelOf("").isTooLong, false);
   });
 
+  test("bị cắt ở bước đầu rồi co lại dưới 12.000 vì bỏ dấu cách thừa: vẫn phải báo", () => {
+    const many = Array.from({ length: 200 }, (_, i) => `  Ghi chú ${i}${" ".repeat(80)}`).join("\n");
+    const draft = writeDraftBlock(base, "sec4d", many).nextDraft;
+    assert.equal(JSON.stringify(modelOf(draft).blocks).includes("Ghi chú 199"), false, "ca thử phải bị cắt thật");
+    assert.equal(modelOf(draft).isTooLong, true);
+  });
+
   test("tờ giấy có câu cảnh báo khi isTooLong", () => {
     const source = fs.readFileSync("components/doctor/word-paper.js", "utf8");
     assert.match(source, /isTooLong/);

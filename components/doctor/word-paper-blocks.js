@@ -7,7 +7,7 @@ import { memo } from "react";
 import { MEASURE_CELLS } from "@/lib/word-preview/edit-regions";
 import PaperMeasureCell from "./word-paper-cell";
 import PaperDraftBox, { TableOffer } from "./word-paper-draft-box";
-import { measureKeysOfTable } from "./word-paper-model";
+import { keyedBlocks, measureKeysOfTable } from "./word-paper-model";
 
 const SAFE_LINK_RE = /^(?:https?:|mailto:|tel:)/i;
 const isFloating = (inline) => Boolean(inline.anchor);
@@ -90,30 +90,8 @@ const PaperBlock = memo(function PaperBlock({ block, images }) {
   return <PaperParagraph block={block} images={images} />;
 });
 
-// Tên cố định của khối: theo khóa ô hoặc paraId của mẫu. Nhờ vậy khi nháp thêm bớt dòng,
+// Khóa khối lấy từ keyedBlocks (word-paper-model.js): khi nháp thêm bớt dòng,
 // khung và bảng đang sửa vẫn là phần tử cũ nên không mất focus
-function anchorOf(block) {
-  if (block.type === "draft") return block.key ? `draft-${block.key}` : "draft";
-  if (block.type === "p") return block.paraId ? `p-${block.paraId}` : "p";
-  for (const { cells } of block.rows) {
-    for (const cell of cells) {
-      const paraId = cell.blocks.find((item) => item.paraId)?.paraId;
-      if (paraId) return `table-${paraId}`;
-    }
-  }
-  return "table";
-}
-
-function keyedBlocks(blocks) {
-  const seen = new Map();
-  return blocks.map((block) => {
-    const anchor = anchorOf(block);
-    const count = seen.get(anchor) ?? 0;
-    seen.set(anchor, count + 1);
-    return { block, key: `${anchor}-${count}` };
-  });
-}
-
 export default function PaperBlocks({ blocks, images }) {
   return keyedBlocks(blocks).map(({ block, key }) => <PaperBlock key={key} block={block} images={images} />);
 }
