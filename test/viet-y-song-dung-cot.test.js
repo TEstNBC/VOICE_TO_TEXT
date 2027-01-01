@@ -84,8 +84,8 @@ describe("T50a — Xếp ô Bảng PI đúng cột theo nhãn và giữ tương 
     // Các paraId của hàng Phổi: PI(T)=3CE86C37, PI(P)=3B8C3BEB, PR(T)=0DE37A38, PR(P)=6AD473A2, Sóng=7364FE04
     assert.equal(getParaTextById(xml, "3CE86C37"), "4,2");
     assert.equal(getParaTextById(xml, "3B8C3BEB"), "5,1");
-    assert.equal(getParaTextById(xml, "0DE37A38"), "[trống]");
-    assert.equal(getParaTextById(xml, "6AD473A2"), "[trống]");
+    assert.equal(getParaTextById(xml, "0DE37A38"), "");
+    assert.equal(getParaTextById(xml, "6AD473A2"), "");
     assert.equal(getParaTextById(xml, "7364FE04"), "không đều");
   });
 

@@ -61,7 +61,7 @@ describe("T27 — điền trực tiếp mẫu Word gốc Việt Y", () => {
     };
     assert.equal(cellFill("3CE86C37"), "FBE4E4"); // PI(T) Phổi 2,2 < 3,5
     assert.equal(cellFill("7364FE04"), "FFF3CD"); // ô sóng chưa chắc [đoản?]
-    assert.equal(cellFill("6B36C480"), "FFF3CD"); // Dạ dày không có dữ liệu -> [trống]
+    assert.equal(cellFill("6B36C480"), undefined); // T126: Dạ dày chưa có số -> để trống, không tô vàng
   });
 
   test("4. setParaText / shadeCellOfPara: neo không tồn tại thì giữ nguyên XML; ký tự đặc biệt được thoát", () => {

@@ -180,7 +180,7 @@ describe("T47 — đầu cuối ra ô Ngày của Word", () => {
     assert.equal(await dateCell("Ngày khám: 24/12/2026"), "24/12/2026");
   });
 
-  test("không có ngày khám thì [BS điền]", async () => {
-    assert.equal(await dateCell("Đau đầu 2 tuần"), "[BS điền]");
+  test("không có ngày khám thì để trống (T126: chế độ final không in [BS điền])", async () => {
+    assert.equal(await dateCell("Đau đầu 2 tuần"), "");
   });
 });

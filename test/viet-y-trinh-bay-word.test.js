@@ -71,20 +71,20 @@ describe("T52b — BMI, thể trọng, ô chưa có", () => {
     }
   });
 
-  test("không có cân nặng: [BS điền] tô vàng, không còn chữ mẫu", async () => {
+  test("không có cân nặng: giữ ô mẫu, không in [BS điền] và không tô vàng (T126 final)", async () => {
     for (const draft of [EMPTY, sec1("Cân nặng: (trống)"), sec1("Giới tính: Nữ")]) {
       const para = paraOf(await exportXml(draft), "0F2344E3");
-      assert.equal(textOf(para), "[BS điền]");
-      assert.match(para, /<w:highlight w:val="yellow"\/>/);
+      assert.equal(textOf(para).includes("[BS điền]"), false);
+      assert.doesNotMatch(para, /<w:highlight w:val="yellow"\/>/);
     }
   });
 
-  test("ô [chưa có trong nguồn] tô vàng như [trống]", async () => {
+  test("ô chưa có số: để trống, không in [chưa có trong nguồn] hay tô vàng (T126 final)", async () => {
     const xml = await exportXml(EMPTY);
     const para = paraOf(xml, "33254030");
-    assert.equal(textOf(para), "[chưa có trong nguồn]");
-    assert.match(para, /<w:highlight w:val="yellow"\/>/);
+    assert.equal(textOf(para), "");
+    assert.doesNotMatch(para, /<w:highlight w:val="yellow"\/>/);
     const tc = xml.lastIndexOf("<w:tc>", xml.indexOf('w14:paraId="33254030"'));
-    assert.match(xml.slice(tc, xml.indexOf("</w:tcPr>", tc)), /w:fill="FFF3CD"/);
+    assert.doesNotMatch(xml.slice(tc, xml.indexOf("</w:tcPr>", tc)), /w:fill="FFF3CD"/);
   });
 });
