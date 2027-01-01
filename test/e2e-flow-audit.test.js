@@ -124,7 +124,7 @@ describe("T9 — Kiểm chứng luồng đầu–cuối, phân quyền 2 chiều
     const docxRes = await exportApprovedCaseDocx({ user: BACSI1, body: { caseId: "CA-001", workflowStatus: wf.workflowStatus, approvalConfirmed: wf.approvalConfirmed, approvedAt: wf.approvedAt, approvedBy: "Kẻ giả mạo", patientName: "Trần Thị Mai", mergedDraft: wf.mergedDraft, labItems: labRes.body.items } });
     assert.equal(docxRes.status, 200);
     const xml = extractDocxXml(docxRes.buffer);
-    assert.ok(xml.includes("CA-001") && xml.includes("[Nguồn:") && xml.includes(BACSI1.name));
+    assert.ok(xml.includes("CA-001") && !xml.includes("[Nguồn:") && xml.includes(BACSI1.name));
     assert.equal(xml.includes("0912345678") || xml.includes("Trần Thị Mai") || xml.includes("Kẻ giả mạo"), false);
   });
 

@@ -60,9 +60,9 @@ Người dùng để bộ câu hỏi (Việc 3, 4) lại làm sau. Làm trước
 
 | Thứ tự | Brief | Thuộc việc |
 | --- | --- | --- |
-| 1 | T126 Word chữ thật, đúng form | 2 |
+| 1 | T126 Word chữ thật, đúng form (đã xong, chờ PR) | 2 |
 | 2 | T127 Khối "Số đo" nhập tay, nền cho các máy đo | 6, 7, 8 |
-| 3 | T128 Từ y khoa cho ghi âm | 5 |
+| 3 | T128 Từ y khoa cho ghi âm (đã xong, chờ PR; chưa đo trước/sau) | 5 |
 | 4 | T129 Máy PI CMS70A, sau khi thử máy thật | 7 |
 | 5 | Viết sau: số đo nghe từ mic, máy huyết áp | 6, 8 |
 
