@@ -44,3 +44,58 @@ test("extractVietYClinicalData trả spokenVitals và không ghi vào boTuChuan"
   assert.equal(r.spokenVitals.bpLeft.display, "128/82");
   assert.equal(r.boTuChuan.thermals.forehead, null);
 });
+
+test("dấu phẩy là ranh giới: không lấy số lẻ của vế sau", () => {
+  assert.equal(x("lòng bàn tay 36 độ, năm nay 40 tuổi").palm.display, "36");
+  assert.equal(x("lòng bàn tay 36 độ, hai bàn chân lạnh").palm.display, "36");
+  assert.equal(x("trán 36 độ, ba mẹ con đi khám").forehead.display, "36");
+  assert.equal(x("trán 37 độ, một hôm").forehead.display, "37");
+  assert.equal(x("huyết áp tay trái 128 trên 82, năm ngày nay").bpLeft.display, "128/82");
+  assert.equal(x("trán 36,5, năm ngày nay sốt").forehead.display, "36,5");
+  assert.equal(x("trán, nhịp tim 80").forehead, null);
+});
+
+test("nói lại lòng bàn tay, lòng bàn chân thì báo đã đổi", () => {
+  const r = x("lòng bàn tay 36,2. Nhầm, lòng bàn tay 36,4. Lòng bàn chân 35,8. Lòng bàn chân 35,9");
+  assert.deepEqual([r.palm.display, r.palm.changed, r.palm.previous], ["36,4", true, "36,2"]);
+  assert.deepEqual([r.sole.display, r.sole.changed, r.sole.previous], ["35,9", true, "35,8"]);
+  const both = x("lòng bàn tay trái 36,5 lòng bàn tay phải 36,1");
+  assert.equal(both.palm.changed, true);
+});
+
+test("số lẻ nói bằng chữ: hai lăm là 36,25, không cắt còn 36,2", () => {
+  assert.equal(x("trán 36 độ hai lăm").forehead.display, "36,25");
+  assert.equal(x("trán ba mươi sáu độ hai").forehead.display, "36,2");
+  assert.equal(x("trán 36 độ hai bàn chân lạnh").forehead, null);
+  assert.equal(x("trán 36 độ hai lăm bảy").forehead, null);
+});
+
+test("hai tay trong cùng một câu, °C, nhãn HA T và bên trái", () => {
+  const r = x("huyết áp tay phải 131/84 tay trái 128/82");
+  assert.deepEqual([r.bpLeft.display, r.bpRight.display], ["128/82", "131/84"]);
+  assert.equal(x("trán 36,5°C").forehead.display, "36,5");
+  assert.equal(x("HA T 128/82").bpLeft.display, "128/82");
+  assert.equal(x("huyết áp bên phải 128 trên 82").bpRight.display, "128/82");
+  assert.equal(x("huyết áp tay trái một trăm lẻ năm trên bảy mươi").bpLeft.display, "105/70");
+});
+
+test("ngưỡng biên", () => {
+  assert.equal(x("trán 34").forehead.display, "34");
+  assert.equal(x("trán 42").forehead.display, "42");
+  assert.equal(x("trán 33,9").forehead, null);
+  assert.equal(x("trán 42,1").forehead, null);
+  assert.equal(x("huyết áp tay trái 70/30").bpLeft.display, "70/30");
+  assert.equal(x("huyết áp tay trái 80/80").bpLeft, null);
+  assert.equal(x("huyết áp tay trái 69/30").bpLeft, null);
+});
+
+test("số cũ ('lần trước') không thành đề xuất, và bản cũ của bộ đọc không đổi", () => {
+  const r = extractVietYClinicalData({ speechText: "Lần trước trán 37,5. Hôm nay lòng bàn tay 36,2" });
+  assert.equal(r.spokenVitals.forehead, null);
+  assert.equal(r.spokenVitals.palm.display, "36,2");
+  const hw = "Huyết áp T: 130/85 P: 125/80. Nhịp tim T: 70 P: 72. SpO2 98%. Trán 36,5";
+  const a = extractVietYClinicalData({ handwritingText: hw });
+  assert.equal(a.boTuChuan.bpLeft, "130/85");
+  assert.equal(a.boTuChuan.thermals.forehead.display, "36,5°C");
+  assert.equal(a.spokenVitals.forehead, null);
+});
