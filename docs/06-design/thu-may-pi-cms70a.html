@@ -1,0 +1,273 @@
+<!doctype html>
+<html lang="vi">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Thử máy PI CMS70A</title>
+<style>
+:root{--ink:#14262b;--phu:#51666d;--vien:#c9d6d8;--nen:#f3f7f7;--chinh:#0a6460;--do:#b3261e}
+*{box-sizing:border-box}
+body{margin:0;background:var(--nen);color:var(--ink);font:16px/1.5 "Be Vietnam Pro","Segoe UI",system-ui,sans-serif}
+main{max-width:820px;margin:0 auto;padding:20px 16px 48px}
+h1{font-size:24px;margin:0 0 4px}h2{font-size:18px;margin:24px 0 8px}
+p{margin:0 0 12px}.phu{color:var(--phu)}
+button{font:600 16px/1.2 inherit;font-family:inherit;min-height:48px;padding:10px 18px;border-radius:8px;border:1px solid var(--chinh);background:#fff;color:var(--chinh);cursor:pointer}
+button.chinh{background:var(--chinh);color:#fff}button:disabled{opacity:.45;cursor:default}
+button:focus-visible,input:focus-visible{outline:3px solid #2f7de1;outline-offset:2px}
+.hang{display:flex;flex-wrap:wrap;gap:10px;align-items:center;margin:12px 0}
+#tt{min-height:24px;font-weight:600}#tt.loi{color:var(--do)}
+.so{display:grid;grid-template-columns:repeat(3,1fr);gap:10px}
+.so div{background:#fff;border:1px solid var(--vien);border-radius:8px;padding:10px 12px}
+.so b{display:block;font-size:30px;line-height:1.2;font-variant-numeric:tabular-nums}
+canvas{display:block;width:100%;height:150px;background:#fff;border:1px solid var(--vien);border-radius:8px;margin-top:10px}
+.cuon{overflow-x:auto}table{border-collapse:collapse;width:100%;background:#fff}
+th,td{border:1px solid var(--vien);padding:8px 10px;text-align:left;font-variant-numeric:tabular-nums}
+th{background:#e4efee}[hidden]{display:none!important}
+</style>
+</head>
+<body>
+<main>
+<h1>Thử máy PI CMS70A</h1>
+<p class="phu">Số đo chỉ nằm trên trang này, không gửi đi đâu. Đóng trang là mất.</p>
+
+<div class="hang">
+  <button id="noi" class="chinh">Kết nối máy</button>
+  <button id="do" disabled>Bắt đầu đo 60 giây</button>
+  <button id="huy" hidden>Hủy lần đo</button>
+</div>
+<label class="hang"><input type="checkbox" id="tatca"> Không thấy máy trong danh sách: hiện mọi cổng COM</label>
+<p id="tt" role="status">Cắm máy vào USB, bật máy, rồi bấm Kết nối máy.</p>
+
+<div class="so">
+  <div>SpO2 (%)<b id="vSpo2">--</b></div>
+  <div>PR (lần/phút)<b id="vPr">--</b></div>
+  <div>PI (%)<b id="vPi">--</b></div>
+</div>
+<canvas id="song" aria-label="Đường sóng mạch trực tiếp"></canvas>
+
+<section id="kq" hidden>
+  <h2>Kết quả lần đo</h2>
+  <div class="cuon"><table><thead><tr><th>Chỉ số</th><th>Cuối cùng</th><th>Trung bình</th><th>Thấp nhất</th><th>Cao nhất</th></tr></thead><tbody id="bang"></tbody></table></div>
+  <p id="hople" class="phu" style="margin-top:8px"></p>
+  <h2>Đường sóng 10 giây cuối</h2>
+  <canvas id="songkq" aria-label="Đường sóng mạch của lần đo"></canvas>
+  <div class="hang"><button id="csv">Tải dữ liệu CSV</button></div>
+</section>
+</main>
+
+<script>
+/* ===== PHẦN 1: GIAO THỨC =====
+   Chuyển nguyên từ doc_cms70a.py. Không đụng tới giao diện, nên copy được sang lib/ của dự án. */
+const PI_CHIA = 10; // PI (%) = số thô / 10. Nếu PI trên web khác màn hình máy đo thì sửa số này.
+const lenh = (ma) => new Uint8Array([0x7d, 0x81, ma, 0x80, 0x80, 0x80, 0x80, 0x80, 0x80]);
+const LENH_BAT_DAU = 0xa1, LENH_DUNG = 0xa2, LENH_GIU = 0xaf;
+
+// Số không hợp lệ (chưa kẹp ngón, máy đang dò mạch) thành null, không lấy làm kết quả
+function taoMau(spo2, pr, pi, song, loi) {
+  const ok = !loi;
+  return {
+    spo2: ok && spo2 > 0 && spo2 <= 100 ? spo2 : null,
+    pr: ok && pr > 0 && pr < 255 ? pr : null,
+    pi: ok && pi ? pi / PI_CHIA : null,
+    song,
+  };
+}
+
+// Kiểu mới: 115200 8N1, gói 9 byte, có PI
+class GiaoThucMoi {
+  static cong = { baudRate: 115200, dataBits: 8, stopBits: 1, parity: "none" };
+  static moi = true;
+  b = [];
+  nap(data) {
+    const ra = [];
+    for (const x of data) {
+      if (x < 0x80) { this.b = [x]; continue; } // byte nhỏ hơn 0x80 là đầu gói
+      if (!this.b.length) continue;
+      this.b.push(x);
+      if (this.b.length < 9) continue;
+      const g = this.b; this.b = [];
+      if (g[0] !== 0x01) continue;
+      // Bit cao nhất của 7 byte dữ liệu được gom riêng ở g[1], ghép lại tại đây
+      const d = Array.from({ length: 7 }, (_, i) => (g[2 + i] & 0x7f) | ((g[1] >> i) & 1 ? 0x80 : 0));
+      const loi = Boolean(d[0] & 0x80) || Boolean(d[1] & 0x80);
+      const pi = d[2] & 0x10 ? null : d[5] | (d[6] << 8);
+      ra.push(taoMau(d[4], d[3], pi, d[1] & 0x7f, loi));
+    }
+    return ra;
+  }
+}
+
+// Kiểu cũ: 19200 8O1, gói 5 byte, KHÔNG có PI
+class GiaoThucCu {
+  static cong = { baudRate: 19200, dataBits: 8, stopBits: 1, parity: "odd" };
+  static moi = false;
+  b = [];
+  nap(data) {
+    const ra = [];
+    for (const x of data) {
+      if (x >= 0x80) { this.b = [x]; continue; }
+      if (!this.b.length) continue;
+      this.b.push(x);
+      if (this.b.length < 5) continue;
+      const g = this.b; this.b = [];
+      const loi = Boolean(g[2] & 0x10) || Boolean(g[2] & 0x20);
+      ra.push(taoMau(g[4], g[3] | ((g[2] & 0x40) << 1), null, g[1], loi));
+    }
+    return ra;
+  }
+}
+
+// Cuối cùng, trung bình, thấp nhất, cao nhất; không có số hợp lệ thì trả null
+function thongKe(mau, khoa) {
+  const v = mau.map((m) => m[khoa]).filter((x) => x !== null);
+  if (!v.length) return null;
+  return {
+    cuoi: v[v.length - 1],
+    tb: v.reduce((a, x) => a + x, 0) / v.length,
+    min: v.reduce((a, x) => Math.min(a, x)),
+    max: v.reduce((a, x) => Math.max(a, x)),
+  };
+}
+/* ===== HẾT PHẦN 1 ===== */
+
+/* ===== PHẦN 2: KẾT NỐI CỔNG COM ===== */
+const $ = (id) => document.getElementById(id);
+const ngu = (ms) => new Promise((r) => setTimeout(r, ms));
+const GIAY_DO = Number(new URLSearchParams(location.search).get("giay")) || 60; // thêm ?giay=10 để thử nhanh
+let port = null, reader = null, vongDoc = null, parser = null, dangMo = false;
+let hamNhan = null, cuoiCung = 0, soMau = 0, henGiu = null;
+let lanDo = null, ketQua = null, songTrucTiep = [];
+
+function bao(chu, loi) { $("tt").textContent = chu; $("tt").className = loi ? "loi" : ""; if (loi) console.error("[CMS70A]", chu); }
+
+async function gui(ma) {
+  const w = port.writable.getWriter();
+  try { await w.write(lenh(ma)); } finally { w.releaseLock(); }
+}
+
+// Đọc liên tục tới khi đóng cổng hoặc rút máy
+async function docLienTuc() {
+  while (dangMo && port?.readable) {
+    reader = port.readable.getReader();
+    try {
+      for (;;) {
+        const { value, done } = await reader.read();
+        if (done) return;
+        for (const m of parser.nap(value)) { soMau++; cuoiCung = performance.now(); hamNhan?.(m); }
+      }
+    } catch (e) {
+      // Lỗi nhiễu thì cổng vẫn đọc tiếp được; rút máy thì port.readable thành null và vòng lặp dừng
+      console.warn("[CMS70A] lỗi đọc:", e.name, e.message);
+    } finally { reader.releaseLock(); }
+  }
+}
+
+async function dong() {
+  dangMo = false; clearInterval(henGiu); hamNhan = null;
+  try { await reader?.cancel(); } catch {}
+  try { await vongDoc; } catch {}
+  try { await port?.close(); } catch {}
+}
+
+async function ketNoi() {
+  if (!("serial" in navigator)) return bao("Trình duyệt này không đọc được cổng COM. Hãy mở bằng Chrome hoặc Edge trên máy tính.", true);
+  try {
+    // 0x10C4 là mã chip CP210x trong cáp của máy Contec
+    port = await navigator.serial.requestPort($("tatca").checked ? {} : { filters: [{ usbVendorId: 0x10c4 }] });
+  } catch (e) {
+    return bao(e.name === "NotFoundError" ? "Chưa chọn máy nào." : "Không mở được danh sách cổng: " + e.message, e.name !== "NotFoundError");
+  }
+  $("noi").disabled = true; bao("Đang kết nối...");
+  let G = null;
+  try {
+    for (const K of [GiaoThucMoi, GiaoThucCu]) {
+      await port.open({ ...K.cong, bufferSize: 4096 });
+      parser = new K(); soMau = 0; dangMo = true; vongDoc = docLienTuc();
+      if (K.moi) { await gui(LENH_DUNG); await ngu(300); parser = new K(); soMau = 0; await gui(LENH_BAT_DAU); }
+      for (let i = 0; i < 30 && soMau < 30; i++) await ngu(100); // chờ tối đa 3 giây
+      if (soMau >= 30) { G = K; break; }
+      await dong();
+    }
+  } catch (e) {
+    await dong(); $("noi").disabled = false;
+    return bao("Không mở được cổng. Hãy tắt cửa sổ CHAY.bat hoặc phần mềm khác đang dùng máy rồi thử lại. (" + e.message + ")", true);
+  }
+  if (!G) { $("noi").disabled = false; return bao("Cổng mở được nhưng không nhận đúng dữ liệu của máy Contec. Kiểm tra máy đã bật và chọn đúng cổng.", true); }
+  hamNhan = nhanMau;
+  henGiu = setInterval(() => {
+    if (G.moi) gui(LENH_GIU).catch((e) => console.warn("[CMS70A] giữ kết nối:", e.message));
+    if (performance.now() - cuoiCung > 5000) matKetNoi();
+  }, 4000);
+  $("do").disabled = false;
+  bao("Đã kết nối." + (G.moi ? " Kẹp ngón tay hoặc ngón chân, chờ số ổn định rồi bấm Bắt đầu đo." : " Máy dùng kiểu cũ nên không gửi PI."));
+}
+
+async function matKetNoi() {
+  if (!port) return;
+  const dangDo = Boolean(lanDo);
+  ketThucDo(); const p = port; await dong(); if (port === p) port = null;
+  $("noi").disabled = false; $("do").disabled = true; songTrucTiep = [];
+  for (const id of ["vSpo2", "vPr", "vPi"]) $(id).textContent = "--";
+  bao("Mất kết nối với máy." + (dangDo ? " Lần đo này bị bỏ, không có kết quả." : "") + " Cắm lại rồi bấm Kết nối máy.", true);
+}
+
+/* ===== PHẦN 3: ĐO VÀ HIỂN THỊ ===== */
+const chuSo = (v, le) => (v === null ? "--" : v.toFixed(le).replace(".", ","));
+
+function nhanMau(m) {
+  $("vSpo2").textContent = chuSo(m.spo2, 0); $("vPr").textContent = chuSo(m.pr, 0); $("vPi").textContent = chuSo(m.pi, 1);
+  songTrucTiep.push(m.song); if (songTrucTiep.length > 600) songTrucTiep.shift();
+  if (lanDo) lanDo.mau.push({ t: (performance.now() - lanDo.t0) / 1000, ...m });
+}
+
+function batDauDo() {
+  $("kq").hidden = true; ketQua = null;
+  lanDo = { t0: performance.now(), mau: [] };
+  lanDo.hen = setInterval(() => {
+    const con = GIAY_DO - (performance.now() - lanDo.t0) / 1000;
+    if (con > 0) return bao("Đang đo, còn " + Math.ceil(con) + " giây. Giữ yên ngón.");
+    const mau = lanDo.mau; ketThucDo(); hienKetQua(mau);
+  }, 250);
+  $("do").disabled = true; $("huy").hidden = false;
+}
+function ketThucDo() { if (lanDo) clearInterval(lanDo.hen); lanDo = null; $("huy").hidden = true; $("do").disabled = !dangMo; }
+
+function hienKetQua(mau) {
+  const hopLe = mau.filter((m) => m.spo2 !== null).length;
+  if (!hopLe) return bao("Đo xong nhưng không có số hợp lệ. Kẹp lại ngón rồi đo lại.", true);
+  ketQua = mau; $("bang").textContent = "";
+  for (const [ten, khoa, le] of [["SpO2 (%)", "spo2", 0], ["PR (lần/phút)", "pr", 0], ["PI (%)", "pi", 1]]) {
+    const k = thongKe(mau, khoa), tr = document.createElement("tr");
+    for (const o of [ten, ...(k ? [k.cuoi, k.tb, k.min, k.max].map((v) => chuSo(v, le)) : Array(4).fill("Không có"))]) {
+      const td = document.createElement("td"); td.textContent = o; tr.append(td);
+    }
+    $("bang").append(tr);
+  }
+  $("hople").textContent = `Đã ghi ${mau[mau.length - 1].t.toFixed(0)} giây, ${mau.length} mẫu, ${Math.round((hopLe / mau.length) * 100)}% mẫu có SpO2 hợp lệ.`;
+  $("kq").hidden = false; bao("Đo xong.");
+  ve($("songkq"), mau.filter((m) => m.t > mau[mau.length - 1].t - 10).map((m) => m.song));
+}
+
+// Vẽ sóng: giá trị 0 đến 127, trải đều theo bề ngang
+function ve(c, y) {
+  const r = devicePixelRatio || 1, w = (c.width = c.clientWidth * r), h = (c.height = c.clientHeight * r), g = c.getContext("2d");
+  g.clearRect(0, 0, w, h); g.strokeStyle = "#0a6460"; g.lineWidth = 2 * r; g.beginPath();
+  y.forEach((v, i) => g.lineTo((i / Math.max(1, y.length - 1)) * w, h - 8 * r - (v / 127) * (h - 16 * r)));
+  g.stroke();
+}
+(function khung() { ve($("song"), songTrucTiep); requestAnimationFrame(khung); })();
+
+$("csv").onclick = () => {
+  const dong = ["giay,SpO2,PR,PI,song", ...ketQua.map((m) => [m.t.toFixed(3), m.spo2 ?? "", m.pr ?? "", m.pi ?? "", m.song].join(","))];
+  const a = document.createElement("a"); a.href = URL.createObjectURL(new Blob(["\ufeff" + dong.join("\r\n")], { type: "text/csv" }));
+  a.download = "thu-cms70a.csv"; a.click(); setTimeout(() => URL.revokeObjectURL(a.href), 5000);
+};
+$("noi").onclick = ketNoi;
+$("do").textContent = `Bắt đầu đo ${GIAY_DO} giây`;
+$("do").onclick = batDauDo;
+$("huy").onclick = () => { ketThucDo(); bao("Đã hủy lần đo."); };
+navigator.serial?.addEventListener("disconnect", () => { if (port) matKetNoi(); });
+addEventListener("pagehide", () => { if (dangMo && port?.writable) gui(LENH_DUNG).catch(() => {}); });
+</script>
+</body>
+</html>
