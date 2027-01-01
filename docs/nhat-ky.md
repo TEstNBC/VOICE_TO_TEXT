@@ -621,6 +621,13 @@
 - 8 test `test/t127-khoi-so-do.test.js`. Chưa có bộ render React nên phần giao diện và chặn sửa khi ca khóa (đi qua `updateCurrentCaseDraft`) chưa có test tự động; cần thử tay ở 360px.
 - Còn lại: nối máy PI (T129), máy huyết áp, số nghe từ mic (T130) vào `source` "may_do" / "ghi_am".
 
+## 2027-01-01 - T130: Lấy nhiệt độ và huyết áp từ lời bác sĩ nói (phần lib)
+
+- Tệp mới `lib/merge/viet-y-spoken-vitals.js` (+ `viet-y-spoken-number.js` đọc số bằng chữ): nhận nhiệt độ trán / lòng bàn tay / lòng bàn chân ("trán 36,5", "36 độ 2", "ba mươi sáu độ rưỡi") và huyết áp tay trái/phải ("128 trên 82", "128/82", số bằng chữ).
+- Chỉ nhận khi câu nói rõ vị trí đo; nhiệt độ ngoài 34–42 °C, huyết áp vô lý, số đi kèm tuổi/ngày/mg/viên... bị bỏ. Nói lại thì lấy số sau, kèm `changed` và `previous`.
+- `extractVietYClinicalData` trả thêm `spokenVitals` (chỉ đề xuất, KHÔNG ghi vào `boTuChuan`). 6 test ở `test/viet-y-spoken-vitals.test.js`.
+- Còn lại: giao diện bác sĩ bấm xác nhận (T127), và luật "số từ máy đứng trước số nghe được, lệch thì báo" khi có máy đo (Việc 7, 8).
+
 ## 2027-01-01 - T128: gợi ý từ y khoa cho ghi âm Soniox
 - Việc: cấu hình khởi động Soniox gửi thêm `context` (domain, topic, danh sách từ y khoa) cho mỗi phiên; giữ nguyên `model`, `language_hints`, tách người nói; không dịch, không tự sửa chữ sau nhận dạng.
 - File: mới `lib/soniox/medical-terms.js` (chia nhóm, phòng khám duyệt và bổ sung), `test/t128-tu-vung-y-khoa.test.js` (4 test); sửa `lib/soniox/constants.js`, `test/soniox-transcript.test.js`.
