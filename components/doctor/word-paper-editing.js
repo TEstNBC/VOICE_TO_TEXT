@@ -8,9 +8,6 @@ import { readMeasureCell, writeMeasureCell } from "@/lib/word-preview/measure-ce
 import { writeDraftBlock } from "@/lib/word-preview/write-draft-block";
 
 const REPAINT_DELAY_MS = 400; // đang gõ thì đợi ngừng tay mới dựng lại cả tờ giấy
-// Khung 4(f) đổi chỗ trên tờ giấy khi từ trống thành có chữ; dời ô đang gõ sẽ mất focus và chữ của bộ gõ đang ghép,
-// nên chỉ dựng lại sau khi đóng ô này
-const MOVING_KEY = "sec4f";
 
 const PaperContext = createContext(null);
 export const PaperProvider = PaperContext.Provider;
@@ -26,7 +23,7 @@ export function usePaperEditing({ mergedDraft, readOnly, onChangeMergedDraft }) 
   const activeId = readOnly ? null : openedId;
 
   useEffect(() => {
-    if (!activeId || activeId === MOVING_KEY) return undefined;
+    if (!activeId) return undefined;
     const timer = setTimeout(() => startTransition(() => setSettledDraft(mergedDraft)), REPAINT_DELAY_MS);
     return () => clearTimeout(timer);
   }, [activeId, mergedDraft]);

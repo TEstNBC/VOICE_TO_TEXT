@@ -5,7 +5,8 @@
 
 import { useEffect, useSyncExternalStore } from "react";
 
-const TEMPLATE_URL = "/api/mau-word";
+// Thêm ?v=badt để trình duyệt không dùng lại bản form cũ còn giữ trong bộ nhớ đệm (max-age)
+const TEMPLATE_URL = "/api/mau-word?v=badt";
 const TIMEOUT_MS = 30000;
 const INITIAL = { status: "loading", template: null, error: "" };
 

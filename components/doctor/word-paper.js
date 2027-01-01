@@ -1,7 +1,7 @@
 "use client";
 
 // Tờ Word mẫu của phòng khám trên màn hình, dựng từ đúng file mẫu và sửa trực tiếp được.
-// Chữ trên tờ và chữ trong file tải về cùng đi qua fillVietYTemplateXml nên không lệch nhau.
+// Chữ trên tờ và chữ trong file tải về cùng đi qua fillBadtTemplateXml nên không lệch nhau.
 
 import { useMemo } from "react";
 import { usePaperZoom } from "@/hooks/use-paper-zoom";

@@ -179,7 +179,7 @@ describe("T49-A — mô hình tờ giấy từ file mẫu Word", () => {
     assert.equal(await getTemplateParts(), parts);
 
     const route = readFileSync(new URL("../app/api/mau-word/route.js", import.meta.url), "utf8");
-    assert.ok(route.indexOf("checkOcrDoctorAuth(user") < route.indexOf("await getTemplateParts()"));
+    assert.ok(route.indexOf("checkOcrDoctorAuth(user") < route.indexOf("await getBadtTemplateParts()"));
     assert.match(route, /private, max-age/);
     assert.doesNotMatch(route, /getCaseForUser|console\.|"[^"]*\bpublic\b/);
   });

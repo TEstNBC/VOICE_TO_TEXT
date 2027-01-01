@@ -1,9 +1,10 @@
 // Phần tính toán thuần của tờ Word trên màn hình: dựng model từ mẫu + nháp.
 
-import { fillVietYTemplateXml } from "@/lib/word-export/viet-y-template-fill";
-import { attachEditRegions, MEASURE_CELLS } from "@/lib/word-preview/edit-regions";
-import { buildPreviewData } from "@/lib/word-preview/preview-data";
-import { buildSheetModel } from "@/lib/word-preview/sheet-model";
+import { BADT_BOX_GROUPS, fillBadtTemplateXml } from "../../lib/word-export/badt-fill.js";
+import { attachBadtEditRegions } from "../../lib/word-preview/badt-edit-regions.js";
+import { MEASURE_CELLS } from "../../lib/word-preview/edit-regions.js";
+import { buildPreviewData } from "../../lib/word-preview/preview-data.js";
+import { buildSheetModel } from "../../lib/word-preview/sheet-model.js";
 
 // Khóa ô (sec4d, sec4e) có số đo nằm ngay trong bảng này, không tính bảng lồng bên trong
 export function measureKeysOfTable(table) {
@@ -26,14 +27,18 @@ function collectPlaces(blocks, places = { drafts: new Set(), tables: new Set() }
   return places;
 }
 
-// Dùng chung fillVietYTemplateXml với file tải về để màn hình khớp file. Trả null khi mẫu hỏng, không ném lỗi ra màn hình
+// Mẫu phải có đủ mọi neo khung nháp của form BADT; thiếu (ví dụ trình duyệt còn giữ form cũ) thì coi là mẫu hỏng
+const hasBadtAnchors = (documentXml) =>
+  typeof documentXml === "string" && BADT_BOX_GROUPS.every(([paraId]) => documentXml.includes(`w14:paraId="${paraId}"`));
+
+// Dùng chung fillBadtTemplateXml với file tải về để màn hình khớp file. Trả null khi mẫu hỏng, không ném lỗi ra màn hình
 export function buildPaperModel({ template, mergedDraft, currentCase, labItems }) {
-  if (!template) return null;
+  if (!template || !hasBadtAnchors(template.documentXml)) return null;
   try {
     const data = buildPreviewData({ mergedDraft, currentCase, labItems });
-    const documentXml = fillVietYTemplateXml(template.documentXml, data);
+    const documentXml = fillBadtTemplateXml(template.documentXml, data, { mode: "draft" });
     const sheet = buildSheetModel({ documentXml, stylesXml: template.stylesXml, numberingXml: template.numberingXml, links: template.links });
-    const blocks = attachEditRegions(sheet.blocks, mergedDraft);
+    const blocks = attachBadtEditRegions(sheet.blocks, mergedDraft);
     return { page: sheet.page, blocks, places: collectPlaces(blocks) };
   } catch {
     return null; // không log vì thông báo lỗi có thể chứa nội dung khám

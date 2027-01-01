@@ -174,7 +174,7 @@ describe("T91a — đọc mẫu Word bằng đường dẫn cố định, vẫn 
 
   test("next.config khai báo outputFileTracingIncludes đúng tệp mẫu cho 2 route dùng mẫu", () => {
     const includes = nextConfig.outputFileTracingIncludes ?? {};
-    assert.deepEqual(includes["/api/mau-word"], [`./${TEMPLATE_RELATIVE_PATH}`], "/api/mau-word");
+    assert.deepEqual(includes["/api/mau-word"], [`./${TEMPLATE_RELATIVE_PATH}`, `./${BADT_TEMPLATE_RELATIVE_PATH}`], "/api/mau-word");
     assert.deepEqual(includes["/api/xuat-word"], [`./${TEMPLATE_RELATIVE_PATH}`, `./${BADT_TEMPLATE_RELATIVE_PATH}`], "/api/xuat-word");
     assert.ok(fs.existsSync(path.join(ROOT_DIR, "app/api/mau-word/route.js")));
     assert.ok(fs.existsSync(path.join(ROOT_DIR, "app/api/xuat-word/route.js")));
