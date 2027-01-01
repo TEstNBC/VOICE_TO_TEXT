@@ -4,7 +4,10 @@ import { describe, test } from "node:test";
 import assert from "node:assert/strict";
 import fs from "node:fs";
 import { readZipEntries, writeZipBuffer } from "../lib/word-export/ooxml-zip.js";
+import { buildMedicalRecordDocxBuffer } from "../lib/word-export/docx-builder.js";
+import { BADT_TEMPLATE_RELATIVE_PATH } from "../lib/word-export/badt-docx-builder.js";
 import { exportApprovedCaseDocx } from "../lib/word-export/export-service.js";
+import { prepareWordTemplateData } from "../lib/word-export/template-schema.js";
 import { setParaText, shadeCellOfPara } from "../lib/word-export/ooxml-edit.js";
 
 const TEMPLATE = "assets/templates/viet-y-benh-an-mau.docx";
@@ -28,30 +31,38 @@ describe("T27 — điền trực tiếp mẫu Word gốc Việt Y", () => {
     for (const [i, e] of original.entries()) assert.ok(e.data.equals(again[i].data), e.name);
   });
 
-  test("2. file xuất giữ nguyên 33 thành phần tĩnh (logo, watermark, QR, header/footer) và Mục 7/ → 12/ của mẫu", async () => {
+  test("2. file xuất giữ nguyên thành phần tĩnh (header/footer/styles/media) và phần C của form BADT mới", async () => {
     const res = await exportApprovedCaseDocx({
       user: DOCTOR,
       body: { caseId: "CA-002", workflowStatus: "approved", approvalConfirmed: true, approvedAt: "09:30", mergedDraft: DRAFT, labItems: [] },
     });
     assert.equal(res.status, 200);
     const out = entriesOf(res.buffer);
-    const tpl = entriesOf(fs.readFileSync(TEMPLATE));
-    for (const name of ["word/media/image1.jpeg", "word/media/image2.png", "word/media/image3.png", "word/footer1.xml", "word/styles.xml"]) {
-      assert.ok(out.get(name)?.equals(tpl.get(name)), `${name} bị thay đổi`);
+    const tpl = entriesOf(fs.readFileSync(BADT_TEMPLATE_RELATIVE_PATH));
+    for (const [name, data] of tpl.entries()) {
+      if (name === "word/document.xml") continue;
+      assert.ok(out.get(name)?.equals(data), `${name} bị thay đổi`);
     }
     const [outXml, tplXml] = [out.get("word/document.xml").toString("utf8"), tpl.get("word/document.xml").toString("utf8")];
-    const from = tplXml.indexOf("7/ Phương pháp hỗ trợ");
-    // T52b: đoạn rỗng ở cuối mẫu bị bỏ (gây trang trắng); so đến hết đoạn có chữ cuối cùng
-    const lastText = tplXml.indexOf("</w:p>", tplXml.indexOf('w14:paraId="5401CF76"')) + 6;
-    assert.ok(outXml.includes(tplXml.slice(from - 300, lastText)), "Mục 7/ → 12/ gốc bị sửa");
+    const from = tplXml.indexOf('<w:p w14:paraId="056D1390"');
+    const lastText = tplXml.indexOf("</w:p>", tplXml.indexOf('w14:paraId="6BED698B"')) + 6;
+    assert.ok(outXml.includes(tplXml.slice(from, lastText)), "Phần C gốc bị sửa");
   });
 
-  test("3. điền đúng ô: mã ca ẩn danh, cân nặng + BMI, PI ngoài ngưỡng tô hồng, ô trống tô vàng", async () => {
+  test("3. điền đúng ô mẫu cũ (buildMedicalRecordDocxBuffer) và đúng dòng form BADT mới (exportApprovedCaseDocx)", async () => {
     const res = await exportApprovedCaseDocx({
       user: DOCTOR,
       body: { caseId: "CA-002", workflowStatus: "approved", approvalConfirmed: true, mergedDraft: DRAFT, labItems: [] },
     });
-    const xml = entriesOf(res.buffer).get("word/document.xml").toString("utf8");
+    const badtXml = entriesOf(res.buffer).get("word/document.xml").toString("utf8");
+    assert.ok(badtXml.includes("CA-002") && badtXml.includes("70") && badtXml.includes("[đoản?]"));
+
+    const prepared = prepareWordTemplateData({
+      caseRecord: { id: "CA-002", recordCode: "HS-2026-0102", age: 43, gender: "Nữ" },
+      doctorUser: DOCTOR,
+      payload: { workflowStatus: "approved", approvalConfirmed: true, mergedDraft: DRAFT, labItems: [] },
+    });
+    const xml = entriesOf(await buildMedicalRecordDocxBuffer(prepared.data)).get("word/document.xml").toString("utf8");
     assert.ok(xml.includes("[Ẩn danh theo quy chế bảo mật] · Mã ca CA-002"));
     assert.ok(xml.includes("70 kg (BMI 24,2)"));
     const cellFill = (paraId) => {

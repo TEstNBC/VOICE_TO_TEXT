@@ -59,26 +59,23 @@ describe("T43-B: parser", () => {
 });
 
 describe("T43-B: file Word", () => {
-  test("có dòng tham chiếu trong nội dung, ngay sau bảng nhiệt, ngoài các ô số đo", async () => {
+  test("có dòng tham chiếu trong nội dung, ngay dưới dòng nhiệt lưu 4.1, ngoài chỗ số đo", async () => {
     const xml = await documentXml(WITH_REF);
     const lines = parse(WITH_REF).tempReferenceLines;
     for (const line of lines) assert.equal(textOf(xml).split(line).length, 2, line);
-    const valueCell = xml.indexOf('w14:paraId="3970DBBA"');
+    const tempAnchor = xml.indexOf('w14:paraId="37080170"');
     const at = xml.indexOf(LABEL);
-    assert.ok(at > xml.indexOf("</w:tbl>", valueCell) && at < xml.indexOf('w14:paraId="5FABB27B"'));
+    assert.ok(at > xml.indexOf("</w:p>", tempAnchor) && at < xml.indexOf('w14:paraId="492BF5DC"'));
   });
 
-  test("ngoài khung tham chiếu, nội dung y hệt bản không có tham chiếu", async () => {
+  test("ngoài đoạn tham chiếu, nội dung y hệt bản không có tham chiếu", async () => {
     const [a, b] = [await documentXml(WITH_REF), await documentXml(withoutRef(WITH_REF))];
     assert.ok(!b.includes("THAM CHIẾU NHIỆT LƯU") && !textOf(b).includes(LABEL));
-    const end = a.indexOf('<w:p w14:paraId="5FABB27B"');
-    const start = a.lastIndexOf("</w:tbl>", end) + "</w:tbl>".length;
-    const endB = b.indexOf('<w:p w14:paraId="5FABB27B"');
-    const startB = b.lastIndexOf("</w:tbl>", endB) + "</w:tbl>".length;
-    // T45: khi có khung tham chiếu, bảng nhiệt được đưa từ bảng nổi về trong dòng (chỉ khác đúng thẻ tblpPr này)
-    const at = b.lastIndexOf("<w:tblpPr", startB);
-    const inlineHead = b.slice(0, at) + b.slice(b.indexOf("/>", at) + 2, startB);
-    assert.equal(a.slice(0, start) + a.slice(end), inlineHead + b.slice(endB));
+    const end = a.indexOf('<w:p w14:paraId="492BF5DC"');
+    const start = a.indexOf("</w:p>", a.indexOf('w14:paraId="37080170"')) + "</w:p>".length;
+    const endB = b.indexOf('<w:p w14:paraId="492BF5DC"');
+    const startB = b.indexOf("</w:p>", b.indexOf('w14:paraId="37080170"')) + "</w:p>".length;
+    assert.equal(a.slice(0, start) + a.slice(end), b.slice(0, startB) + b.slice(endB));
   });
 });
 

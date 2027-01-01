@@ -4,19 +4,26 @@ import fs from "node:fs";
 import { describe, test } from "node:test";
 
 import { composeVietYDraft } from "../lib/merge/viet-y-draft-composer.js";
+import { buildMedicalRecordDocxBuffer } from "../lib/word-export/docx-builder.js";
 import { exportApprovedCaseDocx } from "../lib/word-export/export-service.js";
 import { readZipEntries } from "../lib/word-export/ooxml-zip.js";
+import { prepareWordTemplateData } from "../lib/word-export/template-schema.js";
 import { GUIDANCE_WARNING } from "../lib/word-export/viet-y-template-fill.js";
 
 const DOCTOR = { id: "user_bacsi1_demo", role: "doctor", name: "BS. Phụ trách Việt Y", email: "bs1@viety.local" };
 const documentOf = (buf) => readZipEntries(buf).find((e) => e.name === "word/document.xml").data.toString("utf8");
 const TEMPLATE_XML = documentOf(fs.readFileSync("assets/templates/viet-y-benh-an-mau.docx"));
 
+// T131: exportApprovedCaseDocx xuất form BADT mới; test bảng Lục bộ / bảng nhiệt mẫu cũ kiểm qua buildMedicalRecordDocxBuffer
 async function exportXml(mergedDraft) {
   const body = { caseId: "CA-001", workflowStatus: "approved", approvalConfirmed: true, approvedAt: "09:30", mergedDraft, labItems: [] };
-  const res = await exportApprovedCaseDocx({ user: DOCTOR, body });
-  assert.equal(res.status, 200);
-  return documentOf(res.buffer);
+  assert.equal((await exportApprovedCaseDocx({ user: DOCTOR, body })).status, 200);
+  const prepared = prepareWordTemplateData({
+    caseRecord: { id: "CA-001", visitTime: "08:30", age: 42, gender: "Nam" },
+    doctorUser: DOCTOR,
+    payload: body,
+  });
+  return documentOf(await buildMedicalRecordDocxBuffer(prepared.data));
 }
 const compose = (handwritingText) => composeVietYDraft({ caseRecord: { id: "CA-001", visitTime: "08:30", age: 42, gender: "Nam" }, handwritingText });
 const FULL = compose("Chiều cao: 1,70 m\nTrán: 37,2\nTrán: 36,6 (tham chiếu)\nMạch: phù hoạt");

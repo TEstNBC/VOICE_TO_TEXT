@@ -7,6 +7,8 @@ import fs from "node:fs";
 import { describe, test } from "node:test";
 
 import { composeVietYDraft } from "../lib/merge/viet-y-draft-composer.js";
+import { getCaseForUser } from "../lib/cases.js";
+import { buildMedicalRecordDocxBuffer } from "../lib/word-export/docx-builder.js";
 import { exportApprovedCaseDocx } from "../lib/word-export/export-service.js";
 import { readZipEntries } from "../lib/word-export/ooxml-zip.js";
 import { prepareWordTemplateData } from "../lib/word-export/template-schema.js";
@@ -56,14 +58,16 @@ function makeData(mergedDraft, caseRecord = CASE) {
   return res.data;
 }
 
+// T131: exportApprovedCaseDocx xuất form BADT mới; test neo mẫu cũ T126 kiểm trên buildMedicalRecordDocxBuffer với đúng bản ghi CA-002 của getCaseForUser
 async function exportXml(mergedDraft) {
   const res = await exportApprovedCaseDocx({
     user: DOCTOR,
     body: { caseId: "CA-002", workflowStatus: "approved", approvalConfirmed: true, approvedAt: "09:30", mergedDraft, labItems: [] },
   });
   assert.equal(res.status, 200);
-  const entries = readZipEntries(res.buffer);
-  const xml = entries.find((e) => e.name === "word/document.xml").data.toString("utf8");
+  const realCa002 = getCaseForUser(DOCTOR, "CA-002").body.case;
+  const buf = await buildMedicalRecordDocxBuffer(makeData(mergedDraft, realCa002));
+  const xml = readZipEntries(buf).find((e) => e.name === "word/document.xml").data.toString("utf8");
   assert.equal(isWellFormedXml(xml), true);
   return xml;
 }

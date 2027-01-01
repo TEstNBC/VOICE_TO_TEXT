@@ -4,18 +4,28 @@ import fs from "node:fs";
 import { describe, test } from "node:test";
 
 import { composeVietYDraft } from "../lib/merge/viet-y-draft-composer.js";
+import { buildMedicalRecordDocxBuffer } from "../lib/word-export/docx-builder.js";
 import { exportApprovedCaseDocx } from "../lib/word-export/export-service.js";
 import { readZipEntries } from "../lib/word-export/ooxml-zip.js";
+import { prepareWordTemplateData } from "../lib/word-export/template-schema.js";
 
 const DOCTOR = { id: "user_bacsi1_demo", role: "doctor", name: "BS. Phụ trách Việt Y", email: "bs1@viety.local" };
 const documentOf = (buf) => readZipEntries(buf).find((e) => e.name === "word/document.xml").data.toString("utf8");
 const TEMPLATE_XML = documentOf(fs.readFileSync("assets/templates/viet-y-benh-an-mau.docx"));
 
+// T131: exportApprovedCaseDocx chuyển sang form BADT mới; test trình bày bảng mẫu cũ giữ qua buildMedicalRecordDocxBuffer
 async function exportXml(mergedDraft) {
-  const body = { caseId: "CA-002", workflowStatus: "approved", approvalConfirmed: true, approvedAt: "09:30", mergedDraft, labItems: [] };
-  const res = await exportApprovedCaseDocx({ user: DOCTOR, body });
+  const res = await exportApprovedCaseDocx({
+    user: DOCTOR,
+    body: { caseId: "CA-002", workflowStatus: "approved", approvalConfirmed: true, approvedAt: "09:30", mergedDraft, labItems: [] },
+  });
   assert.equal(res.status, 200);
-  return documentOf(res.buffer);
+  const prepared = prepareWordTemplateData({
+    caseRecord: { id: "CA-002", recordCode: "HS-2026-0102", age: 43, gender: "Nữ" },
+    doctorUser: DOCTOR,
+    payload: { workflowStatus: "approved", approvalConfirmed: true, approvedAt: "09:30", mergedDraft, labItems: [] },
+  });
+  return documentOf(await buildMedicalRecordDocxBuffer(prepared.data));
 }
 const compose = (handwritingText) => composeVietYDraft({ caseRecord: { id: "CA-002", age: 43, gender: "Nữ" }, handwritingText });
 const textOf = (xml) => [...xml.matchAll(/<w:t(?: [^>]*)?>([^<]*)<\/w:t>/g)].map((m) => m[1]).join("");

@@ -177,24 +177,17 @@ Mở một tệp này là thấy toàn bộ tài liệu và sơ đồ/prototype 
 | `giao-viec/t91a-xac-nhan-tai-cho-va-reset-che-do.md` | Brief T91a: hỏi xác nhận ngay trên trang thay `window.confirm`, chế độ nháp về auto khi đổi ca, build sạch cảnh báo đọc mẫu Word. |
 | `giao-viec/t106-thu-fpt-llm.md` | T106: thử API FPT token-api cho mục 2 (chữ viết tay) và mục 3 (phiếu xét nghiệm); bước 0 script thử với ảnh giả, bước 1 nhà cung cấp `fpt-llm`. |
 | `giao-viec/t107-chan-them-lieu-chan-doan-con-lot.md` | Brief T107: bổ sung mẫu chặn thêm còn lọt ở bộ lọc nháp Claude (chỉ chặn thêm). |
-| `giao-viec/t110-test-docx-styles-docx-table.md` | Brief T110: test trực tiếp cho lib/word-preview/docx-styles.js và docx-table.js. |
-| `giao-viec/t111-test-measure-line-cell-map-preconditions.md` | Brief T111: test trực tiếp cho measure-line, measure-cell-map và agent-run-preconditions. |
-| `giao-viec/t112-test-draft-sections-mcp-tools.md` | Brief T112: test trực tiếp cho viet-y-draft-sections và hai công cụ MCP ghi-nhap-hsba, danh-sach-ca. |
-| `giao-viec/t113-test-measure-rows-para-style-xml.md` | Brief T113: test trực tiếp cho measure-rows, docx-para-style và các hàm phụ của docx-xml. |
+| `giao-viec/t110-test-docx-styles-docx-table.md`, `giao-viec/t111-test-measure-line-cell-map-preconditions.md`, `giao-viec/t112-test-draft-sections-mcp-tools.md`, `giao-viec/t113-test-measure-rows-para-style-xml.md` | Brief T110: test trực tiếp cho lib/word-preview/docx-styles.js và docx-table.js. Brief T111: test trực tiếp cho measure-line, measure-cell-map và agent-run-preconditions. Brief T112: test trực tiếp cho viet-y-draft-sections và hai công cụ MCP ghi-nhap-hsba, danh-sach-ca. Brief T113: test trực tiếp cho measure-rows, docx-para-style và các hàm phụ của docx-xml. |
 | `giao-viec/t114-soan-nhap-bang-fpt.md` | Brief T114: nút 'Soạn nháp bằng FPT' trong Khu vực cho Claude (thử FPT thay Claude, bác sĩ vẫn duyệt). |
 | `giao-viec/t150-tang-truoc-ten-benh.md` | Brief T150: chữ `tăng` trước tên bệnh (ví dụ tăng huyết áp) không còn bị hiểu là kê thêm thuốc. |
-| `giao-viec/t116-nhieu-nha-cung-cap-soan-nhap.md` | Brief T116: Khu vực soạn nháp chọn được nhiều nhà cung cấp AI (FPT, tương thích OpenAI, Gemini, Claude API tùy chọn). |
-| `giao-viec/t119-openai-compatible-ocr-merge.md` | Brief T119: đọc chữ viết tay, đọc phiếu xét nghiệm và gộp hồ sơ dùng được model bất kỳ chuẩn OpenAI (openai-compatible). |
+| `giao-viec/t116-nhieu-nha-cung-cap-soan-nhap.md`, `giao-viec/t119-openai-compatible-ocr-merge.md` | Brief T116: Khu vực soạn nháp chọn được nhiều nhà cung cấp AI (FPT, tương thích OpenAI, Gemini, Claude API tùy chọn). Brief T119: đọc chữ viết tay, đọc phiếu xét nghiệm và gộp hồ sơ dùng được model bất kỳ chuẩn OpenAI (openai-compatible). |
 | `giao-viec/t151-bo-ba-dong-va-chu-dinh.md` | Brief T151: phần nới T150 không làm mất dòng mà bản cũ giữ; chữ ra lệnh dính tên thuốc (`stoplosartan`) vẫn bị chặn. |
 | `giao-viec/t120-test-bo-loc-nhap-va-nguon-soan-nhap.md` | Brief T120: test trực tiếp cho bộ lọc nháp Claude (underscore-guard, drop-blocked-pairs), nguồn soạn nháp và lớp gọi OpenAI. |
-| `giao-viec/t124-trang-hoi-benh-p1.md` | Brief T124: trang Hỏi bệnh bước P1 (3 màn, một phiên Soniox cả buổi, chọn đáp án + nói, dữ liệu giả, chưa lưu server). |
-| `giao-viec/t125-test-quyet-dinh-hoi-benh.md` | Brief T125: tách logic quyết định khi im lặng của trang Hỏi bệnh ra hàm thuần và thêm test ca biên. |
+| `giao-viec/t124-trang-hoi-benh-p1.md`, `giao-viec/t125-test-quyet-dinh-hoi-benh.md` | Brief T124: trang Hỏi bệnh bước P1 (3 màn, một phiên Soniox cả buổi, chọn đáp án + nói, dữ liệu giả, chưa lưu server). Brief T125: tách logic quyết định khi im lặng của trang Hỏi bệnh ra hàm thuần và thêm test ca biên. |
 | `giao-viec/t126-word-chu-that-dung-form.md`, `giao-viec/t126-sua-mat-chu-word.md` | Brief T126: file Word tải về điền chữ thật vào đúng chỗ trong form (chế độ `final`), màn hình vẫn giữ khung nháp; tệp thứ hai là vòng sửa để không mất chữ bác sĩ đã ghi. |
-| `giao-viec/t131-word-form-badt-moi.md` | Brief T131: file Word tải về dùng form BADT mới. |
-| `giao-viec/t132-man-hinh-form-badt-moi.md` | Brief T132: tờ Word trên màn hình dùng form BADT mới, gỡ form cũ. |
-| `giao-viec/t127-khoi-so-do-nhap-tay.md` | Brief T127: khối "Số đo" nhập tay, nền cho các máy đo. |
-| `giao-viec/t128-tu-vung-y-khoa-soniox.md` | Brief T128: gửi từ vựng y khoa (`context.terms`) cho Soniox khi ghi âm và hỏi bệnh. |
-| `giao-viec/t129-may-pi-cms70a.md` | Brief T129: nối máy PI Contec CMS70A vào khối "Số đo" (sau T127 và sau khi thử máy thật). |
+| `giao-viec/t131-word-form-badt-moi.md`, `giao-viec/t131b-dien-form-badt.md`, `giao-viec/t131c-sua-mat-chu-badt.md`, `giao-viec/t131d-so-nhiet-dung-vung.md` | Brief T131: file Word tải về dùng form BADT mới; tệp hai viết hàm điền form; tệp ba và bốn là hai vòng sửa. |
+| `giao-viec/t132-man-hinh-form-badt-moi.md` | Brief T132: tờ Word trên màn hình dùng form BADT mới, chưa gỡ form cũ. |
+| `giao-viec/t127-khoi-so-do-nhap-tay.md`, `giao-viec/t128-tu-vung-y-khoa-soniox.md`, `giao-viec/t129-may-pi-cms70a.md` | Brief T127: khối "Số đo" nhập tay, nền cho các máy đo. Brief T128: gửi từ vựng y khoa (`context.terms`) cho Soniox khi ghi âm và hỏi bệnh. Brief T129: nối máy PI Contec CMS70A vào khối "Số đo" (sau T127 và sau khi thử máy thật). |
 | `giao-viec/t152-va-lo-bo-loc-nhap.md` | Brief T152: vá chạy chậm bậc hai, y lệnh tách 3 dòng và chữ dính tên thuốc trong bộ lọc nháp Claude, bộ gộp A5. |
 | `giao-viec/t154-manh-y-lenh-va-chan-oan.md` | Brief T154: chặn thêm cách viết y lệnh tách 3 dòng và thôi bỏ nhầm câu triệu chứng đứng cạnh câu được cứu. |
 

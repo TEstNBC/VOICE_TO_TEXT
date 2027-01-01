@@ -171,16 +171,17 @@ describe("T47 — đầu cuối ra ô Ngày của Word", () => {
     const res = await exportApprovedCaseDocx({ user: DOCTOR, body });
     assert.equal(res.status, 200);
     const xml = readZipEntries(res.buffer).find((e) => e.name === "word/document.xml").data.toString("utf8");
-    const at = xml.indexOf('w14:paraId="2BF7F6C7"');
+    const at = xml.indexOf('w14:paraId="4F70EB27"');
     const para = xml.slice(xml.lastIndexOf("<w:p ", at), xml.indexOf("</w:p>", at));
     return [...para.matchAll(/<w:t(?: [^>]*)?>([^<]*)<\/w:t>/g)].map((m) => m[1]).join("");
   };
 
   test("có ngày khám thì điền", async () => {
-    assert.equal(await dateCell("Ngày khám: 24/12/2026"), "24/12/2026");
+    assert.ok((await dateCell("Ngày khám: 24/12/2026")).includes("ngày 24/12/2026"));
   });
 
-  test("không có ngày khám thì để trống (T126: chế độ final không in [BS điền])", async () => {
-    assert.equal(await dateCell("Đau đầu 2 tuần"), "");
+  test("không có ngày khám thì để trống (T126/T131: không in [BS điền])", async () => {
+    const text = await dateCell("Đau đầu 2 tuần");
+    assert.ok(text.includes("ngày ……/……/……") && !text.includes("[BS điền]"));
   });
 });

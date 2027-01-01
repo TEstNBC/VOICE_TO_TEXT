@@ -9,6 +9,7 @@ import { fileURLToPath } from "node:url";
 import { getConfirmQuestion, isConfirmed, mustAsk, visibleFor } from "../lib/review/confirm-questions.js";
 import { modeForCase, nextModeState } from "../lib/auto-draft/draft-mode.js";
 import { TEMPLATE_RELATIVE_PATH, readTemplateFile } from "../lib/word-export/docx-builder.js";
+import { BADT_TEMPLATE_RELATIVE_PATH } from "../lib/word-export/badt-docx-builder.js";
 import nextConfig from "../next.config.mjs";
 
 const ROOT_DIR = path.resolve(path.dirname(fileURLToPath(import.meta.url)), "..");
@@ -171,11 +172,10 @@ describe("T91a — đọc mẫu Word bằng đường dẫn cố định, vẫn 
     assert.ok(buffer.equals(fs.readFileSync(path.join(ROOT_DIR, TEMPLATE_RELATIVE_PATH))));
   });
 
-  test("next.config khai báo outputFileTracingIncludes cho 2 route dùng mẫu, đúng 1 tệp", () => {
+  test("next.config khai báo outputFileTracingIncludes đúng tệp mẫu cho 2 route dùng mẫu", () => {
     const includes = nextConfig.outputFileTracingIncludes ?? {};
-    for (const route of ["/api/mau-word", "/api/xuat-word"]) {
-      assert.deepEqual(includes[route], [`./${TEMPLATE_RELATIVE_PATH}`], route);
-    }
+    assert.deepEqual(includes["/api/mau-word"], [`./${TEMPLATE_RELATIVE_PATH}`], "/api/mau-word");
+    assert.deepEqual(includes["/api/xuat-word"], [`./${TEMPLATE_RELATIVE_PATH}`, `./${BADT_TEMPLATE_RELATIVE_PATH}`], "/api/xuat-word");
     assert.ok(fs.existsSync(path.join(ROOT_DIR, "app/api/mau-word/route.js")));
     assert.ok(fs.existsSync(path.join(ROOT_DIR, "app/api/xuat-word/route.js")));
   });

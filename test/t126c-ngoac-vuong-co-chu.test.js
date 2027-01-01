@@ -5,10 +5,13 @@
 import assert from "node:assert/strict";
 import { describe, test } from "node:test";
 
+import { buildMedicalRecordDocxBuffer } from "../lib/word-export/docx-builder.js";
 import { exportApprovedCaseDocx } from "../lib/word-export/export-service.js";
 import { readZipEntries } from "../lib/word-export/ooxml-zip.js";
+import { prepareWordTemplateData } from "../lib/word-export/template-schema.js";
 
 const DOCTOR = { id: "user_bacsi1_demo", role: "doctor", name: "BS. Phụ trách Việt Y", email: "bs1@viety.local" };
+const CASE = { id: "CA-002", recordCode: "HS-2026-0102", age: 43, gender: "Nữ" };
 const PULSE_ALL = ["5710399F", "47A2CC59", "368380E5", "2242ABBD", "4037AC5D", "33F23B9E", "51209852", "638933B1"];
 
 const unesc = (s) => s.replace(/&lt;/g, "<").replace(/&gt;/g, ">").replace(/&quot;/g, '"').replace(/&amp;/g, "&");
@@ -41,12 +44,11 @@ function isWellFormedXml(xml) {
 }
 
 async function exportXml(mergedDraft) {
-  const res = await exportApprovedCaseDocx({
-    user: DOCTOR,
-    body: { caseId: "CA-002", workflowStatus: "approved", approvalConfirmed: true, approvedAt: "09:30", mergedDraft, labItems: [] },
-  });
-  assert.equal(res.status, 200);
-  const xml = readZipEntries(res.buffer).find((e) => e.name === "word/document.xml").data.toString("utf8");
+  const payload = { caseId: "CA-002", workflowStatus: "approved", approvalConfirmed: true, approvedAt: "09:30", mergedDraft, labItems: [] };
+  assert.equal((await exportApprovedCaseDocx({ user: DOCTOR, body: payload })).status, 200);
+  const prepared = prepareWordTemplateData({ caseRecord: CASE, doctorUser: DOCTOR, payload });
+  const buf = await buildMedicalRecordDocxBuffer(prepared.data);
+  const xml = readZipEntries(buf).find((e) => e.name === "word/document.xml").data.toString("utf8");
   assert.equal(isWellFormedXml(xml), true);
   return xml;
 }
