@@ -612,3 +612,10 @@
 - Sửa nhỏ: câu nói tự do và câu số nay NỐI lời mới vào lời cũ (trước đây ghi đè, quay lại Câu trước rồi nói tiếp thì mất lời cũ).
 - 16 test mới (`test/t125-*.test.js`): đủ 4 kiểu câu, khớp/không khớp/nhập nhằng, nối ghi chú, ca biên reducer và segmenter. Lỗi cố ý đều làm test đỏ.
 - Còn lại: reducer vẫn cho `next` tăng index sau khi `finish` sớm (vô hại, giao diện không gửi); hook ghép mic/hẹn giờ vẫn chưa có test vì chưa có bộ render React.
+
+## 2027-01-01 - T130: Lấy nhiệt độ và huyết áp từ lời bác sĩ nói (phần lib)
+
+- Tệp mới `lib/merge/viet-y-spoken-vitals.js` (+ `viet-y-spoken-number.js` đọc số bằng chữ): nhận nhiệt độ trán / lòng bàn tay / lòng bàn chân ("trán 36,5", "36 độ 2", "ba mươi sáu độ rưỡi") và huyết áp tay trái/phải ("128 trên 82", "128/82", số bằng chữ).
+- Chỉ nhận khi câu nói rõ vị trí đo; nhiệt độ ngoài 34–42 °C, huyết áp vô lý, số đi kèm tuổi/ngày/mg/viên... bị bỏ. Nói lại thì lấy số sau, kèm `changed` và `previous`.
+- `extractVietYClinicalData` trả thêm `spokenVitals` (chỉ đề xuất, KHÔNG ghi vào `boTuChuan`). 6 test ở `test/viet-y-spoken-vitals.test.js`.
+- Còn lại: giao diện bác sĩ bấm xác nhận (T127), và luật "số từ máy đứng trước số nghe được, lệch thì báo" khi có máy đo (Việc 7, 8).
