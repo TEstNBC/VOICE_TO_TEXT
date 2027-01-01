@@ -7,6 +7,7 @@ import { useCallback, useEffect, useRef } from "react";
 import { composeLocalDraft } from "@/lib/auto-draft/compose-local-draft";
 import { applyAiDraft, applyAutoDraft, isDraftStructureBroken, resolveOffer, restartDraft } from "@/lib/auto-draft/draft-sync";
 import { planClaudeDraft } from "@/lib/claude-draft/accept-plan";
+import { overlayMeasureBlocks } from "@/lib/measures/overlay";
 import { composeVietYDraft } from "@/lib/merge/viet-y-draft-composer";
 
 const IDLE_DELAY_MS = 600;
@@ -15,7 +16,7 @@ const MAX_WAIT_MS = 3000; // ghi âm liên tục vẫn cập nhật ít nhất m
 
 export function useAutoDraft({ currentCase, currentDraft, isLocked, applySyncedDraft }) {
   const caseId = currentCase?.id ?? "";
-  const { speechText, handwritingText, labItems, doctorNote, symptoms, mergedDraft, draftSync } = currentDraft;
+  const { speechText, handwritingText, labItems, doctorNote, symptoms, mergedDraft, draftSync, measures } = currentDraft;
   const firstChangeAtRef = useRef(0);
   const aiSourcesRef = useRef(null);
 
@@ -39,7 +40,7 @@ export function useAutoDraft({ currentCase, currentDraft, isLocked, applySyncedD
     const runWhenNotTyping = () => { if (document.activeElement?.id !== PLAIN_EDITOR_ID) syncNow(); };
     const timer = setTimeout(runWhenNotTyping, Math.min(IDLE_DELAY_MS, maxLeft));
     return () => clearTimeout(timer);
-  }, [caseId, isLocked, speechText, handwritingText, labItems, doctorNote, symptoms, syncNow]);
+  }, [caseId, isLocked, speechText, handwritingText, labItems, doctorNote, symptoms, measures, syncNow]);
 
   // Ghi nhớ đúng các nguồn đã gửi đi gộp để khi có kết quả thì so sánh cho đúng
   const rememberAiSources = useCallback((sources) => { aiSourcesRef.current = sources; }, []);
@@ -48,7 +49,9 @@ export function useAutoDraft({ currentCase, currentDraft, isLocked, applySyncedD
   const handleAiMerged = useCallback((targetCaseId, aiDraft) => {
     applySyncedDraft(targetCaseId, (latest) => {
       const freshOf = (sources) => composeLocalDraft({ caseRecord: currentCase, ...sources });
-      const merged = applyAiDraft({ draft: latest.mergedDraft, sync: latest.draftSync, aiDraft, fresh: freshOf(aiSourcesRef.current ?? latest) });
+      // Số đo không gửi cho AI nên đặt lại 4a, 4d, 4e từ bản có số đo trước khi nhận
+      const keptAi = overlayMeasureBlocks(aiDraft, freshOf(latest).draft, latest.measures);
+      const merged = applyAiDraft({ draft: latest.mergedDraft, sync: latest.draftSync, aiDraft: keptAi, fresh: freshOf(aiSourcesRef.current ?? latest) });
       return applyAutoDraft({ ...merged, fresh: freshOf(latest) });
     });
   }, [applySyncedDraft, currentCase]);
