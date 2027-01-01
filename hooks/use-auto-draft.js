@@ -75,6 +75,7 @@ export function useAutoDraft({ currentCase, currentDraft, isLocked, applySyncedD
         skeleton: composeVietYDraft({ caseRecord }),
         claudeText: text,
         allowReplace,
+        measures: latest.measures,
       });
       result = plan.result;
       if (plan.result === "applied") {

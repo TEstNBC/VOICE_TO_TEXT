@@ -638,3 +638,11 @@
 - Dấu phẩy và dấu câu là ranh giới: không đọc phần lẻ sang vế sau ("trán 36 độ, năm nay 40 tuổi" ra 36), và chỉ xét đơn vị tuổi/ngày khi chưa qua dấu phẩy ("128 trên 82, năm ngày nay" vẫn nhận).
 - Nói lại lòng bàn tay/lòng bàn chân nay báo đúng `changed` (mốc khớp một lần). "36 độ hai lăm" ra 36,25; quá 2 chữ số lẻ hoặc số lẻ đứng trước từ lạ thì không nhận. Nhận thêm "36,5°C" và "tay phải 131/84 tay trái 128/82".
 - `spokenVitals` đọc từ bản đã che số cũ ("lần trước trán 37,5" không còn thành đề xuất). Thêm 6 test.
+
+## 2027-01-02 - T127 vòng sửa: khối "Số đo" không làm mất số
+- Lỗi 1: `getMeasuredBlockKeys` (`lib/measures/overlay.js`) liệt kê đúng mục có số nhập (`sec4a`, `sec4d`, `sec4e`); `planClaudeDraft` (`lib/claude-draft/accept-plan.js`) nhận thêm `measures` (từ `hooks/use-auto-draft.js`) để khi thay trọn nháp mất cấu trúc vẫn giữ số đã nhập và đưa bản Claude khác biệt (khác khung trống) sang `offers` (`from: "claude"`).
+- Lỗi 2: `applyMeasuresToData` giữ số chung khác tay nhập vào `bpUnsided`/`hrUnsided` khi mới nhập một tay để `buildSection4Lines` in dòng `Ghi chú ghi thêm: ... (không ghi tay nào)` ngay dưới dòng `Áp huyết:` ở 4a; `findMeasureConflicts` báo cảnh báo số chung khi khác mọi tay đã nhập (đủ hai tay chỉ cảnh báo, trùng một tay thì bỏ qua).
+- Lỗi nhẹ 3–7: thêm cảnh báo khác số bảng PI (PI, PR) so bằng số; chặn số lẻ ở tâm thu/tâm trương/nhịp tim/PR (`ranges.js`); so SpO2 bằng số và hiện dấu phẩy thập phân; đổi `|` và xuống dòng trong ô Sóng thành dấu cách; hiện lời nhắc khi chỉ nhập tâm thu hoặc tâm trương ở `components/doctor/measures-panel.js`.
+- Kiểm thử: thêm `test/t127b-khong-mat-so-do.test.js` (13 ca; ca 1, 3, 6, 7, 10, 11, 12, 13 đỏ trên mã cũ và xanh trên mã mới). Chưa kiểm thử giao diện React trực tiếp trên trình duyệt (lời nhắc thiếu cặp huyết áp ở 360px).
+- Nhận bản AI gộp: `overlayMeasureBlocks` nay chỉ đặt lại mục có số nhập (trước đây đặt lại cả 4a, 4d, 4e).
+- Soát độc lập: không có lỗi nặng; không truyền số đo thì kết quả giống hệt mã cũ. Để lại việc sau: PR ghi kèm "l/p" chưa được cảnh báo; số chưa chắc `[..?]` cảnh báo chưa đồng nhất; bản Claude chỉ khác khoảng trắng cuối dòng vẫn tạo đề xuất trống; dán khung mẫu trống rồi nhận nháp Claude vẫn có thể mất số đã nhập (lỗi có từ trước).
