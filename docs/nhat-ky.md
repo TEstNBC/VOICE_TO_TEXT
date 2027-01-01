@@ -620,3 +620,8 @@
 - `composeVietYDraft` và `composeLocalDraft` nhận thêm `measures`; không truyền thì nháp y hệt cũ. Số đo không gửi cho AI, không lưu database hay trình duyệt, không log.
 - 8 test `test/t127-khoi-so-do.test.js`. Chưa có bộ render React nên phần giao diện và chặn sửa khi ca khóa (đi qua `updateCurrentCaseDraft`) chưa có test tự động; cần thử tay ở 360px.
 - Còn lại: nối máy PI (T129), máy huyết áp, số nghe từ mic (T130) vào `source` "may_do" / "ghi_am".
+
+## 2027-01-01 - T128: gợi ý từ y khoa cho ghi âm Soniox
+- Việc: cấu hình khởi động Soniox gửi thêm `context` (domain, topic, danh sách từ y khoa) cho mỗi phiên; giữ nguyên `model`, `language_hints`, tách người nói; không dịch, không tự sửa chữ sau nhận dạng.
+- File: mới `lib/soniox/medical-terms.js` (chia nhóm, phòng khám duyệt và bổ sung), `test/t128-tu-vung-y-khoa.test.js` (4 test); sửa `lib/soniox/constants.js`, `test/soniox-transcript.test.js`.
+- CHƯA đo độ chính xác và chưa thử với Soniox thật: người dùng cần đọc cùng một đoạn mẫu trước và sau, đếm số từ y khoa sai rồi ghi vào đây.
