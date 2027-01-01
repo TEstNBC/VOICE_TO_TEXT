@@ -619,3 +619,8 @@
 - Chỉ nhận khi câu nói rõ vị trí đo; nhiệt độ ngoài 34–42 °C, huyết áp vô lý, số đi kèm tuổi/ngày/mg/viên... bị bỏ. Nói lại thì lấy số sau, kèm `changed` và `previous`.
 - `extractVietYClinicalData` trả thêm `spokenVitals` (chỉ đề xuất, KHÔNG ghi vào `boTuChuan`). 6 test ở `test/viet-y-spoken-vitals.test.js`.
 - Còn lại: giao diện bác sĩ bấm xác nhận (T127), và luật "số từ máy đứng trước số nghe được, lệch thì báo" khi có máy đo (Việc 7, 8).
+
+## 2027-01-01 - T128: gợi ý từ y khoa cho ghi âm Soniox
+- Việc: cấu hình khởi động Soniox gửi thêm `context` (domain, topic, danh sách từ y khoa) cho mỗi phiên; giữ nguyên `model`, `language_hints`, tách người nói; không dịch, không tự sửa chữ sau nhận dạng.
+- File: mới `lib/soniox/medical-terms.js` (chia nhóm, phòng khám duyệt và bổ sung), `test/t128-tu-vung-y-khoa.test.js` (4 test); sửa `lib/soniox/constants.js`, `test/soniox-transcript.test.js`.
+- CHƯA đo độ chính xác và chưa thử với Soniox thật: người dùng cần đọc cùng một đoạn mẫu trước và sau, đếm số từ y khoa sai rồi ghi vào đây.
