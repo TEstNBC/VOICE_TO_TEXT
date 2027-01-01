@@ -87,3 +87,19 @@ T127 đã vào `main` (PR #155). Việc này làm trên nhánh mới `t127-sua-m
 Chỉ chạy các lệnh được phép: `git status --short`, `git diff`, `git diff --stat`, `git log --oneline -5`, `git branch --show-current`, `npm run lint`, `npm test`, `npm run build`. Không commit, không push. Không gọi `codex_delegate`. Không đọc `.env*` và `node_modules`.
 
 Báo cáo cuối bằng tiếng Việt: tệp đã sửa, kết quả lint, test, build, việc chưa làm được.
+
+## Vòng 2 (sau soát độc lập)
+
+Vòng 1 đã đạt và đã commit. Chỉ sửa thêm 4 điểm dưới, giữ nguyên mọi hành vi khác của vòng 1.
+
+1. **PR ghi kèm đơn vị** (`lib/measures/conflicts.js`): ghi chú `Phổi | 5,2 | 5,4 | 72 | 74 l/p | đều`, nhập PR(P) 90 thì phải báo `Phổi PR(P): ghi chú ghi 74, khác số vừa nhập 90`. Bỏ đuôi `l/p`, `bpm`, `lần/phút`, `nhịp/phút` trước khi đọc số PR.
+2. **Số chưa chắc `[..?]`**: so phần số bên trong, cho mọi loại số đo.
+   - Trùng số nhập: không cảnh báo, không thêm dòng "Ghi chú ghi thêm".
+   - Khác: cảnh báo, số ghi kèm chữ "(chưa chắc)", ví dụ `Trán: ghi chú ghi 37,2 (chưa chắc), khác số vừa nhập 36,5`. Huyết áp và nhịp tim không rõ tay vẫn theo luật vòng 1, dòng thêm giữ nguyên dạng `130/[85?]`.
+   - SpO2 `[97?]` bộ đọc ghi chú không nhận: để nguyên, không sửa bộ đọc.
+3. **Đề xuất trống** (`lib/claude-draft/accept-plan.js`): so bản Claude với khung mẫu sau khi bỏ khoảng trắng cuối từng dòng. Chỉ khác khoảng trắng thì không tạo đề xuất.
+4. **Nháp còn đủ mục nhưng là khung trống do bác sĩ dán vào**: `draft` = khung mẫu, `sync = null`, đã nhập 128/82, Claude có 130/85. Hiện 4a thành 130/85, không có đề xuất. Phải giống lỗi 1: nháp giữ 128/82, bản Claude thành đề xuất. Áp dụng cho mọi mục có số nhập mà `planClaudeDraft` vừa lấy bản Claude thay vào; mục bác sĩ đã tự sửa chữ thì giữ luật hiện có.
+
+Test, thêm tệp mới `test/t127c-so-do-vong-2.test.js`: mỗi điểm ít nhất một ca đỏ với code vòng 1. Thêm ca 4d và 4e có số nhập khi nhận nháp Claude (nháp mất cấu trúc), và ca không truyền `measures` thì `planClaudeDraft` giống hệt vòng 1 với nháp khung trống.
+Được sửa: `lib/measures/conflicts.js`, `lib/measures/apply-measures.js`, `lib/claude-draft/accept-plan.js`, tệp test mới. Không sửa `docs/`. Các quy định khác và mục "Xong khi" như trên.
+Máy đang chạy nhiều việc: nếu chỉ test đo tốc độ hoặc test hẹn giờ cũ đỏ thì chạy lại một lần và ghi rõ trong báo cáo.
