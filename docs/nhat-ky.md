@@ -612,3 +612,8 @@
 - Sửa nhỏ: câu nói tự do và câu số nay NỐI lời mới vào lời cũ (trước đây ghi đè, quay lại Câu trước rồi nói tiếp thì mất lời cũ).
 - 16 test mới (`test/t125-*.test.js`): đủ 4 kiểu câu, khớp/không khớp/nhập nhằng, nối ghi chú, ca biên reducer và segmenter. Lỗi cố ý đều làm test đỏ.
 - Còn lại: reducer vẫn cho `next` tăng index sau khi `finish` sớm (vô hại, giao diện không gửi); hook ghép mic/hẹn giờ vẫn chưa có test vì chưa có bộ render React.
+
+## 2027-01-01 - T128: gợi ý từ y khoa cho ghi âm Soniox
+- Việc: cấu hình khởi động Soniox gửi thêm `context` (domain, topic, danh sách từ y khoa) cho mỗi phiên; giữ nguyên `model`, `language_hints`, tách người nói; không dịch, không tự sửa chữ sau nhận dạng.
+- File: mới `lib/soniox/medical-terms.js` (chia nhóm, phòng khám duyệt và bổ sung), `test/t128-tu-vung-y-khoa.test.js` (4 test); sửa `lib/soniox/constants.js`, `test/soniox-transcript.test.js`.
+- CHƯA đo độ chính xác và chưa thử với Soniox thật: người dùng cần đọc cùng một đoạn mẫu trước và sau, đếm số từ y khoa sai rồi ghi vào đây.
