@@ -191,7 +191,7 @@ Mở một tệp này là thấy toàn bộ tài liệu và sơ đồ/prototype 
 | `giao-viec/t126-word-chu-that-dung-form.md`, `giao-viec/t126-sua-mat-chu-word.md` | Brief T126: file Word tải về điền chữ thật vào đúng chỗ trong form (chế độ `final`), màn hình vẫn giữ khung nháp; tệp thứ hai là vòng sửa để không mất chữ bác sĩ đã ghi. |
 | `giao-viec/t127-khoi-so-do-nhap-tay.md` | Brief T127: khối "Số đo" nhập tay, nền cho các máy đo. |
 | `giao-viec/t128-tu-vung-y-khoa-soniox.md` | Brief T128: gửi từ vựng y khoa (`context.terms`) cho Soniox khi ghi âm và hỏi bệnh. |
-| `giao-viec/t129-may-pi-cms70a.md` | Brief T129: nối máy PI Contec CMS70A vào khối "Số đo" (sau T127 và sau khi thử máy thật). |
+| `giao-viec/t129-may-pi-cms70a.md`, `giao-viec/t130-sua-doc-nham-so.md` | Brief T129: nối máy PI Contec CMS70A vào khối "Số đo" (sau T127 và sau khi thử máy thật). Brief T130 vòng sửa: số đo nghe từ lời nói không đọc nhầm. |
 | `giao-viec/t152-va-lo-bo-loc-nhap.md` | Brief T152: vá chạy chậm bậc hai, y lệnh tách 3 dòng và chữ dính tên thuốc trong bộ lọc nháp Claude, bộ gộp A5. |
 | `giao-viec/t154-manh-y-lenh-va-chan-oan.md` | Brief T154: chặn thêm cách viết y lệnh tách 3 dòng và thôi bỏ nhầm câu triệu chứng đứng cạnh câu được cứu. |
 
