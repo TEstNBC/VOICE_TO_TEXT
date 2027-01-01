@@ -1,0 +1,56 @@
+"use client";
+
+// Khối "Số đo" ngay sau lời trao đổi: bác sĩ gõ thẳng huyết áp, SpO2, nhiệt độ, PI. Số vào đúng ô 4a, 4d, 4e của nháp.
+// Nền để sau này máy đo và lời nói đưa số vào cùng chỗ (source "may_do", "ghi_am"). Không lưu đâu ngoài bộ nhớ trang.
+
+import { useMemo } from "react";
+import SourceCard from "@/components/ui/source-card";
+import { findMeasureConflicts } from "@/lib/measures/conflicts";
+import { getMeasure, hasAnyMeasure } from "@/lib/measures/measures-state";
+import { isBpPair } from "@/lib/measures/ranges";
+import MeasureField from "./measure-field";
+import MeasuresPiTable from "./measures-pi-table";
+
+const SIDES = [["left", "Trái"], ["right", "Phải"]];
+const ZONES = [["forehead", "Trán"], ["palm", "Lòng bàn tay"], ["sole", "Lòng bàn chân"]];
+
+export default function MeasuresPanel({ measures = null, sources = {}, isLocked = false, onChange }) {
+  const { speechText, handwritingText, doctorNote } = sources;
+  const conflicts = useMemo(() => findMeasureConflicts({ speechText, handwritingText, doctorNote }, measures), [speechText, handwritingText, doctorNote, measures]);
+  const get = (path) => getMeasure(measures, path);
+  const field = (label, kind, path, extra = {}) => (
+    <MeasureField key={path.join(".")} label={label} kind={kind} path={path} entry={get(path)} isLocked={isLocked} onChange={onChange} {...extra} />
+  );
+
+  return (
+    <SourceCard title="Số đo" description="Gõ số đo tại chỗ. Số nhập sẽ thay số đọc từ ghi chú." statusText={hasAnyMeasure(measures) ? "Đã có số" : "Chưa nhập"}>
+      <div className="mt-3 flex min-w-0 flex-col gap-4">
+        <section aria-label="Huyết áp và SpO2" className="flex flex-col gap-2.5">
+          <h3 className="text-sm font-semibold text-ink">Huyết áp và SpO2</h3>
+          {SIDES.map(([side, name]) => {
+            const { sys, dia } = measures?.bp?.[side] ?? {};
+            const bad = Boolean(sys && dia) && !isBpPair(sys.value, dia.value);
+            return (
+              <div key={side} className="grid min-w-0 grid-cols-3 gap-2.5">
+                {field(`Tâm thu ${name}`, "sys", ["bp", side, "sys"])}
+                {field(`Tâm trương ${name}`, "dia", ["bp", side, "dia"], { extraError: bad })}
+                {field(`Nhịp tim ${name}`, "hr", ["bp", side, "hr"])}
+              </div>
+            );
+          })}
+          <div className="grid grid-cols-3 gap-2.5">{field("SpO2", "spo2", ["spo2"], { unit: "%" })}</div>
+        </section>
+        <section aria-label="Nhiệt độ" className="flex flex-col gap-2.5">
+          <h3 className="text-sm font-semibold text-ink">Nhiệt độ (°C)</h3>
+          <div className="grid min-w-0 grid-cols-3 gap-2.5">{ZONES.map(([zone, name]) => field(name, "temp", ["thermals", zone]))}</div>
+        </section>
+        <MeasuresPiTable measures={measures} isLocked={isLocked} onChange={onChange} />
+        {conflicts.length > 0 && (
+          <ul role="status" className="list-disc rounded-lg border border-warn-line-strong bg-warn-soft py-2 pl-7 pr-3 text-sm text-ink">
+            {conflicts.map((line) => <li key={line}>{line}</li>)}
+          </ul>
+        )}
+      </div>
+    </SourceCard>
+  );
+}

@@ -4,6 +4,7 @@
 // Truyền thống nhất cờ isLocked xuống từng nguồn để đảm bảo dữ liệu không bị thay đổi khi hồ sơ chờ duyệt hoặc đã ký.
 
 import SpeechSource from "./speech-source";
+import MeasuresPanel from "./measures-panel";
 import SymptomPicker from "./symptom-picker";
 import HandwritingSource from "./handwriting-source";
 import HandwritingNoteBar from "./handwriting-note-bar";
@@ -32,6 +33,7 @@ export default function SourcesGrid({
   onChangeDoctorNote,
   onFillSample,
   onClearLab,
+  onChangeMeasure,
 }) {
   // Đặt hook tại đây để giữ trạng thái gửi/đếm phiên bản xuyên qua lúc đổi ca khám
   const temp = useTempSources({ caseId });
@@ -69,6 +71,7 @@ export default function SourcesGrid({
           />
         }
       />
+      <MeasuresPanel key={caseId} measures={currentDraft.measures} sources={currentDraft} isLocked={isLocked} onChange={onChangeMeasure} />
       <HandwritingSource
         aiApiEnabled={ocrAiEnabled}
         caseId={caseId}
