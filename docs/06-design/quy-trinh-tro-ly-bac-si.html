@@ -1,0 +1,219 @@
+<!doctype html>
+<html lang="vi">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Quy trình Trợ lý bác sĩ</title>
+<link href="https://fonts.googleapis.com/css2?family=Be+Vietnam+Pro:wght@400;500;600;700&display=swap" rel="stylesheet">
+<style>
+/* Màu lấy từ app/globals.css của dự án */
+:root{--ink:#202a3b;--muted:#566175;--line:#dfe3ea;--page:#f6f7f8;--paper:#fff;--brand:#4168c8;--soft:#eff3ff;--brand-ink:#3555a1;--ok:#26795f;--ok-soft:#eaf6f1;--warn:#6b4a12;--warn-soft:#fff3d6;--do:#ad4a27;--do-soft:#fff1eb}
+*{box-sizing:border-box}
+body{margin:0;background:var(--page);color:var(--ink);font:16px/1.55 "Be Vietnam Pro","Segoe UI",system-ui,sans-serif}
+main{max-width:1000px;margin:0 auto;padding:28px 16px 130px}
+h1{font-size:28px;line-height:1.25;margin:0 0 6px}h2{font-size:21px;margin:44px 0 6px}h3{font-size:18px;line-height:1.35;margin:0}
+p{margin:0 0 12px;max-width:72ch}.phu{color:var(--muted)}
+/* Sơ đồ tổng quan */
+.sodo{display:grid;grid-template-columns:1.15fr 28px 1fr 28px 1fr 28px 1fr;align-items:center;margin-top:16px}
+.nguon{display:grid;gap:8px}
+.o{display:block;background:var(--paper);border:1px solid var(--line);border-radius:10px;padding:10px 12px;color:inherit;text-decoration:none}
+a.o:hover{border-color:var(--brand)}.o b{display:block}.o span{font-size:14px;color:var(--muted)}
+.mt{text-align:center;color:var(--muted);font-size:20px}
+/* Bước */
+.buoc{background:var(--paper);border:1px solid var(--line);border-radius:12px;padding:16px 18px;margin:12px 0;scroll-margin-top:16px}
+.buoc.sua{border-color:#d9a441}.buoc.dung{border-color:#8fc9b6}
+.dau{display:flex;flex-wrap:wrap;gap:6px 12px;align-items:center;margin-bottom:10px}
+.dau h3{flex:1 1 260px}
+.tt{font-size:14px;font-weight:600;padding:3px 10px;border-radius:6px}
+.xong{background:var(--ok-soft);color:var(--ok)}.dang{background:var(--warn-soft);color:var(--warn)}.chua{background:var(--do-soft);color:var(--do)}.bo{background:#eceff3;color:var(--muted)}
+dl{display:grid;grid-template-columns:130px minmax(0,1fr);gap:6px 14px;margin:0}
+dt{color:var(--muted)}dd{margin:0;overflow-wrap:anywhere}
+code{font-size:14px;background:var(--soft);color:var(--brand-ink);padding:1px 5px;border-radius:4px;overflow-wrap:anywhere}
+/* Duyệt */
+.duyet{border-top:1px solid var(--line);margin-top:14px;padding-top:12px;display:flex;flex-wrap:wrap;gap:8px}
+button{font:600 15px "Be Vietnam Pro","Segoe UI",sans-serif;min-height:44px;padding:8px 16px;border-radius:8px;border:1px solid var(--line);background:#fff;color:var(--ink);cursor:pointer}
+button:hover{border-color:var(--brand)}
+button[aria-pressed=true].d{background:var(--ok);border-color:var(--ok);color:#fff}
+button[aria-pressed=true].s{background:#9a6510;border-color:#9a6510;color:#fff}
+button.chinh{background:var(--brand);border-color:var(--brand);color:#fff}
+:focus-visible{outline:3px solid #f0a92b;outline-offset:2px}
+textarea{flex:1 0 100%;font:inherit;min-height:76px;padding:9px 11px;border:1px solid #9aa5b5;border-radius:8px;color:inherit;resize:vertical}
+.cuon{overflow-x:auto;border:1px solid var(--line);border-radius:10px;background:var(--paper)}
+table{border-collapse:collapse;width:100%;min-width:620px}
+th,td{text-align:left;vertical-align:top;padding:9px 12px;border-bottom:1px solid var(--line)}tr:last-child td{border-bottom:0}
+th{background:#eef1f6;font-weight:600}
+ol.viec{padding-left:24px;margin:0}ol.viec li{margin:8px 0}
+#thanh{position:fixed;left:0;right:0;bottom:0;background:var(--paper);border-top:1px solid var(--line);padding:10px 16px}
+#thanh div{max-width:968px;margin:0 auto;display:flex;flex-wrap:wrap;gap:8px 14px;align-items:center}
+#dem{flex:1 1 200px;font-weight:600}
+#chu{display:block;width:100%;min-height:150px;margin-top:10px}
+[hidden]{display:none!important}
+@media(max-width:760px){.sodo{grid-template-columns:1fr}.mt{transform:rotate(90deg);line-height:1.4}dl{grid-template-columns:1fr;gap:0}dd{margin-bottom:8px}}
+@media print{#thanh,.duyet{display:none}main{padding-bottom:0}}
+</style>
+</head>
+<body>
+<main>
+<h1>Quy trình Trợ lý bác sĩ</h1>
+<p>Bản 2, đã sửa theo góp ý của bạn. Làm tiếp trên code React + Next.js đang có. Các phần bạn đã duyệt được giữ là <b>Đúng</b>, chỉ cần xem phần có dòng <b>Đã sửa</b>.</p>
+
+<h2>Toàn cảnh một ca khám</h2>
+<p class="phu">Ba nguồn bên trái mở được theo thứ tự bất kỳ. Bấm vào ô để tới phần chi tiết.</p>
+<div class="sodo">
+  <div class="nguon">
+    <a class="o" href="#b2"><b>2. AI hỏi trước khi khám</b><span>câu hỏi tầm soát, thông tin cá nhân</span></a>
+    <a class="o" href="#b3"><b>3. Máy đo</b><span>PI, huyết áp</span></a>
+    <a class="o" href="#b4"><b>4. Mic và camera</b><span>hội thoại, nhiệt độ, chữ viết tay</span></a>
+  </div>
+  <div class="mt" aria-hidden="true">→</div>
+  <a class="o" href="#b5"><b>5. Gộp bản nháp</b><span>một dữ liệu chung, có ghi nguồn</span></a>
+  <div class="mt" aria-hidden="true">→</div>
+  <a class="o" href="#b6"><b>6. Bác sĩ duyệt</b><span>sửa, điền kết luận</span></a>
+  <div class="mt" aria-hidden="true">→</div>
+  <a class="o" href="#b7"><b>7. Xuất Word</b><span>mục 1 đến 6 của bệnh án</span></a>
+</div>
+
+<h2>Chi tiết từng bước</h2>
+<div id="cacbuoc"></div>
+
+<h2>Thông tin vào ô nào trong bệnh án Word</h2>
+<p class="phu">Theo file mẫu <code>viet-y-benh-an-mau.docx</code>. Từ mục 7 trở đi web không điền.</p>
+<div class="cuon"><table>
+<thead><tr><th>Mục trong Word</th><th>Lấy từ</th><th>Hiện nay</th></tr></thead>
+<tbody>
+<tr><td>1. Giới tính, tuổi, cân nặng, chiều cao</td><td>Hồ sơ ca, ghi chú, AI hỏi</td><td>Đã điền, chưa nhận từ AI hỏi</td></tr>
+<tr><td>1. Tên, ngày sinh, địa chỉ, điện thoại</td><td>Phần thông tin cá nhân của bước AI hỏi, gõ tay</td><td>Chưa điền, sẽ thêm ở Việc 3</td></tr>
+<tr><td>2a, 2b. Lý do khám, đề nghị của bệnh nhân</td><td>Ghi âm và AI hỏi, gộp chung</td><td>Đang nằm trong khung nháp</td></tr>
+<tr><td>2c. Bảng stick, mục (1) đến (56)</td><td>AI hỏi</td><td>Có khung, chưa nhận từ AI hỏi</td></tr>
+<tr><td>3. Xét nghiệm</td><td>Ảnh phiếu xét nghiệm</td><td>Đã có</td></tr>
+<tr><td>4a. Huyết áp hai tay, nhịp tim, SpO2</td><td>Máy huyết áp, máy CMS70A</td><td>Lấy từ ghi chú, chưa nối máy</td></tr>
+<tr><td>4b, 4c. pH, glucose</td><td>Ghi chú của y sĩ</td><td>Đã có</td></tr>
+<tr><td>4d. Nhiệt: trán, lòng bàn tay, lòng bàn chân</td><td>Bác sĩ đọc qua mic, hoặc nhập tay</td><td>Ô Word đã đúng, chưa nghe được từ mic</td></tr>
+<tr><td>4e. PI và PR, 8 vị trí, Trái và Phải</td><td>Máy CMS70A</td><td>Đã vào đúng ô, lấy từ ghi chú, chưa nối máy</td></tr>
+<tr><td>4f. Tiêm Covid</td><td>AI hỏi, bác sĩ</td><td>Bác sĩ điền</td></tr>
+<tr><td>4g. Tiền sử, ưu tiên điều trị</td><td>AI hỏi, ghi chú</td><td>Đã điền, chưa nhận từ AI hỏi</td></tr>
+<tr><td>5. Mạch lý, 6. Định hướng điều trị, mọi dòng "YBS kết luận"</td><td>Bác sĩ</td><td>Bác sĩ điền, web không gợi ý</td></tr>
+</tbody></table></div>
+<div class="buoc" id="word"><h3>Bảng trên đã đúng chưa?</h3><p style="margin:6px 0 0"><b>Đã sửa:</b> tên, địa chỉ, điện thoại lấy từ bước AI hỏi; nhiệt độ lấy qua mic.</p></div>
+
+<h2>Hai chỗ phải đổi luật dự án</h2>
+<p class="phu">File luật <code>AGENTS.md</code> đang cấm, nên Antigravity sẽ không làm nếu bạn chưa đồng ý.</p>
+<div class="buoc" id="luat"><ol class="viec">
+<li><b>Cho phép nhập tên, địa chỉ, điện thoại.</b> Chỉ để điền vào Word, không gửi cho Soniox hay AI. Trong demo chỉ nhập thông tin giả.</li>
+<li><b>Lưu tạm câu trả lời của bước AI hỏi tối đa 72 giờ.</b> Có mã hoá, tự xoá, xoá ngay khi bác sĩ duyệt. Cần để máy của bác sĩ thấy câu trả lời từ máy của bệnh nhân.</li>
+</ol></div>
+
+<h2>Thứ tự giao việc cho Antigravity</h2>
+<p class="phu">Mỗi lần giao một việc, làm trên một nhánh riêng. Xong và đạt mới sang việc sau.</p>
+<div class="buoc" id="viec"><p><b>Đã sửa:</b> thêm việc so bệnh án đã khám lên đầu, rồi tới Word đúng form.</p><ol class="viec">
+<li><b>So bệnh án đã khám với file mẫu.</b> Bạn gửi bản đã che thông tin bệnh nhân, Claude so. Không giao Antigravity.</li>
+<li><b>Xuất Word bằng chữ thật, đúng chỗ trong form.</b></li>
+<li><b>Bộ câu hỏi phòng khám và phần thông tin cá nhân.</b></li>
+<li><b>Gộp AI hỏi với hội thoại bác sĩ thành một dữ liệu chung.</b></li>
+<li><b>Thêm vốn từ y khoa cho ghi âm.</b></li>
+<li><b>Lấy nhiệt độ, huyết áp từ lời bác sĩ nói.</b></li>
+<li><b>Nối máy PI CMS70A.</b></li>
+<li><b>Nối máy huyết áp BP3GY1-2N.</b></li>
+</ol>
+<p style="margin:12px 0 0"><b>Giai đoạn cuối:</b> lưu hồ sơ bệnh nhân vào database để mở web xem lại. Chỉ làm khi pháp lý duyệt.</p></div>
+</main>
+
+<div id="thanh"><div><span id="dem" role="status"></span><button id="chep" class="chinh">Chép kết quả duyệt</button>
+<textarea id="chu" readonly hidden aria-label="Kết quả duyệt"></textarea></div></div>
+
+<script>
+// Mỗi bước: mã, tên, loại tình trạng, chữ tình trạng, các dòng [nhãn, nội dung]. Chữ trong `...` là đường dẫn code.
+const BUOC = [
+  ["b1", "1. Phiếu đồng ý", "bo", "Bỏ qua trong demo", [
+    ["Làm gì", "Bệnh nhân ký đồng ý trước khi ghi âm và dùng AI."],
+    ["Trong demo", "Không làm, chờ phòng khám duyệt. Vì vậy chỉ dùng dữ liệu giả."]]],
+  ["b2", "2. AI hỏi trước khi khám", "dang", "Có khung, 8 câu giả", [
+    ["Đã sửa", "Dùng bộ câu hỏi tầm soát của phòng khám. Có phần thông tin cá nhân. Câu trả lời gộp chung với phần ghi âm của bác sĩ."],
+    ["Ai dùng", "Bệnh nhân bấm hoặc nói, nhân viên ngồi gần."],
+    ["Thông tin cá nhân", "Một màn riêng, gõ tay, tắt mic: họ tên, năm sinh, địa chỉ, điện thoại, người thân. Gõ tay vì tên và số điện thoại dễ nghe sai, và không được gửi ra dịch vụ ngoài. Code chép thẳng vào Word."],
+    ["Câu hỏi sức khỏe", "40 câu chính và các nhóm hỏi thêm. Có Nhập tay, Bỏ qua, Không rõ."],
+    ["Nguy hiểm", "Trả lời \"Có\" ở câu đau ngực, khó thở, yếu liệt: dừng hỏi, hiện màn hình gọi nhân viên."],
+    ["Lưu lại", "Demo: thông tin cá nhân chỉ giữ tới khi xuất Word. Giai đoạn cuối mới lưu thành hồ sơ để xem lại trên web."],
+    ["Trong code", "`app/hoi-benh/page.js`, `components/hoi-benh/`, `lib/hoi-benh/question-bank.js`"],
+    ["Cần làm", "Việc 3 và Việc 4."]]],
+  ["b3", "3. Máy đo", "chua", "Chưa có trên web", [
+    ["Đã sửa", "Nhiệt độ lấy từ lời bác sĩ nói qua mic, trong lúc đo huyết áp hoặc PI."],
+    ["Máy PI CMS70A", "Cắm USB. Chọn ngón tay hoặc ngón chân, bên Trái hoặc Phải, bấm Bắt đầu, chờ 60 giây. Ra PI, PR, SpO2 và đường sóng."],
+    ["Máy huyết áp", "Microlife BP3GY1-2N. Bấm START trên máy để đo, xong giữ START 8 giây, rồi bấm Lấy số tay Trái hoặc tay Phải trên web."],
+    ["Nhiệt độ", "Mic vẫn mở khi đang đo. Bác sĩ đọc rõ vị trí và số, ví dụ \"trán 36,5, lòng bàn tay 36,2, lòng bàn chân 35,8\". Số hiện ra, bác sĩ bấm xác nhận mới vào bệnh án."],
+    ["Khi máy lỗi", "Luôn có ô nhập tay. Rút máy giữa chừng thì bỏ lần đo và báo đo lại."],
+    ["Trong code", "Chưa có. Đã thử 6 câu nói mẫu: code hiện chỉ bắt được nhịp tim, chưa bắt được nhiệt độ và huyết áp."],
+    ["Cần làm", "Việc 6, 7 và 8. Máy huyết áp chờ thay bóng hơi."]]],
+  ["b4", "4. Mic và camera", "dang", "Đã có, cần thêm", [
+    ["Đã sửa", "Gộp với câu trả lời của bước AI hỏi. Thêm vốn từ y khoa."],
+    ["Ai dùng", "Bác sĩ, trong lúc khám."],
+    ["Làm gì", "Ghi hội thoại thành chữ, tách người nói. Chụp ghi chú viết tay và phiếu xét nghiệm để AI đọc."],
+    ["Gộp với AI hỏi", "Câu trả lời của bệnh nhân hiện cạnh phần ghi âm, kèm câu chưa trả lời để bác sĩ hỏi thêm. Giống nhau: ghép một dòng. Khác nhau: hiện cả hai để bác sĩ chọn."],
+    ["Từ y khoa", "Gửi kèm từ điển của phòng khám ở mỗi lần ghi âm. Nguồn: bệnh án mẫu, bảng stick, tài liệu phòng khám. Từ hay sai thì thêm vào từ điển."],
+    ["Còn thiếu", "Chưa bật dịch Việt–Anh trong code, hiện chỉ ra chữ."],
+    ["Trong code", "`lib/soniox/`, `hooks/use-soniox-recorder.js`, `app/api/doc-chu`, `app/api/doc-phieu-xn`"],
+    ["Cần làm", "Việc 4 và Việc 5."]]],
+  ["b5", "5. Gộp bản nháp", "dang", "Đã có, chưa nhận AI hỏi và máy đo", [
+    ["Làm gì", "AI xếp thông tin vào đúng mục, mỗi dòng ghi nguồn. Không rõ thì ghi [không rõ], không đoán."],
+    ["Số đo", "Code chép thẳng từ máy, không cho AI viết lại."],
+    ["Chặn", "Lọc bỏ câu chẩn đoán và tên thuốc kèm liều do AI tự thêm."],
+    ["Trong code", "`lib/merge/`, `lib/claude-draft/`"],
+    ["Cần làm", "Việc 4."]]],
+  ["b6", "6. Bác sĩ kiểm tra và duyệt", "xong", "Đã có", [
+    ["Làm gì", "Bác sĩ đọc, sửa ngay trên tờ Word ở màn hình, tự điền mạch lý, định hướng điều trị và kết luận."],
+    ["Web không làm", "Không chẩn đoán, không gợi ý thuốc."],
+    ["Trong code", "`components/doctor/`"]]],
+  ["b7", "7. Xuất Word", "dang", "Đã có, cần sửa cách điền", [
+    ["Đã sửa", "Chữ thật nằm ngay trong form, không còn khung nháp màu bên dưới."],
+    ["Lý do khám, đề nghị", "Viết tiếp ngay sau tiêu đề mục 2a, 2b."],
+    ["Huyết áp, pH, glucose", "Thay vào đúng chỗ trống in sẵn như \"T…/P…\". Không có số thì để nguyên chỗ trống."],
+    ["Nhiệt độ, PI", "Đã vào đúng ô bảng."],
+    ["Nguồn", "Chỉ hiện trên màn hình để bác sĩ kiểm tra, không in ra Word."],
+    ["Trong code", "`lib/word-export/`, `assets/templates/viet-y-benh-an-mau.docx`"],
+    ["Cần làm", "Việc 1 và Việc 2."]]],
+];
+const TEN = { ...Object.fromEntries(BUOC.map((b) => [b[0], b[1]])), word: "Bảng thông tin vào Word", luat: "Hai chỗ đổi luật", viec: "Thứ tự giao việc" };
+const KHOA = "quy-trinh-tro-ly-bac-si:ban-2";
+const $ = (i) => document.getElementById(i);
+let kq = { b1: { chon: "dung" }, b5: { chon: "dung" }, b6: { chon: "dung" } }; // bạn đã duyệt ở bản 1; // { mã: { chon: "dung" | "sua", ghi: "..." } }
+try { kq = JSON.parse(localStorage.getItem(KHOA)) || kq; } catch {}
+
+function tao(the, tt = {}, con = []) { const x = Object.assign(document.createElement(the), tt); x.append(...con); return x; }
+// Đổi `đường dẫn` thành thẻ code
+const chuCode = (s) => s.split("`").map((t, i) => (i % 2 ? tao("code", { textContent: t }) : t));
+
+for (const [ma, ten, loai, tt, dong] of BUOC) {
+  const dl = tao("dl"); for (const [n, d] of dong) dl.append(tao("dt", { textContent: n }), tao("dd", {}, chuCode(d)));
+  $("cacbuoc").append(tao("section", { className: "buoc", id: ma }, [
+    tao("div", { className: "dau" }, [tao("h3", { textContent: ten }), tao("span", { className: "tt " + loai, textContent: tt })]), dl]));
+}
+
+function capNhat() {
+  const n = Object.keys(TEN).length, dung = Object.keys(TEN).filter((m) => kq[m]?.chon === "dung").length, sua = Object.keys(TEN).filter((m) => kq[m]?.chon === "sua").length;
+  $("dem").textContent = `Đã xem ${dung + sua}/${n}: ${dung} đúng, ${sua} cần sửa`;
+  try { localStorage.setItem(KHOA, JSON.stringify(kq)); } catch {}
+}
+for (const ma of Object.keys(TEN)) {
+  const khung = $(ma), ghi = tao("textarea", { placeholder: "Cần sửa gì?", value: kq[ma]?.ghi || "" });
+  ghi.setAttribute("aria-label", "Cần sửa gì ở phần " + TEN[ma]);
+  const d = tao("button", { type: "button", className: "d", textContent: "Đúng" }), s = tao("button", { type: "button", className: "s", textContent: "Cần sửa" });
+  const ve = () => {
+    const c = kq[ma]?.chon; d.setAttribute("aria-pressed", c === "dung"); s.setAttribute("aria-pressed", c === "sua");
+    ghi.hidden = c !== "sua"; khung.classList.toggle("dung", c === "dung"); khung.classList.toggle("sua", c === "sua"); capNhat();
+  };
+  // Bấm lại nút đang chọn thì bỏ chọn
+  const chon = (c) => { kq[ma] = { ...kq[ma], chon: kq[ma]?.chon === c ? "" : c }; ve(); if (kq[ma].chon === "sua") ghi.focus(); };
+  d.onclick = () => chon("dung"); s.onclick = () => chon("sua");
+  ghi.oninput = () => { kq[ma] = { ...kq[ma], ghi: ghi.value }; capNhat(); };
+  khung.append(tao("div", { className: "duyet" }, [d, s, ghi])); ve();
+}
+
+$("chep").onclick = async () => {
+  const dong = Object.entries(TEN).map(([m, t]) => `- ${t}: ` + (kq[m]?.chon === "dung" ? "Đúng" : kq[m]?.chon === "sua" ? "Cần sửa. " + (kq[m].ghi?.trim() || "(chưa ghi lý do)") : "Chưa xem"));
+  const chu = "Kết quả duyệt quy trình Trợ lý bác sĩ (bản 2):\n" + dong.join("\n");
+  try { await navigator.clipboard.writeText(chu); $("chep").textContent = "Đã chép"; setTimeout(() => ($("chep").textContent = "Chép kết quả duyệt"), 2000); }
+  catch { $("chu").hidden = false; $("chu").value = chu; $("chu").select(); } // trình duyệt chặn chép tự động: hiện chữ để Ctrl+C
+};
+</script>
+</body>
+</html>

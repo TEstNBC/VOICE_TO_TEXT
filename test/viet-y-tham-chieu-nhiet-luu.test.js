@@ -64,7 +64,7 @@ describe("T43-B: file Word", () => {
     const lines = parse(WITH_REF).tempReferenceLines;
     for (const line of lines) assert.equal(textOf(xml).split(line).length, 2, line);
     const valueCell = xml.indexOf('w14:paraId="3970DBBA"');
-    const at = xml.indexOf("THAM CHIẾU NHIỆT LƯU");
+    const at = xml.indexOf(LABEL);
     assert.ok(at > xml.indexOf("</w:tbl>", valueCell) && at < xml.indexOf('w14:paraId="5FABB27B"'));
   });
 

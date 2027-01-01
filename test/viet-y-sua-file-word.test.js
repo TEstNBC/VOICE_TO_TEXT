@@ -37,27 +37,27 @@ const PULSE_SIDES = ["5710399F", "47A2CC59"];
 const PULSE_POSITIONS = ["368380E5", "2242ABBD", "4037AC5D", "33F23B9E", "51209852", "638933B1"];
 const PULSE_HINTS = ["18DD1E68", "75E446A2", "5176A04C", "495A047D", "1D6B1B89", "310C0E5E", "4EF06FBB", "368FFD72"];
 
-describe("T45 — mạch lý", () => {
-  test("không có dữ liệu: cả 8 ô là [BS điền] tô vàng, giữ nhãn và chữ gợi ý", async () => {
+describe("T45 — mạch lý (chế độ final T126)", () => {
+  test("không có dữ liệu: cả 8 ô để trống, không giữ chữ mẫu, giữ nhãn và chữ gợi ý", async () => {
     const xml = await exportXml(EMPTY);
     for (const id of [...PULSE_SIDES, ...PULSE_POSITIONS]) {
-      assert.equal(cellText(xml, id), "[BS điền]", id);
-      assert.match(paraOf(xml, id), /<w:highlight w:val="yellow"\/>/, id);
+      assert.equal(cellText(xml, id), "", id);
+      assert.doesNotMatch(paraOf(xml, id), /<w:highlight w:val="yellow"\/>/, id);
     }
     for (const id of PULSE_HINTS) assert.equal(paraOf(xml, id), paraOf(TEMPLATE_XML, id), id);
   });
 
-  test("có dữ liệu: ô Trái, Phải giữ cách điền cũ; 6 ô thốn/quan/xích vẫn [BS điền]", async () => {
+  test("có dữ liệu: ô Trái điền mạch, ô Phải và 6 ô thốn/quan/xích để trống", async () => {
     const xml = await exportXml(FULL);
     assert.equal(cellText(xml, "5710399F"), "phù hoạt");
-    assert.equal(cellText(xml, "47A2CC59"), "[BS xác nhận]");
-    for (const id of PULSE_POSITIONS) assert.equal(cellText(xml, id), "[BS điền]", id);
+    assert.equal(cellText(xml, "47A2CC59"), "");
+    for (const id of PULSE_POSITIONS) assert.equal(cellText(xml, id), "", id);
   });
 
   const sec5 = (value) => `5/ NỘI NĂNG SINH HỌC\n  Định danh mạch viết tay: ${value}`;
-  test("chỗ trống viết kiểu khác vẫn là [BS điền]", async () => {
+  test("chỗ trống viết kiểu khác vẫn để trống ô", async () => {
     for (const value of ["không có", "—", "(trống)", "[chưa có trong nguồn]", "[BS điền]"]) {
-      assert.equal(cellText(await exportXml(sec5(value)), "5710399F"), "[BS điền]", value);
+      assert.equal(cellText(await exportXml(sec5(value)), "5710399F"), "", value);
     }
   });
 
@@ -66,31 +66,31 @@ describe("T45 — mạch lý", () => {
   });
 });
 
-describe("T45 — khung tham chiếu nhiệt", () => {
-  test("có tham chiếu: bảng nhiệt nằm trong dòng, khung liền một khối sau bảng", async () => {
+describe("T45 — tham chiếu nhiệt (chế độ final T126)", () => {
+  test("có tham chiếu: bảng nhiệt nằm trong dòng, đoạn tham chiếu chữ thường nằm ngay sau bảng", async () => {
     const xml = await exportXml(FULL);
     assert.doesNotMatch(tableOf(xml, "33254030"), /tblpPr/);
-    const title = xml.indexOf("THAM CHIẾU NHIỆT LƯU");
-    const body = xml.indexOf("Tham chiếu ghi trong nguồn", title);
-    assert.ok(title > xml.indexOf("</w:tbl>", xml.indexOf('w14:paraId="3970DBBA"')));
-    assert.ok(body > title && body < xml.indexOf('w14:paraId="5FABB27B"'));
-    assert.ok(!xml.slice(title, body).includes("<w:tbl>"));
+    assert.equal(xml.includes("BẢN NHÁP ·"), false);
+    const body = xml.indexOf("Tham chiếu ghi trong nguồn");
+    assert.ok(body > xml.indexOf("</w:tbl>", xml.indexOf('w14:paraId="3970DBBA"')));
+    assert.ok(body < xml.indexOf('w14:paraId="5FABB27B"'));
     assert.doesNotMatch(tableOf(xml, "3CE86C37"), /tblpPr/); // T52b: bảng PI cũng nằm trong dòng
   });
 
-  test("không có tham chiếu: không có khung, bảng nhiệt giữ kiểu của mẫu", async () => {
+  test("không có tham chiếu: không chèn đoạn tham chiếu, bảng nhiệt giữ kiểu của mẫu", async () => {
     const xml = await exportXml(EMPTY);
-    assert.ok(!xml.includes("THAM CHIẾU NHIỆT LƯU"));
+    assert.ok(!xml.includes("Tham chiếu ghi trong nguồn"));
     assert.match(tableOf(xml, "33254030"), /tblpPr/);
   });
 });
 
-describe("T45 — ghi chú nháp trong bảng nhiệt", () => {
+describe("T45 — ghi chú trong bảng nhiệt (chế độ final T126)", () => {
   const NOTE_CELLS = ["5224E41D", "7C1AA961", "53278725"];
 
-  test("có ghi chú: đủ chữ và không còn thụt lề âm làm cắt chữ", async () => {
+  test("có ghi chú: đủ chữ thường (không tiền tố NHÁP:) và không còn thụt lề âm làm cắt chữ", async () => {
     const para = paraOf(await exportXml(FULL), "5224E41D");
-    assert.ok(textOf(para).endsWith("NHÁP: ngoài chuẩn (&gt; max)"), textOf(para));
+    assert.ok(textOf(para).endsWith(" ngoài chuẩn (&gt; max)"), textOf(para));
+    assert.equal(textOf(para).includes("NHÁP:"), false);
     assert.doesNotMatch(para, /w:right="-/);
     assert.match(para, /<w:ind w:right="0"\/>/);
   });
@@ -101,14 +101,15 @@ describe("T45 — ghi chú nháp trong bảng nhiệt", () => {
   });
 });
 
-describe("T45 — ngày và chiều cao", () => {
+describe("T45 — ngày và chiều cao (chế độ final T126)", () => {
   const sec1 = (line) => `1/ THÔNG TIN CÁ NHÂN\n  ${line}`;
 
-  test("không có dữ liệu: [BS điền] tô vàng, không lấy giờ khám, không còn chữ 1m", async () => {
+  test("không có dữ liệu: không in [BS điền], không lấy giờ khám, xóa chữ mẫu 1m ở ô chiều cao", async () => {
     const xml = await exportXml(EMPTY);
+    assert.equal(cellText(xml, "11EA31B8"), "");
+    assert.equal(cellText(xml, "2BF7F6C7").includes("[BS điền]"), false);
     for (const id of ["2BF7F6C7", "11EA31B8"]) {
-      assert.equal(cellText(xml, id), "[BS điền]", id);
-      assert.match(paraOf(xml, id), /<w:highlight w:val="yellow"\/>/, id);
+      assert.doesNotMatch(paraOf(xml, id), /<w:highlight w:val="yellow"\/>/, id);
     }
   });
 
@@ -120,7 +121,7 @@ describe("T45 — ngày và chiều cao", () => {
 
   test("giờ khám ghi vào dòng Ngày khám không được tính là ngày", async () => {
     for (const value of ["08:30", "08.30", "7-8 giờ"]) {
-      assert.equal(cellText(await exportXml(sec1(`Ngày khám: ${value}`)), "2BF7F6C7"), "[BS điền]", value);
+      assert.equal(cellText(await exportXml(sec1(`Ngày khám: ${value}`)), "2BF7F6C7").includes(value), false, value);
     }
   });
 });

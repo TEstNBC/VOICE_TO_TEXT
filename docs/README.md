@@ -31,6 +31,7 @@ Mở một tệp này là thấy toàn bộ tài liệu và sơ đồ/prototype 
 | `03-san-pham/README.md` | Chỉ dẫn ngăn tài liệu PRD, đặc tả sản phẩm, lộ trình và phân công hạng mục. |
 | `03-san-pham/chia-viec.md` | Lộ trình công việc Giai đoạn 1 (`T0..T9`), quy tắc chọn model AI và quyết định sản phẩm. |
 | `03-san-pham/ai-hoi-benh-de-xuat-thiet-ke.md` | Đề xuất thiết kế AI hỏi bệnh khi bệnh nhân ngồi chờ (T122): giao diện, lưu câu trả lời bằng chữ, cách làm không trễ, các quyết định cần duyệt. |
+| `03-san-pham/ke-hoach-giai-doan-moi.md` | Kế hoạch giai đoạn mới (1/1/2027): AI hỏi bệnh, máy đo PI và huyết áp, từ y khoa, Word chữ thật; thứ tự giao việc T126–T129. |
 | `04-van-hanh/README.md` | Chỉ dẫn ngăn tài liệu cài đặt, triển khai VPS Việt Nam, giám sát và sao lưu. |
 | `04-van-hanh/huong-dan-khoi-tao.md` | Hướng dẫn thiết lập ban đầu cho máy phát triển (Node.js, Git, Claude Code, Antigravity CLI). |
 | `04-van-hanh/trien-khai-vps.md` | Sổ tay triển khai VPS Việt Nam, biến môi trường, PostgreSQL `127.0.0.1`, reverse proxy HTTPS và quay lui. |
@@ -45,6 +46,9 @@ Mở một tệp này là thấy toàn bộ tài liệu và sơ đồ/prototype 
 | `06-design/phong-kham-demo.html` | Prototype HTML gốc của màn hình khu quản trị `/admin` (tài khoản, ma trận quyền, nhật ký). |
 | `06-design/so-sanh-truoc-sau-t98.html` | Trang so sánh trước/sau T98: giao diện bác sĩ (nút 44px, màu token, hộp xác nhận) và các thay đổi logic/bảo mật trước khi duyệt PR. |
 | `06-design/ai-hoi-benh-mau-giao-dien.html` | Mẫu giao diện AI hỏi bệnh (T122): 3 màn, bấm thử được, dữ liệu giả, không ghi âm thật. |
+| `06-design/quy-trinh-tro-ly-bac-si.html` | Sơ đồ quy trình một ca khám giai đoạn mới (hỏi bệnh, máy đo, ghi âm, gộp nháp, duyệt, xuất Word) để xem và duyệt. |
+| `06-design/thu-may-pi-cms70a.html` | Trang thử máy đo PI Contec CMS70A qua Web Serial (giải mã SpO2, PR, PI, sóng), chỉ dữ liệu đo thử. |
+| `06-design/thu-may-huyet-ap-bp3gy1.html` | Trang thử máy huyết áp Microlife BP3GY1-2N qua Web Bluetooth (dịch vụ `0xFFF0`), chỉ dữ liệu đo thử. |
 | `99-ghi-chu/README.md` | Ngăn lưu nháp, ghi chú họp và tài liệu chưa chắc nhóm phân loại. |
 | `99-ghi-chu/2026-12-24-soat-tong-the.md` | Báo cáo soát tổng thể dự án T50c đối chiếu `AGENTS.md` (chỉ đọc, không sửa mã). |
 | `ke-hoach.md` | *(Cố định cho `/giao-viec`)* Kế hoạch chi tiết và tiêu chí nghiệm thu của việc đang thực hiện. |
@@ -184,7 +188,10 @@ Mở một tệp này là thấy toàn bộ tài liệu và sơ đồ/prototype 
 | `giao-viec/t120-test-bo-loc-nhap-va-nguon-soan-nhap.md` | Brief T120: test trực tiếp cho bộ lọc nháp Claude (underscore-guard, drop-blocked-pairs), nguồn soạn nháp và lớp gọi OpenAI. |
 | `giao-viec/t124-trang-hoi-benh-p1.md` | Brief T124: trang Hỏi bệnh bước P1 (3 màn, một phiên Soniox cả buổi, chọn đáp án + nói, dữ liệu giả, chưa lưu server). |
 | `giao-viec/t125-test-quyet-dinh-hoi-benh.md` | Brief T125: tách logic quyết định khi im lặng của trang Hỏi bệnh ra hàm thuần và thêm test ca biên. |
-| `giao-viec/t127-sua-mat-so-do.md` | Brief T127 vòng sửa: khối "Số đo" không được làm mất số đã nhập hoặc số chung trong ghi chú. |
+| `giao-viec/t126-word-chu-that-dung-form.md`, `giao-viec/t126-sua-mat-chu-word.md` | Brief T126: file Word tải về điền chữ thật vào đúng chỗ trong form (chế độ `final`), màn hình vẫn giữ khung nháp; tệp thứ hai là vòng sửa để không mất chữ bác sĩ đã ghi. |
+| `giao-viec/t127-khoi-so-do-nhap-tay.md`, `giao-viec/t127-sua-mat-so-do.md` | Brief T127: khối "Số đo" nhập tay, nền cho các máy đo; vòng sửa để không mất số. |
+| `giao-viec/t128-tu-vung-y-khoa-soniox.md` | Brief T128: gửi từ vựng y khoa (`context.terms`) cho Soniox khi ghi âm và hỏi bệnh. |
+| `giao-viec/t129-may-pi-cms70a.md` | Brief T129: nối máy PI Contec CMS70A vào khối "Số đo" (sau T127 và sau khi thử máy thật). |
 | `giao-viec/t152-va-lo-bo-loc-nhap.md` | Brief T152: vá chạy chậm bậc hai, y lệnh tách 3 dòng và chữ dính tên thuốc trong bộ lọc nháp Claude, bộ gộp A5. |
 | `giao-viec/t154-manh-y-lenh-va-chan-oan.md` | Brief T154: chặn thêm cách viết y lệnh tách 3 dòng và thôi bỏ nhầm câu triệu chứng đứng cạnh câu được cứu. |
 

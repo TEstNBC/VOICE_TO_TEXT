@@ -204,7 +204,7 @@ describe("word-export (bảo mật, phân quyền & tạo file .docx thật trê
     assert.equal(isWellFormedSimpleXml(docXml), true);
   });
 
-  test("10. word/document.xml chứa mã ca CA-001, HS-2026-0101, tiếng Việt có dấu, [Nguồn: ghi âm], cờ Cao tính lại từ server và tên bác sĩ session", async () => {
+  test("10. word/document.xml chứa mã ca CA-001, HS-2026-0101, tiếng Việt có dấu, bỏ [Nguồn:], cờ Cao tính lại từ server và tên bác sĩ session", async () => {
     const res = await exportApprovedCaseDocx({ user: doctor1, body: makeApprovedBody() });
     assert.equal(res.status, 200);
 
@@ -212,7 +212,7 @@ describe("word-export (bảo mật, phân quyền & tạo file .docx thật trê
     assert.ok(docXml.includes("CA-001"));
     assert.ok(docXml.includes("HS-2026-0101"));
     assert.ok(docXml.includes("Ho khan 3 ngày, không sốt, ăn ngủ bình thường."));
-    assert.ok(docXml.includes("[Nguồn: ghi âm]"));
+    assert.equal(docXml.includes("[Nguồn:"), false);
     assert.ok(docXml.includes("Bạch cầu (WBC)"));
     assert.ok(docXml.includes("Cao"));
     assert.equal(docXml.includes("Thấp"), false);

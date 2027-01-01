@@ -116,9 +116,10 @@ describe("T26 — Gộp bản nháp & xuất Word (.docx) theo mẫu Bệnh án 
     assert.ok(xml.includes("CÔNG TY CỔ PHẦN ĐẦU TƯ VIỆT Y") && xml.includes("BỆNH ÁN VÀ HƯỚNG DẪN ĐIỀU TRỊ"));
     assert.ok(xml.includes("CA-002") && xml.includes("HS-2026-0102") && xml.includes("[Ẩn danh theo quy chế bảo mật]"));
 
-    for (const hex of ["EEF3FB", "FFF3CD", "FBE4E4", "E8F1FA"]) {
+    for (const hex of ["EEF3FB", "FBE4E4", "E8F1FA"]) {
       assert.ok(xml.includes(hex), `Thiếu mã màu định dạng trực quan ${hex} trong word/document.xml`);
     }
+    assert.ok(xml.includes('<w:highlight w:val="yellow"/>'), "Thiếu tô vàng cho cụm chưa chắc [đoản?]");
     for (const token of ["7/", "8/", "9/", "10/", "11/", "12/", "Toa thuốc dược thảo (A)", "Toa thuốc dược thảo (B)", "Toa thuốc dược thảo (C)", "Cá Đồng"]) {
       assert.ok(xml.includes(token), `Thiếu nội dung khung hướng dẫn chuẩn: ${token}`);
     }

@@ -1,0 +1,183 @@
+<!doctype html>
+<html lang="vi">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Thử máy huyết áp BP3GY1-2N</title>
+<style>
+:root{--ink:#14262b;--phu:#51666d;--vien:#c9d6d8;--nen:#f3f7f7;--chinh:#0a6460;--do:#b3261e}
+*{box-sizing:border-box}
+body{margin:0;background:var(--nen);color:var(--ink);font:16px/1.5 "Be Vietnam Pro","Segoe UI",system-ui,sans-serif}
+main{max-width:760px;margin:0 auto;padding:20px 16px 48px}
+h1{font-size:24px;margin:0 0 4px}h2{font-size:18px;margin:24px 0 8px}
+p{margin:0 0 12px}.phu{color:var(--phu)}li{margin:4px 0}
+button{font-family:inherit;font-size:16px;font-weight:600;min-height:48px;padding:10px 18px;border-radius:8px;border:1px solid var(--chinh);background:#fff;color:var(--chinh);cursor:pointer}
+button.chinh{background:var(--chinh);color:#fff}button:disabled{opacity:.45;cursor:default}
+button:focus-visible{outline:3px solid #2f7de1;outline-offset:2px}
+.hang{display:flex;flex-wrap:wrap;gap:10px;margin:12px 0}
+#tt{min-height:24px;font-weight:600}#tt.loi{color:var(--do)}
+.cuon{overflow-x:auto}table{border-collapse:collapse;width:100%;background:#fff}
+th,td{border:1px solid var(--vien);padding:8px 10px;text-align:left;font-variant-numeric:tabular-nums}
+th{background:#e4efee}
+</style>
+</head>
+<body>
+<main>
+<h1>Thử máy huyết áp BP3GY1-2N</h1>
+<p class="phu">Số đo chỉ nằm trên trang này, không gửi đi đâu. Đóng trang là mất.</p>
+
+<h2>Kiểm tra kết nối (không cần bóng hơi)</h2>
+<p>Giữ nút START trên máy 8 giây tới khi biểu tượng Bluetooth nhấp nháy, rồi bấm nút dưới. Việc này cũng chỉnh lại giờ của máy cho đúng.</p>
+<div class="hang"><button id="thu" class="chinh">Kiểm tra kết nối</button></div>
+
+<h2>Lấy số đo</h2>
+<ol>
+  <li>Đo xong một tay, chờ máy hiện kết quả.</li>
+  <li>Giữ START 8 giây tới khi Bluetooth nhấp nháy.</li>
+  <li>Bấm nút của đúng tay vừa đo.</li>
+</ol>
+<div class="hang"><button id="trai">Lấy số tay Trái</button><button id="phai">Lấy số tay Phải</button></div>
+<p id="tt" role="status"></p>
+<div class="cuon"><table>
+  <thead><tr><th>Tay</th><th>Tâm thu</th><th>Tâm trương</th><th>Nhịp tim</th><th>Giờ đo</th></tr></thead>
+  <tbody><tr id="h-trai"><td>Trái</td><td>--</td><td>--</td><td>--</td><td>--</td></tr>
+  <tr id="h-phai"><td>Phải</td><td>--</td><td>--</td><td>--</td><td>--</td></tr></tbody>
+</table></div>
+</main>
+
+<script>
+/* ===== PHẦN 1: GIAO THỨC =====
+   Viết lại từ bpm_bt.py, dự án joergmlpts/blood-pressure-monitor (giấy phép MIT, Copyright (c) 2020 joergmlpts).
+   Không đụng tới giao diện, nên copy được sang lib/ của dự án. */
+const DICH_VU = 0xfff0, KENH_NHAN = 0xfff1, KENH_GUI = 0xfff2;
+const LENH_NGAT = [77, 255, 0, 2, 4, 82];
+const LENH_LAY_SO_DO = [77, 255, 0, 9, 0, 0, 0, 0, 0, 0, 0, 253, 82];
+const tong = (b) => b.reduce((a, x) => a + x, 0) % 256; // byte cuối mỗi gói là tổng kiểm
+
+function lenhChinhGio(d) {
+  const l = [77, 255, 0, 8, 13, d.getFullYear() - 2000, d.getMonth() + 1, d.getDate(), d.getHours(), d.getMinutes(), d.getSeconds()];
+  return [...l, tong(l)];
+}
+
+// Máy gửi câu trả lời thành nhiều mảnh nhỏ: ghép đủ độ dài, kiểm tổng, rồi trả phần nội dung
+class GhepGoi {
+  b = [];
+  nap(manh) {
+    this.b.push(...manh);
+    const dai = () => this.b[2] * 256 + this.b[3] + 4;
+    if (this.b.length < 4) return null;
+    if (this.b[0] !== 77 || this.b[1] !== 58) throw new Error("gói dữ liệu sai đầu"); // "M:"
+    if (this.b.length > dai()) { // gói thừa của lệnh trước còn sót: bỏ, chỉ giữ gói sau
+      this.b = this.b.slice(dai());
+      if (this.b.length < 5) return null;
+      if (this.b[0] !== 77 || this.b[1] !== 58) throw new Error("gói dữ liệu sai đầu");
+    }
+    if (this.b.length < dai()) return null;
+    const g = this.b; this.b = [];
+    if (tong(g.slice(0, -1)) !== g[g.length - 1]) throw new Error("gói dữ liệu sai tổng kiểm");
+    return g.slice(4, -1);
+  }
+}
+
+// Mỗi lần đo chiếm 10 byte, bắt đầu từ byte 38
+function docSoDo(nd) {
+  const ra = [];
+  for (let i = 38; i + 8 <= nd.length; i += 10) {
+    const [tamThu, tamTruong, nhipTim, nam, thang, ngay, gio, phut] = nd.slice(i, i + 8);
+    ra.push({ tamThu, tamTruong, nhipTim, luc: new Date(2000 + nam, thang - 1, ngay, gio, phut) });
+  }
+  return ra;
+}
+
+// Bộ nhớ máy giữ cả số của người đo trước. Chỉ nhận lần mới nhất, đo trong 10 phút vừa rồi.
+const HAN_PHUT = 10;
+function chonSoMoi(ds, bayGio) {
+  if (!ds.length) return { loi: "Máy chưa lưu lần đo nào." };
+  const m = ds.reduce((a, x) => (x.luc >= a.luc ? x : a));
+  const phut = Math.floor((bayGio - m.luc) / 60000);
+  if (phut < -1) return { loi: "Giờ trong máy không khớp giờ máy tính. Giờ đã được chỉnh lại, hãy đo lại." };
+  if (phut > HAN_PHUT) return { loi: `Lần đo mới nhất trong máy đã cũ (${gioChu(m.luc)}), không lấy. Hãy đo lại; nếu vừa đo xong thì giờ máy bị sai và đã được chỉnh.` };
+  if (!(m.tamThu > m.tamTruong && m.tamTruong > 0)) return { loi: "Số đo không hợp lý, hãy đo lại." };
+  return { so: m };
+}
+const gioChu = (d) => d.toLocaleString("vi-VN", { dateStyle: "short", timeStyle: "short" });
+/* ===== HẾT PHẦN 1 ===== */
+
+/* ===== PHẦN 2: KẾT NỐI BLUETOOTH ===== */
+const $ = (id) => document.getElementById(id);
+let may = null;
+
+// Kết nối, chỉnh giờ, tải số đo trong bộ nhớ, rồi ngắt. Không đặt tên bệnh nhân vào máy.
+async function taiTuMay(bao) {
+  may ??= await navigator.bluetooth.requestDevice({
+    filters: [{ namePrefix: "BP3G" }, { services: [DICH_VU] }], optionalServices: [DICH_VU],
+  });
+  let xong = null, hong = null;
+  const matKetNoi = () => hong?.(new Error("máy đã ngắt Bluetooth"));
+  may.addEventListener("gattserverdisconnected", matKetNoi);
+  try {
+    bao("Đang kết nối...");
+    const dv = await (await may.gatt.connect()).getPrimaryService(DICH_VU);
+    const nhan = await dv.getCharacteristic(KENH_NHAN), gui = await dv.getCharacteristic(KENH_GUI);
+    let goi = new GhepGoi();
+    nhan.addEventListener("characteristicvaluechanged", (e) => {
+      const v = e.target.value;
+      try { const nd = goi.nap(new Uint8Array(v.buffer, v.byteOffset, v.byteLength)); if (nd) xong?.(nd); }
+      catch (loi) { hong?.(loi); }
+    });
+    await nhan.startNotifications();
+    const ghi = (l) => gui.properties.write ? gui.writeValueWithResponse(new Uint8Array(l)) : gui.writeValueWithoutResponse(new Uint8Array(l));
+    const hoi = async (l) => {
+      goi = new GhepGoi(); let hen;
+      const cho = new Promise((ok, no) => { xong = ok; hong = no; hen = setTimeout(() => no(new Error("máy không trả lời trong 30 giây")), 30000); });
+      cho.catch(() => {});
+      try { await ghi(l); return await cho; } finally { clearTimeout(hen); xong = hong = null; }
+    };
+    const tl = await hoi(lenhChinhGio(new Date()));
+    if (tl.length !== 1 || tl[0] !== 129) throw new Error("máy không nhận lệnh chỉnh giờ");
+    bao("Đang tải số đo...");
+    const ds = docSoDo(await hoi(LENH_LAY_SO_DO));
+    await ghi(LENH_NGAT).catch(() => {}); // máy có thể ngắt trước khi kịp trả lời
+    return ds;
+  } finally {
+    may.removeEventListener("gattserverdisconnected", matKetNoi);
+    if (may.gatt.connected) may.gatt.disconnect();
+  }
+}
+
+/* ===== PHẦN 3: GIAO DIỆN ===== */
+const so = {};
+function bao(chu, loi) { $("tt").textContent = chu; $("tt").className = loi ? "loi" : ""; if (loi) console.error("[BP3GY1]", chu); }
+
+async function chay(viec) {
+  if (!navigator.bluetooth) return bao("Trình duyệt này không dùng được Bluetooth. Hãy mở bằng Chrome hoặc Edge trên máy tính và bật Bluetooth.", true);
+  for (const id of ["thu", "trai", "phai"]) $(id).disabled = true;
+  try { viec(await taiTuMay(bao)); }
+  catch (e) {
+    if (e.name === "NotFoundError") bao("Chưa chọn máy. Nếu danh sách trống, giữ START 8 giây rồi thử lại.");
+    else { may = null; bao("Chưa lấy được dữ liệu: " + e.message + ". Giữ START 8 giây rồi thử lại.", true); }
+  } finally { for (const id of ["thu", "trai", "phai"]) $(id).disabled = false; }
+}
+
+$("thu").onclick = () => chay((ds) => {
+  const moi = ds.length ? ds.reduce((a, x) => (x.luc >= a.luc ? x : a)) : null;
+  bao(`Kết nối tốt, đã chỉnh giờ máy. Bộ nhớ có ${ds.length} lần đo.` +
+    (moi ? ` Lần gần nhất (số cũ, chỉ để đối chiếu với máy): ${moi.tamThu}/${moi.tamTruong}, nhịp tim ${moi.nhipTim}, lúc ${gioChu(moi.luc)}.` : ""));
+});
+
+function lay(tay, ten, tayKia) {
+  return () => chay((ds) => {
+    const { so: m, loi } = chonSoMoi(ds, new Date());
+    if (loi) return bao(loi, true);
+    if (so[tayKia] && so[tayKia].luc.getTime() === m.luc.getTime()) return bao("Đây vẫn là lần đo của tay kia. Hãy đo tay " + ten + " rồi lấy lại.", true);
+    so[tay] = m;
+    const o = $("h-" + tay).children;
+    [m.tamThu, m.tamTruong, m.nhipTim, gioChu(m.luc)].forEach((v, i) => { o[i + 1].textContent = v; });
+    bao(`Đã lấy số tay ${ten}. Hãy so với màn hình máy.`);
+  });
+}
+$("trai").onclick = lay("trai", "Trái", "phai");
+$("phai").onclick = lay("phai", "Phải", "trai");
+</script>
+</body>
+</html>
