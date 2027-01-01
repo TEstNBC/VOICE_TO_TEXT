@@ -9,7 +9,9 @@ import { splitDemoSpeechChunks } from "../lib/soniox/demo-stream.js";
 
 describe("Soniox config, transcript assembler & demo stream", () => {
   test("buildSonioxStartConfig trả đúng model stt-rt-v6, gợi ý vi/en và tách người nói", () => {
-    const config = buildSonioxStartConfig();
+    // context (T128) có test riêng ở t128-tu-vung-y-khoa.test.js
+    const { context, ...config } = buildSonioxStartConfig();
+    assert.ok(context);
     assert.deepEqual(config, {
       model: "stt-rt-v6",
       audio_format: "auto",
