@@ -9,6 +9,7 @@ import { useCaseDrafts } from "@/hooks/use-case-drafts";
 import { useSonioxRecorder } from "@/hooks/use-soniox-recorder";
 import { useHandwritingOcr } from "@/hooks/use-handwriting-ocr";
 import { useLabOcr } from "@/hooks/use-lab-ocr";
+import { useMeasureChange } from "@/hooks/use-measure-change";
 import { useAutoDraft } from "@/hooks/use-auto-draft";
 import { useInlineConfirm } from "@/hooks/use-inline-confirm";
 import { useToastMessage } from "@/hooks/use-toast-message";
@@ -34,6 +35,7 @@ export default function DoctorWorkspace({ doctor, cases = [], initialCaseId = ""
 
   const drafts = useCaseDrafts({ cases, initialCaseId, onNotify: showToast });
   const { currentCase, currentCaseId, currentDraft, isLocked } = drafts;
+  const handleMeasureChange = useMeasureChange(drafts.updateCurrentCaseDraft);
   const doctorLabel = doctor?.name || doctor?.email || "Bác sĩ phụ trách";
 
   const recorder = useSonioxRecorder({
@@ -93,8 +95,8 @@ export default function DoctorWorkspace({ doctor, cases = [], initialCaseId = ""
   function runMergeWithHook(targetHook, otherHook, action, confirmed) {
     if (isLocked || blockIfSourceBusy() || confirm.shouldAsk(action, { isPaused: autoDraft.isPaused }, confirmed)) return;
     otherHook.abortMerge(); // xóa lỗi, badge và bảng bước của luồng kia để không hiện số liệu cũ
-    const { speechText, handwritingText, labItems, doctorNote, symptoms } = currentDraft;
-    autoDraft.rememberAiSources({ speechText, handwritingText, labItems, doctorNote, symptoms });
+    const { speechText, handwritingText, labItems, doctorNote, symptoms, measures } = currentDraft;
+    autoDraft.rememberAiSources({ speechText, handwritingText, labItems, doctorNote, symptoms, measures }); // số đo chỉ để ghép nháp, không gửi cho AI
     targetHook.mergeDraft({ speechText, handwritingText, labItems, doctorNote, keptSymptoms: getKeptSymptoms({ symptoms, speechText }) });
   }
 
@@ -156,7 +158,7 @@ export default function DoctorWorkspace({ doctor, cases = [], initialCaseId = ""
               onManualSpeechChange={handleManualSpeechChange} onToggleSymptom={handleToggleSymptom}
               onChangeHandwritingText={(handwritingText) => drafts.updateCurrentCaseDraft({ handwritingText })}
               onChangeDoctorNote={(doctorNote) => drafts.updateCurrentCaseDraft({ doctorNote })}
-              onFillSample={handleFillSample} onClearLab={handleClearLab}
+              onFillSample={handleFillSample} onClearLab={handleClearLab} onChangeMeasure={handleMeasureChange}
             />
             <MergePanel
               currentCase={currentCase} initialCaseId={initialCaseId} initialTab={initialTab} labItems={currentDraft.labItems}

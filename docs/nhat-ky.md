@@ -612,3 +612,11 @@
 - Sửa nhỏ: câu nói tự do và câu số nay NỐI lời mới vào lời cũ (trước đây ghi đè, quay lại Câu trước rồi nói tiếp thì mất lời cũ).
 - 16 test mới (`test/t125-*.test.js`): đủ 4 kiểu câu, khớp/không khớp/nhập nhằng, nối ghi chú, ca biên reducer và segmenter. Lỗi cố ý đều làm test đỏ.
 - Còn lại: reducer vẫn cho `next` tăng index sau khi `finish` sớm (vô hại, giao diện không gửi); hook ghép mic/hẹn giờ vẫn chưa có test vì chưa có bộ render React.
+
+## 2027-01-01 - T127: Khối "Số đo" nhập tay trên màn hình bác sĩ
+
+- Khối mới "Số đo" (`components/doctor/measures-panel.js`, `measure-field.js`, `measures-pi-table.js`) ngay sau khối lời trao đổi: huyết áp và nhịp tim hai tay, SpO2, nhiệt độ 3 vùng, bảng PI 8 kinh (thu gọn). Ô `inputMode="decimal"`, cao 44px, nhãn đọc được bằng trình đọc màn hình; cạnh mỗi số hiện nguồn (gõ tay / máy đo / nghe từ mic).
+- Logic thuần ở `lib/measures/`: `measures-state.js` (tạo rỗng, đặt giá trị, mỗi số là `{ value, source, at }`), `ranges.js` (chặn gõ nhầm, nhận dấu phẩy và dấu chấm), `apply-measures.js` (thay đúng ô 4a, 4d, 4e), `conflicts.js` (cảnh báo khi ghi chú ghi số khác), `overlay.js` (giữ số sau khi AI gộp).
+- `composeVietYDraft` và `composeLocalDraft` nhận thêm `measures`; không truyền thì nháp y hệt cũ. Số đo không gửi cho AI, không lưu database hay trình duyệt, không log.
+- 8 test `test/t127-khoi-so-do.test.js`. Chưa có bộ render React nên phần giao diện và chặn sửa khi ca khóa (đi qua `updateCurrentCaseDraft`) chưa có test tự động; cần thử tay ở 360px.
+- Còn lại: nối máy PI (T129), máy huyết áp, số nghe từ mic (T130) vào `source` "may_do" / "ghi_am".
