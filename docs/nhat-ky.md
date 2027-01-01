@@ -624,3 +624,9 @@
 - Việc: cấu hình khởi động Soniox gửi thêm `context` (domain, topic, danh sách từ y khoa) cho mỗi phiên; giữ nguyên `model`, `language_hints`, tách người nói; không dịch, không tự sửa chữ sau nhận dạng.
 - File: mới `lib/soniox/medical-terms.js` (chia nhóm, phòng khám duyệt và bổ sung), `test/t128-tu-vung-y-khoa.test.js` (4 test); sửa `lib/soniox/constants.js`, `test/soniox-transcript.test.js`.
 - CHƯA đo độ chính xác và chưa thử với Soniox thật: người dùng cần đọc cùng một đoạn mẫu trước và sau, đếm số từ y khoa sai rồi ghi vào đây.
+
+### T130 sửa sau soát độc lập (1/1/2027)
+
+- Dấu phẩy và dấu câu là ranh giới: không đọc phần lẻ sang vế sau ("trán 36 độ, năm nay 40 tuổi" ra 36), và chỉ xét đơn vị tuổi/ngày khi chưa qua dấu phẩy ("128 trên 82, năm ngày nay" vẫn nhận).
+- Nói lại lòng bàn tay/lòng bàn chân nay báo đúng `changed` (mốc khớp một lần). "36 độ hai lăm" ra 36,25; quá 2 chữ số lẻ hoặc số lẻ đứng trước từ lạ thì không nhận. Nhận thêm "36,5°C" và "tay phải 131/84 tay trái 128/82".
+- `spokenVitals` đọc từ bản đã che số cũ ("lần trước trán 37,5" không còn thành đề xuất). Thêm 6 test.
