@@ -68,5 +68,5 @@ Mã vòng 1 đã commit. Mọi câu ở trên phải giữ kết quả. Chỉ s�
    - Vẫn null: `huyết áp của mẹ cao, tay trái 160/100, tay phải 158/98`.
 6. **Hai cụm chen giữa** (`skipPulseBefore` trong `viet-y-spoken-bp.js`): bỏ qua tối đa 3 cụm liền nhau, kể cả có dấu phẩy giữa các cụm. Nhận thêm `mạch đều 78`, `mạch 78 không đều`, `nhịp thở 18`. Không ra số sai tay: `Huyết áp hôm nay 128/82 mạch 78, SpO2 98 tay trái, 130/84 mạch 78, SpO2 98 tay phải`, kể cả khi đổi trái/phải, phẩy/chấm.
 
-Được sửa thêm `lib/word-export/viet-y-inline-fill.js` (chỉ điểm 1) và `lib/merge/viet-y-spoken-vitals.js` (chỉ nếu điểm 5 cần). `name-guard.js` đang 195 dòng: cần thì chuyển phần người nhà sang tệp mới `lib/word-export/name-guard-relative.js`. Mỗi tệp dưới 200 dòng.
+Được sửa thêm `lib/word-export/viet-y-inline-fill.js` (chỉ `isIdentityLine` và `KINSHIP_PREFIX_RE`, cho điểm 1 và 2) và `lib/merge/viet-y-spoken-vitals.js` (chỉ nếu điểm 5 cần). `name-guard.js` đang 195 dòng: cần thì chuyển phần người nhà sang tệp mới `lib/word-export/name-guard-relative.js`. Mỗi tệp dưới 200 dòng.
 Test thêm vào `test/t139a-...`, `test/t139b-...`, hoặc tệp mới `test/t139c-vong-2.test.js` nếu quá 200 dòng. Điểm 1 và 2 kiểm qua `exportApprovedCaseDocx`. Các quy định khác và "Xong khi" như trên.
