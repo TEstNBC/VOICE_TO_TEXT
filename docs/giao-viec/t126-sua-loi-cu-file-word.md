@@ -132,3 +132,16 @@ Chấp nhận, không sửa: `BN CAO GIẢ`, tên nước ngoài sau nhãn yếu
 Test: tệp mới `test/t126g-che-ten-vong-4.test.js`, mỗi câu trên một ca, và ít nhất 3 câu giữ, 3 câu ẩn qua `exportApprovedCaseDocx`. `name-guard.js` đang 199 dòng: cần thì gộp hoặc chuyển hằng số sang `name-guard-words.js`. Mỗi tệp dưới 200 dòng. Các quy định khác và mục "Xong khi" như trên.
 
 Ghi chú: một lượt agy trước đã viết dở vòng 4 trong `name-guard.js` (đang 205 dòng, phải đưa về dưới 200), `name-guard-words.js` và `test/t126g-che-ten-vong-4.test.js` (ca số 4, xuất Word, đang đỏ). Làm tiếp trên đó: đối chiếu từng câu ở trên, bổ sung câu còn thiếu, không viết lại từ đầu.
+
+## Vòng 5 (rất hẹp, người dùng đã duyệt thêm)
+
+Mã vòng 4 đã commit. Chỉ sửa `lib/word-export/name-guard.js`, `lib/word-export/name-guard-words.js` và thêm một tệp test. Đúng ba điểm dưới, không làm gì thêm. Không sửa test cũ. So **có dấu**.
+
+1. Thêm vào `NON_NAME_PAIRS`: "trương lực", "trương nở", "trương phình", "trương tĩnh", "đinh nội", "đinh nẹp", "đinh vít", "đinh ốc", "đinh kirschner", "phạm phòng", "phạm pháp", "phạm quy", "phạm lỗi", "phạm tội", "ngô thù", "ngô độc", "võ vàng", "lê lết", "bùi nhùi", "trần truồng", "huỳnh liên", "lưu kim", "lưu hồng", "cao kim", "đồng kim".
+2. Trong `findNameEnd`, cặp từ này chỉ chặn việc ẩn khi nhãn yếu, hoặc khi nhãn mạnh mà có dưới 3 từ: `if ((!isStrong || rawTokens.length < 3) && NON_NAME_PAIRS.has(...)) return -1;`
+3. `hasVanThi` không đúng khi từ thứ hai và thứ ba là "thị lực", "thị giác" hoặc "thị trường".
+
+Giữ nguyên, cả IN HOA và Hoa Chữ Đầu: `BN TRƯƠNG LỰC CƠ GIẢM`, `Người bệnh Trương Lực Cơ Tăng`, `BN LƯU KIM LUỒN`, `BN ĐINH NỘI TỦY`, `BN TĂNG THỊ LỰC`, `BN LƯU HỒNG CẦU`, `BN CAO KIM LOẠI`, `Tên Đinh Lăng`.
+Ẩn hết: `Họ tên Phạm Vi Giả`, `BN Trương Văn Giả`, `BN Trương Giả`, `BN Tăng Thị Giả`, `BN Lưu Văn Giả`.
+
+Test: tệp mới `test/t126h-che-ten-vong-5.test.js`, mỗi câu một ca, và ít nhất 2 câu giữ, 2 câu ẩn qua `exportApprovedCaseDocx`. Mỗi tệp dưới 200 dòng. Các quy định khác và mục "Xong khi" như trên. Không commit, không push.
