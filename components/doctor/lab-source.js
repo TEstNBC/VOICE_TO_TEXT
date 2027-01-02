@@ -25,8 +25,10 @@ export default function LabSource({
   return (
     <SourceCard
       title="3 · Phiếu xét nghiệm máu"
-      description={aiApiEnabled ? "Tùy chọn. Đọc phiếu ngay tại đây để tiết kiệm thao tác." : "Tùy chọn. Chọn ảnh, tích xác nhận, rồi dùng Khu vực cho Claude ở đầu trang."}
+      description={aiApiEnabled ? "Tùy chọn. Đọc phiếu ngay tại đây để tiết kiệm thao tác." : "Tùy chọn. Chọn ảnh, tích xác nhận, rồi dùng Khu vực cho Claude ở cuối trang."}
       statusText={statusText}
+      collapsible
+      forceOpen={Boolean(errorMessage)}
     >
       <label
         className={`relative mt-3 block min-h-11 rounded-lg border border-dashed border-line bg-page p-3.5 text-center transition-colors ${

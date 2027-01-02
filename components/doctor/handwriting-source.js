@@ -63,8 +63,10 @@ export default function HandwritingSource({
   return (
     <SourceCard
       title="2 · Ghi chú viết tay"
-      description={aiApiEnabled ? "Chụp hoặc chọn ảnh/PDF ghi chú (tối đa 5 tệp). Trích xuất chữ để bác sĩ rà soát." : "Chọn ảnh, tích xác nhận, rồi dùng Khu vực cho Claude ở đầu trang."}
+      description={aiApiEnabled ? "Chụp hoặc chọn ảnh/PDF ghi chú (tối đa 5 tệp). Trích xuất chữ để bác sĩ rà soát." : "Chọn ảnh, tích xác nhận, rồi dùng Khu vực cho Claude ở cuối trang."}
       statusText={statusText}
+      collapsible
+      forceOpen={Boolean(errorMessage)}
     >
       <label
         className={`relative mt-3 block min-h-11 rounded-lg border border-dashed border-line bg-page p-3.5 text-center transition-colors ${

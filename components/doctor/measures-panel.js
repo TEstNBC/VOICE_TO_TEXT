@@ -90,7 +90,7 @@ export default function MeasuresPanel({ measures = null, sources = {}, isLocked 
   };
 
   return (
-    <SourceCard title="Số đo" description="Gõ số đo tại chỗ. Số nhập sẽ thay số đọc từ ghi chú." statusText={hasAnyMeasure(measures) ? "Đã có số" : "Chưa nhập"}>
+    <SourceCard title="Số đo" description="Gõ số đo tại chỗ. Số nhập sẽ thay số đọc từ ghi chú." statusText={hasAnyMeasure(measures) ? "Đã có số" : "Chưa nhập"} collapsible>
       <div ref={panelRef} className="mt-3 flex min-w-0 flex-col gap-4">
         <SpokenSuggestions
           suggestions={visibleSuggestions}
