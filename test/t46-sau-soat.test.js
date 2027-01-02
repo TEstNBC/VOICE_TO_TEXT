@@ -49,21 +49,23 @@ describe("T46 sau soát: tự ghép", () => {
 });
 
 describe("T46 sau soát: xuất Word giữ đủ dòng, đúng mục", () => {
+  // T126d: dòng cùng mục mở đầu bằng từ khóa ("Huyết áp ...") được bộ đọc giữ nguyên văn, không cần thêm "– ";
+  // dòng có nguy cơ đổi mục lớn / tiểu mục khác vẫn được toWordSafeDraft gắn "– " để giữ đúng mục.
   const cases = [
-    ["sec6", "sec6", "5/12 tái khám"],
-    ["sec5", "sec5", "Phụ lục A xem thêm"],
-    ["sec4fg", "sec4fg", "Huyết áp ở nhà 130/80"],
-    ["sec4a", "sec4a", "Huyết áp ổn định"],
-    ["sec4a", "sec4a", "Huyết áp ở nhà cao [BS xem lại]"],
-    ["sec2a", "sec2a", "- 1/2 viên mỗi sáng [Nguồn: viết tay]"],
-    ["sec2a", "sec2a", "Đề nghị nghỉ ngơi"],
+    ["sec6", "sec6", "5/12 tái khám", true],
+    ["sec5", "sec5", "Phụ lục A xem thêm", true],
+    ["sec4fg", "sec4fg", "Huyết áp ở nhà 130/80", true],
+    ["sec4a", "sec4a", "Huyết áp ổn định", false],
+    ["sec4a", "sec4a", "Huyết áp ở nhà cao [BS xem lại]", false],
+    ["sec2a", "sec2a", "- 1/2 viên mỗi sáng [Nguồn: viết tay]", true],
+    ["sec2a", "sec2a", "Đề nghị nghỉ ngơi", true],
   ];
-  for (const [key, bucket, line] of cases) {
+  for (const [key, bucket, line, needsDash] of cases) {
     test(`ô ${key}: "${line}"`, () => {
       const parsed = wordParse(edit(start(BASE).draft, key, `Dòng trước\n${line}\nDòng sau`));
       const text = line.replace(/^- /, "");
       const kept = parsed[bucket].filter((l) => !l.startsWith("[BS")); // 4(f) chờ điền nằm chung với 4(g)
-      assert.deepEqual(kept.slice(0, 3), ["Dòng trước", `– ${text}`, "Dòng sau"]);
+      assert.deepEqual(kept.slice(0, 3), ["Dòng trước", needsDash ? `– ${text}` : text, "Dòng sau"]);
     });
   }
 

@@ -666,3 +666,13 @@
 - Vòng 2: nháp quá 12.000 ký tự có cảnh báo trên tờ; thêm dòng ở một khung không đổi khóa React của khối khác, tránh ngắt bộ gõ tiếng Việt.
 - Test: `test/t132*.test.js` (3 tệp). Đã xem tờ và sửa thử trên trình duyệt bằng trang tạm, cả khổ 360px, trước hai vòng sửa. CHƯA thử trên trang bác sĩ sau đăng nhập, ca khoá, và bộ gõ tiếng Việt thật.
 - Còn lại: số đo và dòng YBS hiện cả trên form lẫn trong khung xanh, chờ người dùng quyết. Lỗi có sẵn trên `main`: mục 5 trống mà gõ "5/12 tái khám" thì mất số đo (T126e).
+
+## 2027-01-02 - T126d đến T126j: bộ đọc nháp và ô nhiệt không mất chữ
+
+- Bộ đọc nháp (`viet-y-draft-parser*.js`, `viet-y-placeholder.js`): chỉ bỏ dòng tiêu đề và dòng giữ chỗ khi đúng trọn cụm do code sinh. "Huyết áp 130/80 mmHg", `[BS điền: <chữ thật>]` nay vào Word. Mục 5 trống mà gõ "5/12 tái khám" ở mục khác không còn làm mất nhiệt lưu, glucose.
+- Nhiệt lưu (`viet-y-temp-rows.js` mới): tách từng vùng trước khi lấy số, dòng gộp ba vùng vào đúng ba ô, tay trái (kể cả `T`, `(T)`) không vào ô lòng bàn tay phải.
+- Ô số đo trên tờ Word (`lib/word-preview/cell-typing.js` mới): mỗi phím ghi từ nháp lúc mở ô, hết dòng rác và ghi chú lặp. Ô nhiệt chỉ hiện ý đầu (`36,7`); ý sau ("đau đầu") nằm ngoài ô, luôn được giữ, sửa ở khung mục 4d. Ý đầu bằng chữ ("không đo") bị giá trị mới thay.
+- Mục 1 form mới: "Người nhà: …" chỉ bỏ khi phần sau giống tên người, chữ viết tắt THA, ĐTĐ, COPD vẫn in.
+- Kiểm: 3029 test đạt, 1 bỏ qua; lint 0 lỗi; build webpack đạt; gõ thử trên trình duyệt với CA-001; reviewer ĐẠT ở T126j (các vòng trước bị trả lại).
+- Còn lại: một vùng ghi hai lần, xoá số đầu thì Word in số sau; gõ số kèm chữ (`36,7 đo lại`) thì Word in cả dòng riêng, chỗ số ở dòng (d) để trống; tên người còn lọt ở vài dạng ở Mục 1 và Mục 2. Phần dòng giữ chỗ trùng nhánh `t126-loi-cu-file-word`, khi gộp giữ cách `shouldSkipDraftLine` của nhánh đó.
+- T126k (ba lỗi nhẹ reviewer nêu): gõ lại cả cụm không lặp ghi chú; `36,7 độ`, `36,7 - 36,9`, `36, 7` là một giá trị, số mới thay hết, còn `36,7 - 8h sáng` vẫn giữ ghi chú; mở ô chưa gõ không báo đỏ. 3056 test đạt, 1 bỏ qua; lint, build webpack đạt; đã so 666 ca với bản T126j.

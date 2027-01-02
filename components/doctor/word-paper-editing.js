@@ -4,7 +4,8 @@
 
 import { createContext, startTransition, useCallback, useContext, useEffect, useMemo, useRef, useState } from "react";
 import { extractEditableBlocksFromDraft } from "@/lib/merge/viet-y-editor-sync";
-import { readMeasureCell, writeMeasureCell } from "@/lib/word-preview/measure-cells";
+import { startCellTyping, typeCell } from "@/lib/word-preview/cell-typing";
+import { readMeasureCell } from "@/lib/word-preview/measure-cells";
 import { writeDraftBlock } from "@/lib/word-preview/write-draft-block";
 
 const REPAINT_DELAY_MS = 400; // đang gõ thì đợi ngừng tay mới dựng lại cả tờ giấy
@@ -17,6 +18,8 @@ export const usePaper = () => useContext(PaperContext);
 export function usePaperEditing({ mergedDraft, readOnly, onChangeMergedDraft }) {
   const [openedId, setOpenedId] = useState(null);
   const [settledDraft, setSettledDraft] = useState(mergedDraft);
+  // Giữ bản nháp lúc mở ô để mỗi phím ghi đè từ nháp gốc, tránh chồng ý sau
+  const cellSessionRef = useRef(null);
 
   // Hồ sơ vừa bị khóa thì đóng hẳn ô đang mở, mở khóa lại không tự bật lên
   if (readOnly && openedId) setOpenedId(null);
@@ -31,6 +34,7 @@ export function usePaperEditing({ mergedDraft, readOnly, onChangeMergedDraft }) 
   const { blocks } = useMemo(() => extractEditableBlocksFromDraft(mergedDraft), [mergedDraft]);
 
   const open = useCallback((id) => {
+    cellSessionRef.current = startCellTyping(mergedDraft);
     setSettledDraft(mergedDraft);
     setOpenedId(id);
   }, [mergedDraft]);
@@ -45,7 +49,8 @@ export function usePaperEditing({ mergedDraft, readOnly, onChangeMergedDraft }) 
   }, [mergedDraft, onChangeMergedDraft]);
 
   const writeCell = useCallback((cell, text) => {
-    const nextDraft = writeMeasureCell(mergedDraft, cell, text);
+    const { session, nextDraft } = typeCell(cellSessionRef.current, mergedDraft, cell, text);
+    cellSessionRef.current = session;
     if (nextDraft !== mergedDraft) onChangeMergedDraft?.(nextDraft);
     return readMeasureCell(nextDraft, cell);
   }, [mergedDraft, onChangeMergedDraft]);

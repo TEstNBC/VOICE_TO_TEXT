@@ -71,9 +71,13 @@ describe("SUB_BUCKET_RULES và detectSubBucket", () => {
 });
 
 describe("SKIP_YBS_RE và SKIP_LINE_PATTERNS", () => {
-  test("SKIP_YBS_RE khớp dòng chừa chỗ YBS và không khớp dòng có nội dung thật", () => {
-    assert.equal(SKIP_YBS_RE.test("- YBS kết luận: [BS tự điền]"), true);
-    assert.equal(SKIP_YBS_RE.test("• YBS nhận định = [BS ghi sau]"), true);
+  test("SKIP_YBS_RE khớp dòng chừa chỗ YBS do code sinh và không khớp dòng có nội dung thật", () => {
+    assert.equal(SKIP_YBS_RE.test("- YBS kết luận: [BS điền]"), true);
+    assert.equal(SKIP_YBS_RE.test("• YBS nhận định = [BS điền khi thăm khám]"), true);
+    // T126d: ngoặc có chữ khác danh sách giữ chỗ mẫu phải được giữ lại
+    assert.equal(SKIP_YBS_RE.test("- YBS kết luận: [BS tự điền]"), false);
+    assert.equal(SKIP_YBS_RE.test("• YBS nhận định = [BS ghi sau]"), false);
+    assert.equal(SKIP_YBS_RE.test("- YBS kết luận: [BS điền: theo dõi huyết áp]"), false);
     assert.equal(SKIP_YBS_RE.test("- YBS kết luận: mạch trầm nhược"), false);
   });
 
@@ -86,10 +90,13 @@ describe("SKIP_YBS_RE và SKIP_LINE_PATTERNS", () => {
       assert.equal(SKIP_LINE_PATTERNS[key].test("pH nước tiểu 6.5"), false);
     }
 
-    assert.equal(SKIP_LINE_PATTERNS.sec5.test("- Bảng Lục bộ mạch: [BS tự điền]"), true);
+    assert.equal(SKIP_LINE_PATTERNS.sec5.test("- Bảng Lục bộ mạch: [BS điền]"), true);
+    assert.equal(SKIP_LINE_PATTERNS.sec5.test("- Bảng Lục bộ mạch: [BS tự điền]"), false);
+    assert.equal(SKIP_LINE_PATTERNS.sec5.test("Bảng Lục bộ (Thốn – Quan – Xích Trái/Phải): thốn trái phù [BS điền]"), false);
     assert.equal(SKIP_LINE_PATTERNS.sec5.test("Bảng Lục bộ mạch: Thốn trái trầm"), false);
 
     assert.equal(SKIP_LINE_PATTERNS.sec6.test("- (1) – (10) ghi chú: [BS điền]"), true);
+    assert.equal(SKIP_LINE_PATTERNS.sec6.test("(1)–(10) Định hướng & chỉ định điều trị: [BS điền: tập thở mỗi sáng]"), false);
     assert.equal(SKIP_LINE_PATTERNS.sec6.test("Mục 7/ - 12/ do bác sĩ điền sau"), true);
     assert.equal(SKIP_LINE_PATTERNS.sec6.test("(1) Theo dõi thêm tại nhà"), false);
   });
