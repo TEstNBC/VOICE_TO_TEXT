@@ -158,4 +158,33 @@ describe("T140 — Lý do vào viện là lời bệnh nhân và bỏ năm 2026 
       assert.ok(fs.readFileSync(file, "utf8").split(/\r?\n/).length < 200, `${file} vượt 200 dòng`);
     }
   });
+
+  test("5. Vòng 2: bỏ từ đệm, nhận nhãn người khác/NVYT, lọc lời chào/mời và chạy dưới 1 giây với dòng 60.000 ký tự", () => {
+    for (const f of ["Dạ.", "Vâng ạ.", "Dạ vâng ạ.", "Ừ.", "Ờ.", "Rồi.", "Dạ rồi ạ.", "Alo."]) {
+      assert.deepEqual(pickVisitReason([f, "Tôi đau đầu."]), { reason: "Tôi đau đầu.", rest: [f] });
+    }
+    for (const keep of ["Dạ đau đầu.", "Rồi tôi bị ngã.", "Bác sĩ cũ nói tôi bị viêm gan.", "Bác sĩ cũ dặn: uống nhiều nước.", "Ngồi lâu là đau lưng.", "Anh ngồi lâu bị tê chân.", "Nằm xuống là chóng mặt."]) {
+      assert.deepEqual(pickVisitReason([keep]), { reason: keep, rest: [] });
+    }
+    assert.deepEqual(pickVisitReason(["Bác sĩ: Anh đau đâu?", "Bệnh nhân: Dạ.", "Tôi đau đầu."]), { reason: "Tôi đau đầu.", rest: ["Bác sĩ: Anh đau đâu?", "Bệnh nhân: Dạ."] });
+    assert.deepEqual(pickVisitReason(["[Người nói 1]: Dạ.", "[Người nói 2]: Tôi đau đầu 3 ngày nay."]), { reason: "Tôi đau đầu 3 ngày nay.", rest: ["[Người nói 1]: Dạ."] });
+    for (const lbl of ["NB:", "Bệnh nhân nữ:", "Bệnh nhân nam:"]) {
+      assert.deepEqual(pickVisitReason(["Bác sĩ: Chào anh.", "Mạch: 78", "Huyết áp: 128/82", `${lbl} Tôi chóng mặt.`]), { reason: "Tôi chóng mặt.", rest: ["Bác sĩ: Chào anh.", "Mạch: 78", "Huyết áp: 128/82"] });
+    }
+    for (const lbl of ["Người nhà (vợ):", "Mẹ bệnh nhân:", "Mẹ:", "Bố:", "Ba:", "Vợ:", "Chồng:", "Con:", "Con trai:", "Con gái:"]) {
+      assert.deepEqual(pickVisitReason(["Bác sĩ: Cháu sao rồi.", `${lbl} Cháu sốt 3 ngày.`]), { reason: `${lbl} Cháu sốt 3 ngày.`, rest: ["Bác sĩ: Cháu sao rồi."] });
+    }
+    assert.deepEqual(pickVisitReason(["Bác sĩ: Đo dấu hiệu sinh tồn.", "Mạch: 78", "Huyết áp: 128/82"]), { reason: "", rest: ["Bác sĩ: Đo dấu hiệu sinh tồn.", "Mạch: 78", "Huyết áp: 128/82"] });
+    for (const staff of ["Bác sỹ:", "BS.:", "Bác sĩ Giả:", "BS Giả:", "Bác sĩ Trần Thị Minh Giả:", "Điều dưỡng:", "Y sĩ:", "Y tá:"]) {
+      assert.deepEqual(pickVisitReason([`${staff} Chào anh.`, "Anh đau lâu chưa", "NB: Đau bụng 2 ngày."]), { reason: "Đau bụng 2 ngày.", rest: [`${staff} Chào anh.`, "Anh đau lâu chưa"] });
+    }
+    for (const g of ["Mời bác ngồi ghế này.", "Mời chị ngồi xuống đây ạ.", "Anh ngồi đây.", "Chào hai bác.", "Chào anh Ba.", "Bác sĩ chào chị.", "Ừ chào em.", "Rồi, mời anh.", "Hello bác sĩ."]) {
+      assert.deepEqual(pickVisitReason([g, "Tôi ho khan."]), { reason: "Tôi ho khan.", rest: [g] });
+    }
+    const t0 = performance.now();
+    const longLines = ["Dạ, ".repeat(15000), `${"dạ ".repeat(20000)}đau đầu.`, `Chào anh ${"ạ ".repeat(30000)}đau đầu.`, "Đau âm ỉ ".repeat(7000).trim()];
+    assert.equal(pickVisitReason([longLines[0], "Ho khan."]).reason, "Ho khan.");
+    for (const line of longLines.slice(1)) assert.equal(pickVisitReason([line]).reason, line);
+    assert.ok(performance.now() - t0 < 1000, "Xử lý dòng 60.000 ký tự vượt quá 1 giây");
+  });
 });
