@@ -638,6 +638,8 @@
 - Dấu phẩy và dấu câu là ranh giới: không đọc phần lẻ sang vế sau ("trán 36 độ, năm nay 40 tuổi" ra 36), và chỉ xét đơn vị tuổi/ngày khi chưa qua dấu phẩy ("128 trên 82, năm ngày nay" vẫn nhận).
 - Nói lại lòng bàn tay/lòng bàn chân nay báo đúng `changed` (mốc khớp một lần). "36 độ hai lăm" ra 36,25; quá 2 chữ số lẻ hoặc số lẻ đứng trước từ lạ thì không nhận. Nhận thêm "36,5°C" và "tay phải 131/84 tay trái 128/82".
 - `spokenVitals` đọc từ bản đã che số cũ ("lần trước trán 37,5" không còn thành đề xuất). Thêm 6 test.
+- Sửa đọc nhầm số (2/1/2027, 5 vòng): tách `viet-y-spoken-{number,context,correction,bp}.js`. Số nói trước tên tay (kể cả "cánh tay", "của tay", có mạch chen giữa) thì để trống, không đoán tay. Bỏ số cũ, số của người nhà, số trong lời dặn; "nhầm", "à không" lấy số sửa lại. "Mẹ bị huyết áp cao, huyết áp tay trái 128/82" vẫn đọc được số của bệnh nhân. Test `t130b` đến `t130f`.
+- Còn lại: "huyết áp tay trái 160/100 là của mẹ" vẫn ra số, nên bác sĩ vẫn phải nhìn số và tên tay trước khi bấm xác nhận. Chưa thử bằng mic thật.
 
 ## 2027-01-01 - T126: file Word tải về là chữ thật, nằm đúng chỗ trong form
 
