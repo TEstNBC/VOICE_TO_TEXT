@@ -725,6 +725,12 @@
 - Dưới thông báo "Chưa có nháp theo mẫu" có nút "Điền mẫu lời trao đổi". Nút ẩn khi mục 1 đã có chữ, nguồn đang bận, ca khoá hoặc đã có nháp.
 - Test: `test/t138-huong-dan-khung-xanh.test.js`. Lint 0 lỗi, 2823 test đạt, 1 bỏ qua, build webpack đạt.
 
+## 2027-01-02 - T161: đánh số lại mục 1–4 liền nhau
+
+- Bốn nguồn 1 Lời trao đổi, 2 Ghi chú viết tay, 3 Phiếu xét nghiệm, 4 Ghi chú bác sĩ nay đứng liền nhau. "Số đo" và "Lưu tạm cho Claude" (không đánh số) chuyển xuống sau mục 4 (`components/doctor/sources-grid.js`).
+- Sửa `test/nguon-tam-giao-dien.test.js` theo thứ tự mới. Còn 1 test cũ đỏ sẵn: `T23` báo thư mục `.vscode/` lạ ở gốc (chưa theo dõi, của người dùng), không liên quan.
+- Lint 0 lỗi, build đạt.
+
 ## 2027-01-02 - T160: sắp lại trang khám theo quy trình (bước 1)
 
 - Khu "Khu vực cho Claude" (câu lệnh, ô JSON) chuyển xuống cuối trang và luôn thu gọn lúc đầu; bác sĩ thấy ngay ghi âm (mục 1) sau thẻ ca khám. Trang ngắn lại khoảng 470px ở màn 1024px.

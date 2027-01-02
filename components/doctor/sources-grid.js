@@ -71,8 +71,6 @@ export default function SourcesGrid({
           />
         }
       />
-      {/* Mỗi khối anh em cùng cấp phải có key khác nhau (kèm caseId) để React không báo trùng key và không giữ lại khối ca cũ khi đổi ca */}
-      <MeasuresPanel key={`so-do-${caseId}`} measures={currentDraft.measures} sources={currentDraft} isLocked={isLocked} isRecording={recorder.isBusy} onChange={onChangeMeasure} />
       <HandwritingSource
         aiApiEnabled={ocrAiEnabled}
         caseId={caseId}
@@ -121,6 +119,15 @@ export default function SourcesGrid({
         onFillSample={() => onFillSample("lab")}
         onClearLab={onClearLab}
       />
+      <DoctorNoteSource
+        doctorNote={currentDraft.doctorNote}
+        isLocked={isLocked}
+        onFillSample={() => onFillSample("doctorNote")}
+        onChangeText={onChangeDoctorNote}
+      />
+      {/* Sau 4 nguồn đánh số: số đo bổ sung, rồi lưu tạm cho Claude (không đánh số để mục 1–4 liền nhau) */}
+      {/* Mỗi khối anh em cùng cấp phải có key khác nhau (kèm caseId) để React không báo trùng key và không giữ lại khối ca cũ khi đổi ca */}
+      <MeasuresPanel key={`so-do-${caseId}`} measures={currentDraft.measures} sources={currentDraft} isLocked={isLocked} isRecording={recorder.isBusy} onChange={onChangeMeasure} />
       <TempSourceBar
         key={caseId}
         files={handwritingOcr.selectedFiles}
@@ -140,12 +147,6 @@ export default function SourcesGrid({
         onSave={temp.save}
         onRemove={temp.remove}
         onReload={temp.reload}
-      />
-      <DoctorNoteSource
-        doctorNote={currentDraft.doctorNote}
-        isLocked={isLocked}
-        onFillSample={() => onFillSample("doctorNote")}
-        onChangeText={onChangeDoctorNote}
       />
     </div>
   );
