@@ -3,12 +3,10 @@
 // Ô số đo trong bảng Nhiệt lưu (4d) và PI (4e): bấm vào ô để sửa đúng một số ngay trên tờ Word.
 
 import { useLayoutEffect, useRef } from "react";
+import { isTypedKept } from "@/lib/word-preview/cell-typing";
 import { readMeasureCell } from "@/lib/word-preview/measure-cells";
 import { counterZoom } from "./word-paper-draft-box";
 import { closeWithKeyboard, useCloseOnBlur, useLiveText, usePaper } from "./word-paper-editing";
-
-// Coi "36.5" và "36,5" là một; dùng để biết số vừa gõ đã vào nháp chưa
-const normalize = (value) => value.replace(/\s*°\s*C$/i, "").trim().replace(/\s+/g, " ").replace(/\./g, ",").toLowerCase();
 
 function CellEditor({ paraId, cell, openButtonId }) {
   const { mergedDraft, zoom, writeCell, close } = usePaper();
@@ -17,7 +15,7 @@ function CellEditor({ paraId, cell, openButtonId }) {
   const [text, setText] = useLiveText(stored, (next) => writeCell(cell, next));
   const closeThis = () => close(paraId);
   const handleBlur = useCloseOnBlur(closeThis);
-  const isRejected = normalize(text) !== normalize(stored);
+  const isRejected = !isTypedKept(cell, text, stored);
 
   useLayoutEffect(() => {
     fieldRef.current.focus();
