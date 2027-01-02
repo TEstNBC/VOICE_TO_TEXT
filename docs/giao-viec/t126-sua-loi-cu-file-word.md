@@ -130,3 +130,5 @@ Mã vòng 3 nằm chưa commit trong thư mục làm việc. Chỉ sửa `lib/wo
 Chấp nhận, không sửa: `BN CAO GIẢ`, tên nước ngoài sau nhãn yếu, tên một từ sau nhãn mạnh khi sau đó là chữ thường, lỗi của luật cũ trong `pii-guard-patterns.js`.
 
 Test: tệp mới `test/t126g-che-ten-vong-4.test.js`, mỗi câu trên một ca, và ít nhất 3 câu giữ, 3 câu ẩn qua `exportApprovedCaseDocx`. `name-guard.js` đang 199 dòng: cần thì gộp hoặc chuyển hằng số sang `name-guard-words.js`. Mỗi tệp dưới 200 dòng. Các quy định khác và mục "Xong khi" như trên.
+
+Ghi chú: một lượt agy trước đã viết dở vòng 4 trong `name-guard.js` (đang 205 dòng, phải đưa về dưới 200), `name-guard-words.js` và `test/t126g-che-ten-vong-4.test.js` (ca số 4, xuất Word, đang đỏ). Làm tiếp trên đó: đối chiếu từng câu ở trên, bổ sung câu còn thiếu, không viết lại từ đầu.
