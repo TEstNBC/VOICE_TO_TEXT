@@ -104,7 +104,7 @@ export default function SymptomPicker({
                   checked={Boolean(item.keep)}
                   disabled={isToggleDisabled}
                   onChange={() => onToggleItem?.(item.id)}
-                  className="mt-1 h-4 w-4 shrink-0 accent-brand"
+                  className="mt-0.5 size-5 shrink-0 accent-brand"
                 />
                 <div className="min-w-0 flex-1">
                   <div className="flex flex-wrap items-center gap-1.5">

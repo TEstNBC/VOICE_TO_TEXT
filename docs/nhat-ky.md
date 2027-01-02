@@ -749,3 +749,9 @@
 - Trước đây lấy dòng đầu Mục 2a nên in ra "[Người nói 1]: Chào anh.". Nay `lib/word-export/badt-visit-reason.js` chọn dòng đầu tiên không phải lời bác sĩ, câu hỏi, lời chào, lời mời hay từ đệm ("Dạ."); không có thì để trống. Các dòng còn lại vẫn đủ ở Bệnh sử, nguyên văn.
 - Dòng dưới ảnh đổi từ "Ngày: ……/……/2026" thành "Ngày: ……/……/……" (Word và tờ xem trước); không sửa tệp mẫu.
 - Còn lại: ghi âm không cho biết ai là bác sĩ nên câu bác sĩ không có dấu "?" vẫn có thể vào ô này; "Dạ không.", "Cảm ơn bác sĩ." chưa được bỏ qua; triệu chứng viết hoa ngay sau lời chào bị coi là tên. Bác sĩ cần xem lại ô này. Chưa thử Microsoft Word thật.
+
+## 2027-01-02 - T163: phóng to ô tích
+
+- Ô tích ở xác nhận che tên (viết tay, xét nghiệm), xác nhận duyệt và chọn triệu chứng đổi từ 16px sang 20px (`size-5`), cùng cỡ với trang Hỏi bệnh. Cả dòng nhãn vốn đã cao từ 44px nên vùng bấm không đổi.
+- Đã đo ở 360px: ô tích 20x20, không tràn ngang.
+- Test: `test/t163-o-tich-du-lon.test.js`. Lint 0 lỗi, 3035 test đạt, build đạt.
