@@ -7,6 +7,7 @@ import { useEffect, useMemo, useRef, useState } from "react";
 import SourceCard from "@/components/ui/source-card";
 import { findMeasureConflicts } from "@/lib/measures/conflicts";
 import { getMeasure, hasAnyMeasure, makeMeasure } from "@/lib/measures/measures-state";
+import { getMeasuresPanelStatus } from "@/lib/measures/panel-status";
 import { isBpPair } from "@/lib/measures/ranges";
 import { buildSpokenSuggestions, dismissSuggestion, filterVisibleSuggestions } from "@/lib/measures/spoken-suggestions";
 import MeasureField from "./measure-field";
@@ -89,8 +90,21 @@ export default function MeasuresPanel({ measures = null, sources = {}, isLocked 
     );
   };
 
+  // Khi có số nghe được chờ xác nhận hoặc số lệch giữa các nguồn, ép mở khối trên màn nhỏ để bác sĩ không bỏ sót
+  const status = getMeasuresPanelStatus({
+    pendingCount: visibleSuggestions.length,
+    conflictCount: conflicts.length,
+    hasAny: hasAnyMeasure(measures),
+  });
+
   return (
-    <SourceCard title="Số đo" description="Gõ số đo tại chỗ. Số nhập sẽ thay số đọc từ ghi chú." statusText={hasAnyMeasure(measures) ? "Đã có số" : "Chưa nhập"} collapsible>
+    <SourceCard
+      title="Số đo"
+      description="Gõ số đo tại chỗ. Số nhập sẽ thay số đọc từ ghi chú."
+      statusText={status.statusText}
+      collapsible
+      forceOpen={status.needsAttention}
+    >
       <div ref={panelRef} className="mt-3 flex min-w-0 flex-col gap-4">
         <SpokenSuggestions
           suggestions={visibleSuggestions}

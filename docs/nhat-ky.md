@@ -765,3 +765,10 @@
 - Đo ở 360px: trang từ 5903px còn 4333px, không tràn ngang.
 - Khi mục 2 hoặc 3 có lỗi (ví dụ lỗi đọc ảnh), khối tự mở và nút Thu gọn bị khóa để không bỏ sót lỗi (`forceOpen`).
 - Test: `test/t164-thu-gon-muc-man-nho.test.js`. Lint 0 lỗi, 3037 test đạt, build đạt.
+
+## 2027-01-02 - T141: số nghe được không còn bị ẩn trên màn nhỏ
+
+- Từ T164, dưới 1024px khối "Số đo" thu gọn sẵn nên che mất đề xuất huyết áp nghe được, khối vẫn ghi "Chưa nhập". Nay khối tự mở và ghi "Chờ xác nhận số nghe được" hoặc "Đang có số lệch" (`lib/measures/panel-status.js`).
+- `SourceCard`: đã ép mở thì ở lại trạng thái mở sau khi xử lý xong, để bác sĩ nhìn lại số và tiêu điểm không rơi vào ô ẩn. Nút Mở/Thu gọn có tên riêng từng mục; chữ trạng thái dài được xuống dòng.
+- Đã thử ở 360px với ca giả: nói số, xác nhận, thu gọn, nói số khác, đổi ca, số lệch với ghi chú.
+- Test: `test/t141-so-do-cho-xac-nhan.test.js`. Lint 0 lỗi, 3042 test đạt, 1 bỏ qua, build webpack đạt.

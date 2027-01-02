@@ -18,6 +18,8 @@ export default function SourceCard({
   forceOpen = false,
 }) {
   const [isOpen, setIsOpen] = useState(false);
+  // Đồng bộ mở khối ngay trong lúc render khi forceOpen bật, để sau khi bác sĩ bấm xác nhận (forceOpen tắt) khối vẫn ở lại trạng thái mở và tiêu điểm không rơi vào ô đang ẩn
+  if (forceOpen && !isOpen) setIsOpen(true);
   const bodyClass = !collapsible || isOpen || forceOpen ? "contents" : "hidden lg:contents";
 
   return (
@@ -29,9 +31,9 @@ export default function SourceCard({
             {description}
           </p>
         </div>
-        <div className="flex shrink-0 flex-col items-end gap-1.5">
+        <div className="flex max-w-[45%] shrink-0 flex-col items-end gap-1.5">
           <span
-            className={`whitespace-nowrap text-sm font-semibold ${getSourceStatusToneClass(statusText)}`}
+            className={`text-right text-sm font-semibold ${getSourceStatusToneClass(statusText)}`}
           >
             {statusText}
           </span>
@@ -39,6 +41,7 @@ export default function SourceCard({
             <button
               type="button"
               aria-expanded={isOpen || forceOpen}
+              aria-label={isOpen || forceOpen ? `Thu gọn mục ${title}` : `Mở mục ${title}`}
               disabled={forceOpen}
               onClick={() => setIsOpen((open) => !open)}
               className="inline-flex min-h-11 items-center rounded-lg border border-line bg-page px-3 text-sm font-semibold text-ink disabled:opacity-50 lg:hidden"
