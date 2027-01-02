@@ -651,6 +651,14 @@
 - Vòng 3 (2/1/2027, không mất chữ ở chế độ `final`): tách `lib/word-export/viet-y-placeholder.js`; `isBlankLine` chỉ bỏ dòng "Nhãn: [giữ chỗ]" khi nhãn khớp trọn danh sách nhãn do code sinh (thêm `Ưu tiên cắt nguy cơ` ở Mục 4g đối chiếu từ `viet-y-draft-sections.js`) hoặc phần trước `:`/`=` đúng trọn là `YBS kết luận`/`YBS nhận định`; khóa đúng trọn 12 cụm giữ chỗ do code sinh (ngoặc vuông chứa chữ khác giữ nguyên và tô vàng ở cả câu thường, 4a lẫn ô bảng); `[BS xác nhận]` chỉ bỏ khi đứng một mình, đứng cạnh chữ thật thì giữ nguyên và tô vàng; thay cụm giữ chỗ giữa/cuối câu bằng `……` ở bước in cuối (`textRuns`, `finalRuns`) mà vẫn giữ tách tay Trái/Phải ở 4a; Mục 5 đưa dòng mạch thật đầu tiên vào ô mạch, các dòng mạch thật sau và `không có`/`—` in nguyên dòng ở ghi chú thêm (chỉ nhận nhãn đầu dòng). Thêm `test/t126b-khong-mat-chu.test.js` (9 ca) và `test/t126c-ngoac-vuong-co-chu.test.js` (7 ca).
 - Còn lại sau vòng 3 (có từ trước T126, ở bộ đọc nháp `viet-y-draft-parser-helpers.js`, làm việc riêng): `YBS kết luận: [BS điền: <chữ thật>]`, `Bảng Lục bộ: <chữ thật> [BS điền]` và `(1)–(10) …: [BS điền: <chữ thật>]` vẫn bị bỏ cả dòng; "Họ tên ..." không có dấu hai chấm còn lọt vào file; ba vùng nhiệt gõ chung một dòng thì một số vào cả ba ô.
 
+### T126 sửa lỗi cũ của file Word (2/1/2027)
+
+- Bộ đọc nháp (`viet-y-draft-parser-helpers.js`, `viet-y-placeholder.js`): chỉ bỏ dòng giữ chỗ do code sinh; chữ bác sĩ viết trong ngoặc vuông hoặc cạnh ngoặc vuông không còn bị bỏ cả dòng.
+- Bộ che tên mới (`lib/word-export/name-guard.js`, `name-guard-words.js`): che tên sau "Họ tên", "Người bệnh", "Tên", "BN" kể cả không có dấu hai chấm; áp dụng cho nháp, xem trước và file Word.
+- Vòng 5: không ẩn nhầm "TRƯƠNG LỰC CƠ", "LƯU KIM LUỒN", "ĐINH NỘI TỦY", "TĂNG THỊ LỰC"; "Họ tên Phạm Vi Giả" được ẩn. Test `t126d` đến `t126h`.
+- Gộp với form BADT (PR #161): giữ luật bỏ tiêu đề, tách vùng nhiệt và cảnh báo nháp quá dài của `main`; luật bỏ dòng giữ chỗ dùng một hàm `shouldSkipDraftLine`; hai test đổi neo `w14:paraId` sang form mới. Tên sau "Người nhà:" ở Mục 2 đến 6 vẫn lọt (có sẵn trên `main`).
+- Còn lại: nhãn yếu đi với họ trùng từ thường và tên đệm ngoài danh sách vẫn lọt ("Người bệnh Hoàng Hải Giả"); vài cụm hiếm vẫn bị ẩn nhầm ("BN VÕ THUẬT"); tên gõ vào ô tên chỉ số của bảng xét nghiệm vẫn ra file (việc riêng). Chưa mở bằng Microsoft Word thật. Vẫn chỉ dùng mã ca, không gõ tên thật.
+
 ## 2027-01-02 - T131: file Word tải về dùng form BADT mới của phòng khám
 
 - `exportApprovedCaseDocx` nay dựng file từ `assets/templates/viet-y-badt-chuan.docx` qua `lib/word-export/badt-*.js` (neo theo `w14:paraId`, theo `docs/02-ky-thuat/anh-xa-form-badt.md`). Bản nháp trong web vẫn là mục 1/ đến 6/; màn hình và `buildMedicalRecordDocxBuffer` vẫn dùng form cũ tới T132.

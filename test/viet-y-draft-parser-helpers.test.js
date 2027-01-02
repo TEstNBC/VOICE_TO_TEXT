@@ -7,13 +7,12 @@ import {
   GENERIC_MARKER_RE,
   MAJOR_SECTION_RULES,
   PI_MATCHERS,
-  SKIP_LINE_PATTERNS,
-  SKIP_YBS_RE,
   SUB_BUCKET_RULES,
   TEMP_MATCHERS,
   TEMP_REFERENCE_RE,
   UNCERTAIN_CELL_RE,
   detectSubBucket,
+  shouldSkipDraftLine,
 } from "../lib/word-export/viet-y-draft-parser-helpers.js";
 
 const findMajorBucket = (line) => MAJOR_SECTION_RULES.find(([, re]) => re.test(line))?.[0] ?? null;
@@ -70,35 +69,36 @@ describe("SUB_BUCKET_RULES và detectSubBucket", () => {
   });
 });
 
-describe("SKIP_YBS_RE và SKIP_LINE_PATTERNS", () => {
-  test("SKIP_YBS_RE khớp dòng chừa chỗ YBS do code sinh và không khớp dòng có nội dung thật", () => {
-    assert.equal(SKIP_YBS_RE.test("- YBS kết luận: [BS điền]"), true);
-    assert.equal(SKIP_YBS_RE.test("• YBS nhận định = [BS điền khi thăm khám]"), true);
-    // T126d: ngoặc có chữ khác danh sách giữ chỗ mẫu phải được giữ lại
-    assert.equal(SKIP_YBS_RE.test("- YBS kết luận: [BS tự điền]"), false);
-    assert.equal(SKIP_YBS_RE.test("• YBS nhận định = [BS ghi sau]"), false);
-    assert.equal(SKIP_YBS_RE.test("- YBS kết luận: [BS điền: theo dõi huyết áp]"), false);
-    assert.equal(SKIP_YBS_RE.test("- YBS kết luận: mạch trầm nhược"), false);
+describe("shouldSkipDraftLine", () => {
+  test("chỉ bỏ dòng YBS đúng mẫu chờ điền và giữ dòng chữ bác sĩ tự gõ", () => {
+    for (const key of ["sec4a", "sec4b", "sec4c"]) {
+      assert.equal(shouldSkipDraftLine(key, "YBS kết luận: [BS điền]"), true);
+      assert.equal(shouldSkipDraftLine(key, "pH nước tiểu 6.5"), false);
+    }
+    assert.equal(shouldSkipDraftLine("sec4a", "- YBS kết luận: [BS tự điền]"), false);
+    assert.equal(shouldSkipDraftLine("sec4a", "• YBS nhận định = [BS ghi sau]"), false);
+    assert.equal(shouldSkipDraftLine("sec4a", "- YBS kết luận: mạch trầm nhược"), false);
   });
 
-  test("mỗi mẫu trong SKIP_LINE_PATTERNS đều có ca khớp và ca không khớp", () => {
-    assert.equal(SKIP_LINE_PATTERNS.sec3Notes.test("Glucose tăng nhẹ [Nguồn: xét nghiệm]"), true);
-    assert.equal(SKIP_LINE_PATTERNS.sec3Notes.test("Ghi chú bác sĩ [Nguồn: ghi âm]"), false);
+  test("chỉ bỏ dòng xét nghiệm và dòng code sinh thật ở mục 5, 6; giữ chữ bác sĩ", () => {
+    assert.equal(shouldSkipDraftLine("sec3Notes", "Glucose tăng nhẹ [Nguồn: xét nghiệm]"), true);
+    assert.equal(shouldSkipDraftLine("sec3Notes", "Ghi chú bác sĩ [Nguồn: ghi âm]"), false);
 
-    for (const key of ["sec4a", "sec4b", "sec4c"]) {
-      assert.equal(SKIP_LINE_PATTERNS[key].test("YBS kết luận: [BS điền]"), true);
-      assert.equal(SKIP_LINE_PATTERNS[key].test("pH nước tiểu 6.5"), false);
-    }
+    assert.equal(shouldSkipDraftLine("sec5", "Bảng Lục bộ (Thốn – Quan – Xích Trái/Phải): [BS điền]"), true);
+    assert.equal(shouldSkipDraftLine("sec5", "- Bảng Lục bộ mạch: [BS tự điền]"), false);
+    assert.equal(shouldSkipDraftLine("sec5", "Bảng Lục bộ mạch: Thốn trái trầm"), false);
 
-    assert.equal(SKIP_LINE_PATTERNS.sec5.test("- Bảng Lục bộ mạch: [BS điền]"), true);
-    assert.equal(SKIP_LINE_PATTERNS.sec5.test("- Bảng Lục bộ mạch: [BS tự điền]"), false);
-    assert.equal(SKIP_LINE_PATTERNS.sec5.test("Bảng Lục bộ (Thốn – Quan – Xích Trái/Phải): thốn trái phù [BS điền]"), false);
-    assert.equal(SKIP_LINE_PATTERNS.sec5.test("Bảng Lục bộ mạch: Thốn trái trầm"), false);
-
-    assert.equal(SKIP_LINE_PATTERNS.sec6.test("- (1) – (10) ghi chú: [BS điền]"), true);
-    assert.equal(SKIP_LINE_PATTERNS.sec6.test("(1)–(10) Định hướng & chỉ định điều trị: [BS điền: tập thở mỗi sáng]"), false);
-    assert.equal(SKIP_LINE_PATTERNS.sec6.test("Mục 7/ - 12/ do bác sĩ điền sau"), true);
-    assert.equal(SKIP_LINE_PATTERNS.sec6.test("(1) Theo dõi thêm tại nhà"), false);
+    assert.equal(
+      shouldSkipDraftLine("sec6", "(1)–(10) Định hướng & chỉ định điều trị: [BS điền khi duyệt & xuất Word]"),
+      true,
+    );
+    assert.equal(
+      shouldSkipDraftLine("sec6", "Mục 7/–12/ Phác đồ & hướng dẫn chuẩn Phòng khám Việt Y: [ghép khung chuẩn khi xuất Word]"),
+      true,
+    );
+    assert.equal(shouldSkipDraftLine("sec6", "- (1) – (10) ghi chú: [BS điền]"), false);
+    assert.equal(shouldSkipDraftLine("sec6", "Mục 7/ - 12/ do bác sĩ điền sau"), false);
+    assert.equal(shouldSkipDraftLine("sec6", "(1) Theo dõi thêm tại nhà"), false);
   });
 });
 
