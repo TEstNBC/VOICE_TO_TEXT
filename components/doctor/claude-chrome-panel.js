@@ -28,7 +28,7 @@ export default function ClaudeChromePanel({
   const { currentDraft, isLocked } = drafts;
   const { selectedFiles: handwritingFiles, isRedactedConfirmed: handwritingRedacted } = handwritingOcr;
   const { selectedFile: labFile, isRedactedConfirmed: labRedacted } = labOcr;
-  const [isOpen, setIsOpen] = useState(() => !aiApiEnabled);
+  const [isOpen, setIsOpen] = useState(false) // luôn thu gọn lúc đầu, bác sĩ bấm mở khi cần;
   const hasLab = Boolean(labRedacted && labFile);
 
   const chrome = useClaudeChrome({

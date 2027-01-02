@@ -29,7 +29,7 @@ export default function WorkspaceHeader({ doctor }) {
       {/* Khối giới thiệu */}
       <section className="mb-4 sm:mb-5">
         <p className="text-sm font-bold tracking-wider text-brand">
-          PHIÊN KHÁM · GIAI ĐOẠN 1
+          PHIÊN KHÁM
         </p>
         <h1 className="mt-1.5 text-2xl font-bold tracking-tight text-ink sm:text-[26px]">
           Ghi nhận buổi khám
