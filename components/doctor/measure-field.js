@@ -28,6 +28,7 @@ export default function MeasureField({ label, kind, path, entry, isLocked, onCha
         type="text"
         inputMode="decimal"
         autoComplete="off"
+        data-measure-path={path.join(".")}
         value={text}
         readOnly={isLocked}
         onChange={handleChange}
