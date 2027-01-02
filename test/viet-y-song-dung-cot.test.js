@@ -81,12 +81,12 @@ describe("T50a — Xếp ô Bảng PI đúng cột theo nhãn và giữ tương 
     });
     assert.equal(docxRes.status, 200);
     const xml = extractDocXml(docxRes.buffer);
-    // Các paraId của hàng Phổi: PI(T)=3CE86C37, PI(P)=3B8C3BEB, PR(T)=0DE37A38, PR(P)=6AD473A2, Sóng=7364FE04
-    assert.equal(getParaTextById(xml, "3CE86C37"), "4,2");
-    assert.equal(getParaTextById(xml, "3B8C3BEB"), "5,1");
-    assert.equal(getParaTextById(xml, "0DE37A38"), "");
-    assert.equal(getParaTextById(xml, "6AD473A2"), "");
-    assert.equal(getParaTextById(xml, "7364FE04"), "không đều");
+    // Form BADT mới: dòng PI Tay ghi "Phổi 4,2/5,1 – sóng: không đều", không in PR rỗng của Phổi
+    const piSection = Array.from(
+      xml.slice(xml.indexOf('w14:paraId="492BF5DC"'), xml.indexOf('w14:paraId="3683E066"')).matchAll(/<w:t[^>]*>([\s\S]*?)<\/w:t>/g),
+      (t) => t[1]
+    ).join("");
+    assert.ok(piSection.includes("Phổi 4,2/5,1 – sóng: không đều;") && !piSection.includes("Phổi 4,2/5,1 – PR"), piSection);
   });
 
   test("2. Thiếu một PR (bỏ nhãn PR(P), bỏ nhãn PR(T), hoặc ghi (trống)): cột thiếu là [trống], Sóng đúng cột", () => {

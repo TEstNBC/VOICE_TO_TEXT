@@ -16,6 +16,18 @@ description: Dùng khi bác sĩ nhờ nháp hoặc điền hồ sơ bệnh án V
 5. Gọi `ghi_nhap_hsba` với `ma_ca`, `ban_nhap`, `cho_chua_chac`, `canh_bao`.
 6. Báo bác sĩ mở đường dẫn công cụ trả về (dạng `/?ca=CA-xxx&tab=claude`) để rà soát và duyệt. Nói thêm: nếu trang chưa tự mở, chọn ca CA-xxx rồi bấm thẻ "🤖 Nháp từ Claude".
 
+### Bản nháp vào đâu trong form bệnh án mới
+
+Khung nháp vẫn là Mục 1 đến 6. Khi bác sĩ duyệt, máy chủ in sang form "BỆNH ÁN NGOẠI TRÚ – Y HỌC CỔ TRUYỀN". Soạn theo chỗ đến để chữ nằm đúng:
+
+- 2(a): dòng đầu là **Lý do vào viện**, viết ngắn một ý chính. Các dòng sau là **Bệnh sử**, theo thứ tự thời gian.
+- 2(b): vào Lý do vào viện, sau "BN đề nghị". 2(c): vào Bệnh sử.
+- 3: vào Tóm tắt cận lâm sàng. Ghi ngày và nơi làm phiếu nếu nguồn có.
+- 4(a) đến 4(e): vào Sinh hiệu và Tóm tắt tứ chuẩn. Chỉ ghi số đo, không ghi chuẩn hay nhận xét.
+- 4(g): vào Tiền sử. Dòng ưu tiên cắt nguy cơ vào "Bệnh ưu tiên cần cắt nguy cơ".
+- Không có nguồn thì để dòng giữ chỗ, **không** viết "Chưa ghi nhận bất thường": câu đó nghĩa là đã khám.
+- Chẩn đoán, khám bộ phận, biện chứng, pháp, phương dược, lịch trình thuốc, tiên lượng: bác sĩ điền.
+
 ## 2. Cách soạn bản nháp
 
 - **Luôn giữ:** mọi dòng tiêu đề và các dòng `YBS kết luận: [BS điền]`. Để nguyên toàn bộ Mục 1, 5, 6. Không viết chữ ngoài các mục.

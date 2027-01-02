@@ -262,7 +262,7 @@ describe("word-export (bảo mật, phân quyền & tạo file .docx thật trê
 
     const docXml = extractZipEntries(res.buffer).get("word/document.xml").toString("utf8");
     assert.equal(isWellFormedSimpleXml(docXml), true);
-    assert.ok(docXml.includes("Không đính kèm phiếu xét nghiệm trong phiên này."));
+    assert.ok(docXml.includes("PHỤ LỤC B —") && docXml.includes("Không đính kèm phiếu xét nghiệm trong phiên này."));
     assert.equal(docXml.includes("\u0000"), false);
     assert.equal(docXml.includes("\u000b"), false);
   });

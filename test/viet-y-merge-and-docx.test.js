@@ -20,9 +20,9 @@ const T26_FILES = [
   "lib/merge/viet-y-extractor.js", "lib/merge/viet-y-draft-composer.js", "lib/merge/merge-service.js",
   "lib/word-export/constants.js", "lib/word-export/xml-sanitizer.js", "lib/word-export/viet-y-draft-parser.js",
   "lib/word-export/template-schema.js", "lib/word-export/ooxml-zip.js", "lib/word-export/ooxml-xml.js",
-  "lib/word-export/ooxml-edit.js", "lib/word-export/viet-y-tables-fill.js", "lib/word-export/viet-y-appendix.js",
-  "lib/word-export/viet-y-template-fill.js",
-  "lib/word-export/docx-builder.js", "test/viet-y-merge-and-docx.test.js",
+  "lib/word-export/ooxml-edit.js", "lib/word-export/badt-fill.js", "lib/word-export/viet-y-appendix.js",
+  "lib/word-export/badt-vitals.js",
+  "lib/word-export/badt-docx-builder.js", "test/viet-y-merge-and-docx.test.js",
 ];
 
 // Sinh bộ 61 chỉ số Thẻ máy phân tích không đơn vị (23 Cao, 38 Thấp, 0 Bình thường); đặt chỉ số lệch nhỏ nhất lên đầu để kiểm chứng tự sắp xếp
@@ -113,18 +113,18 @@ describe("T26 — Gộp bản nháp & xuất Word (.docx) theo mẫu Bệnh án 
 
     const xml = extractDocumentXmlFromRam(docxRes.buffer);
     assert.equal(isWellFormedXml(xml), true);
-    assert.ok(xml.includes("CÔNG TY CỔ PHẦN ĐẦU TƯ VIỆT Y") && xml.includes("BỆNH ÁN VÀ HƯỚNG DẪN ĐIỀU TRỊ"));
-    assert.ok(xml.includes("CA-002") && xml.includes("HS-2026-0102") && xml.includes("[Ẩn danh theo quy chế bảo mật]"));
+    assert.ok(xml.includes("CÔNG TY CỔ PHẦN ĐẦU TƯ VIỆT Y") && xml.includes("BỆNH ÁN NGOẠI TRÚ – Y HỌC CỔ TRUYỀN"));
+    assert.ok(xml.includes("CA-002") && xml.includes("HS-2026-0102"));
 
     for (const hex of ["EEF3FB", "FBE4E4", "E8F1FA"]) {
       assert.ok(xml.includes(hex), `Thiếu mã màu định dạng trực quan ${hex} trong word/document.xml`);
     }
     assert.ok(xml.includes('<w:highlight w:val="yellow"/>'), "Thiếu tô vàng cho cụm chưa chắc [đoản?]");
-    for (const token of ["7/", "8/", "9/", "10/", "11/", "12/", "Toa thuốc dược thảo (A)", "Toa thuốc dược thảo (B)", "Toa thuốc dược thảo (C)", "Cá Đồng"]) {
-      assert.ok(xml.includes(token), `Thiếu nội dung khung hướng dẫn chuẩn: ${token}`);
+    for (const token of ["C. ĐIỀU TRỊ", "I. Y HỌC CỔ TRUYỀN", "II. Y HỌC HIỆN ĐẠI", "III. DỰ HẬU (TIÊN LƯỢNG)"]) {
+      assert.ok(xml.includes(token), `Thiếu nội dung phần C của form BADT: ${token}`);
     }
-    const sec3Xml = xml.slice(xml.indexOf("3/ Hiện trạng từ xét nghiệm"), xml.indexOf("4/ TỔNG HỢP"));
-    assert.equal(sec3Xml.includes("[Nguồn: xét nghiệm]"), false, "Khung ghi chú Mục 3 không được lặp lại 61 dòng [Nguồn: xét nghiệm]");
+    const sec3Xml = xml.slice(xml.indexOf("1. Xét nghiệm"), xml.indexOf("2. Hình ảnh học"));
+    assert.equal(sec3Xml.includes("[Nguồn: xét nghiệm]"), false, "Mục xét nghiệm không được lặp lại 61 dòng [Nguồn: xét nghiệm]");
 
     const [appAIdx, appBIdx] = [xml.indexOf("PHỤ LỤC A —"), xml.indexOf("PHỤ LỤC B —")];
     assert.ok(appAIdx > 0 && appBIdx > appAIdx, "Phải có tiêu đề Phụ lục A trước Phụ lục B ở cuối tài liệu");

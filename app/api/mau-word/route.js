@@ -3,7 +3,7 @@
 import { NextResponse } from "next/server";
 import { getSessionUser } from "@/lib/session";
 import { checkOcrDoctorAuth } from "@/lib/ocr/ocr-service";
-import { getTemplateParts } from "@/lib/word-preview/template-parts";
+import { getBadtTemplateParts } from "@/lib/word-preview/template-parts";
 
 // Lỗi và lời từ chối không được giữ lại trong bộ nhớ đệm
 const NO_STORE = { "Cache-Control": "no-store" };
@@ -19,7 +19,7 @@ export async function GET(request) {
     }
 
     try {
-      return NextResponse.json(await getTemplateParts(), { headers: PRIVATE_CACHE });
+      return NextResponse.json(await getBadtTemplateParts(), { headers: PRIVATE_CACHE });
     } catch {
       return NextResponse.json(
         { error: "Không đọc được file mẫu Word lúc này. Vui lòng thử lại." },

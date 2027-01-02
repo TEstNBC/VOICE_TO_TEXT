@@ -4,10 +4,8 @@
 // Mỗi khối được memo: gõ chữ chỉ vẽ lại ô đang sửa, không vẽ lại cả tờ giấy.
 
 import { memo } from "react";
-import { MEASURE_CELLS } from "@/lib/word-preview/edit-regions";
-import PaperMeasureCell from "./word-paper-cell";
-import PaperDraftBox, { TableOffer } from "./word-paper-draft-box";
-import { measureKeysOfTable } from "./word-paper-model";
+import PaperDraftBox from "./word-paper-draft-box";
+import { keyedBlocks } from "./word-paper-model";
 
 const SAFE_LINK_RE = /^(?:https?:|mailto:|tel:)/i;
 const isFloating = (inline) => Boolean(inline.anchor);
@@ -49,32 +47,26 @@ function PaperParagraph({ block, images }) {
       {isBlankLine ? <br /> : null}
     </>
   );
-  const style = { position: "relative", ...block.style };
-  const cell = MEASURE_CELLS[block.paraId];
-  if (cell) return <PaperMeasureCell paraId={block.paraId} cell={cell} style={style}>{content}</PaperMeasureCell>;
-  return <div style={style}>{content}</div>;
+  return <div style={{ position: "relative", ...block.style }}>{content}</div>;
 }
 
 function PaperTable({ block, images }) {
   const width = block.columns.reduce((sum, column) => sum + column, 0) || undefined;
   return (
-    <>
-      <table style={{ borderCollapse: "collapse", tableLayout: "fixed", width, ...block.style }}>
-        <colgroup>{block.columns.map((column, index) => <col key={index} style={{ width: column }} />)}</colgroup>
-        <tbody>
-          {block.rows.map((row, rowIndex) => (
-            <tr key={rowIndex} style={{ height: row.height || undefined }}>
-              {row.cells.map((cell, cellIndex) => (
-                <td key={cellIndex} colSpan={cell.colSpan} rowSpan={cell.rowSpan} style={{ verticalAlign: "top", ...cell.style }}>
-                  <PaperBlocks blocks={cell.blocks} images={images} />
-                </td>
-              ))}
-            </tr>
-          ))}
-        </tbody>
-      </table>
-      {measureKeysOfTable(block).map((key) => <TableOffer key={key} blockKey={key} />)}
-    </>
+    <table style={{ borderCollapse: "collapse", tableLayout: "fixed", width, ...block.style }}>
+      <colgroup>{block.columns.map((column, index) => <col key={index} style={{ width: column }} />)}</colgroup>
+      <tbody>
+        {block.rows.map((row, rowIndex) => (
+          <tr key={rowIndex} style={{ height: row.height || undefined }}>
+            {row.cells.map((cell, cellIndex) => (
+              <td key={cellIndex} colSpan={cell.colSpan} rowSpan={cell.rowSpan} style={{ verticalAlign: "top", ...cell.style }}>
+                <PaperBlocks blocks={cell.blocks} images={images} />
+              </td>
+            ))}
+          </tr>
+        ))}
+      </tbody>
+    </table>
   );
 }
 
@@ -90,30 +82,8 @@ const PaperBlock = memo(function PaperBlock({ block, images }) {
   return <PaperParagraph block={block} images={images} />;
 });
 
-// Tên cố định của khối: theo khóa ô hoặc paraId của mẫu. Nhờ vậy khi nháp thêm bớt dòng,
-// khung và bảng đang sửa vẫn là phần tử cũ nên không mất focus
-function anchorOf(block) {
-  if (block.type === "draft") return block.key ? `draft-${block.key}` : "draft";
-  if (block.type === "p") return block.paraId ? `p-${block.paraId}` : "p";
-  for (const { cells } of block.rows) {
-    for (const cell of cells) {
-      const paraId = cell.blocks.find((item) => item.paraId)?.paraId;
-      if (paraId) return `table-${paraId}`;
-    }
-  }
-  return "table";
-}
-
-function keyedBlocks(blocks) {
-  const seen = new Map();
-  return blocks.map((block) => {
-    const anchor = anchorOf(block);
-    const count = seen.get(anchor) ?? 0;
-    seen.set(anchor, count + 1);
-    return { block, key: `${anchor}-${count}` };
-  });
-}
-
+// Khóa khối lấy từ keyedBlocks (word-paper-model.js): khi nháp thêm bớt dòng,
+// khung đang sửa vẫn là phần tử cũ nên không mất focus
 export default function PaperBlocks({ blocks, images }) {
   return keyedBlocks(blocks).map(({ block, key }) => <PaperBlock key={key} block={block} images={images} />);
 }
