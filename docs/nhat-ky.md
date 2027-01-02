@@ -771,3 +771,10 @@
 - Ô tích ở xác nhận che tên (viết tay, xét nghiệm), xác nhận duyệt và chọn triệu chứng đổi từ 16px sang 20px (`size-5`), cùng cỡ với trang Hỏi bệnh. Cả dòng nhãn vốn đã cao từ 44px nên vùng bấm không đổi.
 - Đã đo ở 360px: ô tích 20x20, không tràn ngang.
 - Test: `test/t163-o-tich-du-lon.test.js`. Lint 0 lỗi, 3035 test đạt, build đạt.
+
+## 2027-01-02 - T141: số nghe được không còn bị ẩn trên màn nhỏ
+
+- Từ T164, dưới 1024px khối "Số đo" thu gọn sẵn nên che mất đề xuất huyết áp nghe được, khối vẫn ghi "Chưa nhập". Nay khối tự mở và ghi "Chờ xác nhận số nghe được" hoặc "Đang có số lệch" (`lib/measures/panel-status.js`).
+- `SourceCard`: đã ép mở thì ở lại trạng thái mở sau khi xử lý xong, để bác sĩ nhìn lại số và tiêu điểm không rơi vào ô ẩn. Nút Mở/Thu gọn có tên riêng từng mục; chữ trạng thái dài được xuống dòng.
+- Đã thử ở 360px với ca giả: nói số, xác nhận, thu gọn, nói số khác, đổi ca, số lệch với ghi chú.
+- Test: `test/t141-so-do-cho-xac-nhan.test.js`. Lint 0 lỗi, 3042 test đạt, 1 bỏ qua, build webpack đạt.
