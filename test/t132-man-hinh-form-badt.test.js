@@ -16,8 +16,9 @@ import { buildSheetModel } from "../lib/word-preview/sheet-model.js";
 import { getBadtTemplateParts } from "../lib/word-preview/template-parts.js";
 import { writeDraftBlock } from "../lib/word-preview/write-draft-block.js";
 
-// Hash SHA-256 chụp trực tiếp từ fillBadtTemplateXml của T131 trước khi thêm nhánh draft
+// Hash SHA-256 chụp từ fillBadtTemplateXml; cập nhật T140 sau khi bỏ năm 2026 ở đoạn 4A360197 (Ngày: ……/……/……)
 const T131_FINAL_SHA256 = "620cd731df31e1ce11ddb22d8b275e3883a11432424f2d01c69b8accb095905e";
+const T140_FINAL_SHA256 = "377e86d059e3b42a8e3712e3299bb6f163802300da3620a7b7e50efe7b9ebde5";
 const CA_001 = { id: "CA-001", recordCode: "HS-2026-0101", age: 58, gender: "Nam", department: "Nội tổng quát", room: "Phòng 01", visitTime: "08:30", visitType: "Khám mới" };
 const DOCTOR = { id: "user_bacsi1_demo", role: "doctor", name: "BS. Phụ trách Việt Y", email: "bs1@viety.local" };
 const LABS = [
@@ -159,7 +160,8 @@ describe("T132 — tờ Word trên màn hình dùng form BADT mới", () => {
     const xmlDefault = fillBadtTemplateXml(badtParts.documentXml, res.data);
     const xmlExplicit = fillBadtTemplateXml(badtParts.documentXml, res.data, { mode: "final" });
     assert.equal(xmlDefault, xmlExplicit);
-    assert.equal(createHash("sha256").update(xmlDefault, "utf8").digest("hex"), T131_FINAL_SHA256);
+    assert.equal(createHash("sha256").update(xmlDefault, "utf8").digest("hex"), T140_FINAL_SHA256);
+    assert.equal(createHash("sha256").update(xmlDefault.replace("Ngày: ……/……/……", "Ngày: ……/……/2026"), "utf8").digest("hex"), T131_FINAL_SHA256);
   });
 
   test("5. Nháp thiếu tiêu đề mục: khung chuyển sang chỉ xem (key: null), không ném lỗi", () => {
