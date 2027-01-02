@@ -6,6 +6,7 @@
 import { useMemo } from "react";
 import { usePaperZoom } from "@/hooks/use-paper-zoom";
 import { useWordTemplate } from "@/hooks/use-word-template";
+import { getPaperHint } from "@/lib/word-preview/paper-hint";
 import DraftOffer from "./draft-offer";
 import PaperBlocks from "./word-paper-blocks";
 import { PaperProvider, usePaperEditing } from "./word-paper-editing";
@@ -37,7 +38,7 @@ function PaperMessage({ children, role = "status" }) {
   return <div role={role} className="mx-auto max-w-md rounded-lg border border-line bg-paper p-4 text-center text-sm leading-relaxed text-ink">{children}</div>;
 }
 
-function Paper({ mergedDraft, currentCase, labItems, readOnly, onChangeMergedDraft, offers, onResolveOffer }) {
+function Paper({ mergedDraft, currentCase, labItems, readOnly, onChangeMergedDraft, offers, onResolveOffer, onFillSample }) {
   const { status, template, error, retry } = useWordTemplate();
   const editing = usePaperEditing({ mergedDraft, readOnly, onChangeMergedDraft });
   const { activeId, blocks, open, close, writeBlock, paperDraft } = editing;
@@ -57,16 +58,30 @@ function Paper({ mergedDraft, currentCase, labItems, readOnly, onChangeMergedDra
   const paperBody = useMemo(() => (model ? <PaperBlocks blocks={model.blocks} images={template.images} /> : null), [model, template]);
 
   const hasBlocks = Object.keys(blocks).length > 0;
+  // Chỉ hướng dẫn bấm khung xanh khi có khung; ca trống và sửa được thì hiện nút điền mẫu
+  const hint = getPaperHint({ readOnly, hasBlocks, hasDraft: Boolean(mergedDraft.trim()), canFillSample: Boolean(onFillSample) });
   const unplacedOffers = readOnly ? [] : Object.entries(offers).filter(([key]) => !model?.places.drafts.has(key));
 
   return (
     <div className="flex min-w-0 flex-col gap-2 lg:min-h-64 lg:flex-1">
-      <WordPaperToolbar zoomState={zoomState} readOnly={readOnly} />
-      {hasBlocks ? null : (
-        <p className="rounded-lg border border-alert-line bg-alert-soft p-2.5 text-sm leading-relaxed text-alert-ink">
-          Chưa có nháp theo mẫu nên chưa sửa được trên tờ này. Nhập mục <strong>1, 2, 3 hoặc 4</strong>, nháp sẽ tự ghép vào đây.
-        </p>
-      )}
+      <WordPaperToolbar zoomState={zoomState} hint={hint.toolbarText} />
+      {hint.showEmptyNote ? (
+        <div className="rounded-lg border border-alert-line bg-alert-soft p-2.5 text-sm leading-relaxed text-alert-ink">
+          <p>
+            Chưa có nháp theo mẫu nên chưa sửa được trên tờ này. Nhập mục <strong>1, 2, 3 hoặc 4</strong>, nháp sẽ tự ghép vào đây.
+          </p>
+          {hint.showFillButton ? (
+            <button
+              type="button"
+              id="word-paper-fill-sample"
+              onClick={() => onFillSample()}
+              className="mt-2 min-h-11 rounded-lg border border-line bg-paper px-3 py-2 font-semibold text-ink hover:border-brand"
+            >
+              Điền mẫu lời trao đổi
+            </button>
+          ) : null}
+        </div>
+      ) : null}
       {unplacedOffers.map(([key, offer]) => <DraftOffer key={key} blockKey={key} offer={offer} onResolve={onResolveOffer} />)}
 
       {/* Nháp vượt giới hạn bị cắt: báo rõ để bác sĩ không mất chữ mà không biết */}
@@ -119,7 +134,7 @@ const NO_OFFERS = {};
 const NO_ITEMS = [];
 
 // key theo mã ca: đổi ca thì đóng ô đang sửa và dựng lại, không lẫn dữ liệu hai ca
-export default function WordPaper({ mergedDraft = "", currentCase = null, labItems = NO_ITEMS, readOnly = false, onChangeMergedDraft, offers = NO_OFFERS, onResolveOffer }) {
+export default function WordPaper({ mergedDraft = "", currentCase = null, labItems = NO_ITEMS, readOnly = false, onChangeMergedDraft, offers = NO_OFFERS, onResolveOffer, onFillSample }) {
   return (
     <Paper
       key={currentCase?.id ?? ""}
@@ -130,6 +145,7 @@ export default function WordPaper({ mergedDraft = "", currentCase = null, labIte
       onChangeMergedDraft={onChangeMergedDraft}
       offers={offers}
       onResolveOffer={onResolveOffer}
+      onFillSample={onFillSample}
     />
   );
 }
