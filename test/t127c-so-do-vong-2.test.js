@@ -18,19 +18,12 @@ const skeleton = () => composeVietYDraft({ caseRecord: CASE });
 describe("T127 vòng 2: số đo biên và nháp khung trống", () => {
   test("1. PR ghi kèm đơn vị (l/p, bpm, lần/phút, nhịp/phút) vẫn so và báo đúng số", () => {
     const srcLp = { handwritingText: "Phổi | 5,2 | 5,4 | 72 | 74 l/p | đều" };
-    assert.deepEqual(
-      findMeasureConflicts(srcLp, put(createEmptyMeasures(), ["pi", "phoi", "right", "pr"], 90)),
-      ["Phổi PR(P): ghi chú ghi 74, khác số vừa nhập 90"],
-    );
+    assert.deepEqual(findMeasureConflicts(srcLp, put(createEmptyMeasures(), ["pi", "phoi", "right", "pr"], 90)), ["Phổi PR(P): ghi chú ghi 74, khác số vừa nhập 90"]);
     assert.deepEqual(findMeasureConflicts(srcLp, put(createEmptyMeasures(), ["pi", "phoi", "right", "pr"], 74)), []);
 
     for (const unit of ["bpm", "lần/phút", "nhịp/phút"]) {
       const src = { handwritingText: `Phổi | 5,2 | 5,4 | 72 ${unit} | 74 | đều` };
-      assert.deepEqual(
-        findMeasureConflicts(src, put(createEmptyMeasures(), ["pi", "phoi", "left", "pr"], 85)),
-        ["Phổi PR(T): ghi chú ghi 72, khác số vừa nhập 85"],
-        `phải đọc được PR kèm đơn vị ${unit}`,
-      );
+      assert.deepEqual(findMeasureConflicts(src, put(createEmptyMeasures(), ["pi", "phoi", "left", "pr"], 85)), ["Phổi PR(T): ghi chú ghi 72, khác số vừa nhập 85"], `phải đọc được PR kèm đơn vị ${unit}`);
       assert.deepEqual(findMeasureConflicts(src, put(createEmptyMeasures(), ["pi", "phoi", "left", "pr"], 72)), []);
     }
   });
@@ -38,10 +31,7 @@ describe("T127 vòng 2: số đo biên và nháp khung trống", () => {
   test("2a. Số chưa chắc [..?] ở nhiệt độ và bảng PI: trùng không báo, khác báo kèm (chưa chắc)", () => {
     const tempSrc = { handwritingText: "Trán [37,2?]" };
     assert.deepEqual(findMeasureConflicts(tempSrc, put(createEmptyMeasures(), ["thermals", "forehead"], 37.2)), []);
-    assert.deepEqual(
-      findMeasureConflicts(tempSrc, put(createEmptyMeasures(), ["thermals", "forehead"], 36.5)),
-      ["Trán: ghi chú ghi 37,2 (chưa chắc), khác số vừa nhập 36,5"],
-    );
+    assert.deepEqual(findMeasureConflicts(tempSrc, put(createEmptyMeasures(), ["thermals", "forehead"], 36.5)), ["Trán: ghi chú ghi 37,2 (chưa chắc), khác số vừa nhập 36,5"]);
 
     const piSrc = { handwritingText: "Phổi | [5,2?] | 5,4 | [72?] | [74?] l/p | đều" };
     let samePi = put(createEmptyMeasures(), ["pi", "phoi", "left", "pi"], 5.2);
@@ -76,8 +66,8 @@ describe("T127 vòng 2: số đo biên và nháp khung trống", () => {
     const { draft: oneArmDraft } = composeLocalDraft({ caseRecord: CASE, ...generalSrc, measures: diffOne });
     assert.ok(oneArmDraft.includes("  Ghi chú ghi thêm: huyết áp 130/[85?] mmHg, nhịp tim [76?] l/p (không ghi tay nào)"));
     assert.deepEqual(findMeasureConflicts(generalSrc, diffOne), [
-      "Huyết áp: ghi chú ghi 130/85 (chưa chắc) (không rõ tay), khác số vừa nhập",
-      "Nhịp tim: ghi chú ghi 76 (chưa chắc) (không rõ tay), khác số vừa nhập",
+      "Huyết áp: ghi chú ghi 130/85 (chưa chắc, không rõ tay), khác số vừa nhập",
+      "Nhịp tim: ghi chú ghi 76 (chưa chắc, không rõ tay), khác số vừa nhập",
     ]);
 
     // Nhập đủ hai tay khác số chung chưa chắc: chỉ cảnh báo, không thêm dòng
@@ -93,17 +83,13 @@ describe("T127 vòng 2: số đo biên và nháp khung trống", () => {
     const padded4a = blocksOf(baseClaude).sec4a.split("\n").map((line) => `${line}   `).join("\n");
     const claudeWithSpaces = replaceEditableBlockInDraft(baseClaude, "sec4a", padded4a);
 
-    const onBroken = planClaudeDraft({
-      draft: BROKEN_DRAFT, sync: null, fresh, skeleton: skeleton(), claudeText: claudeWithSpaces, allowReplace: true, measures: m,
-    });
+    const onBroken = planClaudeDraft({ draft: BROKEN_DRAFT, sync: null, fresh, skeleton: skeleton(), claudeText: claudeWithSpaces, allowReplace: true, measures: m });
     assert.equal(onBroken.result, "applied");
     assert.match(blocksOf(onBroken.next.draft).sec4a, /128\/82/);
     assert.equal(onBroken.next.sync.offers.sec4a, undefined);
 
     // Nháp bình thường đang có 128/82 cũng không tạo đề xuất trống khi Claude chỉ khác dấu cách cuối dòng
-    const onNormal = planClaudeDraft({
-      draft: fresh.draft, sync: null, fresh, skeleton: skeleton(), claudeText: claudeWithSpaces, allowReplace: false, measures: m,
-    });
+    const onNormal = planClaudeDraft({ draft: fresh.draft, sync: null, fresh, skeleton: skeleton(), claudeText: claudeWithSpaces, allowReplace: false, measures: m });
     assert.equal(onNormal.result, "applied");
     assert.match(blocksOf(onNormal.next.draft).sec4a, /128\/82/);
     assert.equal(onNormal.next.sync.offers.sec4a, undefined);
@@ -156,13 +142,8 @@ describe("T127 vòng 2: số đo biên và nháp khung trống", () => {
     let m = put(createEmptyMeasures(), ["thermals", "forehead"], 36.6);
     m = put(m, ["pi", "phoi", "left", "pi"], 5.5);
     const fresh = composeLocalDraft({ caseRecord: CASE, measures: m });
-    const claudeText = composeVietYDraft({
-      caseRecord: CASE,
-      handwritingText: "Trán 37,4\nPhổi | 4,1 | 5,0 | 70 | 72",
-    });
-    const res = planClaudeDraft({
-      draft: BROKEN_DRAFT, sync: null, fresh, skeleton: skeleton(), claudeText, allowReplace: true, measures: m,
-    });
+    const claudeText = composeVietYDraft({ caseRecord: CASE, handwritingText: "Trán 37,4\nPhổi | 4,1 | 5,0 | 70 | 72" });
+    const res = planClaudeDraft({ draft: BROKEN_DRAFT, sync: null, fresh, skeleton: skeleton(), claudeText, allowReplace: true, measures: m });
     assert.equal(res.result, "applied");
     const blocks = blocksOf(res.next.draft);
     assert.match(blocks.sec4d, /36,6°C/);
@@ -171,5 +152,38 @@ describe("T127 vòng 2: số đo biên và nháp khung trống", () => {
     assert.match(blocks.sec4e, /PI\(T\): 5,5/);
     assert.equal(res.next.sync.offers.sec4e?.from, "claude");
     assert.match(res.next.sync.offers.sec4e.text, /PI\(T\): 4,1/);
+  });
+
+  test("6. Vòng 3: nhịp tim ghi chữ lạ không đọc được thành số vẫn báo nguyên văn (có tay và không rõ tay)", () => {
+    const twoHr = put(put(createEmptyMeasures(), ["bp", "left", "hr"], 90), ["bp", "right", "hr"], 84);
+    for (const raw of ["[7x?]", "[76 hoặc 78?]", "[khoảng 76?]"]) {
+      assert.deepEqual(
+        findMeasureConflicts({ handwritingText: `Nhịp tim ${raw}` }, twoHr),
+        [`Nhịp tim: ghi chú ghi ${raw} (không rõ tay), khác số vừa nhập`],
+      );
+    }
+    assert.deepEqual(
+      findMeasureConflicts({ handwritingText: "Nhịp tim Trái: [7x?]" }, twoHr),
+      ["Nhịp tim Trái: ghi chú ghi [7x?], khác số vừa nhập 90"],
+    );
+  });
+
+  test("7. Vòng 3: khung trống dán vào có dấu cách cuối dòng vẫn giữ 128/82, tạo đề xuất và không đụng ô bác sĩ sửa", () => {
+    const m = bpLeft(128, 82);
+    const fresh = composeLocalDraft({ caseRecord: CASE, measures: m });
+    const claudeText = composeVietYDraft({ caseRecord: CASE, speechText: "Chóng mặt nhẹ.", handwritingText: "Huyết áp 130/85", bulletDraft: "- Chóng mặt nhẹ [Nguồn: ghi âm]" });
+    const padded = skeleton().split("\n").map((line) => `${line} `).join("\n");
+    const res = planClaudeDraft({ draft: padded, sync: null, fresh, skeleton: skeleton(), claudeText, measures: m });
+    assert.equal(res.result, "applied");
+    assert.match(blocksOf(res.next.draft).sec4a, /128\/82/);
+    assert.doesNotMatch(blocksOf(res.next.draft).sec4a, /130\/85/);
+    assert.equal(res.next.sync.offers.sec4a?.from, "claude");
+    assert.match(res.next.sync.offers.sec4a.text, /130\/85/);
+    assert.match(blocksOf(res.next.draft).sec2a, /Chóng mặt nhẹ/);
+    assert.equal(res.next.sync.offers.sec2a, undefined);
+    const custom = replaceEditableBlockInDraft(padded, "sec4a", "  Áp huyết: bác sĩ tự ghi 140/90 ");
+    const resCustom = planClaudeDraft({ draft: custom, sync: null, fresh, skeleton: skeleton(), claudeText, measures: m });
+    assert.equal(blocksOf(resCustom.next.draft).sec4a, "  Áp huyết: bác sĩ tự ghi 140/90 ");
+    assert.equal(resCustom.next.sync.offers.sec4a?.from, "claude");
   });
 });
