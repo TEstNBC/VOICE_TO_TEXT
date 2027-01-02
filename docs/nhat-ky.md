@@ -750,6 +750,13 @@
 - Dòng dưới ảnh đổi từ "Ngày: ……/……/2026" thành "Ngày: ……/……/……" (Word và tờ xem trước); không sửa tệp mẫu.
 - Còn lại: ghi âm không cho biết ai là bác sĩ nên câu bác sĩ không có dấu "?" vẫn có thể vào ô này; "Dạ không.", "Cảm ơn bác sĩ." chưa được bỏ qua; triệu chứng viết hoa ngay sau lời chào bị coi là tên. Bác sĩ cần xem lại ô này. Chưa thử Microsoft Word thật.
 
+## 2027-01-02 - T162: thanh điều hướng nhanh trên màn nhỏ
+
+- Dưới 1024px có thanh cố định ở đáy với 3 nút Nguồn, Nháp, Duyệt, nhảy tới `#muc-nguon`, `#muc-nhap`, `#muc-duyet` (`components/doctor/workspace-quick-nav.js`, danh sách nút ở `lib/ui/quick-nav-items.js`). Từ 1024px thanh ẩn vì nguồn và nháp đã nằm cạnh nhau.
+- Trang chừa 96px ở đáy để thanh không che nội dung; thông báo (toast) trên tablet dời lên 80px để không đè thanh.
+- Đã thử ở 360px: bấm Nháp cuộn tới đầu bản nháp, không tràn ngang.
+- Test: `test/t162-thanh-dieu-huong-nhanh.test.js`. Lint 0 lỗi, 3036 test đạt, build đạt.
+
 ## 2027-01-02 - T164: thu gọn mục Viết tay, Xét nghiệm, Số đo trên màn nhỏ
 
 - `SourceCard` có thêm `collapsible`: dưới 1024px khối thu gọn sẵn, có nút "Mở"/"Thu gọn" (cao 44px, `aria-expanded`); từ 1024px luôn mở và không có nút. Nội dung chỉ ẩn bằng CSS nên dữ liệu đang nhập, ô chọn tệp và trạng thái vẫn giữ.
