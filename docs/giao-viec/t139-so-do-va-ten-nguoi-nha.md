@@ -51,3 +51,22 @@ Chấp nhận, không làm: câu không có nhãn (`Con trai Lê Văn Giả đư
 
 ## Xong khi
 `npm run lint`, `npm test`, `npm run build` đạt, chạy lần lượt (không chạy song song, vì có test đo tốc độ). Báo đúng kết quả thật, kể cả phần chưa làm được.
+
+## Vòng 2 (sau soát)
+
+Mã vòng 1 đã commit. Mọi câu ở trên phải giữ kết quả. Chỉ sửa các điểm dưới, không viết lại.
+
+1. **Nặng: Mục 1 in ra tên thứ hai và địa chỉ** (`main` không in). Bộ che tên chạy trước, đổi tên đầu thành `[đã ẩn]`, nên `isIdentityLine` trong `lib/word-export/viet-y-inline-fill.js` không còn thấy tên và in cả dòng. Được sửa đúng hàm này: sau nhãn "Người nhà"/"Thân nhân" và từ quan hệ, phần còn lại bắt đầu bằng `[đã ẩn]` thì cũng là dòng định danh, bỏ cả dòng.
+   - Ở Mục 1 không được in: `Người nhà: Nguyễn Văn Giả và Trần Thị Giả`; `Người nhà: vợ Trần Thị Giả, con trai Lê Văn Giả`; `Người nhà: Lê Văn Giả (vợ Trần Thị Giả)`; `Người nhà: Nguyễn Văn Giả, thôn Giả Định xã Giả Hòa`; `Người nhà: Nguyễn Thị Kim Tuyến`; và các câu này với `Thân nhân:`, IN HOA.
+   - Vẫn in ở Mục 1: `Người nhà: mẹ bị THA`, `Người nhà: COPD, ĐTĐ`.
+   - Ca test vòng 1 ở Mục 1 nếu đang mong thấy `Người nhà: [đã ẩn]` thì đổi thành mong không in dòng đó.
+2. **Từ quan hệ hai chữ** sau nhãn người nhà (`name-guard-words.js`, `name-guard.js`): `anh trai`, `em trai`, `em gái`, `chị gái`, `con dâu`, `con rể`, `cháu nội`, `cháu ngoại`, `mẹ ruột`, `bố ruột`, `ông nội`, `ông ngoại`, `bà nội`, `bà ngoại`, `mẹ vợ`, `mẹ chồng`, `bố vợ`, `bố chồng`. `Người nhà: anh trai Nguyễn Văn Giả` ra `Người nhà: anh trai [đã ẩn]` ở Mục 2 tới 6, và không lọt tên ở Mục 1.
+3. **Tên thứ hai trên cùng dòng** ở Mục 2 tới 6: sau khi đã ẩn một tên đứng sau nhãn người nhà, nếu ngay sau đó là "và", dấu phẩy, chấm phẩy hoặc ngoặc mở (có thể kèm từ quan hệ) rồi tới một tên theo đúng luật nhãn yếu, thì ẩn tiếp tên đó. `Người nhà: vợ Trần Thị Giả, con trai Lê Văn Giả` ra `Người nhà: vợ [đã ẩn], con trai [đã ẩn]`; `Người nhà: Nguyễn Văn Giả và Trần Thị Giả` ra `Người nhà: [đã ẩn] và [đã ẩn]`. Giữ nguyên phần sau ở `Người nhà: Nguyễn Văn Giả, đau đầu 3 ngày`.
+4. **"ÔNG" bị hiểu là họ** sau nhãn người nhà: chỉ coi "ông" là họ khi từ sau là "Văn"/"Thị". Giữ nguyên: `NGƯỜI NHÀ: ÔNG THANH TOÁN VIỆN PHÍ`, `NGƯỜI NHÀ: ÔNG BẢO LÃNH VIỆN PHÍ`, `NGƯỜI NHÀ: ÔNG CÔNG NHÂN`. Kết quả của các nhãn cũ (Họ tên, Người bệnh, BN, Tên) không đổi.
+5. **Mất số mới** (`otherPersonAfterBpEnd` trong `viet-y-spoken-context.js` và chỗ gọi): sau "huyết áp của mẹ cao/thấp" không kèm số, chỉ chặn mốc tay đứng một mình; mốc có "huyết áp" nói lại thì đọc bình thường.
+   - Đủ hai tay: `huyết áp của mẹ cao, huyết áp tay trái 128/82, tay phải 130/84`; `huyết áp bố cao, huyết áp tay trái 128/82, tay phải 130/84`.
+   - Vẫn null: `huyết áp của mẹ cao, tay trái 160/100, tay phải 158/98`.
+6. **Hai cụm chen giữa** (`skipPulseBefore` trong `viet-y-spoken-bp.js`): bỏ qua tối đa 3 cụm liền nhau, kể cả có dấu phẩy giữa các cụm. Nhận thêm `mạch đều 78`, `mạch 78 không đều`, `nhịp thở 18`. Không ra số sai tay: `Huyết áp hôm nay 128/82 mạch 78, SpO2 98 tay trái, 130/84 mạch 78, SpO2 98 tay phải`, kể cả khi đổi trái/phải, phẩy/chấm.
+
+Được sửa thêm `lib/word-export/viet-y-inline-fill.js` (chỉ điểm 1) và `lib/merge/viet-y-spoken-vitals.js` (chỉ nếu điểm 5 cần). `name-guard.js` đang 195 dòng: cần thì chuyển phần người nhà sang tệp mới `lib/word-export/name-guard-relative.js`. Mỗi tệp dưới 200 dòng.
+Test thêm vào `test/t139a-...`, `test/t139b-...`, hoặc tệp mới `test/t139c-vong-2.test.js` nếu quá 200 dòng. Điểm 1 và 2 kiểm qua `exportApprovedCaseDocx`. Các quy định khác và "Xong khi" như trên.
