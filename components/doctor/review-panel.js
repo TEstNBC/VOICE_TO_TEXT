@@ -40,7 +40,7 @@ export default function ReviewPanel({
   const isApproved = workflowStatus === CASE_WORKFLOW_STATUSES.APPROVED;
 
   return (
-    <section className="mt-4 min-w-0 rounded-xl border border-line bg-paper p-3.5 sm:p-4">
+    <section id="muc-duyet" className="mt-4 min-w-0 scroll-mt-3 rounded-xl border border-line bg-paper p-3.5 sm:p-4">
       <div className="flex flex-wrap items-start justify-between gap-2 sm:items-center">
         <div className="min-w-0">
           <h3 className="text-lg font-bold text-ink">Duyệt bản nháp &amp; tải file Word (.docx)</h3>
