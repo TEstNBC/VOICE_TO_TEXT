@@ -27,6 +27,7 @@ import ClaudeChromePanel from "./claude-chrome-panel";
 import SourcesGrid from "./sources-grid";
 import MergePanel from "./merge-panel";
 import ReviewPanel from "./review-panel";
+import WorkspaceQuickNav from "./workspace-quick-nav";
 
 // Thành phần điều phối màn hình làm việc bác sĩ với 4 nguồn, gộp nháp, duyệt 5 trạng thái và xuất Word (.docx)
 export default function DoctorWorkspace({ doctor, cases = [], initialCaseId = "", initialTab = "", agentChainEnabled = false, aiApiEnabled = false, ocrAiEnabled = aiApiEnabled, labAiEnabled = aiApiEnabled, draftProviders = [] }) {
@@ -139,7 +140,7 @@ export default function DoctorWorkspace({ doctor, cases = [], initialCaseId = ""
   }
 
   return (
-    <div className="mx-auto w-full max-w-[1920px] min-w-0 px-3 py-4 sm:px-6 sm:py-7">
+    <div className="mx-auto w-full max-w-[1920px] min-w-0 px-3 py-4 pb-24 sm:px-6 sm:py-7 lg:pb-7">
       <WorkspaceHeader doctor={doctor} />
       {!currentCase ? (
         <section className="rounded-xl border border-line bg-paper p-4 text-base text-muted">
@@ -186,6 +187,7 @@ export default function DoctorWorkspace({ doctor, cases = [], initialCaseId = ""
             onApproveAndSign={() => drafts.approveAndSign(doctorLabel)} onExportWord={handleExportWord}
           />
           {/* Khu kỹ thuật cho Claude đặt cuối trang: bác sĩ làm việc chính (ghi âm, nháp, duyệt) trước */}
+          <WorkspaceQuickNav />
           <ClaudeChromePanel key={currentCase.id} caseId={currentCase.id} drafts={drafts} handwritingOcr={handwritingOcr} labOcr={labOcr} isSourceBusy={isSourceBusy} isRecordingBusy={recorder.isBusy} aiApiEnabled={aiApiEnabled} draftProviders={draftProviders} />
         </>
       )}

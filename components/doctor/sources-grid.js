@@ -42,7 +42,7 @@ export default function SourcesGrid({
   const isSourceFileLocked = isLocked || Boolean(temp.busy);
 
   return (
-    <div className="grid min-w-0 grid-cols-1 gap-4">
+    <div id="muc-nguon" className="grid min-w-0 scroll-mt-3 grid-cols-1 gap-4">
       <SpeechSource
         speechText={currentDraft.speechText}
         phase={recorder.phase}
