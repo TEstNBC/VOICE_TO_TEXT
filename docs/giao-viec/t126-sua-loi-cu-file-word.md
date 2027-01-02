@@ -94,3 +94,20 @@ Chia nhãn làm hai loại; cả hai đều không phụ thuộc nhãn viết ho
 
 ### Test
 Thêm `test/t126e-che-ten.test.js` cho mục 1 tới 5; có một ca chứng minh chữ xem trước và chữ trong Word bị ẩn giống nhau. Giữ test tốc độ 60.000 ký tự. Các quy định khác và mục "Xong khi" như trên; mỗi tệp dưới 200 dòng.
+
+## Vòng 3 (vòng cuối)
+
+Mọi câu ở vòng 2 đã đúng và phải giữ đúng. Chỉ sửa bộ che tên (`name-guard.js`, `name-guard-words.js`) và `test/t126e-che-ten.test.js`; không đụng các phần khác. Từ dưới đây so **có dấu**, không phân biệt hoa thường.
+
+1. **Họ trùng từ thường** (chỉ với nhãn yếu). Tách danh sách họ làm hai nhóm:
+   - Họ rõ ràng (Nguyễn, Trần, Lê, Phạm, Huỳnh, Phan, Võ, Vũ, Đặng, Bùi, Đỗ, Hồ, Ngô, Đinh, Đoàn, Trịnh...): giữ luật vòng 2.
+   - Họ trùng từ thường (Cao, Đồng, Dương, Lâm, Lưu, Lý, Quản, Từ, Thông, Tiêu, Thái, Thân, Mai, Giang, Hồng, Hoàng, Hà, La, Yên, Chu, Châu, Kim, Ngân, Phương, Quế, Trang, Đào, Tô, Tạ, Triệu, Đàm, Tăng, Trầm, Bạch, và mọi họ khác không chắc): chỉ ẩn khi có từ 3 từ **và** từ thứ hai là tên đệm có dấu trong danh sách: Văn, Thị, Đức, Ngọc, Minh, Hữu, Đình, Quang, Xuân, Thanh, Công, Bá, Gia, Bảo, Anh, Tuấn. Cụm 2 từ thì giữ nguyên (chấp nhận `BN CAO GIẢ` lọt).
+   - Phải giữ nguyên, cả IN HOA và Hoa Chữ Đầu: `BN ĐỒNG Ý MỔ`, `BN DƯƠNG TÍNH`, `BN CAO NGUY CƠ NGÃ`, `BN QUẢN LÝ THA`, `BN LÂM SÀNG ỔN`, `BN HỒNG CẦU THẤP`, `BN LƯU VIỆN`, `BN LƯU Ý DỊ ỨNG`, `BN ĐỒNG TỬ GIÃN`, `BN GIANG MAI`, `BN THÔNG LIÊN THẤT`, `BN TIÊU HÓA KÉM`, `BN HOÀNG ĐẢN`, `BN CHU KỲ KINH`, `BN CAO CHOLESTEROL`, `BN CAO ĐƯỜNG HUYẾT`, `BN THÔNG BÁO MỔ`, `BN THÁI ĐỘ HỢP TÁC`, `BN MAI NHẬP VIỆN`, `BN TỪ HÀ NỘI`, `BN THÂN MÌNH ĐAU`, `BN BẠCH CẦU TĂNG`.
+2. **Từ thứ hai là "Văn" hoặc "Thị"** và sau đó còn từ viết hoa: luôn là tên, với mọi nhãn, bỏ qua kiểm tra lâm sàng ở từ đầu và ở từ ngay sau "Văn"/"Thị". Phải ẩn hết: `Họ tên Triệu Văn Giả`, `HỌ TÊN TRIỆU VĂN GIẢ`, `Người bệnh Đàm Thị Giả`, `Họ tên Tăng Văn Giả`, `Họ tên Trầm Thị Giả`, `Người bệnh Lò Văn Giả`, `Họ tên Nguyễn Thị Tuyến`, `Họ tên Nguyễn Văn Thừa`. Vẫn giữ: `BN TĂNG HUYẾT ÁP`, `BN TRIỆU CHỨNG GIẢM`, `BN ĐÀM NHIỀU`. Thêm họ Tăng, Trầm, Văn, Lò, Bạch, Diệp.
+3. **Mã ca**: sau nhãn là `CA-` hoặc `HS-` kèm số thì không ẩn. `Họ tên BN CA-002 đau đầu`, `Họ tên CA-001` giữ nguyên.
+4. **Không ăn chữ sau tên**: `NGƯỜI BỆNH NGUYỄN VĂN GIẢ CAO HUYẾT ÁP` ra `NGƯỜI BỆNH [đã ẩn] CAO HUYẾT ÁP`. Khi dừng trước từ lâm sàng mà từ ngay trước là "cao" thì trả "cao" lại.
+5. **Nhãn mạnh, chỉ 1 từ viết hoa và ngay sau là từ viết thường**: không ẩn. `Tên bệnh nhân Dị ứng penicillin`, `Họ tên Bí mật`, `Họ tên – Năm sinh` giữ nguyên. Thêm "dị", "nhập", "khai", "năm", "địa", "mã" vào danh sách từ không phải tên; `TÊN BỆNH NHÂN DỊ ỨNG PENICILLIN` giữ nguyên.
+6. **Dấu ngăn**: nhận thêm dấu chấm, phẩy, gạch chéo ngay sau nhãn, và khoảng trắng U+2009. `BN. Nguyễn Văn Giả`, `B/N Nguyễn Văn Giả`, `Họ tên, Nguyễn Văn Giả`, `Họ tên.... Nguyễn Văn Giả`, `BN nữ, Nguyễn Thị Giả` ẩn hết tên. Với nhãn yếu, dấu chấm và phẩy chỉ nhận khi họ thuộc nhóm rõ ràng hoặc từ thứ hai là "Văn"/"Thị", để không ẩn đầu câu sau.
+
+Không đổi thứ tự gọi với `maskResidualPii`. Lỗi của luật cũ trong `pii-guard-patterns.js` để việc khác.
+Test: thêm từng câu trên vào tệp mới `test/t126f-che-ten-vong-3.test.js`, có xuất Word qua `exportApprovedCaseDocx` cho ít nhất 6 câu phải giữ và 6 câu phải ẩn. Các quy định khác và mục "Xong khi" như trên.
