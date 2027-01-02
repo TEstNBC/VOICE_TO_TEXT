@@ -658,3 +658,4 @@
 - Kiểm thử: thêm `test/t127b-khong-mat-so-do.test.js` (13 ca; ca 1, 3, 6, 7, 10, 11, 12, 13 đỏ trên mã cũ và xanh trên mã mới). Chưa kiểm thử giao diện React trực tiếp trên trình duyệt (lời nhắc thiếu cặp huyết áp ở 360px).
 - Nhận bản AI gộp: `overlayMeasureBlocks` nay chỉ đặt lại mục có số nhập (trước đây đặt lại cả 4a, 4d, 4e).
 - Soát độc lập: không có lỗi nặng; không truyền số đo thì kết quả giống hệt mã cũ. Để lại việc sau: PR ghi kèm "l/p" chưa được cảnh báo; số chưa chắc `[..?]` cảnh báo chưa đồng nhất; bản Claude chỉ khác khoảng trắng cuối dòng vẫn tạo đề xuất trống; dán khung mẫu trống rồi nhận nháp Claude vẫn có thể mất số đã nhập (lỗi có từ trước).
+- Vòng 2: cảnh báo PR ghi kèm đơn vị; số chưa chắc `[..?]` so phần số bên trong và ghi "(chưa chắc)"; bản Claude chỉ khác khoảng trắng không tạo đề xuất; dán khung mẫu trống rồi nhận nháp Claude vẫn giữ số đã nhập. Soát độc lập: 5.400 tổ hợp, không mất số hay chữ. Thêm `test/t127c-so-do-vong-2.test.js`.

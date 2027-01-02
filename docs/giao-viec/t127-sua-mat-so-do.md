@@ -103,3 +103,14 @@ Vòng 1 đã đạt và đã commit. Chỉ sửa thêm 4 điểm dưới, giữ 
 Test, thêm tệp mới `test/t127c-so-do-vong-2.test.js`: mỗi điểm ít nhất một ca đỏ với code vòng 1. Thêm ca 4d và 4e có số nhập khi nhận nháp Claude (nháp mất cấu trúc), và ca không truyền `measures` thì `planClaudeDraft` giống hệt vòng 1 với nháp khung trống.
 Được sửa: `lib/measures/conflicts.js`, `lib/measures/apply-measures.js`, `lib/claude-draft/accept-plan.js`, tệp test mới. Không sửa `docs/`. Các quy định khác và mục "Xong khi" như trên.
 Máy đang chạy nhiều việc: nếu chỉ test đo tốc độ hoặc test hẹn giờ cũ đỏ thì chạy lại một lần và ghi rõ trong báo cáo.
+
+## Vòng 3 (cuối, nhỏ)
+
+Vòng 2 đã đạt và đã commit. Chỉ sửa 4 điểm dưới.
+
+1. **Mất cảnh báo nhịp tim có chữ lạ** (`lib/measures/conflicts.js`): ghi chú `Nhịp tim [7x?]`, `[76 hoặc 78?]`, `[khoảng 76?]`, có hoặc không ghi tay, nhập Trái 90 và Phải 84 thì hiện không báo gì. Khi có chữ nhưng không đọc được thành số thì báo bằng nguyên văn như vòng 1, ví dụ `Nhịp tim: ghi chú ghi [7x?] (không rõ tay), khác số vừa nhập`. Làm tương tự cho huyết áp.
+2. **Chữ cảnh báo**: `76 (chưa chắc) (không rõ tay)` đổi thành `76 (chưa chắc, không rõ tay)`. Cập nhật ca 2b trong `test/t127c-so-do-vong-2.test.js` theo câu này.
+3. **Khung trống dán vào có dấu cách cuối dòng** (`lib/claude-draft/accept-plan.js`): khung mẫu thêm một dấu cách cuối mỗi dòng, `sync = null`, nhập 128/82, Claude có 130/85 thì phải ra như khung dán đúng: 4a giữ 128/82, bản Claude thành đề xuất. Chỉ xử lý trong `accept-plan.js`, không sửa `draft-sync.js`; ô có chữ bác sĩ thì không đụng.
+4. **Test thỉnh thoảng đỏ** (`test/claude-draft.test.js`, ca "che SĐT giả ở cả 3 trường"): phép tìm `"345"` trúng phần mili giây của `createdAt`, `expiresAt`. Chỉ tìm trong `banNhap`, `choChuaChac`, `canhBao`. Không đổi gì khác trong tệp này.
+
+Thêm ca cho điểm 1 và 3 vào `test/t127c-so-do-vong-2.test.js`, tệp vẫn dưới 200 dòng. Chỉ sửa các tệp nêu trong 4 điểm trên. Các quy định khác và mục "Xong khi" như trên.
