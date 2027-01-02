@@ -188,7 +188,7 @@ Mở một tệp này là thấy toàn bộ tài liệu và sơ đồ/prototype 
 | `giao-viec/t131-word-form-badt-moi.md`, `giao-viec/t131b-dien-form-badt.md`, `giao-viec/t131c-sua-mat-chu-badt.md`, `giao-viec/t131d-so-nhiet-dung-vung.md` | Brief T131: file Word tải về dùng form BADT mới; tệp hai viết hàm điền form; tệp ba và bốn là hai vòng sửa. |
 | `giao-viec/t132-man-hinh-form-badt-moi.md`, `giao-viec/t132b-canh-bao-dong-an.md`, `giao-viec/t132c-nhap-qua-dai-va-khoa-khoi.md` | Brief T132: tờ Word trên màn hình dùng form BADT mới, chưa gỡ form cũ; tệp hai và ba là vòng sửa. |
 | `giao-viec/t133-o-kham-yhct-va-bo-phan.md` | Brief T133 (chưa code): ô nháp cho vọng, văn, vấn, xúc chẩn và khám bộ phận của form BADT. |
-| `giao-viec/t127-khoi-so-do-nhap-tay.md`, `giao-viec/t128-tu-vung-y-khoa-soniox.md`, `giao-viec/t129-may-pi-cms70a.md` | Brief T127: khối "Số đo" nhập tay, nền cho các máy đo. Brief T128: gửi từ vựng y khoa (`context.terms`) cho Soniox khi ghi âm và hỏi bệnh. Brief T129: nối máy PI Contec CMS70A vào khối "Số đo" (sau T127 và sau khi thử máy thật). |
+| `giao-viec/t127-khoi-so-do-nhap-tay.md`, `giao-viec/t127-sua-mat-so-do.md`, `giao-viec/t128-tu-vung-y-khoa-soniox.md`, `giao-viec/t129-may-pi-cms70a.md` | Brief T127: khối "Số đo" nhập tay, nền cho các máy đo. Brief T128: gửi từ vựng y khoa (`context.terms`) cho Soniox khi ghi âm và hỏi bệnh. Brief T129: nối máy PI Contec CMS70A vào khối "Số đo" (sau T127 và sau khi thử máy thật). |
 | `giao-viec/t152-va-lo-bo-loc-nhap.md` | Brief T152: vá chạy chậm bậc hai, y lệnh tách 3 dòng và chữ dính tên thuốc trong bộ lọc nháp Claude, bộ gộp A5. |
 | `giao-viec/t154-manh-y-lenh-va-chan-oan.md` | Brief T154: chặn thêm cách viết y lệnh tách 3 dòng và thôi bỏ nhầm câu triệu chứng đứng cạnh câu được cứu. |
 
