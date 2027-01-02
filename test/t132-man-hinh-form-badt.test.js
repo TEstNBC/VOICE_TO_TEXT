@@ -48,7 +48,7 @@ const SAMPLE_DRAFT = [
   "  Phổi (Tay >3,5–<9): PI(T): 4,2 | PI(P): 4,5 | PR(T): 70 | PR(P): 72 | Sóng: đều [Nguồn: viết tay]",
   "  Can tỳ (Chân >2,5–<7): PI(T): 3,0 | PI(P): 3,4 [Nguồn: viết tay]",
   "(f) Tiêm chủng / F0", "  Đã tiêm 3 mũi vaccine. [Nguồn: ghi âm]",
-  "(g) Tiền sử, ưu tiên cắt nguy cơ, ghi chú bác sĩ", "- Tiền sử viêm dạ dày năm 2022. [Nguồn: bác sĩ]",
+  "(g) Tiền sử, ưu tiên cắt nguy cơ & ghi chú bác sĩ", "- Tiền sử viêm dạ dày năm 2022. [Nguồn: bác sĩ]",
   "  Ưu tiên cắt nguy cơ: Ổn định huyết áp và làm ấm chi dưới [Nguồn: bác sĩ]",
   "5/ NỘI NĂNG — MẠCH LÝ", "  Định danh mạch viết tay: mạch trầm huyền, bộ xích nhược [Nguồn: viết tay]",
   "6/ ĐỊNH HƯỚNG ĐIỀU TRỊ", "  Ôn thông kinh lạc, điều hòa khí huyết. [Nguồn: bác sĩ]",
