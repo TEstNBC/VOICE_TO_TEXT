@@ -1,7 +1,11 @@
+"use client";
+
 // Khung thẻ chuẩn dùng chung cho 4 khối nguồn thông tin trên màn hình bác sĩ.
 // Nhận props: title (tiêu đề), description (mô tả ngắn), statusText (trạng thái góc phải), children.
+// collapsible: trên màn dưới 1024px khối thu gọn sẵn và có nút Mở/Thu gọn; từ 1024px luôn mở. Nội dung vẫn nằm trong trang (chỉ ẩn) nên không mất dữ liệu đang nhập.
 // Màu trạng thái góc phải đổi theo ngữ cảnh: xám (chưa có), cam (đang xử lý/chờ xác nhận), xanh (đã có).
 
+import { useState } from "react";
 import { getSourceStatusToneClass } from "@/lib/doctor-workspace-helpers";
 
 export default function SourceCard({
@@ -9,7 +13,11 @@ export default function SourceCard({
   description,
   statusText,
   children,
+  collapsible = false,
 }) {
+  const [isOpen, setIsOpen] = useState(false);
+  const bodyClass = !collapsible || isOpen ? "contents" : "hidden lg:contents";
+
   return (
     <section className="flex min-w-0 flex-col rounded-xl border border-line bg-paper p-3.5 sm:p-4">
       <div className="flex items-start justify-between gap-2">
@@ -19,13 +27,25 @@ export default function SourceCard({
             {description}
           </p>
         </div>
-        <span
-          className={`shrink-0 whitespace-nowrap text-sm font-semibold ${getSourceStatusToneClass(statusText)}`}
-        >
-          {statusText}
-        </span>
+        <div className="flex shrink-0 flex-col items-end gap-1.5">
+          <span
+            className={`whitespace-nowrap text-sm font-semibold ${getSourceStatusToneClass(statusText)}`}
+          >
+            {statusText}
+          </span>
+          {collapsible ? (
+            <button
+              type="button"
+              aria-expanded={isOpen}
+              onClick={() => setIsOpen((open) => !open)}
+              className="inline-flex min-h-11 items-center rounded-lg border border-line bg-page px-3 text-sm font-semibold text-ink lg:hidden"
+            >
+              {isOpen ? "Thu gọn" : "Mở"}
+            </button>
+          ) : null}
+        </div>
       </div>
-      {children}
+      <div className={bodyClass}>{children}</div>
     </section>
   );
 }

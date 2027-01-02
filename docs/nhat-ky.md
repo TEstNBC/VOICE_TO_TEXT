@@ -749,3 +749,12 @@
 - Trước đây lấy dòng đầu Mục 2a nên in ra "[Người nói 1]: Chào anh.". Nay `lib/word-export/badt-visit-reason.js` chọn dòng đầu tiên không phải lời bác sĩ, câu hỏi, lời chào, lời mời hay từ đệm ("Dạ."); không có thì để trống. Các dòng còn lại vẫn đủ ở Bệnh sử, nguyên văn.
 - Dòng dưới ảnh đổi từ "Ngày: ……/……/2026" thành "Ngày: ……/……/……" (Word và tờ xem trước); không sửa tệp mẫu.
 - Còn lại: ghi âm không cho biết ai là bác sĩ nên câu bác sĩ không có dấu "?" vẫn có thể vào ô này; "Dạ không.", "Cảm ơn bác sĩ." chưa được bỏ qua; triệu chứng viết hoa ngay sau lời chào bị coi là tên. Bác sĩ cần xem lại ô này. Chưa thử Microsoft Word thật.
+
+## 2027-01-02 - T164: thu gọn mục Viết tay, Xét nghiệm, Số đo trên màn nhỏ
+
+- `SourceCard` có thêm `collapsible`: dưới 1024px khối thu gọn sẵn, có nút "Mở"/"Thu gọn" (cao 44px, `aria-expanded`); từ 1024px luôn mở và không có nút. Nội dung chỉ ẩn bằng CSS nên dữ liệu đang nhập, ô chọn tệp và trạng thái vẫn giữ.
+- Bật cho mục 2 Viết tay, 3 Xét nghiệm và Số đo. Mục 1 Lời trao đổi và 4 Ghi chú bác sĩ luôn mở.
+- Sửa chữ "Khu vực cho Claude ở đầu trang" thành "ở cuối trang" (T160 đã chuyển khu này xuống cuối).
+- Đo ở 360px: trang từ 5903px còn 4333px, không tràn ngang.
+- Còn lưu ý: khi khối thu gọn, thông báo lỗi bên trong khối (ví dụ lỗi đọc ảnh) bị ẩn tới khi mở; trạng thái ở góc phải vẫn hiện.
+- Test: `test/t164-thu-gon-muc-man-nho.test.js`. Lint 0 lỗi, 3036 test đạt, build đạt.
