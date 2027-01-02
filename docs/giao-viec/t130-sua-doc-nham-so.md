@@ -125,3 +125,21 @@ Mã vòng 3 nằm chưa commit trong thư mục làm việc. Chỉ sửa đúng 
 4. **Từ đệm khi nói lại** (`viet-y-spoken-correction.js`, khoảng dòng 89). Chỗ tìm vị trí nói sau số sửa cho phép thêm "của", "bên": `huyết áp tay trái 128/82 à nhầm 138/82 của tay phải` ra tay trái null, tay phải không nhận 138/82.
 
 Test: tệp mới `test/t130e-vong-4.test.js`, mỗi câu trên một ca; điểm 1 chạy vòng lặp đổi trái/phải, dấu phẩy/chấm, số/chữ. Tệp `viet-y-spoken-vitals.js` sắp 200 dòng: cần thì chuyển bớt hàm đọc huyết áp sang `lib/merge/viet-y-spoken-bp.js`. Mỗi tệp dưới 200 dòng. Các quy định khác và mục "Xong khi" như trên.
+
+## Vòng 5 (rất hẹp, người dùng đã duyệt thêm)
+
+Mã vòng 4 đã commit. Chỉ sửa đúng các điểm dưới trong `lib/merge/viet-y-spoken-*.js` và thêm một tệp test. Không viết lại. Mọi câu ở vòng 1 đến 4 phải giữ kết quả, không sửa test cũ. Phân vân thì trả null.
+
+1. **Số nói trước, tên tay nói sau, có từ đệm khác hoặc có mạch chen giữa** (`viet-y-spoken-bp.js`, `hasUnclaimedBpBefore` và chỗ gọi). Không được ra số sai tay, null hoặc đúng tay đều được:
+   - `Huyết áp hôm nay 128/82 cánh tay trái, 130/84 cánh tay phải`; cùng câu với `của tay`, `cho tay`, `với tay`, `ở cánh tay`, `bên cánh tay`, `của cánh tay`.
+   - `Huyết áp 128/82 mạch 78 tay trái, 130/84 mạch 80 tay phải`; cùng câu với `nhịp tim 78`, `mạch 78 lần/phút`.
+   - Chạy vòng lặp đổi trái/phải, dấu phẩy/chấm, số/chữ cho các câu trên.
+   - Vẫn phải ra đủ hai tay: `huyết áp cánh tay trái 128/82, cánh tay phải 130/84`; `huyết áp tay trái 128/82 mạch 78, tay phải 130/84 mạch 80`; `huyết áp tay trái 128/82, mạch 78, tay phải 130/84`. Nếu câu nào trong ba câu này ở mã hiện tại đã ra null thì giữ null và ghi vào báo cáo.
+2. **Tiền sử của người nhà làm mất số của bệnh nhân** (`viet-y-spoken-context.js`). "huyết áp" của người nhà mà sau đó là "cao" hoặc "thấp", không có số, là tiền sử: không kéo sang vị trí đo phía sau. Phải ra đủ hai tay: `mẹ bị huyết áp cao, huyết áp tay trái 128/82, tay phải 130/84`; `bố có huyết áp cao, huyết áp tay trái 128/82, tay phải 130/84`; `mẹ huyết áp thấp, huyết áp tay trái 128/82`.
+   - Vẫn null cả hai: `mẹ bệnh nhân huyết áp tay trái 160/100, tay phải 158/98`; `mẹ bị huyết áp cao tay trái 160/100, tay phải 158/98`.
+   - `huyết áp của mẹ bệnh nhân, tay trái 160/100` ra null.
+3. **`huyết áp tay trái 128/82 tay phải, 130/84`** (`trailingOtherHandEnd`): dấu phẩy đứng giữa tên tay và số của nó. Ra đủ hai tay, tay trái 128/82, tay phải 130/84. Không được làm hỏng luật 1(b) của vòng 4. Nếu mâu thuẫn thì giữ null và ghi vào báo cáo.
+4. **`bàn tay ba sáu nốt`** không được ra 36: trả null. `bàn tay 36,5` và `bàn tay ba sáu phẩy năm` giữ kết quả hiện tại.
+5. **Tốc độ**: `isContinuedOtherPerson` chỉ quét tối đa 40 từ trước vị trí đo; xa hơn thì coi như không nối tiếp. Thêm ca test chuỗi khoảng 60.000 ký tự lặp `mẹ huyết áp tay trái 160/100, ` chạy dưới 2 giây.
+
+Test: tệp mới `test/t130f-vong-5.test.js`, mỗi câu trên một ca. Mỗi tệp dưới 200 dòng. Các quy định khác và mục "Xong khi" như trên. Không commit, không push.
