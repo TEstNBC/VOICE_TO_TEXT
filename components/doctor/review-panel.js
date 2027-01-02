@@ -89,7 +89,7 @@ export default function ReviewPanel({
               type="checkbox"
               checked={approvalConfirmed}
               onChange={(event) => onToggleApprovalConfirm?.(event.target.checked)}
-              className="mt-0.5 h-4 w-4 shrink-0 accent-brand"
+              className="mt-0.5 size-5 shrink-0 accent-brand"
             />
             <span className="min-w-0 break-words">
               Tôi đã kiểm tra đối chiếu nội dung bản nháp với các nguồn gốc và chịu trách nhiệm chuyên môn trước khi ký.
