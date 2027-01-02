@@ -650,3 +650,33 @@
 - Còn lại (có từ trước, cả hai chế độ): ghi chú thêm trong 4d/4e, câu "Huyết áp tay trái 128/82, tay phải 131/84" và dòng tiểu mục không có ":" ngay sau "(g) Tóm lược" bị parser bỏ.
 - Vòng 3 (2/1/2027, không mất chữ ở chế độ `final`): tách `lib/word-export/viet-y-placeholder.js`; `isBlankLine` chỉ bỏ dòng "Nhãn: [giữ chỗ]" khi nhãn khớp trọn danh sách nhãn do code sinh (thêm `Ưu tiên cắt nguy cơ` ở Mục 4g đối chiếu từ `viet-y-draft-sections.js`) hoặc phần trước `:`/`=` đúng trọn là `YBS kết luận`/`YBS nhận định`; khóa đúng trọn 12 cụm giữ chỗ do code sinh (ngoặc vuông chứa chữ khác giữ nguyên và tô vàng ở cả câu thường, 4a lẫn ô bảng); `[BS xác nhận]` chỉ bỏ khi đứng một mình, đứng cạnh chữ thật thì giữ nguyên và tô vàng; thay cụm giữ chỗ giữa/cuối câu bằng `……` ở bước in cuối (`textRuns`, `finalRuns`) mà vẫn giữ tách tay Trái/Phải ở 4a; Mục 5 đưa dòng mạch thật đầu tiên vào ô mạch, các dòng mạch thật sau và `không có`/`—` in nguyên dòng ở ghi chú thêm (chỉ nhận nhãn đầu dòng). Thêm `test/t126b-khong-mat-chu.test.js` (9 ca) và `test/t126c-ngoac-vuong-co-chu.test.js` (7 ca).
 - Còn lại sau vòng 3 (có từ trước T126, ở bộ đọc nháp `viet-y-draft-parser-helpers.js`, làm việc riêng): `YBS kết luận: [BS điền: <chữ thật>]`, `Bảng Lục bộ: <chữ thật> [BS điền]` và `(1)–(10) …: [BS điền: <chữ thật>]` vẫn bị bỏ cả dòng; "Họ tên ..." không có dấu hai chấm còn lọt vào file; ba vùng nhiệt gõ chung một dòng thì một số vào cả ba ô.
+
+### T126 sửa lỗi cũ của file Word (2/1/2027)
+
+- Bộ đọc nháp (`viet-y-draft-parser-helpers.js`, `viet-y-placeholder.js`): chỉ bỏ dòng giữ chỗ do code sinh; chữ bác sĩ viết trong ngoặc vuông hoặc cạnh ngoặc vuông không còn bị bỏ cả dòng.
+- Bộ che tên mới (`lib/word-export/name-guard.js`, `name-guard-words.js`): che tên sau "Họ tên", "Người bệnh", "Tên", "BN" kể cả không có dấu hai chấm; áp dụng cho nháp, xem trước và file Word.
+- Vòng 5: không ẩn nhầm "TRƯƠNG LỰC CƠ", "LƯU KIM LUỒN", "ĐINH NỘI TỦY", "TĂNG THỊ LỰC"; "Họ tên Phạm Vi Giả" được ẩn. Test `t126d` đến `t126h`.
+- Còn lại: nhãn yếu đi với họ trùng từ thường và tên đệm ngoài danh sách vẫn lọt ("Người bệnh Hoàng Hải Giả"); vài cụm hiếm vẫn bị ẩn nhầm ("BN VÕ THUẬT"); tên gõ vào ô tên chỉ số của bảng xét nghiệm vẫn ra file (việc riêng). Chưa mở bằng Microsoft Word thật. Vẫn chỉ dùng mã ca, không gõ tên thật.
+
+## 2027-01-02 - T127 vòng sửa: khối "Số đo" không làm mất số
+- Lỗi 1: `getMeasuredBlockKeys` (`lib/measures/overlay.js`) liệt kê đúng mục có số nhập (`sec4a`, `sec4d`, `sec4e`); `planClaudeDraft` (`lib/claude-draft/accept-plan.js`) nhận thêm `measures` (từ `hooks/use-auto-draft.js`) để khi thay trọn nháp mất cấu trúc vẫn giữ số đã nhập và đưa bản Claude khác biệt (khác khung trống) sang `offers` (`from: "claude"`).
+- Lỗi 2: `applyMeasuresToData` giữ số chung khác tay nhập vào `bpUnsided`/`hrUnsided` khi mới nhập một tay để `buildSection4Lines` in dòng `Ghi chú ghi thêm: ... (không ghi tay nào)` ngay dưới dòng `Áp huyết:` ở 4a; `findMeasureConflicts` báo cảnh báo số chung khi khác mọi tay đã nhập (đủ hai tay chỉ cảnh báo, trùng một tay thì bỏ qua).
+- Lỗi nhẹ 3–7: thêm cảnh báo khác số bảng PI (PI, PR) so bằng số; chặn số lẻ ở tâm thu/tâm trương/nhịp tim/PR (`ranges.js`); so SpO2 bằng số và hiện dấu phẩy thập phân; đổi `|` và xuống dòng trong ô Sóng thành dấu cách; hiện lời nhắc khi chỉ nhập tâm thu hoặc tâm trương ở `components/doctor/measures-panel.js`.
+- Kiểm thử: thêm `test/t127b-khong-mat-so-do.test.js` (13 ca; ca 1, 3, 6, 7, 10, 11, 12, 13 đỏ trên mã cũ và xanh trên mã mới). Chưa kiểm thử giao diện React trực tiếp trên trình duyệt (lời nhắc thiếu cặp huyết áp ở 360px).
+- Nhận bản AI gộp: `overlayMeasureBlocks` nay chỉ đặt lại mục có số nhập (trước đây đặt lại cả 4a, 4d, 4e).
+- Soát độc lập: không có lỗi nặng; không truyền số đo thì kết quả giống hệt mã cũ. Để lại việc sau: PR ghi kèm "l/p" chưa được cảnh báo; số chưa chắc `[..?]` cảnh báo chưa đồng nhất; bản Claude chỉ khác khoảng trắng cuối dòng vẫn tạo đề xuất trống; dán khung mẫu trống rồi nhận nháp Claude vẫn có thể mất số đã nhập (lỗi có từ trước).
+- Vòng 2: cảnh báo PR ghi kèm đơn vị; số chưa chắc `[..?]` so phần số bên trong và ghi "(chưa chắc)"; bản Claude chỉ khác khoảng trắng không tạo đề xuất; dán khung mẫu trống rồi nhận nháp Claude vẫn giữ số đã nhập. Soát độc lập: 5.400 tổ hợp, không mất số hay chữ. Thêm `test/t127c-so-do-vong-2.test.js`.
+- Vòng 3: nhịp tim, huyết áp trong ghi chú không đọc được thành số thì cảnh báo bằng nguyên văn; dán khung trống có dấu cách cuối dòng vẫn giữ số đã nhập; sửa test "che SĐT giả" thỉnh thoảng đỏ vì trùng số trong mốc thời gian. Lint, build đạt; 2724 test đạt, 0 lỗi, 1 bỏ qua.
+
+## 2027-01-02 - T137: đổi ca không còn khối "Số đo" của ca cũ
+- Lỗi có trên `main` từ T127: `MeasuresPanel` và `TempSourceBar` trong `components/doctor/sources-grid.js` là hai khối anh em cùng `key={caseId}`, React giữ lại khối cũ khi đổi ca; gõ số vào khối đó thì số ghi sang ca trước.
+- Sửa: key của `MeasuresPanel` thành `so-do-${caseId}`; thêm `test/t137-doi-ca-so-do.test.js` (đỏ 2/2 trên mã cũ).
+- Lint, build đạt; test 2726 đạt, 0 lỗi, 1 bỏ qua. Soát độc lập trên trình duyệt với màn hình đầy đủ, 3 ca, đổi 12 lần: mã cũ sai 12/12, mã mới 0/12; số của từng ca còn nguyên. Chưa thử đổi ca khi đang ghi âm hoặc đang đọc ảnh.
+- Còn nhẹ: test so chữ của `key`, không so giá trị.
+
+## 2027-01-02 - T135, T136: bác sĩ xác nhận số nghe được, số chưa xác nhận không vào nháp
+- T135: số đo nghe được (huyết áp có nói rõ tay, nhiệt độ trán, lòng bàn tay, lòng bàn chân) hiện thành đề xuất ở đầu khối "Số đo" với nút "Dùng số này" / "Thay bằng số này" và "Bỏ qua"; không có nút nhận tất cả; khoá nút khi đang ghi âm. Tệp chính: `lib/measures/spoken-suggestions.js`, `components/doctor/spoken-suggestions.js`, `components/doctor/measures-panel.js`.
+- T136: huyết áp từ lời nói không còn tự vào mục 4a (`lib/merge/viet-y-extractor.js`, `lib/merge/viet-y-phieu-parser.js`), chỉ vào khi bác sĩ bấm nhận. Nhịp tim và SpO2 nghe được vẫn tự vào như cũ. Huyết áp nói không rõ tay không được nhận (kế hoạch Việc 6), câu gốc vẫn ở mục 2(a).
+- Đổi test cũ: ca 2 của `test/t64-symptom-service-and-merge.test.js` từng đòi huyết áp nghe được tự vào 4a, nay đòi không tự vào.
+- Lint, build đạt; test 2741 đạt, 0 lỗi, 1 bỏ qua. Soát độc lập đạt: luồng nhập lời nói, đề xuất, nhận, xoá, đổi ca trên trình duyệt; nhịp tim và SpO2 giống `main` ở 25.200 tổ hợp. Chưa thử Soniox thật, AI thật, điện thoại thật.
+- Còn lại: nháp do AI soạn khi bác sĩ nhận vẫn có thể mang huyết áp nghe được vào 4a (có sẵn từ trước); bộ đọc số trên `main` còn nhầm tay ở vài câu (T130); ghi chú chỉ ghi "Trái: 119/73" không kèm chữ huyết áp thì không còn đọc nhờ tiêu đề trong lời nói.

@@ -70,8 +70,8 @@ describe("T64 — Dịch vụ lọc triệu chứng, gộp keptSymptoms và giao
     assert.deepEqual(emptyRes.body.items, []);
   });
 
-  test("2. bác sĩ bỏ một dòng rồi gộp (Demo & Live giả): dòng bỏ không vào Mục 2(a), speechText không gửi AI, huyết áp vẫn vào Mục 4(a)", async () => {
-    const speechText = "Tôi ho khan ba ngày nay. Đau mỏi vai gáy. Áp huyết 135/85 mmHg.";
+  test("2. bác sĩ bỏ một dòng rồi gộp (Demo & Live giả): dòng bỏ không vào Mục 2(a), speechText không gửi AI, nhịp tim vẫn vào Mục 4(a) còn huyết áp nghe được không tự vào", async () => {
+    const speechText = "Tôi ho khan ba ngày nay. Đau mỏi vai gáy. Áp huyết 135/85 mmHg. Nhịp tim 76 l/p.";
     let symptoms = buildSymptomState({
       sourceText: speechText, mode: "live",
       items: [
@@ -85,7 +85,7 @@ describe("T64 — Dịch vụ lọc triệu chứng, gộp keptSymptoms và giao
 
     const demoMerge = await mergeCaseRecord({ user: doctor1, body: { caseId: "CA-001", speechText, keptSymptoms }, env: { DEMO_MODE: "true" } });
     assert.equal(demoMerge.status, 200);
-    assert.ok(demoMerge.body.draft.includes("- Ho khan, 3 ngày [Nguồn: ghi âm]") && demoMerge.body.draft.includes("135/85 mmHg"));
+    assert.ok(demoMerge.body.draft.includes("- Ho khan, 3 ngày [Nguồn: ghi âm]") && demoMerge.body.draft.includes("76 l/p") && !demoMerge.body.draft.includes("135/85 mmHg"));
     assert.equal(demoMerge.body.draft.includes("Đau mỏi vai gáy"), false);
 
     let noTextAiCalled = false;
@@ -96,7 +96,7 @@ describe("T64 — Dịch vụ lọc triệu chứng, gộp keptSymptoms và giao
     });
     assert.equal(liveNoAi.status, 200);
     assert.equal(noTextAiCalled, false);
-    assert.ok(liveNoAi.body.draft.includes("- Ho khan, 3 ngày [Nguồn: ghi âm]") && liveNoAi.body.draft.includes("135/85 mmHg"));
+    assert.ok(liveNoAi.body.draft.includes("- Ho khan, 3 ngày [Nguồn: ghi âm]") && liveNoAi.body.draft.includes("76 l/p") && !liveNoAi.body.draft.includes("135/85 mmHg"));
     assert.equal(liveNoAi.body.draft.includes("Đau mỏi vai gáy"), false);
 
     let mergeRequestBody = "";
@@ -111,7 +111,7 @@ describe("T64 — Dịch vụ lọc triệu chứng, gộp keptSymptoms và giao
     assert.equal(mergeRequestBody.includes("Đau mỏi vai gáy") || mergeRequestBody.includes("ho khan"), false);
     assert.ok(liveWithHw.body.draft.includes("- Ho khan, 3 ngày [Nguồn: ghi âm]") && liveWithHw.body.draft.includes("- Lưỡi bệu rêu trắng. [Nguồn: viết tay]"));
     assert.equal(liveWithHw.body.draft.includes("Đau mỏi vai gáy"), false);
-    assert.ok(liveWithHw.body.draft.includes("135/85 mmHg"));
+    assert.ok(liveWithHw.body.draft.includes("76 l/p") && !liveWithHw.body.draft.includes("135/85 mmHg"));
   });
 
   test("3. đổi lời ghi âm sau khi tìm thì nháp dùng lại toàn bộ câu; kiểm keptSymptoms 400 và chặn ở /api/agent-runs", async () => {

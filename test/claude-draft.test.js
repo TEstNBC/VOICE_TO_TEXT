@@ -117,7 +117,8 @@ describe("định dạng và lọc an toàn bản nháp Claude (draft-format)", 
 
     const loaded = await loadClaudeDraft({ user: DOCTOR1, caseId: "CA-001", store });
     const d = loaded.body.draft;
-    assert.equal(JSON.stringify(d).includes("0912345678") || JSON.stringify(d).includes("0987654321") || JSON.stringify(d).includes("345"), false);
+    const checked = JSON.stringify([d.banNhap, d.choChuaChac, d.canhBao]);
+    assert.equal(checked.includes("0912345678") || checked.includes("0987654321") || checked.includes("345"), false);
     assert.ok(d.banNhap.includes("10⁹/L") && d.banNhap.includes("m²"));
     assert.ok(d.banNhap.includes("[Nguồn: phiếu xét nghiệm, Claude đọc]"));
     assert.ok(parseDraftForVietYTemplate(d.banNhap.split("\n")).sec3Notes.some((l) => l.includes("WBC: 12,4 × 10⁹/L")));
