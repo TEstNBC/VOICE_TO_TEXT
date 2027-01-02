@@ -71,7 +71,7 @@ export default function SourcesGrid({
           />
         }
       />
-      <MeasuresPanel key={caseId} measures={currentDraft.measures} sources={currentDraft} isLocked={isLocked} onChange={onChangeMeasure} />
+      <MeasuresPanel key={caseId} measures={currentDraft.measures} sources={currentDraft} isLocked={isLocked} isRecording={recorder.isBusy} onChange={onChangeMeasure} />
       <HandwritingSource
         aiApiEnabled={ocrAiEnabled}
         caseId={caseId}
