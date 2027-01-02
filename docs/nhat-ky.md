@@ -667,3 +667,4 @@
 - Mục 1 form mới: "Người nhà: …" chỉ bỏ khi phần sau giống tên người, chữ viết tắt THA, ĐTĐ, COPD vẫn in.
 - Kiểm: 3029 test đạt, 1 bỏ qua; lint 0 lỗi; build webpack đạt; gõ thử trên trình duyệt với CA-001; reviewer ĐẠT ở T126j (các vòng trước bị trả lại).
 - Còn lại: một vùng ghi hai lần, xoá số đầu thì Word in số sau; gõ số kèm chữ (`36,7 đo lại`) thì Word in cả dòng riêng, chỗ số ở dòng (d) để trống; tên người còn lọt ở vài dạng ở Mục 1 và Mục 2. Phần dòng giữ chỗ trùng nhánh `t126-loi-cu-file-word`, khi gộp giữ cách `shouldSkipDraftLine` của nhánh đó.
+- T126k (ba lỗi nhẹ reviewer nêu): gõ lại cả cụm không lặp ghi chú; `36,7 độ`, `36,7 - 36,9`, `36, 7` là một giá trị, số mới thay hết, còn `36,7 - 8h sáng` vẫn giữ ghi chú; mở ô chưa gõ không báo đỏ. 3056 test đạt, 1 bỏ qua; lint, build webpack đạt; đã so 666 ca với bản T126j.
