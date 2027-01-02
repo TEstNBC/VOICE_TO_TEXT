@@ -725,6 +725,13 @@
 - Dưới thông báo "Chưa có nháp theo mẫu" có nút "Điền mẫu lời trao đổi". Nút ẩn khi mục 1 đã có chữ, nguồn đang bận, ca khoá hoặc đã có nháp.
 - Test: `test/t138-huong-dan-khung-xanh.test.js`. Lint 0 lỗi, 2823 test đạt, 1 bỏ qua, build webpack đạt.
 
+## 2027-01-02 - T160: sắp lại trang khám theo quy trình (bước 1)
+
+- Khu "Khu vực cho Claude" (câu lệnh, ô JSON) chuyển xuống cuối trang và luôn thu gọn lúc đầu; bác sĩ thấy ngay ghi âm (mục 1) sau thẻ ca khám. Trang ngắn lại khoảng 470px ở màn 1024px.
+- Bỏ chữ "GIAI ĐOẠN 1" khỏi đầu trang (chỉ còn "PHIÊN KHÁM").
+- Chưa sửa: lỗi 503 của `/api/nguon-tam` và `/api/nhap-claude` trên máy (nghi DB/khóa mã hóa chưa cấu hình); đánh số mục 1–4 còn xen mục không số.
+- Lint 0 lỗi, 2975 test đạt, 1 bỏ qua, build đạt.
+
 ## 2027-01-02 - T139: số đo nghe từ mic và tên người nhà, ba lỗi nhỏ còn lại
 
 - Số đo (`viet-y-spoken-bp.js`, `viet-y-spoken-context.js`, `viet-y-spoken-vitals.js`): số nói trước tên tay, có tối đa 3 cụm mạch, nhịp thở, SpO2 chen giữa ("mạch 78 lần một phút") thì để trống, không đoán tay. Tiền sử "mẹ bị huyết áp cao nhiều năm" không còn làm mất số của bệnh nhân.
