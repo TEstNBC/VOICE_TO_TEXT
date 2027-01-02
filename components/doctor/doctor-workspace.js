@@ -148,7 +148,6 @@ export default function DoctorWorkspace({ doctor, cases = [], initialCaseId = ""
       ) : (
         <>
           <CaseCard currentCase={currentCase} cases={cases} onSelectCase={handleSelectCase} />
-          <ClaudeChromePanel key={currentCase.id} caseId={currentCase.id} drafts={drafts} handwritingOcr={handwritingOcr} labOcr={labOcr} isSourceBusy={isSourceBusy} isRecordingBusy={recorder.isBusy} aiApiEnabled={aiApiEnabled} draftProviders={draftProviders} />
           {/* Từ 1024px chia đôi: trái là 4 nguồn, phải là nháp đứng yên khi cuộn. Màn nhỏ hơn xếp một cột */}
           <div className="grid grid-cols-1 gap-4 lg:grid-cols-[minmax(0,2fr)_minmax(0,3fr)] lg:items-start">
             <SourcesGrid
@@ -186,6 +185,8 @@ export default function DoctorWorkspace({ doctor, cases = [], initialCaseId = ""
             onReturnForRevision={(fromApproved) => { wordExport.clearError(); confirm.clear(); drafts.returnForRevision(fromApproved); }}
             onApproveAndSign={() => drafts.approveAndSign(doctorLabel)} onExportWord={handleExportWord}
           />
+          {/* Khu kỹ thuật cho Claude đặt cuối trang: bác sĩ làm việc chính (ghi âm, nháp, duyệt) trước */}
+          <ClaudeChromePanel key={currentCase.id} caseId={currentCase.id} drafts={drafts} handwritingOcr={handwritingOcr} labOcr={labOcr} isSourceBusy={isSourceBusy} isRecordingBusy={recorder.isBusy} aiApiEnabled={aiApiEnabled} draftProviders={draftProviders} />
         </>
       )}
       <Toast message={toastMessage} />
