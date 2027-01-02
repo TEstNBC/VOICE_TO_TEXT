@@ -131,6 +131,8 @@ test("T139 lỗi 3d: ở Mục 1, tên người nhà vẫn không lọt và 'Ng�
     assert.doesNotMatch(previewSec1, re);
     assert.doesNotMatch(docText, re);
   }
+  assert.ok(!docText.includes("Người nhà: [đã ẩn]"));
+  assert.ok(!docText.includes("Người nhà: con trai [đã ẩn]"));
   assert.ok(previewSec1.includes("Người nhà: mẹ bị THA"));
   assert.ok(docText.includes("Người nhà: mẹ bị THA"));
 });
