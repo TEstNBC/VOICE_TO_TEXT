@@ -109,3 +109,19 @@ Mọi câu ở vòng 1 và 2 đã đúng, giữ nguyên, trừ điểm 2 dưới
 6. **"nhầm" kèm số cùng loại mà giữa chừng có từ đệm lạ nhưng không có số hay vị trí đo khác** (tối đa 3 từ): trả null thay vì giữ số cũ, ví dụ `trán 36,5 dạ nhầm 36,8`. Câu có chỉ số khác chen giữa (`trán 36,5, nách 37 à nhầm 37,5`) vẫn giữ 36,5 như vòng 2. Nếu điểm này làm hỏng câu nào của vòng 2 thì bỏ điểm này và ghi vào báo cáo.
 
 Test: tệp mới `test/t130d-vong-3.test.js`, mỗi câu trên một ca, thêm `160 trên một trăm lẻ mười` và `160 trên một trăm linh` (có "huyết áp tay trái" đứng trước) ra null. Mỗi tệp dưới 200 dòng: `viet-y-spoken-vitals.js` đang 191 dòng, cần thì chuyển bớt hàm sang tệp khác. Các quy định khác và mục "Xong khi" như trên.
+
+## Vòng 4 (vòng hẹp, người dùng đã duyệt thêm)
+
+Mã vòng 3 nằm chưa commit trong thư mục làm việc. Chỉ sửa đúng 4 điểm dưới, không viết lại, không sửa chỗ khác. Mọi câu ở vòng 1 đến 3 phải giữ kết quả. Phân vân thì trả null.
+
+1. **Nhầm tay khi số nói trước tên tay** (`viet-y-spoken-vitals.js`). Thêm hai luật:
+   - (a) Ở mốc tay mà ngay trước tên tay không phải là "huyết áp"/"ha" (kể cả dạng `tay trái, huyết áp ...`): nếu liền trước mốc (bỏ qua từ đệm "ở", "bên", "đo", "là" và dấu phẩy/chấm) là một số huyết áp chưa tay nào nhận, thì số đó có thể là của tay này. Không đọc số phía sau cho tay này: trả null.
+   - (b) Sau khi đọc số cho một tay, nếu cùng vế (không có dấu phẩy/chấm) ngay sau số là tên tay kia và tay kia không có số riêng phía sau, thì tay đang xét trả null, và tay kia cũng không nhận số đó.
+   - Không được ra số sai tay (null hoặc đúng tay đều được): `Huyết áp hôm nay 128/82 tay trái, 130/84 tay phải`; `Huyết áp 128/82 tay trái, huyết áp 130/84 tay phải`; `Huyết áp của bệnh nhân 128/82 tay trái, 130/84 tay phải`; `huyết áp đo lần này 128/82 bên trái, 130/84 bên phải`; và các câu trên khi đổi trái với phải, khi dùng dấu chấm thay dấu phẩy, khi đọc số bằng chữ.
+   - Phải ra đủ hai tay: `huyết áp tay trái 128/82 tay phải 130/84`; `huyết áp tay trái 128/82, tay phải 130/84`; `Đo huyết áp, tay trái 128/82, tay phải 130/84`; `Huyết áp. Tay trái 128/82. Tay phải 130/84.`; `huyết áp tay trái 128/82 thì tay phải 130/84`.
+   - `huyết áp tay trái 128/82, tay phải chưa đo`: tay trái 128/82, tay phải null.
+2. **Chữ số đọc rút gọn** (`viet-y-spoken-number.js`). "ba bốn", "ba năm" không được hiểu là 34, 35. Hai chữ số rút gọn mà theo sau là "mươi" thì cả số null: `huyết áp tay trái 120 trên bảy tám mươi` ra null. Giữ `tám hai`, `tám lăm`, `tám tư`, `ba sáu`, `ba bảy`. Các câu `trán ba bốn` và `trán ba năm` ra null.
+3. **Người nhà đo cả hai tay** (`viet-y-spoken-context.js`). Khi một tay bị bỏ vì là số của người nhà thì tay nối tiếp trong cùng câu cũng bỏ: `mẹ bệnh nhân huyết áp tay trái 160/100, tay phải 158/98` ra null cả hai. Sang câu mới, hoặc có "bệnh nhân"/"hôm nay" đứng lại làm chủ ngữ, thì đọc bình thường: `mẹ huyết áp tay trái 160/100. Bệnh nhân huyết áp tay trái 128/82` ra 128/82.
+4. **Từ đệm khi nói lại** (`viet-y-spoken-correction.js`, khoảng dòng 89). Chỗ tìm vị trí nói sau số sửa cho phép thêm "của", "bên": `huyết áp tay trái 128/82 à nhầm 138/82 của tay phải` ra tay trái null, tay phải không nhận 138/82.
+
+Test: tệp mới `test/t130e-vong-4.test.js`, mỗi câu trên một ca; điểm 1 chạy vòng lặp đổi trái/phải, dấu phẩy/chấm, số/chữ. Tệp `viet-y-spoken-vitals.js` sắp 200 dòng: cần thì chuyển bớt hàm đọc huyết áp sang `lib/merge/viet-y-spoken-bp.js`. Mỗi tệp dưới 200 dòng. Các quy định khác và mục "Xong khi" như trên.
