@@ -766,6 +766,12 @@
 - Khi mục 2 hoặc 3 có lỗi (ví dụ lỗi đọc ảnh), khối tự mở và nút Thu gọn bị khóa để không bỏ sót lỗi (`forceOpen`).
 - Test: `test/t164-thu-gon-muc-man-nho.test.js`. Lint 0 lỗi, 3037 test đạt, build đạt.
 
+## 2027-01-02 - T163: phóng to ô tích
+
+- Ô tích ở xác nhận che tên (viết tay, xét nghiệm), xác nhận duyệt và chọn triệu chứng đổi từ 16px sang 20px (`size-5`), cùng cỡ với trang Hỏi bệnh. Cả dòng nhãn vốn đã cao từ 44px nên vùng bấm không đổi.
+- Đã đo ở 360px: ô tích 20x20, không tràn ngang.
+- Test: `test/t163-o-tich-du-lon.test.js`. Lint 0 lỗi, 3035 test đạt, build đạt.
+
 ## 2027-01-02 - T141: số nghe được không còn bị ẩn trên màn nhỏ
 
 - Từ T164, dưới 1024px khối "Số đo" thu gọn sẵn nên che mất đề xuất huyết áp nghe được, khối vẫn ghi "Chưa nhập". Nay khối tự mở và ghi "Chờ xác nhận số nghe được" hoặc "Đang có số lệch" (`lib/measures/panel-status.js`).

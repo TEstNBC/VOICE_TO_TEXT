@@ -65,7 +65,7 @@ export default function LabSource({
           checked={isRedactedConfirmed}
           disabled={isDisabled}
           onChange={(event) => onToggleRedactedConfirmed?.(event.target.checked)}
-          className="mt-0.5 h-4 w-4 shrink-0 accent-brand"
+          className="mt-0.5 size-5 shrink-0 accent-brand"
         />
         <span className="min-w-0 break-words">
           Tôi xác nhận phiếu đã được che họ tên và số điện thoại trước khi gửi.
