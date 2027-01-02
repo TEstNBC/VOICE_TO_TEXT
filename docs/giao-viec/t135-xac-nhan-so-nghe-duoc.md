@@ -66,3 +66,12 @@ Mã vòng 1 nằm chưa commit trong thư mục làm việc, sửa tiếp trên 
 6. Thêm test: đề xuất đã nhận không hiện lại khi số trong ô bị sửa hoặc xoá; số mới thì hiện; khoá nút khi đang ghi âm.
 
 Được sửa: các tệp của vòng 1 và đúng dòng nói trên trong `sources-grid.js`. Các quy định khác và mục "Xong khi" như trên.
+
+## Vòng 3 (vòng cuối): chỉ siết test
+
+Mã giao diện đã đạt, KHÔNG sửa. Chỉ sửa `test/t135-xac-nhan-so-nghe.test.js`: ba lỗi sau khi cố tình làm hỏng mã mà test vẫn xanh.
+1. Bỏ `dismissSuggestion` trong `handleAcceptSuggestion`: cắt riêng thân hàm này (tới trước `function handleDismissSuggestion`) rồi mới kiểm.
+2. Bỏ phần chuyển tiêu điểm sau khi nhận: kiểm trong thân hàm đó có `pendingFocusRef.current = { type: "field"`.
+3. Đổi `key` của `<li>` về `item.key`: kiểm đúng chuỗi ``key={`${item.key}:${signature}`}``.
+
+Tự thử: tạm làm hỏng từng chỗ, chạy test thấy đỏ, rồi trả mã về như cũ. Báo lại kết quả ba lần thử. Lỗi đổi ca còn khối cũ sửa ở T137, không sửa ở đây.
