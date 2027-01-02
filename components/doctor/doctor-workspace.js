@@ -173,6 +173,8 @@ export default function DoctorWorkspace({ doctor, cases = [], initialCaseId = ""
               confirmPrompt={isLocked ? null : confirm.pending} onConfirmYes={handleConfirmYes} onConfirmNo={confirm.clear}
               offers={autoDraft.offers} isAutoPaused={autoDraft.isPaused}
               onResolveOffer={autoDraft.handleResolveOffer} onRestartDraft={handleRestartDraft} onLeavePlainEditor={autoDraft.syncNow} onAcceptClaudeDraft={autoDraft.acceptClaudeDraft}
+              // Chỉ cho điền mẫu từ tờ Word khi mục lời trao đổi còn trống để không đè lời đã ghi
+              onFillSample={currentDraft.speechText?.trim() ? undefined : () => handleFillSample("speech")}
             />
           </div>
           <ReviewPanel

@@ -708,3 +708,9 @@
 - Reviewer ĐẠT; vòng 2 bổ sung test YBS, "(trống)", dòng Phiên khám, cảnh báo dòng ẩn trên BADT và bỏ nốt code thừa.
 - Kiểm: 2802 test đạt, 1 bỏ qua; lint 0 lỗi; build webpack đạt; 50 bản nháp giả cho màn hình và file Word giống hệt trước khi gỡ; sửa khung 4d, ca chỉ xem và khổ 360px đã thử trên trình duyệt bằng trang tạm.
 - Còn lại: số ngoài chuẩn không được đánh dấu trong file Word (chỉ bản nháp có ghi); nhiệt kèm ghi chú (`37,2; chân lạnh`) in cả dòng riêng, chỗ số ở (d) để trống; chưa thử trang bác sĩ sau đăng nhập và bộ gõ tiếng Việt thật.
+
+## 2027-01-02 - T138: tờ Word trống có nút điền mẫu, không bảo bấm khung xanh
+
+- Ca chưa có nháp thì không có khung xanh, nhưng thanh trên tờ vẫn ghi "Bấm khung xanh để sửa" làm người dùng tìm không thấy. Nay dòng này chỉ hiện khi có khung (`lib/word-preview/paper-hint.js`).
+- Dưới thông báo "Chưa có nháp theo mẫu" có nút "Điền mẫu lời trao đổi". Nút ẩn khi mục 1 đã có chữ, nguồn đang bận, ca khoá hoặc đã có nháp.
+- Test: `test/t138-huong-dan-khung-xanh.test.js`. Lint 0 lỗi, 2823 test đạt, 1 bỏ qua, build webpack đạt.
