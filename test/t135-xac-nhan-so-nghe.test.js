@@ -61,7 +61,7 @@ describe("T135 — bác sĩ xác nhận số đo nghe được từ lời nói",
     assert.ok(!sec4d.includes("36,5°C") && !sec4d.includes("36,2°C") && !sec4d.includes("35,8°C"));
   });
 
-  test("2b. Chưa xác nhận: nháp dựng từ speechText không có huyết áp 128/82 ở 4a", { todo: "T136: bộ đọc cũ còn tự đưa huyết áp từ lời nói vào 4a" }, () => {
+  test("2b. Chưa xác nhận: nháp dựng từ speechText không có huyết áp 128/82 ở 4a", () => {
     const speechText = "huyết áp tay trái 128/82";
     assert.equal(buildSpokenSuggestions(speechText, null).length, 1);
 
