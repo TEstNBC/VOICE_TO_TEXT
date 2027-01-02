@@ -29,12 +29,22 @@ export default function MeasuresPanel({ measures = null, sources = {}, isLocked 
           <h3 className="text-sm font-semibold text-ink">Huyết áp và SpO2</h3>
           {SIDES.map(([side, name]) => {
             const { sys, dia } = measures?.bp?.[side] ?? {};
-            const bad = Boolean(sys && dia) && !isBpPair(sys.value, dia.value);
+            const hasSys = Boolean(sys && Number.isFinite(sys.value));
+            const hasDia = Boolean(dia && Number.isFinite(dia.value));
+            const bad = hasSys && hasDia && !isBpPair(sys.value, dia.value);
+            const halfPair = hasSys !== hasDia;
             return (
-              <div key={side} className="grid min-w-0 grid-cols-3 gap-2.5">
-                {field(`Tâm thu ${name}`, "sys", ["bp", side, "sys"])}
-                {field(`Tâm trương ${name}`, "dia", ["bp", side, "dia"], { extraError: bad })}
-                {field(`Nhịp tim ${name}`, "hr", ["bp", side, "hr"])}
+              <div key={side} className="flex min-w-0 flex-col gap-1">
+                <div className="grid min-w-0 grid-cols-3 gap-2.5">
+                  {field(`Tâm thu ${name}`, "sys", ["bp", side, "sys"])}
+                  {field(`Tâm trương ${name}`, "dia", ["bp", side, "dia"], { extraError: bad })}
+                  {field(`Nhịp tim ${name}`, "hr", ["bp", side, "hr"])}
+                </div>
+                {halfPair && (
+                  <p role="status" className="text-sm text-muted">
+                    Cần đủ tâm thu và tâm trương thì huyết áp mới vào nháp
+                  </p>
+                )}
               </div>
             );
           })}
