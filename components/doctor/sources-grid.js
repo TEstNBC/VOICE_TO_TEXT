@@ -71,7 +71,8 @@ export default function SourcesGrid({
           />
         }
       />
-      <MeasuresPanel key={caseId} measures={currentDraft.measures} sources={currentDraft} isLocked={isLocked} isRecording={recorder.isBusy} onChange={onChangeMeasure} />
+      {/* Mỗi khối anh em cùng cấp phải có key khác nhau (kèm caseId) để React không báo trùng key và không giữ lại khối ca cũ khi đổi ca */}
+      <MeasuresPanel key={`so-do-${caseId}`} measures={currentDraft.measures} sources={currentDraft} isLocked={isLocked} isRecording={recorder.isBusy} onChange={onChangeMeasure} />
       <HandwritingSource
         aiApiEnabled={ocrAiEnabled}
         caseId={caseId}

@@ -189,7 +189,7 @@ Mở một tệp này là thấy toàn bộ tài liệu và sơ đồ/prototype 
 | `giao-viec/t124-trang-hoi-benh-p1.md` | Brief T124: trang Hỏi bệnh bước P1 (3 màn, một phiên Soniox cả buổi, chọn đáp án + nói, dữ liệu giả, chưa lưu server). |
 | `giao-viec/t125-test-quyet-dinh-hoi-benh.md` | Brief T125: tách logic quyết định khi im lặng của trang Hỏi bệnh ra hàm thuần và thêm test ca biên. |
 | `giao-viec/t126-word-chu-that-dung-form.md`, `giao-viec/t126-sua-mat-chu-word.md` | Brief T126: file Word tải về điền chữ thật vào đúng chỗ trong form (chế độ `final`), màn hình vẫn giữ khung nháp; tệp thứ hai là vòng sửa để không mất chữ bác sĩ đã ghi. |
-| `giao-viec/t127-khoi-so-do-nhap-tay.md`, `giao-viec/t127-sua-mat-so-do.md`, `giao-viec/t135-xac-nhan-so-nghe-duoc.md` | Brief T127: khối "Số đo" nhập tay, nền cho các máy đo; vòng sửa để không mất số. T135: bác sĩ xác nhận số nghe được. |
+| `giao-viec/t127-khoi-so-do-nhap-tay.md`, `giao-viec/t127-sua-mat-so-do.md`, `giao-viec/t135-xac-nhan-so-nghe-duoc.md`, `giao-viec/t137-doi-ca-con-khoi-so-do-cu.md` | Brief T127: khối "Số đo" nhập tay, nền cho các máy đo; vòng sửa để không mất số. T135: bác sĩ xác nhận số nghe được; T137: đổi ca không còn khối của ca cũ. |
 | `giao-viec/t128-tu-vung-y-khoa-soniox.md` | Brief T128: gửi từ vựng y khoa (`context.terms`) cho Soniox khi ghi âm và hỏi bệnh. |
 | `giao-viec/t129-may-pi-cms70a.md` | Brief T129: nối máy PI Contec CMS70A vào khối "Số đo" (sau T127 và sau khi thử máy thật). |
 | `giao-viec/t152-va-lo-bo-loc-nhap.md` | Brief T152: vá chạy chậm bậc hai, y lệnh tách 3 dòng và chữ dính tên thuốc trong bộ lọc nháp Claude, bộ gộp A5. |
