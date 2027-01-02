@@ -54,3 +54,19 @@ Khi xuất Word và khi dựng tờ xem trước, đổi `Ngày: ……/……/2
 - Test phủ mọi dòng của bảng, kiểm qua `exportApprovedCaseDocx`; có test "không mất chữ, không in hai lần" cho 2a nhiều dòng; test đỏ trước khi sửa.
 - Tờ xem trước và file Word đều không còn `……/2026`.
 - `npm run lint`, `npm test`, `npm run build` đạt, chạy lần lượt.
+
+## Vòng 2 (sau soát)
+
+Mã vòng 1 đã commit. Mọi câu ở trên giữ nguyên kết quả. Chỉ sửa `lib/word-export/badt-visit-reason.js` và `test/t140-ly-do-vao-vien.test.js`.
+
+1. **Nặng: câu chỉ có từ đệm bị chọn.** Câu mà mọi vế đều là từ đệm thì bỏ qua: `Dạ.`, `Vâng ạ.`, `Dạ vâng ạ.`, `Ừ.`, `Ờ.`, `Rồi.`, `Dạ rồi ạ.`, `Alo.`. Từ đệm kèm nội dung (`Dạ đau đầu.`, `Rồi tôi bị ngã.`) vẫn được chọn.
+   - `Bác sĩ: Anh đau đâu?` / `Bệnh nhân: Dạ.` / `Tôi đau đầu.` ra A.I `Tôi đau đầu.`
+   - `[Người nói 1]: Dạ.` / `[Người nói 2]: Tôi đau đầu 3 ngày nay.` ra A.I `Tôi đau đầu 3 ngày nay.`
+2. **Nhãn người khác kết thúc lượt bác sĩ.** Nhận thêm: `NB:`, `Bệnh nhân nữ:`, `Bệnh nhân nam:`, `Người nhà (vợ):`, `Mẹ bệnh nhân:`, và các từ quan hệ đứng làm nhãn (`Mẹ:`, `Bố:`, `Ba:`, `Vợ:`, `Chồng:`, `Con:`, `Con trai:`, `Con gái:`). Không nhận mọi "chữ + dấu hai chấm": `Mạch: 78`, `Huyết áp: 128/82` không phải nhãn người.
+   - `Bác sĩ: Cháu sao rồi.` / `Mẹ: Cháu sốt 3 ngày.` ra A.I `Mẹ: Cháu sốt 3 ngày.` (giữ nhãn người nhà để biết ai kể; chỉ bỏ nhãn của chính bệnh nhân, gồm `NB:`, `Bệnh nhân nam:`, `Bệnh nhân nữ:`).
+3. **Nhãn nhân viên y tế.** Coi như `Bác sĩ:`: `Bác sỹ:`, `BS.:`, `Bác sĩ Giả:`, `BS Giả:` (nhãn kèm tối đa 4 từ tên trước dấu hai chấm), `Điều dưỡng:`, `Y sĩ:`, `Y tá:`. Không nhầm câu kể: `Bác sĩ cũ nói tôi bị viêm gan.`, `Bác sĩ cũ dặn: uống nhiều nước.` không phải nhãn.
+4. **Lời chào, lời mời còn lọt** khi không có nhãn bác sĩ: `Mời bác ngồi ghế này.`, `Mời chị ngồi xuống đây ạ.`, `Anh ngồi đây.`, `Chào hai bác.`, `Chào anh Ba.`, `Bác sĩ chào chị.`, `Ừ chào em.`, `Rồi, mời anh.`, `Hello bác sĩ.`. Câu kể triệu chứng có từ "ngồi", "nằm" vẫn được chọn: `Ngồi lâu là đau lưng.`, `Anh ngồi lâu bị tê chân.`, `Nằm xuống là chóng mặt.`
+
+Giữ là giới hạn đã biết, không sửa: câu bác sĩ không có dấu `?` dưới nhãn `[Người nói N]:`; triệu chứng nằm trong câu hỏi; chữ viết tay đứng ngay sau lượt cuối của bác sĩ khi bệnh nhân chưa nói gì.
+
+Xong khi: test phủ mọi câu ở 4 điểm trên, test "không mất chữ, không in hai lần" vẫn đạt, dòng 60.000 ký tự chạy dưới 1 giây; `npm run lint`, `npm test`, `npm run build` đạt.
