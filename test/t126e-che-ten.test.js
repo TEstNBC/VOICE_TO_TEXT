@@ -139,7 +139,7 @@ test("5. Mục 5 giữ 'Bảng Lục bộ (Tả thốn phù): [BS điền]' và 
     body: { caseId: "CA-001", workflowStatus: "approved", approvalConfirmed: true, approvedAt: "09:15", mergedDraft: toWordSafeDraft(draft), labItems: [] },
   });
   assert.equal(res.status, 200);
-  const sec5Text = xmlText(sliceBetweenAnchors(extractDocumentXml(res.buffer), "55F5A587", "5C40B923"));
+  const sec5Text = xmlText(sliceBetweenAnchors(extractDocumentXml(res.buffer), "0FB99F1E", "4A8FE6F9"));
   assert.ok(sec5Text.includes("Bảng Lục bộ (Tả thốn phù):"), `Mục 5 bị mất dòng: ${sec5Text}`);
   assert.ok(!sec5Text.includes("Thốn – Quan – Xích Trái/Phải"));
 });

@@ -23,10 +23,10 @@ const nextConfig = {
     }
     return [{ source: "/:path*", headers }];
   },
-  // Đóng gói chắc chắn tệp mẫu Word cho 2 route đọc nó lúc chạy (đúng 1 tệp, không lấy cả thư mục)
+  // Đóng gói chắc chắn tệp mẫu Word BADT cho 2 route đọc nó lúc chạy (đúng từng tệp, không lấy cả thư mục).
   outputFileTracingIncludes: {
-    "/api/mau-word": ["./assets/templates/viet-y-benh-an-mau.docx"],
-    "/api/xuat-word": ["./assets/templates/viet-y-benh-an-mau.docx"],
+    "/api/mau-word": ["./assets/templates/viet-y-badt-chuan.docx"],
+    "/api/xuat-word": ["./assets/templates/viet-y-badt-chuan.docx"],
   },
   turbopack: {
     rules: {

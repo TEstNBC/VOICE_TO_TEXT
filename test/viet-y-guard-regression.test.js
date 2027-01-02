@@ -79,7 +79,8 @@ describe("T26 hồi quy bảo mật & khớp nối bảng Bộ tứ chuẩn", ()
     });
     assert.equal(docxRes.status, 200);
     const xml = extractDocXml(docxRes.buffer);
-    assert.ok(xml.includes("sóng không đều nhẹ") && xml.includes("FBE4E4"));
+    const plain = Array.from(xml.matchAll(/<w:t[^>]*>([\s\S]*?)<\/w:t>/g), (t) => t[1]).join("");
+    assert.ok(plain.includes("Đại tràng 3,2/6,5 – PR 85/86 – sóng: sóng không đều nhẹ"), plain);
   });
 
   test("4. Giữ nền vàng (không tô đỏ ngoài chuẩn) với giá trị Nhiệt/PI chứa thẻ chưa chắc [36,3?], [3,5?]", () => {

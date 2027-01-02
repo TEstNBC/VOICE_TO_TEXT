@@ -4,19 +4,15 @@
 
 import { createContext, startTransition, useCallback, useContext, useEffect, useMemo, useRef, useState } from "react";
 import { extractEditableBlocksFromDraft } from "@/lib/merge/viet-y-editor-sync";
-import { readMeasureCell, writeMeasureCell } from "@/lib/word-preview/measure-cells";
 import { writeDraftBlock } from "@/lib/word-preview/write-draft-block";
 
 const REPAINT_DELAY_MS = 400; // đang gõ thì đợi ngừng tay mới dựng lại cả tờ giấy
-// Khung 4(f) đổi chỗ trên tờ giấy khi từ trống thành có chữ; dời ô đang gõ sẽ mất focus và chữ của bộ gõ đang ghép,
-// nên chỉ dựng lại sau khi đóng ô này
-const MOVING_KEY = "sec4f";
 
 const PaperContext = createContext(null);
 export const PaperProvider = PaperContext.Provider;
 export const usePaper = () => useContext(PaperContext);
 
-// activeId là khóa khung nháp hoặc paraId của ô số đo đang mở
+// activeId là khóa khung nháp đang mở
 export function usePaperEditing({ mergedDraft, readOnly, onChangeMergedDraft }) {
   const [openedId, setOpenedId] = useState(null);
   const [settledDraft, setSettledDraft] = useState(mergedDraft);
@@ -26,7 +22,7 @@ export function usePaperEditing({ mergedDraft, readOnly, onChangeMergedDraft }) 
   const activeId = readOnly ? null : openedId;
 
   useEffect(() => {
-    if (!activeId || activeId === MOVING_KEY) return undefined;
+    if (!activeId) return undefined;
     const timer = setTimeout(() => startTransition(() => setSettledDraft(mergedDraft)), REPAINT_DELAY_MS);
     return () => clearTimeout(timer);
   }, [activeId, mergedDraft]);
@@ -47,13 +43,7 @@ export function usePaperEditing({ mergedDraft, readOnly, onChangeMergedDraft }) 
     return stored;
   }, [mergedDraft, onChangeMergedDraft]);
 
-  const writeCell = useCallback((cell, text) => {
-    const nextDraft = writeMeasureCell(mergedDraft, cell, text);
-    if (nextDraft !== mergedDraft) onChangeMergedDraft?.(nextDraft);
-    return readMeasureCell(nextDraft, cell);
-  }, [mergedDraft, onChangeMergedDraft]);
-
-  return { activeId, blocks, mergedDraft, paperDraft: activeId ? settledDraft : mergedDraft, open, close, writeBlock, writeCell };
+  return { activeId, blocks, paperDraft: activeId ? settledDraft : mergedDraft, open, close, writeBlock };
 }
 
 // Ô nhập hiện chữ bác sĩ vừa gõ (state cục bộ) chừng nào nháp còn giữ đúng lần ghi đó.

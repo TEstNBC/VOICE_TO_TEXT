@@ -656,7 +656,34 @@
 - Bộ đọc nháp (`viet-y-draft-parser-helpers.js`, `viet-y-placeholder.js`): chỉ bỏ dòng giữ chỗ do code sinh; chữ bác sĩ viết trong ngoặc vuông hoặc cạnh ngoặc vuông không còn bị bỏ cả dòng.
 - Bộ che tên mới (`lib/word-export/name-guard.js`, `name-guard-words.js`): che tên sau "Họ tên", "Người bệnh", "Tên", "BN" kể cả không có dấu hai chấm; áp dụng cho nháp, xem trước và file Word.
 - Vòng 5: không ẩn nhầm "TRƯƠNG LỰC CƠ", "LƯU KIM LUỒN", "ĐINH NỘI TỦY", "TĂNG THỊ LỰC"; "Họ tên Phạm Vi Giả" được ẩn. Test `t126d` đến `t126h`.
+- Gộp với form BADT (PR #161): giữ luật bỏ tiêu đề, tách vùng nhiệt và cảnh báo nháp quá dài của `main`; luật bỏ dòng giữ chỗ dùng một hàm `shouldSkipDraftLine`; hai test đổi neo `w14:paraId` sang form mới. Tên sau "Người nhà:" ở Mục 2 đến 6 vẫn lọt (có sẵn trên `main`).
 - Còn lại: nhãn yếu đi với họ trùng từ thường và tên đệm ngoài danh sách vẫn lọt ("Người bệnh Hoàng Hải Giả"); vài cụm hiếm vẫn bị ẩn nhầm ("BN VÕ THUẬT"); tên gõ vào ô tên chỉ số của bảng xét nghiệm vẫn ra file (việc riêng). Chưa mở bằng Microsoft Word thật. Vẫn chỉ dùng mã ca, không gõ tên thật.
+
+## 2027-01-02 - T131: file Word tải về dùng form BADT mới của phòng khám
+
+- `exportApprovedCaseDocx` nay dựng file từ `assets/templates/viet-y-badt-chuan.docx` qua `lib/word-export/badt-*.js` (neo theo `w14:paraId`, theo `docs/02-ky-thuat/anh-xa-form-badt.md`). Bản nháp trong web vẫn là mục 1/ đến 6/; màn hình và `buildMedicalRecordDocxBuffer` vẫn dùng form cũ tới T132.
+- Số đo in đậm, cụm chưa chắc và câu in sẵn như đã khám được tô vàng. Bỏ `SpO2 =98` in sẵn, `Nhiệt Lưu không chuẩn` đổi thành `chuẩn / không chuẩn`. Chẩn đoán, phần C và chữ ký giữ nguyên form trống.
+- Hai vòng sửa sau soát: dòng không tách được số vẫn in nguyên văn, số nhiệt lấy theo nhãn đầu dòng (ghi chú nhắc vùng khác không làm nhảy số), không ghép sai đơn vị, nhãn "khi đói" chỉ bật khi mọi số đều ghi chắc chắn.
+- Test: `test/t131*.test.js` (5 tệp); test form cũ chuyển sang kiểm qua `buildMedicalRecordDocxBuffer`. Mở bằng Microsoft Word thật được, 10 trang với ca giả CA-001.
+- Còn lại: bộ đọc nháp dùng chung còn bỏ vài dòng (việc riêng T126d); sóng PI có dấu `;` thì dòng đó in lặp; `npm run build` (Turbopack) chưa chạy trên nhánh này vì worktree dùng `node_modules` liên kết, build webpack đạt.
+
+## 2027-01-02 - T132: tờ Word trên màn hình dùng form BADT mới
+
+- `buildPaperModel` dựng tờ bằng `fillBadtTemplateXml(..., { mode: "draft" })` và gắn 14 khung sửa bằng `lib/word-preview/badt-edit-regions.js` (nhận khung theo neo `w14:paraId`). `/api/mau-word?v=badt` trả mẫu mới; mẫu thiếu neo thì hiện thông báo lỗi. File tải về không đổi so với T131. Code và mẫu form cũ CHƯA gỡ, chờ người dùng xem form mới.
+- Vòng 1: dòng ở 4d, 4e không in được ra Word có cảnh báo trên khung; khung 4f và 4g hiện đúng chữ khi (g) viết trước (f).
+- Vòng 2: nháp quá 12.000 ký tự có cảnh báo trên tờ; thêm dòng ở một khung không đổi khóa React của khối khác, tránh ngắt bộ gõ tiếng Việt.
+- Test: `test/t132*.test.js` (3 tệp). Đã xem tờ và sửa thử trên trình duyệt bằng trang tạm, cả khổ 360px, trước hai vòng sửa. CHƯA thử trên trang bác sĩ sau đăng nhập, ca khoá, và bộ gõ tiếng Việt thật.
+- Còn lại: số đo và dòng YBS hiện cả trên form lẫn trong khung xanh, chờ người dùng quyết. Lỗi có sẵn trên `main`: mục 5 trống mà gõ "5/12 tái khám" thì mất số đo (T126e).
+
+## 2027-01-02 - T126d đến T126j: bộ đọc nháp và ô nhiệt không mất chữ
+
+- Bộ đọc nháp (`viet-y-draft-parser*.js`, `viet-y-placeholder.js`): chỉ bỏ dòng tiêu đề và dòng giữ chỗ khi đúng trọn cụm do code sinh. "Huyết áp 130/80 mmHg", `[BS điền: <chữ thật>]` nay vào Word. Mục 5 trống mà gõ "5/12 tái khám" ở mục khác không còn làm mất nhiệt lưu, glucose.
+- Nhiệt lưu (`viet-y-temp-rows.js` mới): tách từng vùng trước khi lấy số, dòng gộp ba vùng vào đúng ba ô, tay trái (kể cả `T`, `(T)`) không vào ô lòng bàn tay phải.
+- Ô số đo trên tờ Word (`lib/word-preview/cell-typing.js` mới): mỗi phím ghi từ nháp lúc mở ô, hết dòng rác và ghi chú lặp. Ô nhiệt chỉ hiện ý đầu (`36,7`); ý sau ("đau đầu") nằm ngoài ô, luôn được giữ, sửa ở khung mục 4d. Ý đầu bằng chữ ("không đo") bị giá trị mới thay.
+- Mục 1 form mới: "Người nhà: …" chỉ bỏ khi phần sau giống tên người, chữ viết tắt THA, ĐTĐ, COPD vẫn in.
+- Kiểm: 3029 test đạt, 1 bỏ qua; lint 0 lỗi; build webpack đạt; gõ thử trên trình duyệt với CA-001; reviewer ĐẠT ở T126j (các vòng trước bị trả lại).
+- Còn lại: một vùng ghi hai lần, xoá số đầu thì Word in số sau; gõ số kèm chữ (`36,7 đo lại`) thì Word in cả dòng riêng, chỗ số ở dòng (d) để trống; tên người còn lọt ở vài dạng ở Mục 1 và Mục 2. Phần dòng giữ chỗ trùng nhánh `t126-loi-cu-file-word`, khi gộp giữ cách `shouldSkipDraftLine` của nhánh đó.
+- T126k (ba lỗi nhẹ reviewer nêu): gõ lại cả cụm không lặp ghi chú; `36,7 độ`, `36,7 - 36,9`, `36, 7` là một giá trị, số mới thay hết, còn `36,7 - 8h sáng` vẫn giữ ghi chú; mở ô chưa gõ không báo đỏ. 3056 test đạt, 1 bỏ qua; lint, build webpack đạt; đã so 666 ca với bản T126j.
 
 ## 2027-01-02 - T127 vòng sửa: khối "Số đo" không làm mất số
 - Lỗi 1: `getMeasuredBlockKeys` (`lib/measures/overlay.js`) liệt kê đúng mục có số nhập (`sec4a`, `sec4d`, `sec4e`); `planClaudeDraft` (`lib/claude-draft/accept-plan.js`) nhận thêm `measures` (từ `hooks/use-auto-draft.js`) để khi thay trọn nháp mất cấu trúc vẫn giữ số đã nhập và đưa bản Claude khác biệt (khác khung trống) sang `offers` (`from: "claude"`).
@@ -680,3 +707,12 @@
 - Đổi test cũ: ca 2 của `test/t64-symptom-service-and-merge.test.js` từng đòi huyết áp nghe được tự vào 4a, nay đòi không tự vào.
 - Lint, build đạt; test 2741 đạt, 0 lỗi, 1 bỏ qua. Soát độc lập đạt: luồng nhập lời nói, đề xuất, nhận, xoá, đổi ca trên trình duyệt; nhịp tim và SpO2 giống `main` ở 25.200 tổ hợp. Chưa thử Soniox thật, AI thật, điện thoại thật.
 - Còn lại: nháp do AI soạn khi bác sĩ nhận vẫn có thể mang huyết áp nghe được vào 4a (có sẵn từ trước); bộ đọc số trên `main` còn nhầm tay ở vài câu (T130); ghi chú chỉ ghi "Trái: 119/73" không kèm chữ huyết áp thì không còn đọc nhờ tiêu đề trong lời nói.
+
+## 2027-01-02 - T132d: gỡ form Word cũ, chỉ còn form BADT
+
+- Người dùng chốt bỏ form cũ. Nhánh gộp T131, T132, T126d–k và `main`. Xoá mẫu `viet-y-benh-an-mau.docx`, `docx-builder.js`, `viet-y-template-fill.js`, `viet-y-tables-fill.js`, `measure-*.js`, `cell-typing.js`, `word-paper-cell.js`; rút gọn các tệp dùng chung.
+- Ô số đo bấm được trên tờ (phần ô nhiệt của T126j, T126k) chỉ có ở form cũ nên gỡ theo. Trên form BADT sửa nhiệt, PI ở khung xanh 4d, 4e hoặc khối "Số đo". Bộ đọc nháp của T126d vẫn dùng.
+- Test: bỏ 11 tệp chỉ dành cho form cũ, chuyển các tệp dùng chung sang BADT, thêm `test/t132d-go-form-cu.test.js` chặn form cũ quay lại.
+- Reviewer ĐẠT; vòng 2 bổ sung test YBS, "(trống)", dòng Phiên khám, cảnh báo dòng ẩn trên BADT và bỏ nốt code thừa.
+- Kiểm: 2802 test đạt, 1 bỏ qua; lint 0 lỗi; build webpack đạt; 50 bản nháp giả cho màn hình và file Word giống hệt trước khi gỡ; sửa khung 4d, ca chỉ xem và khổ 360px đã thử trên trình duyệt bằng trang tạm.
+- Còn lại: số ngoài chuẩn không được đánh dấu trong file Word (chỉ bản nháp có ghi); nhiệt kèm ghi chú (`37,2; chân lạnh`) in cả dòng riêng, chỗ số ở (d) để trống; chưa thử trang bác sĩ sau đăng nhập và bộ gõ tiếng Việt thật.

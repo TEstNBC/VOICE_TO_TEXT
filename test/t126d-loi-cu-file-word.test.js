@@ -104,19 +104,19 @@ test("4. Ba dòng ở Lỗi 2 (gồm cả 4b, 4c) và Mục 7/ bác sĩ tự gõ
   const xml = await exportDraftXml(toWordSafeDraft(draft));
 
   for (const [startId, endId, expected] of [
-    ["0BEB4B30", "5CB035E5", "YBS kết luận: [BS điền: tăng huyết áp độ 1]"],
-    ["5CB035E5", "6F107AA4", "YBS kết luận: [BS điền: pH nước tiểu hơi thấp]"],
-    ["6F107AA4", "5FABB27B", "YBS kết luận: [BS điền: đường huyết sau ăn]"],
+    ["7C525A25", "7E594522", "YBS kết luận: [BS điền: tăng huyết áp độ 1]"],
+    ["5A48A45C", "2FD63DDB", "YBS kết luận: [BS điền: pH nước tiểu hơi thấp]"],
+    ["41BE27C1", "37080170", "YBS kết luận: [BS điền: đường huyết sau ăn]"],
   ]) {
     const secXml = sliceBetweenAnchors(xml, startId, endId);
     assert.ok(xmlText(secXml).includes(expected));
     assert.ok(secXml.includes('<w:highlight w:val="yellow"/>'));
   }
 
-  const sec5Xml = sliceBetweenAnchors(xml, "55F5A587", "5C40B923");
+  const sec5Xml = sliceBetweenAnchors(xml, "0FB99F1E", "4A8FE6F9");
   assert.ok(xmlText(sec5Xml).includes("Bảng Lục bộ: Tả thốn phù"));
 
-  const sec6Xml = sliceBetweenAnchors(xml, "3A0B5B57", "60BBFA76");
+  const sec6Xml = sliceBetweenAnchors(xml, "4D98CB53", "79BD1DF8");
   const sec6Text = xmlText(sec6Xml);
   assert.ok(sec6Text.includes("(1)–(10) Định hướng: [BS điền: theo dõi sát]"));
   assert.ok(sec6Text.includes("Mục 7/ Nghỉ ngơi 7 ngày, ăn nhạt"));
