@@ -25,7 +25,7 @@ export default function MergePanel({
   isAgentRunning = false, agentRun = null, mergeMeta = null, errorMessage = "",
   onMergeDraft, onRunAgentChain, onChangeMergedDraft, onSaveDraft, onSubmitDraft,
   offers = {}, isAutoPaused = false, onResolveOffer, onRestartDraft, onLeavePlainEditor, onAcceptClaudeDraft,
-  confirmPrompt = null, onConfirmYes, onConfirmNo,
+  confirmPrompt = null, onConfirmYes, onConfirmNo, onFillSample,
 }) {
   const caseId = currentCase?.id;
   // Lưu chế độ kèm mã ca thay vì đặt key={currentCase.id} ở DoctorWorkspace: key sẽ dựng lại cả khối
@@ -169,6 +169,7 @@ export default function MergePanel({
             mergedDraft={mergedDraft} currentCase={currentCase} labItems={labItems}
             readOnly={isLocked || isBusyMerging} onChangeMergedDraft={onChangeMergedDraft}
             offers={offers} onResolveOffer={onResolveOffer}
+            onFillSample={isSourceBusy ? undefined : onFillSample}
           />
         ) : (
           <textarea
