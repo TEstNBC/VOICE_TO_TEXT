@@ -730,3 +730,9 @@
 - Số đo (`viet-y-spoken-bp.js`, `viet-y-spoken-context.js`, `viet-y-spoken-vitals.js`): số nói trước tên tay, có tối đa 3 cụm mạch, nhịp thở, SpO2 chen giữa ("mạch 78 lần một phút") thì để trống, không đoán tay. Tiền sử "mẹ bị huyết áp cao nhiều năm" không còn làm mất số của bệnh nhân.
 - Che tên (`name-guard.js`, `name-guard-relative.js` mới): ẩn tên sau "Người nhà", "Thân nhân", "Người thân", "Người đưa đến", "Người liên hệ", cả khi có từ quan hệ ("anh trai") và tên thứ hai trên cùng dòng. Mục 1 vẫn bỏ cả dòng có tên người nhà.
 - Còn lại: "mạch 78 và SpO2 98" chen giữa vẫn nhầm tay (có sẵn trên `main`); kể huyết áp của mẹ rồi của bố trong một câu có thể ra số của bố; địa chỉ viết sau tên và tên trùng từ y khoa ("Kim Tuyến") còn sót ở Mục 2 đến 6. Mục 1 bỏ mất "Người nhà: em gái Đái Tháo Đường" khi tên bệnh viết hoa mọi chữ đầu; viết "em gái đái tháo đường" hoặc "ĐTĐ" thì vẫn in. Chưa thử bằng mic và Microsoft Word thật.
+
+## 2027-01-02 - T140: "Lý do vào viện" trong file Word lấy lời bệnh nhân
+
+- Trước đây lấy dòng đầu Mục 2a nên in ra "[Người nói 1]: Chào anh.". Nay `lib/word-export/badt-visit-reason.js` chọn dòng đầu tiên không phải lời bác sĩ, câu hỏi, lời chào, lời mời hay từ đệm ("Dạ."); không có thì để trống. Các dòng còn lại vẫn đủ ở Bệnh sử, nguyên văn.
+- Dòng dưới ảnh đổi từ "Ngày: ……/……/2026" thành "Ngày: ……/……/……" (Word và tờ xem trước); không sửa tệp mẫu.
+- Còn lại: ghi âm không cho biết ai là bác sĩ nên câu bác sĩ không có dấu "?" vẫn có thể vào ô này; "Dạ không.", "Cảm ơn bác sĩ." chưa được bỏ qua; triệu chứng viết hoa ngay sau lời chào bị coi là tên. Bác sĩ cần xem lại ô này. Chưa thử Microsoft Word thật.
