@@ -90,3 +90,22 @@ Báo cáo cuối bằng tiếng Việt: tệp đã sửa, kết quả lint, test
 ### Test
 Thêm vào `test/t130b-doc-dung-so.test.js`, hoặc tệp mới `test/t130c-noi-lai-va-ngu-canh.test.js` nếu tệp cũ vượt 200 dòng: mỗi câu nêu trên một ca, và ca chống hỏng lại cho 17 dòng cũ. Các quy định khác, tệp được sửa và mục "Xong khi" như trên. Mỗi tệp dưới 200 dòng; cần thì tách thêm một tệp `lib/merge/viet-y-spoken-correction.js`.
 Nếu một điểm trên mâu thuẫn với test đang có thì dừng và báo, không sửa test.
+
+## Vòng 3 (vòng cuối)
+
+Mọi câu ở vòng 1 và 2 đã đúng, giữ nguyên, trừ điểm 2 dưới đây. Sửa tiếp trên mã đang có. Sửa ít nhất có thể, không viết lại. Khi phân vân thì trả null.
+
+1. **Số nói trước, tên tay nói sau** (`viet-y-spoken-vitals.js`, lỗi do vòng 2). `Huyết áp 128/82 tay trái, 130/84 tay phải` đang ra tay trái 130/84, tức là nhầm tay. Mốc "huyết áp" chưa có nhãn tay chỉ được nhớ khi sau nó (qua từ đệm) **không** có ngay một số huyết áp. Các câu sau trả null cả hai tay: câu trên; `Huyết áp: 128/82 tay trái. 130/84 tay phải.`; `Đo huyết áp 128/82 ở tay trái, 130/84 ở tay phải`; `huyết áp 128/82 bên trái, 130/84 bên phải`; `huyết áp 128/82 tay phải, 130/84 tay trái`; và câu đọc bằng chữ `huyết áp một trăm hai tám trên tám hai tay trái, một trăm ba mươi trên tám tư tay phải`. Câu `Đo huyết áp, tay trái 128/82, tay phải 130/84` vẫn ra đủ hai tay.
+2. **"không phải" + số** (thay cho điểm 6 của vòng 2): mơ hồ, nên trả **null**. `trán 36,5, không phải 38,5` ra null; `huyết áp tay trái 128/82, không phải 140/90 như lần trước` ra null. "à không" và "sai rồi" vẫn lấy số mới. `trán 36,5 không phải sốt` vẫn giữ 36,5. Được sửa đúng các dòng test về "không phải" + số trong `test/t130c-noi-lai-va-ngu-canh.test.js`.
+3. **Số sửa lại cũng phải qua kiểm sau số** (`isPostNumberInvalid`), ở mọi nhánh trong `viet-y-spoken-correction.js`. Không hợp lệ thì null: `trán 36,5 à nhầm 38,5 hôm qua`; `huyết áp tay trái 128/82 à nhầm 138/82 hôm qua`; `trán 36,5 à nhầm 38,5 thì uống hạ sốt`; `trán 36,5 nhầm 36,8 phải không`.
+4. **Cụm số cũ kẹp giữa hai số, không có dấu phẩy**: bỏ số đứng trước cụm đó. `trán 38,5 tối qua trán 36,5 hôm nay` ra 36,5 hoặc null, không được ra 38,5; `huyết áp tay trái 150/90 hôm qua tay trái 128/82 hôm nay` ra 128/82 hoặc null.
+5. **Câu thường gặp bị mất số**, phải đọc lại được:
+   - thời gian bệnh: `đau đầu hai tháng rồi, huyết áp tay trái 128/82`; `mất ngủ ba tuần rồi, trán 36,5`; `đau 3 tháng rồi, trán 36,5`. Có số ngay trước "tháng rồi", "tuần rồi" thì không phải số cũ.
+   - người nhà chỉ đi cùng: `mẹ đưa cháu đến khám, trán 38,2`; `bệnh nhân được người nhà đưa đến, huyết áp tay trái 128/82, tay phải 130/84`; `bệnh nhân đi cùng vợ, trán 36,5`; `bệnh nhân đã có chồng, huyết áp tay trái 128/82`. Chỉ coi là số của người nhà khi từ chỉ người nhà đứng liền trước vị trí đo, chỉ cách bởi từ đệm như "bệnh nhân", "của", "cháu", "em", "đo", "có", "thì", "bị", "là", "hôm nay". Vẫn phải null: `mẹ bệnh nhân huyết áp tay trái 160/100`; `vợ đo huyết áp tay trái 150/90`; `mẹ hôm nay huyết áp tay trái 160/100`.
+   - "ba" là số: trước "ba" là "thứ", "lần", "độ" hoặc một số thì không phải người: `ngày thứ ba của bệnh, trán 36,5`.
+   - `Tay trái. Huyết áp 128/82.` ra 128/82.
+   - `huyết áp tay trái 128/82 thì tay phải 130/84` ra đủ hai tay ("thì" theo sau là vị trí đo khác không phải lời dặn).
+   - `trán 36,5C`, `trán 36,5oC` ra 36,5.
+6. **"nhầm" kèm số cùng loại mà giữa chừng có từ đệm lạ nhưng không có số hay vị trí đo khác** (tối đa 3 từ): trả null thay vì giữ số cũ, ví dụ `trán 36,5 dạ nhầm 36,8`. Câu có chỉ số khác chen giữa (`trán 36,5, nách 37 à nhầm 37,5`) vẫn giữ 36,5 như vòng 2. Nếu điểm này làm hỏng câu nào của vòng 2 thì bỏ điểm này và ghi vào báo cáo.
+
+Test: tệp mới `test/t130d-vong-3.test.js`, mỗi câu trên một ca, thêm `160 trên một trăm lẻ mười` và `160 trên một trăm linh` (có "huyết áp tay trái" đứng trước) ra null. Mỗi tệp dưới 200 dòng: `viet-y-spoken-vitals.js` đang 191 dòng, cần thì chuyển bớt hàm sang tệp khác. Các quy định khác và mục "Xong khi" như trên.
