@@ -61,3 +61,36 @@ Nguyên nhân: `SKIP_YBS_RE` và `SKIP_LINE_PATTERNS` trong `lib/word-export/vie
 Chỉ chạy các lệnh được phép: `git status --short`, `git diff`, `git diff --stat`, `git log --oneline -5`, `git branch --show-current`, `npm run lint`, `npm test`, `npm run build`. Không commit, không push. Không gọi `codex_delegate`. Không đọc `.env*` và `node_modules`.
 
 Báo cáo cuối bằng tiếng Việt: tệp đã sửa, kết quả lint, test, build, việc chưa làm được.
+
+## Vòng 2 (sau soát độc lập)
+
+Lỗi 2 (chữ trong ngoặc vuông) đã đúng, giữ nguyên. Lỗi 1 ẩn nhầm nhiều câu lâm sàng và còn lọt tên IN HOA. Mã vòng 1 nằm chưa commit trong thư mục làm việc: sửa tiếp trên đó. Mục này **thay cho** phần thiết kế Lỗi 1 ở chỗ mâu thuẫn.
+
+### 1. Luật che tên mới (`lib/word-export/name-guard.js`)
+Chia nhãn làm hai loại; cả hai đều không phụ thuộc nhãn viết hoa hay thường.
+- **Nhãn mạnh**: "họ tên", "họ và tên" (có thể kèm "bệnh nhân", "người bệnh", "BN"), "tên bệnh nhân", "tên người bệnh", "tên BN". Ẩn 1 tới 6 từ viết hoa (Hoa Chữ Đầu hoặc IN HOA), kể cả họ hiếm, trừ khi từ đầu là từ lâm sàng hoặc từ phủ định ("Không", "Chưa", "Đau"...).
+- **Nhãn yếu**: "tên", "người bệnh", "bệnh nhân", "BN". Chỉ ẩn khi có từ 2 từ, từ đầu là họ người Việt **so có dấu** (HỒ khác HO, LÝ khác LY, TRẦN khác TRÁN) và không từ nào trong cụm là từ lâm sàng. Tên nước ngoài hoặc họ hiếm sau nhãn yếu thì không ẩn (chấp nhận).
+- Danh sách họ có dấu và danh sách từ lâm sàng đặt trong tệp mới `lib/word-export/name-guard-words.js`. Họ trùng từ thường (Cao, Lý, Từ, Đào, Đồng, Mai, Thái, Tô, Tạ...) vẫn có trong danh sách họ; câu như "CAO HUYẾT ÁP", "LÝ DO KHÁM", "TỪ CHỐI THUỐC" được giữ nhờ danh sách từ lâm sàng.
+- Cụm tên dừng trước từ lâm sàng: `Người bệnh Nguyễn Văn Giả Đau đầu` ra `Người bệnh [đã ẩn] Đau đầu`. Chữ cái đơn ở giữa ("Lê Thị Ý Nhi", "Nguyễn V. Giả") và gạch nối ("Nguyễn Văn-Giả") thuộc tên. Không để sót phần đuôi viết hoa của tên ngay sau `[đã ẩn]`.
+- Dấu ngăn sau nhãn: thêm gạch ngang, ngoặc tròn, ngoặc vuông, nháy, và khoảng trắng Unicode (U+00A0, U+202F, U+2003, U+200B). Cho một từ xưng hô chen giữa: "nam", "nữ", "ông", "bà", "anh", "chị", "cô", "chú", "bác", "em", "cháu".
+
+### 2. Câu phải giữ nguyên từng ký tự qua `maskLabeledNames`
+`NGƯỜI BỆNH CAO HUYẾT ÁP`, `BN TIỀN SỬ THA`, `BN HO KHAN 3 ngày`, `BN HO RA MÁU`, `BN UNG THƯ PHỔI`, `BN THỞ KHÓ`, `BN THAI KỲ`, `BN ĐÔNG MÁU KÉM`, `BN TỪ CHỐI THUỐC`, `BN ĐO HA`, `BN TIỀN ĐÌNH`, `NGƯỜI BỆNH THIẾU MÁU`, `BN LÝ DO KHÁM`, `Người bệnh Tăng Huyết Áp`, `Người bệnh: Đái Tháo Đường type 2`, `Người bệnh: Đau Đầu, Chóng Mặt`, `Người bệnh Helicobacter Pylori dương tính`, `Người bệnh Mạch Trầm Nhược`, `Người bệnh Cao Tuổi`, `Tên: Panadol Extra 2 viên`, `Tên Amlodipin Stada 5mg`, `Tên Thuốc Amlodipin`, `Tên Huyệt Hợp Cốc`, `Tên: Túc Tam Lý`, `Tên: Đương Quy`, `Họ tên Không có`, `Họ tên Chưa rõ`, `Tên người bệnh Đau đầu 3 ngày`, và các câu ở danh sách cũ.
+
+### 3. Câu phải ẩn hết tên
+`Họ tên NGUYỄN VĂN GIẢ, đau đầu`, `Người bệnh: NGUYỄN VĂN GIẢ`, `Tên BN ĐỖ ĐÌNH ĐẠT`, `Họ và tên bệnh nhân NGUYỄN VĂN GIẢ`, `BN HỒ VĂN GIẢ`, `BN CAO VĂN GIẢ`, `BN LÝ THỊ GIẢ`, `Họ tên Lê Thị Ý Nhi`, `Họ tên Nguyễn Văn-Giả`, `Họ tên Nguyễn V. Giả`, `Họ tên (Nguyễn Văn Giả)`, `Người bệnh - Nguyễn Văn Giả`, `Tên "Nguyễn Văn Giả"`, `Người bệnh nam Nguyễn Văn Giả`, `Người bệnh ông Nguyễn Văn Giả`, `HỌ TÊN LAN`, `Họ tên Y Blô Niê`, tên 6 từ, và năm dòng ở Lỗi 1.
+
+### 4. Màn hình xem trước phải giống Word
+`lib/word-preview/preview-data.js` chỉ gọi `maskResidualPii`. Gọi thêm `maskLabeledNames` đúng như `template-schema.js`, để bác sĩ thấy trước chỗ bị ẩn. Được sửa đúng tệp này, không sửa tệp khác trong `lib/word-preview/`.
+
+### 5. Mục 5 còn bỏ một dòng
+`Bảng Lục bộ (Tả thốn phù): [BS điền]` phải in ra. Trong `lib/word-export/viet-y-placeholder.js`, nhãn "Bảng Lục bộ" chỉ nhận không có ngoặc hoặc đúng `(Thốn – Quan – Xích Trái/Phải)`. Được sửa đúng nhãn này.
+
+### 6. Test cũ
+Được sửa `test/viet-y-draft-parser-helpers.test.js`, chỉ khối "SKIP_YBS_RE và SKIP_LINE_PATTERNS": chuyển sang `shouldSkipDraftLine(bucket, line)`.
+- Vẫn bỏ: `YBS kết luận: [BS điền]` (4a, 4b, 4c), `Glucose tăng nhẹ [Nguồn: xét nghiệm]` (sec3Notes), và thêm ba dòng code sinh thật: `Bảng Lục bộ (Thốn – Quan – Xích Trái/Phải): [BS điền]`, `(1)–(10) Định hướng & chỉ định điều trị: [BS điền khi duyệt & xuất Word]`, `Mục 7/–12/ Phác đồ & hướng dẫn chuẩn Phòng khám Việt Y: [ghép khung chuẩn khi xuất Word]`.
+- Đổi từ bỏ sang giữ (chữ bác sĩ): `- YBS kết luận: [BS tự điền]`, `• YBS nhận định = [BS ghi sau]`, `- Bảng Lục bộ mạch: [BS tự điền]`, `- (1) – (10) ghi chú: [BS điền]`, `Mục 7/ - 12/ do bác sĩ điền sau`.
+- Các dòng đang mong đợi giữ thì không đổi.
+
+### Test
+Thêm `test/t126e-che-ten.test.js` cho mục 1 tới 5; có một ca chứng minh chữ xem trước và chữ trong Word bị ẩn giống nhau. Giữ test tốc độ 60.000 ký tự. Các quy định khác và mục "Xong khi" như trên; mỗi tệp dưới 200 dòng.
