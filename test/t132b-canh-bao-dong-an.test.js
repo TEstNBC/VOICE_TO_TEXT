@@ -6,7 +6,7 @@ import fs from "node:fs";
 import { before, describe, test } from "node:test";
 import { buildPaperModel } from "../components/doctor/word-paper-model.js";
 import { composeVietYDraft } from "../lib/merge/viet-y-draft-composer.js";
-import { getBadtTemplateParts, getTemplateParts } from "../lib/word-preview/template-parts.js";
+import { getBadtTemplateParts } from "../lib/word-preview/template-parts.js";
 import { writeDraftBlock } from "../lib/word-preview/write-draft-block.js";
 
 const CA = { id: "CA-001", recordCode: "HS-2026-0101", age: 58, gender: "Nam", visitTime: "08:30" };
@@ -38,6 +38,12 @@ describe("T132b: không dòng nào của 4d, 4e biến mất trong im lặng", (
     });
   }
 
+  test('gõ lại tiêu đề "(d)" trong khung 4d: dòng không in được nên khung phải báo', () => {
+    const box = boxOf(writeDraftBlock(base, "sec4d", "  Trán: 36,7°C\n  (d)").nextDraft, "sec4d");
+    assert.equal(box.hiddenLines.length, 1);
+    assert.match(box.title, /có 1 dòng không in đủ ra Word/);
+  });
+
   test("nháp thường và dòng đã hiện trong khung thì không cảnh báo thừa", () => {
     for (const draft of [base, writeDraftBlock(base, "sec4d", "  Trán: 36,7°C\n\n  Nhiệt phòng 36,8\n  Bàn chân lạnh").nextDraft]) {
       for (const key of ["sec4d", "sec4e"]) assert.equal(boxOf(draft, key).hiddenLines?.length ?? 0, 0, key);
@@ -47,7 +53,8 @@ describe("T132b: không dòng nào của 4d, 4e biến mất trong im lặng", (
 
 describe("T132b: mẫu cũ, thứ tự (f)(g), chữ hướng dẫn", () => {
   test("mẫu không phải form BADT: trả null để hiện thông báo lỗi, không dựng tờ thiếu chữ", async () => {
-    assert.equal(model(base, await getTemplateParts()), null);
+    const parts = await getBadtTemplateParts();
+    assert.equal(model(base, { ...parts, documentXml: parts.documentXml.replaceAll("37080170", "00000000") }), null);
     assert.ok(model(base));
   });
 

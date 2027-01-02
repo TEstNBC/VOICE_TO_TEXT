@@ -31,7 +31,7 @@ const yellow = (xml) => [...xml.matchAll(/<w:r\b[^>]*>(?:(?!<\/w:r>)[\s\S])*?<\/
 const IN_2A = ["2/ HIỆN TRẠNG", "(a) Nguyên nhân"];
 const PULSE = "5/ NỘI NĂNG SINH HỌC";
 
-// Các ca của t126b, t126c nay kiểm trên chính file bác sĩ tải về (form BADT), không chỉ trên form cũ
+// Các ca của t126b, t126c nay kiểm trên chính file bác sĩ tải về (form BADT)
 describe("T131: lớp bảo vệ T126 áp dụng cho form BADT", () => {
   test("chữ giữ chỗ cuối câu thay bằng ……, phần chữ thật còn ở A.I, A.V.1, B.VI", async () => {
     const line = "- Phát hiện cao huyết áp 2019, thuốc đang dùng: [BS điền]";
@@ -80,5 +80,22 @@ describe("T131: lớp bảo vệ T126 áp dụng cho form BADT", () => {
     assert.ok(textOf(beside).includes("Đo nhiệt 36,5 [BS xác nhận] sáng nay"));
     assert.ok(between(beside, "2803DEC9", "3683E066").includes("36,5 [BS xác nhận]"));
     assert.ok(yellow(beside).includes("[BS xác nhận]"));
+  });
+
+  test("YBS có chữ thêm thì giữ chữ và in ……; nhãn trống (dấu : hoặc =) thì bỏ", async () => {
+    const text = textOf(await exportXml([
+      "4/ TỔNG HỢP", "(a) Áp huyết", "  YBS kết luận tăng huyết áp độ 1: [BS điền]", "  YBS kết luận = [BS điền]",
+      PULSE, "  YBS nhận định can khí uất = [BS điền]", "  YBS nhận định: [BS điền]",
+    ].join("\n")));
+    assert.ok(text.includes("YBS kết luận tăng huyết áp độ 1: ……"));
+    assert.ok(text.includes("YBS nhận định can khí uất = ……"));
+    assert.equal(text.split("YBS kết luận =").length, 2, "chỉ còn câu in sẵn của form ở B.V.1 (b)");
+    assert.equal(text.includes("YBS nhận định:"), false);
+  });
+
+  test('"(trống)" và mảnh "—" của dòng Phiên khám không lọt ra Word', async () => {
+    const text = textOf(await exportXml(["1/ THÔNG TIN CÁ NHÂN", "  Phiên khám: Khám · — · — · Chuyên khoa: —", "2/ HIỆN TRẠNG", PULSE, "  Định danh mạch viết tay: (trống)"].join("\n")));
+    assert.ok(text.includes("Phiên khám: Khám"));
+    for (const bad of ["(trống)", "· —", "Chuyên khoa: —"]) assert.equal(text.includes(bad), false, bad);
   });
 });

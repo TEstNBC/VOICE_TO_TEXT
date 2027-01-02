@@ -686,3 +686,12 @@
 - Soát độc lập: không có lỗi nặng; không truyền số đo thì kết quả giống hệt mã cũ. Để lại việc sau: PR ghi kèm "l/p" chưa được cảnh báo; số chưa chắc `[..?]` cảnh báo chưa đồng nhất; bản Claude chỉ khác khoảng trắng cuối dòng vẫn tạo đề xuất trống; dán khung mẫu trống rồi nhận nháp Claude vẫn có thể mất số đã nhập (lỗi có từ trước).
 - Vòng 2: cảnh báo PR ghi kèm đơn vị; số chưa chắc `[..?]` so phần số bên trong và ghi "(chưa chắc)"; bản Claude chỉ khác khoảng trắng không tạo đề xuất; dán khung mẫu trống rồi nhận nháp Claude vẫn giữ số đã nhập. Soát độc lập: 5.400 tổ hợp, không mất số hay chữ. Thêm `test/t127c-so-do-vong-2.test.js`.
 - Vòng 3: nhịp tim, huyết áp trong ghi chú không đọc được thành số thì cảnh báo bằng nguyên văn; dán khung trống có dấu cách cuối dòng vẫn giữ số đã nhập; sửa test "che SĐT giả" thỉnh thoảng đỏ vì trùng số trong mốc thời gian. Lint, build đạt; 2724 test đạt, 0 lỗi, 1 bỏ qua.
+
+## 2027-01-02 - T132d: gỡ form Word cũ, chỉ còn form BADT
+
+- Người dùng chốt bỏ form cũ. Nhánh gộp T131, T132, T126d–k và `main`. Xoá mẫu `viet-y-benh-an-mau.docx`, `docx-builder.js`, `viet-y-template-fill.js`, `viet-y-tables-fill.js`, `measure-*.js`, `cell-typing.js`, `word-paper-cell.js`; rút gọn các tệp dùng chung.
+- Ô số đo bấm được trên tờ (phần ô nhiệt của T126j, T126k) chỉ có ở form cũ nên gỡ theo. Trên form BADT sửa nhiệt, PI ở khung xanh 4d, 4e hoặc khối "Số đo". Bộ đọc nháp của T126d vẫn dùng.
+- Test: bỏ 11 tệp chỉ dành cho form cũ, chuyển các tệp dùng chung sang BADT, thêm `test/t132d-go-form-cu.test.js` chặn form cũ quay lại.
+- Reviewer ĐẠT; vòng 2 bổ sung test YBS, "(trống)", dòng Phiên khám, cảnh báo dòng ẩn trên BADT và bỏ nốt code thừa.
+- Kiểm: 2802 test đạt, 1 bỏ qua; lint 0 lỗi; build webpack đạt; 50 bản nháp giả cho màn hình và file Word giống hệt trước khi gỡ; sửa khung 4d, ca chỉ xem và khổ 360px đã thử trên trình duyệt bằng trang tạm.
+- Còn lại: số ngoài chuẩn không được đánh dấu trong file Word (chỉ bản nháp có ghi); nhiệt kèm ghi chú (`37,2; chân lạnh`) in cả dòng riêng, chỗ số ở (d) để trống; chưa thử trang bác sĩ sau đăng nhập và bộ gõ tiếng Việt thật.

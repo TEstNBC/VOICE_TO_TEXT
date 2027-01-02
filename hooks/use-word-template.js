@@ -5,7 +5,7 @@
 
 import { useEffect, useSyncExternalStore } from "react";
 
-// Thêm ?v=badt để trình duyệt không dùng lại bản form cũ còn giữ trong bộ nhớ đệm (max-age)
+// Giữ ?v=badt để trình duyệt tải đúng phiên bản mẫu BADT thay vì bản cũ trong bộ nhớ đệm (max-age)
 const TEMPLATE_URL = "/api/mau-word?v=badt";
 const TIMEOUT_MS = 30000;
 const INITIAL = { status: "loading", template: null, error: "" };

@@ -7,12 +7,10 @@ import { composeVietYDraft } from "../lib/merge/viet-y-draft-composer.js";
 import { exportApprovedCaseDocx } from "../lib/word-export/export-service.js";
 import { readZipEntries } from "../lib/word-export/ooxml-zip.js";
 import { parseDraftForVietYTemplate } from "../lib/word-export/viet-y-draft-parser.js";
-import { readMeasureCell, writeMeasureCell } from "../lib/word-preview/measure-cells.js";
 import { writeDraftBlock } from "../lib/word-preview/write-draft-block.js";
 
 const CA = { id: "CA-001", recordCode: "HS-2026-0101", age: 58, gender: "Nam", visitTime: "08:30" };
 const BASE = composeVietYDraft({ caseRecord: CA });
-const cell = (rowKey) => ({ blockKey: "sec4d", rowKey, field: "temp" });
 const unesc = (s) => s.replace(/&lt;/g, "<").replace(/&gt;/g, ">").replace(/&quot;/g, '"').replace(/&amp;/g, "&");
 
 async function exportText(mergedDraft) {
@@ -45,22 +43,16 @@ describe("T126g: ghi chú nhắc vùng khác, không kèm số, không làm tr�
       assert.equal(rows[2].tempRaw, "[trống]");
     });
 
-    test(`sửa ô Trán thành 38,5, Word in đúng 38,5: ${line}`, async () => {
-      const next = writeMeasureCell(draft, cell("head"), "38,5");
-      assert.deepEqual(["head", "palm", "sole"].map((k) => readMeasureCell(next, cell(k))), ["38,5", "36,2", "35,9"], next);
+    test(`sửa số trán thành 38,5, Word in đúng 38,5: ${line}`, async () => {
+      const next = draft.replace(line, line.replace("36,7", "38,5"));
+      assert.notEqual(next, draft);
       const text = await exportText(next);
-      assert.match(text, /trán 38,5°C/i);
-      assert.doesNotMatch(text, /trán 36,7°C/i);
+      // Ghi chú ngăn bằng ";" hoặc "," thì form in cả dòng nguyên văn thay vì điền vào chỗ số của mục (d)
+      assert.match(text, /trán(?: \([^)]*\))?:? 38,5/i);
+      assert.doesNotMatch(text, /trán(?: \([^)]*\))?:? 36,7/i);
       assert.ok(text.includes(note), "mất ghi chú");
     });
   }
-
-  test("dòng khó tách đứng trước: sửa ô xong Word vẫn in số mới", async () => {
-    const draft = writeDraftBlock(BASE, "sec4d", "  Trán, lòng bàn tay, lòng bàn chân: 36,7, 36,2, 35,9").nextDraft;
-    const next = writeMeasureCell(draft, cell("head"), "38,5");
-    assert.equal(readMeasureCell(next, cell("head")), "38,5");
-    assert.match(await exportText(next), /trán 38,5°C/i);
-  });
 });
 
 describe("T126g: Mục 1, chỉ bỏ khi tên người đứng ngay sau nhãn người nhà", () => {

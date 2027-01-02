@@ -20,9 +20,9 @@ const T26_FILES = [
   "lib/merge/viet-y-extractor.js", "lib/merge/viet-y-draft-composer.js", "lib/merge/merge-service.js",
   "lib/word-export/constants.js", "lib/word-export/xml-sanitizer.js", "lib/word-export/viet-y-draft-parser.js",
   "lib/word-export/template-schema.js", "lib/word-export/ooxml-zip.js", "lib/word-export/ooxml-xml.js",
-  "lib/word-export/ooxml-edit.js", "lib/word-export/viet-y-tables-fill.js", "lib/word-export/viet-y-appendix.js",
-  "lib/word-export/viet-y-template-fill.js",
-  "lib/word-export/docx-builder.js", "test/viet-y-merge-and-docx.test.js",
+  "lib/word-export/ooxml-edit.js", "lib/word-export/badt-fill.js", "lib/word-export/viet-y-appendix.js",
+  "lib/word-export/badt-vitals.js",
+  "lib/word-export/badt-docx-builder.js", "test/viet-y-merge-and-docx.test.js",
 ];
 
 // Sinh bộ 61 chỉ số Thẻ máy phân tích không đơn vị (23 Cao, 38 Thấp, 0 Bình thường); đặt chỉ số lệch nhỏ nhất lên đầu để kiểm chứng tự sắp xếp

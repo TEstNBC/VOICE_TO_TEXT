@@ -2,16 +2,13 @@
 import assert from "node:assert/strict";
 import { describe, test } from "node:test";
 
+import { buildPaperModel } from "../components/doctor/word-paper-model.js";
 import { composeVietYDraft } from "../lib/merge/viet-y-draft-composer.js";
 import { extractEditableBlocksFromDraft, replaceEditableBlockInDraft } from "../lib/merge/viet-y-editor-sync.js";
 import { parseDraftForVietYTemplate } from "../lib/word-export/viet-y-draft-parser.js";
 import { exportApprovedCaseDocx } from "../lib/word-export/export-service.js";
 import { readZipEntries } from "../lib/word-export/ooxml-zip.js";
-import { fillVietYTemplateXml } from "../lib/word-export/viet-y-template-fill.js";
-import { attachEditRegions } from "../lib/word-preview/edit-regions.js";
-import { buildPreviewData } from "../lib/word-preview/preview-data.js";
-import { buildSheetModel } from "../lib/word-preview/sheet-model.js";
-import { getTemplateParts } from "../lib/word-preview/template-parts.js";
+import { getBadtTemplateParts } from "../lib/word-preview/template-parts.js";
 
 const LABEL = "Tham chiếu ghi trong nguồn (để so sánh, không phải số đo): ";
 const DOCTOR = { id: "user_bacsi1_demo", role: "doctor", name: "BS. Phụ trách Việt Y", email: "bs1@viety.local" };
@@ -30,10 +27,7 @@ const textOf = (xml) => [...xml.matchAll(/<w:t(?: [^>]*)?>([^<]*)<\/w:t>/g)].map
 
 // Dựng đúng các khối mà tờ giấy trên màn hình vẽ ra (T49: dùng chung file mẫu và hàm điền với bản xuất Word)
 async function paperBlocks(mergedDraft) {
-  const parts = await getTemplateParts();
-  const data = buildPreviewData({ mergedDraft, currentCase: { id: "CA-002" }, labItems: [] });
-  const sheet = buildSheetModel({ ...parts, documentXml: fillVietYTemplateXml(parts.documentXml, data) });
-  return attachEditRegions(sheet.blocks, mergedDraft);
+  return buildPaperModel({ template: await getBadtTemplateParts(), mergedDraft, currentCase: { id: "CA-002" }, labItems: [] }).blocks;
 }
 const blockText = (value) => (Array.isArray(value) ? value.map(blockText).join("") : value && typeof value === "object" ? (value.type === "text" ? value.text : blockText(value.inlines ?? value.blocks ?? value.rows ?? value.cells)) : "");
 
@@ -80,21 +74,17 @@ describe("T43-B: file Word", () => {
 });
 
 describe("T43-B: màn hình", () => {
-  test("hiện ngay dưới bảng nhiệt, ngoài các ô số đo, mỗi dòng đúng một lần", async () => {
+  test("nằm trong khung 4d ngay sau dòng Nhiệt lưu của form, mỗi dòng đúng một lần", async () => {
     const blocks = await paperBlocks(WITH_REF);
-    const at = blocks.findIndex((block) => block.key === "sec4d");
-    assert.equal(blocks[at - 1].type, "table");
-    assert.ok(!blockText(blocks[at - 1]).includes(LABEL));
-    for (const line of parse(WITH_REF).tempReferenceLines) {
-      assert.ok(blockText(blocks[at]).includes(line), line);
-      assert.equal(blockText(blocks).split(line).length, 2, line);
-    }
+    const at = blocks.findIndex((block) => block.type === "draft" && block.key === "sec4d");
+    const line41 = blocks.findIndex((block) => block.paraId === "37080170");
+    assert.ok(line41 >= 0 && at > line41 && at < blocks.findIndex((block) => block.paraId === "492BF5DC"));
+    assert.ok(!blockText(blocks[line41]).includes(LABEL));
+    for (const line of parse(WITH_REF).tempReferenceLines) assert.equal(blockText(blocks[at]).split(line).length, 2, line);
   });
 
-  test("không có tham chiếu thì khung trống, không hiện nhãn tham chiếu", async () => {
-    const blocks = await paperBlocks(withoutRef(WITH_REF));
-    assert.equal(blocks.find((block) => block.key === "sec4d").isEmpty, true);
-    assert.ok(!blockText(blocks).includes(LABEL));
+  test("không có tham chiếu thì không hiện nhãn tham chiếu", async () => {
+    assert.ok(!blockText(await paperBlocks(withoutRef(WITH_REF))).includes(LABEL));
   });
 });
 

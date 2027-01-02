@@ -2,25 +2,16 @@
 
 import { BADT_BOX_GROUPS, fillBadtTemplateXml } from "../../lib/word-export/badt-fill.js";
 import { attachBadtEditRegions } from "../../lib/word-preview/badt-edit-regions.js";
-import { MEASURE_CELLS } from "../../lib/word-preview/edit-regions.js";
 import { buildPreviewData } from "../../lib/word-preview/preview-data.js";
 import { buildSheetModel } from "../../lib/word-preview/sheet-model.js";
 
-// Khóa ô (sec4d, sec4e) có số đo nằm ngay trong bảng này, không tính bảng lồng bên trong
-export function measureKeysOfTable(table) {
-  const cells = table.rows.flatMap((row) => row.cells).flatMap((cell) => cell.blocks);
-  return [...new Set(cells.map((block) => MEASURE_CELLS[block.paraId]?.blockKey).filter(Boolean))];
-}
-
-// Chỗ hiện lời nhắc "Nguồn đã đổi" của từng ô: ưu tiên ở khung nháp, không có khung thì ở bảng số đo.
-// Ô không có chỗ nào trên tờ giấy thì lời nhắc hiện ở đầu tờ.
-function collectPlaces(blocks, places = { drafts: new Set(), tables: new Set() }) {
+// Chỗ hiện lời nhắc "Nguồn đã đổi" của từng ô: ưu tiên ở khung nháp; ô không có khung thì hiện ở đầu tờ.
+function collectPlaces(blocks, places = { drafts: new Set() }) {
   for (const block of blocks) {
     if (block.type === "draft") {
       if (block.key) places.drafts.add(block.key);
       collectPlaces(block.blocks ?? [], places);
     } else if (block.type === "table") {
-      measureKeysOfTable(block).forEach((key) => places.tables.add(key));
       block.rows.forEach((row) => row.cells.forEach((cell) => collectPlaces(cell.blocks, places)));
     }
   }
@@ -63,7 +54,7 @@ export function keyedBlocks(blocks) {
   });
 }
 
-// Mẫu phải có đủ mọi neo khung nháp của form BADT; thiếu (ví dụ trình duyệt còn giữ form cũ) thì coi là mẫu hỏng
+// Mẫu phải có đủ mọi neo khung nháp của form BADT; thiếu (ví dụ trình duyệt còn giữ bản nhớ đệm không khớp) thì coi là mẫu hỏng
 const hasBadtAnchors = (documentXml) =>
   typeof documentXml === "string" && BADT_BOX_GROUPS.every(([paraId]) => documentXml.includes(`w14:paraId="${paraId}"`));
 

@@ -1,4 +1,4 @@
-// Kiểm thử T132: tờ Word trên màn hình dùng form BADT mới, giữ nguyên hành vi xuất final T131 và form cũ.
+// Kiểm thử T132: tờ Word trên màn hình dùng form BADT mới, giữ nguyên hành vi xuất final T131.
 // Chỉ dùng dữ liệu giả mã ca CA-001; kiểm đủ 6 nhóm theo brief T132.
 
 import assert from "node:assert/strict";
@@ -8,12 +8,12 @@ import { before, describe, test } from "node:test";
 import { buildPaperModel } from "../components/doctor/word-paper-model.js";
 import { composeLocalDraft } from "../lib/auto-draft/compose-local-draft.js";
 import { toWordSafeDraft } from "../lib/auto-draft/word-safe-draft.js";
-import { createEmptyMeasures } from "../lib/measures/measures-state.js";
+import { createEmptyMeasures, makeMeasure, setMeasure } from "../lib/measures/measures-state.js";
 import { fillBadtTemplateXml } from "../lib/word-export/badt-fill.js";
 import { prepareWordTemplateData } from "../lib/word-export/template-schema.js";
 import { PREVIEW_DISCLAIMER } from "../lib/word-preview/badt-edit-regions.js";
 import { buildSheetModel } from "../lib/word-preview/sheet-model.js";
-import { getBadtTemplateParts, getTemplateParts } from "../lib/word-preview/template-parts.js";
+import { getBadtTemplateParts } from "../lib/word-preview/template-parts.js";
 import { writeDraftBlock } from "../lib/word-preview/write-draft-block.js";
 
 // Hash SHA-256 chụp trực tiếp từ fillBadtTemplateXml của T131 trước khi thêm nhánh draft
@@ -83,8 +83,6 @@ function finalXml(mergedDraft, labItems = LABS) {
 
 before(async () => {
   badtParts = await getBadtTemplateParts();
-  const oldParts = await getTemplateParts();
-  assert.notEqual(badtParts.documentXml, oldParts.documentXml);
   assert.equal(await getBadtTemplateParts(), badtParts);
 });
 
@@ -100,7 +98,6 @@ describe("T132 — tờ Word trên màn hình dùng form BADT mới", () => {
       const draftBlocks = model.blocks.filter((b) => b.type === "draft");
       assert.deepEqual(draftBlocks.map((b) => b.key).sort(), [...EDIT_KEYS, "appendixA"].sort());
       assert.equal(draftBlocks.find((b) => b.key === "appendixA").viewOnly, true);
-      assert.equal(model.places.tables.size, 0);
       for (const key of EDIT_KEYS) assert.equal(model.places.drafts.has(key), true, key);
       for (const [key, beforeId, afterId] of BOUNDS) {
         const [iBefore, iBox, iAfter] = [
@@ -175,8 +172,10 @@ describe("T132 — tờ Word trên màn hình dùng form BADT mới", () => {
   });
 
   test("6. Số ở 4.1 và B.V.1 trên màn hình (kể cả qua khối Số đo T127) bằng đúng số trong file tải về", () => {
-    const measures = { ...createEmptyMeasures(), bpLeft: "128/82", spo2: "97", tempForehead: "36,8" };
+    const entries = [[["bp", "left", "sys"], 128], [["bp", "left", "dia"], 82], [["spo2"], 97], [["thermals", "forehead"], 36.8]];
+    const measures = entries.reduce((acc, [at, value]) => setMeasure(acc, at, makeMeasure(value)), createEmptyMeasures());
     const t127Draft = composeLocalDraft({ caseRecord: CA_001, speechText: "Mệt 2 ngày.", measures }).draft;
+    assert.ok(["128/82", "97", "36,8"].every((value) => t127Draft.includes(value)));
     const vitalsIds = ["348DA4CF", "38F876DC", "7C525A25", "7E594522", "41BE27C1", "37080170", "492BF5DC", "4F390A30", "5A48A45C", "2FD63DDB", "490FCBA1", "056743BC", "1F150B82", "4D98CB53"];
 
     for (const draft of [SAMPLE_DRAFT, t127Draft]) {

@@ -23,11 +23,10 @@ const nextConfig = {
     }
     return [{ source: "/:path*", headers }];
   },
-  // Đóng gói chắc chắn tệp mẫu Word cho 2 route đọc nó lúc chạy (đúng từng tệp, không lấy cả thư mục).
-  // T131–T132: cả file tải về (/api/xuat-word) và màn hình xem trước (/api/mau-word) dùng form BADT mới, giữ mẫu cũ chưa gỡ.
+  // Đóng gói chắc chắn tệp mẫu Word BADT cho 2 route đọc nó lúc chạy (đúng từng tệp, không lấy cả thư mục).
   outputFileTracingIncludes: {
-    "/api/mau-word": ["./assets/templates/viet-y-benh-an-mau.docx", "./assets/templates/viet-y-badt-chuan.docx"],
-    "/api/xuat-word": ["./assets/templates/viet-y-benh-an-mau.docx", "./assets/templates/viet-y-badt-chuan.docx"],
+    "/api/mau-word": ["./assets/templates/viet-y-badt-chuan.docx"],
+    "/api/xuat-word": ["./assets/templates/viet-y-badt-chuan.docx"],
   },
   turbopack: {
     rules: {

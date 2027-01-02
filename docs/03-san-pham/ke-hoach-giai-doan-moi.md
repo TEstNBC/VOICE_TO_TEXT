@@ -22,7 +22,7 @@ Phòng khám gửi form mới `Form_BADT_Viet_Y_CHUAN.docx` và skill `lap-benh-
 | Thứ tự | Việc | Trạng thái |
 | --- | --- | --- |
 | 1 | T131: file Word tải về dùng form mới, kèm skill | PR riêng, xem nhật ký |
-| 2 | T132: tờ Word trên màn hình dùng form mới, gỡ form cũ | Làm ngay sau khi T131 vào `main` |
+| 2 | T132: tờ Word trên màn hình dùng form mới, gỡ form cũ | Xong trên máy (T132, T132d), chờ duyệt để push |
 | 3 | T133: thêm ô nháp cho vọng, văn, vấn, xúc chẩn và khám bộ phận (web, connector, skill) | Viết brief sau T132 |
 | 4 | T134: đơn thuốc 1 trang từ toa bác sĩ đã kê | Chờ form `Form_DonThuoc_Viet_Y.docx` và pháp lý |
 

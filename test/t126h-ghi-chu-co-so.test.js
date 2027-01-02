@@ -6,13 +6,13 @@ import { describe, test } from "node:test";
 import { composeVietYDraft } from "../lib/merge/viet-y-draft-composer.js";
 import { exportApprovedCaseDocx } from "../lib/word-export/export-service.js";
 import { readZipEntries } from "../lib/word-export/ooxml-zip.js";
-import { readMeasureCell, writeMeasureCell } from "../lib/word-preview/measure-cells.js";
+import { parseDraftForVietYTemplate } from "../lib/word-export/viet-y-draft-parser.js";
 import { writeDraftBlock } from "../lib/word-preview/write-draft-block.js";
 
 const CA = { id: "CA-001", recordCode: "HS-2026-0101", age: 58, gender: "Nam", visitTime: "08:30" };
 const KEYS = ["head", "palm", "sole"];
 const LABELS = { head: "trán", palm: "lòng bàn tay", sole: "lòng bàn chân" };
-const cell = (rowKey) => ({ blockKey: "sec4d", rowKey, field: "temp" });
+const tempOf = (draft, key) => parseDraftForVietYTemplate(draft.split("\n")).tempRows[KEYS.indexOf(key)].tempRaw;
 const unesc = (s) => s.replace(/&lt;/g, "<").replace(/&gt;/g, ">").replace(/&quot;/g, '"').replace(/&amp;/g, "&");
 
 async function exportText(mergedDraft) {
@@ -29,7 +29,7 @@ async function exportText(mergedDraft) {
 const fromHand = (handwritingText) => composeVietYDraft({ caseRecord: CA, handwritingText });
 const typed = (line) => writeDraftBlock(fromHand(""), "sec4d", `  ${line}`).nextDraft;
 
-describe("T126h: ghi chú có chữ số, màn hình khớp Word khi đọc, gõ và xoá", () => {
+describe("T126h: ghi chú có chữ số, Word khớp nháp khi đọc và sửa", () => {
   // [tên ca, nháp, ô, số đang có]
   const cases = [
     ["trán, tay run 2 bên", fromHand("Trán 36,7 (tay run 2 bên). Lòng bàn tay 36,2"), "head", "36,7"],
@@ -43,22 +43,20 @@ describe("T126h: ghi chú có chữ số, màn hình khớp Word khi đọc, gõ
     const inWord = (text, value) => new RegExp(`${LABELS[key]} ${value}°C`, "i").test(text);
 
     test(`${name}: số đang có`, async () => {
-      assert.equal(readMeasureCell(draft, cell(key)), now);
-      if (now) assert.ok(inWord(await exportText(draft), now));
+      if (!now) return void assert.equal(tempOf(draft, key), "[trống]");
+      assert.ok(tempOf(draft, key).startsWith(now));
+      assert.ok(inWord(await exportText(draft), now));
     });
-    test(`${name}: gõ 38,5`, async () => {
-      const next = writeMeasureCell(draft, cell(key), "38,5");
-      assert.equal(readMeasureCell(next, cell(key)), "38,5", next);
-      for (const other of KEYS.filter((k) => k !== key)) assert.equal(readMeasureCell(next, cell(other)), readMeasureCell(draft, cell(other)));
-      const text = await exportText(next);
-      assert.ok(inWord(text, "38,5"));
-      if (now) assert.equal(inWord(text, now), false);
-    });
-    test(`${name}: xoá ô`, async () => {
-      const next = writeMeasureCell(draft, cell(key), "");
-      assert.equal(readMeasureCell(next, cell(key)), "");
-      if (now) assert.equal(inWord(await exportText(next), now), false);
-    });
+    if (now) {
+      test(`${name}: sửa thành 38,5 thì Word in số mới, vùng khác giữ nguyên`, async () => {
+        const next = draft.split("\n").map((l) => (l.includes(now) && new RegExp(`^\\s*${LABELS[key]}`, "i").test(l) ? l.replace(now, "38,5") : l)).join("\n");
+        assert.notEqual(next, draft);
+        for (const other of KEYS.filter((k) => k !== key)) assert.equal(tempOf(next, other), tempOf(draft, other));
+        const text = await exportText(next);
+        assert.ok(inWord(text, "38,5"));
+        assert.equal(inWord(text, now), false);
+      });
+    }
   }
 });
 

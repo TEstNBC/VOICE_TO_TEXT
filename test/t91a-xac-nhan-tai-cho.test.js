@@ -8,8 +8,7 @@ import path from "node:path";
 import { fileURLToPath } from "node:url";
 import { getConfirmQuestion, isConfirmed, mustAsk, visibleFor } from "../lib/review/confirm-questions.js";
 import { modeForCase, nextModeState } from "../lib/auto-draft/draft-mode.js";
-import { TEMPLATE_RELATIVE_PATH, readTemplateFile } from "../lib/word-export/docx-builder.js";
-import { BADT_TEMPLATE_RELATIVE_PATH } from "../lib/word-export/badt-docx-builder.js";
+import { BADT_TEMPLATE_RELATIVE_PATH, readBadtTemplateFile } from "../lib/word-export/badt-docx-builder.js";
 import nextConfig from "../next.config.mjs";
 
 const ROOT_DIR = path.resolve(path.dirname(fileURLToPath(import.meta.url)), "..");
@@ -155,28 +154,27 @@ describe("T91a — hộp xác nhận nằm ngay trên trang", () => {
 });
 
 describe("T91a — đọc mẫu Word bằng đường dẫn cố định, vẫn đóng gói mẫu", () => {
-  test("hai nơi đọc mẫu dùng chung readTemplateFile, không còn path.join với biến", () => {
-    for (const rel of ["lib/word-export/docx-builder.js", "lib/word-preview/template-parts.js"]) {
-      assert.equal(/path\.join\(process\.cwd\(\),\s*TEMPLATE_RELATIVE_PATH\)/.test(readCode(rel)), false, rel);
+  test("hai nơi đọc mẫu dùng chung readBadtTemplateFile, không còn path.join với biến", () => {
+    for (const rel of ["lib/word-export/badt-docx-builder.js", "lib/word-preview/template-parts.js"]) {
+      assert.equal(/path\.join\(process\.cwd\(\),\s*\w*TEMPLATE_RELATIVE_PATH\)/.test(readCode(rel)), false, rel);
     }
-    assert.ok(readCode("lib/word-preview/template-parts.js").includes("readTemplateFile()"));
-    assert.match(readCode("lib/word-export/docx-builder.js"), /path\.join\(process\.cwd\(\), "assets", "templates", "viet-y-benh-an-mau\.docx"\)/);
+    assert.ok(readCode("lib/word-preview/template-parts.js").includes("readBadtTemplateFile()"));
   });
 
-  test("readTemplateFile đọc đúng tệp mẫu (ZIP OOXML) và trùng hằng TEMPLATE_RELATIVE_PATH", async () => {
-    assert.equal(TEMPLATE_RELATIVE_PATH, "assets/templates/viet-y-benh-an-mau.docx");
-    const literal = readCode("lib/word-export/docx-builder.js").match(/path\.join\(process\.cwd\(\), ((?:"[^"]+",? ?)+)\)/)?.[1] ?? "";
-    assert.equal([...literal.matchAll(/"([^"]+)"/g)].map((m) => m[1]).join("/"), TEMPLATE_RELATIVE_PATH);
-    const buffer = await readTemplateFile();
+  test("readBadtTemplateFile đọc đúng tệp mẫu (ZIP OOXML) và trùng hằng BADT_TEMPLATE_RELATIVE_PATH", async () => {
+    assert.equal(BADT_TEMPLATE_RELATIVE_PATH, "assets/templates/viet-y-badt-chuan.docx");
+    const literal = readCode("lib/word-export/badt-docx-builder.js").match(/path\.join\(process\.cwd\(\), ((?:"[^"]+",? ?)+)\)/)?.[1] ?? "";
+    assert.equal([...literal.matchAll(/"([^"]+)"/g)].map((m) => m[1]).join("/"), BADT_TEMPLATE_RELATIVE_PATH);
+    const buffer = await readBadtTemplateFile();
     assert.deepEqual([...buffer.subarray(0, 4)], [0x50, 0x4b, 0x03, 0x04]);
-    assert.ok(buffer.equals(fs.readFileSync(path.join(ROOT_DIR, TEMPLATE_RELATIVE_PATH))));
+    assert.ok(buffer.equals(fs.readFileSync(path.join(ROOT_DIR, BADT_TEMPLATE_RELATIVE_PATH))));
   });
 
-  test("next.config khai báo outputFileTracingIncludes đúng tệp mẫu cho 2 route dùng mẫu", () => {
+  test("next.config chỉ đóng gói form BADT cho 2 route dùng mẫu", () => {
     const includes = nextConfig.outputFileTracingIncludes ?? {};
-    assert.deepEqual(includes["/api/mau-word"], [`./${TEMPLATE_RELATIVE_PATH}`, `./${BADT_TEMPLATE_RELATIVE_PATH}`], "/api/mau-word");
-    assert.deepEqual(includes["/api/xuat-word"], [`./${TEMPLATE_RELATIVE_PATH}`, `./${BADT_TEMPLATE_RELATIVE_PATH}`], "/api/xuat-word");
-    assert.ok(fs.existsSync(path.join(ROOT_DIR, "app/api/mau-word/route.js")));
-    assert.ok(fs.existsSync(path.join(ROOT_DIR, "app/api/xuat-word/route.js")));
+    for (const route of ["/api/mau-word", "/api/xuat-word"]) {
+      assert.deepEqual(includes[route], [`./${BADT_TEMPLATE_RELATIVE_PATH}`], route);
+      assert.ok(fs.existsSync(path.join(ROOT_DIR, `app${route}/route.js`)));
+    }
   });
 });
