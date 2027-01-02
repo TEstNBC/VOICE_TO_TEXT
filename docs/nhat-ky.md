@@ -731,3 +731,9 @@
 - Bỏ chữ "GIAI ĐOẠN 1" khỏi đầu trang (chỉ còn "PHIÊN KHÁM").
 - Chưa sửa: lỗi 503 của `/api/nguon-tam` và `/api/nhap-claude` trên máy (nghi DB/khóa mã hóa chưa cấu hình); đánh số mục 1–4 còn xen mục không số.
 - Lint 0 lỗi, 2975 test đạt, 1 bỏ qua, build đạt.
+
+## 2027-01-02 - T139: số đo nghe từ mic và tên người nhà, ba lỗi nhỏ còn lại
+
+- Số đo (`viet-y-spoken-bp.js`, `viet-y-spoken-context.js`, `viet-y-spoken-vitals.js`): số nói trước tên tay, có tối đa 3 cụm mạch, nhịp thở, SpO2 chen giữa ("mạch 78 lần một phút") thì để trống, không đoán tay. Tiền sử "mẹ bị huyết áp cao nhiều năm" không còn làm mất số của bệnh nhân.
+- Che tên (`name-guard.js`, `name-guard-relative.js` mới): ẩn tên sau "Người nhà", "Thân nhân", "Người thân", "Người đưa đến", "Người liên hệ", cả khi có từ quan hệ ("anh trai") và tên thứ hai trên cùng dòng. Mục 1 vẫn bỏ cả dòng có tên người nhà.
+- Còn lại: "mạch 78 và SpO2 98" chen giữa vẫn nhầm tay (có sẵn trên `main`); kể huyết áp của mẹ rồi của bố trong một câu có thể ra số của bố; địa chỉ viết sau tên và tên trùng từ y khoa ("Kim Tuyến") còn sót ở Mục 2 đến 6. Mục 1 bỏ mất "Người nhà: em gái Đái Tháo Đường" khi tên bệnh viết hoa mọi chữ đầu; viết "em gái đái tháo đường" hoặc "ĐTĐ" thì vẫn in. Chưa thử bằng mic và Microsoft Word thật.
