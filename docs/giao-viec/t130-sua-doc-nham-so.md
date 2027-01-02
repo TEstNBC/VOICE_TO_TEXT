@@ -63,3 +63,30 @@ Nguyên tắc: **thà bỏ sót còn hơn đề xuất số sai.** Chỗ mơ h�
 Chỉ chạy các lệnh được phép: `git status --short`, `git diff`, `git diff --stat`, `git log --oneline -5`, `git branch --show-current`, `npm run lint`, `npm test`, `npm run build`. Không commit, không push. Không gọi `codex_delegate`. Không đọc `.env*` và `node_modules`.
 
 Báo cáo cuối bằng tiếng Việt: tệp đã sửa, kết quả lint, test, build, việc chưa làm được.
+
+## Vòng 2 (sau soát độc lập)
+
+17 dòng trong bảng lỗi đã đúng, giữ nguyên. Mã vòng 1 đang nằm chưa commit trong thư mục làm việc: sửa tiếp trên đó, không làm lại từ đầu. Nguyên tắc không đổi: thà không ra số còn hơn ra số sai.
+
+### Phải sửa
+1. **Số của chỉ số khác đè lên số đúng** (`findFollowingCorrection` trong `viet-y-spoken-context.js`). Giữa số vừa nhận và cụm nói lại chỉ được qua từ đệm trong danh sách cố định ("độ", "c", "nhé", "ạ", "ấy", "à", "ờ", "ừ", "xin", "lỗi", "tôi", "em", "để", "bị"). Gặp số hoặc từ khác thì dừng, giữ nguyên số đang có. Mọi câu sau phải giữ số đầu:
+   - `trán 36,5, nách 37 à nhầm 37,5`; `trán 36,5, cân nặng 45 à nhầm 42`; `trán 36,5. Tuổi ghi nhầm 38`; `trán 36,5, mẹ cho nhầm 40 giọt`; `trán 36,5, hôm qua 38,5 à nhầm 38,8`; `trán 36,5, SpO2 98 à nhầm 97`
+   - `huyết áp tay trái 128/82, lần trước đọc nhầm 140/90`; `huyết áp tay trái 128/82, mẹ 160/100 à nhầm 150/100`; `huyết áp tay trái 128/82, ở nhà 150/90 à nhầm 160/90`; `huyết áp tay trái 128/82, mạch 78 à nhầm 88`
+2. **Vị trí nói sau số sửa**. Ngay sau số sửa (cho phép "là", "ở") là vị trí khác và sau vị trí đó không có số riêng thì vị trí đang xét trả null, không gán sang chỗ khác:
+   - `huyết áp tay trái 128/82 à nhầm 138/82 tay phải`: tay trái null.
+   - `trán 36,5 à nhầm 36,2 lòng bàn tay`: trán null.
+   - `trán 36,5 à nhầm 36,8, lòng bàn tay 36,2`: trán 36,8 và lòng bàn tay 36,2.
+3. **Chữ viết liền với số** (`tokenize`). Chỉ tách các đơn vị biết rõ: độ, °, °C, ℃, %, mmHg, và các đơn vị đã có trong danh sách loại. Chữ lạ dính liền (`35li`, `36nốt`, `36mũi`, `36p`, `36h30`, `40microgam`) thì null như trước. `36°5`, `36°C5`, `36°rưỡi` ra 36,5 hoặc null, không được ra 36.
+4. **Mất số khi máy tự chấm câu**. Thấy "huyết áp" hoặc "ha" thì nhớ mốc dù chưa có nhãn tay. `Đo huyết áp, tay trái 128/82, tay phải 130/84` và `Huyết áp. Tay trái 128/82. Tay phải 130/84.` phải ra đủ hai tay; `tay trái, huyết áp 128/82` ra 128/82.
+5. **Số của người khác, số cũ, lời dặn**. Trong cửa sổ cùng câu trước vị trí đo, có các cụm sau thì không lấy số:
+   - người khác: "mẹ", "bố", "ba" chỉ khi đi với "bệnh nhân" hoặc "của", "vợ", "chồng", "người nhà". Chú ý "ba" còn là số 3 và "bố", "mẹ" có thể chỉ kể chuyện: nếu sau cụm đó, cùng câu, có "bệnh nhân" hoặc "hôm nay" đứng lại làm chủ ngữ thì vẫn lấy số.
+   - số cũ: thêm "ở nhà", "tối qua", "đêm qua", "sáng qua", "chiều qua", "tuần rồi", "tháng rồi", "hồi trước", "lần khám trước". Giữ luật có "hôm nay", "bây giờ", "hiện tại" đứng sau thì vẫn lấy.
+   - số cũ đứng ngay sau số, cùng vế: `huyết áp tay trái 140/90 hôm qua` ra null.
+   - lời dặn: "mục tiêu"; "khi" đứng ngay trước vị trí đo; "thì" đứng ngay sau số.
+6. **Cách sửa lời khác**: "không phải", "à không", "sai rồi" đứng ngay sau số và theo sau là số hợp lệ cùng loại thì lấy số mới. `trán 38,5 phải không` không phải là sửa lời, cũng không được thành số mới: trả null. `trán 36,5 không phải sốt` giữ 36,5.
+7. **Cụm "đọc lại", "nói lại" không kèm số mới** thì giữ số đang có (`trán 36,5, bác sĩ đọc lại cho đúng`). Riêng "nhầm" đứng sát số mà không có số mới thì null như cũ.
+8. "lẻ"/"linh" mà sau đó không đọc được chữ số thì cả số đó null. Bỏ `hasOldPhraseInRange` nếu không bao giờ đúng; `consecutiveHandEnd` chỉ gọi một lần.
+
+### Test
+Thêm vào `test/t130b-doc-dung-so.test.js`, hoặc tệp mới `test/t130c-noi-lai-va-ngu-canh.test.js` nếu tệp cũ vượt 200 dòng: mỗi câu nêu trên một ca, và ca chống hỏng lại cho 17 dòng cũ. Các quy định khác, tệp được sửa và mục "Xong khi" như trên. Mỗi tệp dưới 200 dòng; cần thì tách thêm một tệp `lib/merge/viet-y-spoken-correction.js`.
+Nếu một điểm trên mâu thuẫn với test đang có thì dừng và báo, không sửa test.
