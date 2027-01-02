@@ -111,3 +111,22 @@ Mọi câu ở vòng 2 đã đúng và phải giữ đúng. Chỉ sửa bộ che
 
 Không đổi thứ tự gọi với `maskResidualPii`. Lỗi của luật cũ trong `pii-guard-patterns.js` để việc khác.
 Test: thêm từng câu trên vào tệp mới `test/t126f-che-ten-vong-3.test.js`, có xuất Word qua `exportApprovedCaseDocx` cho ít nhất 6 câu phải giữ và 6 câu phải ẩn. Các quy định khác và mục "Xong khi" như trên.
+
+## Vòng 4 (vòng hẹp, người dùng đã duyệt thêm)
+
+Mã vòng 3 nằm chưa commit trong thư mục làm việc. Chỉ sửa `lib/word-export/name-guard.js`, `lib/word-export/name-guard-words.js` và thêm một tệp test. Mọi câu ở vòng 1 đến 3 phải giữ kết quả. So **có dấu**.
+
+1. **Ẩn nhầm "thị lực"**. `hasVanThi` trong `findNameEnd` chỉ đúng khi từ đầu thuộc `CLEAR_SURNAMES` hoặc `AMBIGUOUS_SURNAMES`. Thêm họ "chử" và các họ Việt hiếm còn thiếu mà chắc chắn là họ (ví dụ "âu", "bành", "đới", "nhan", "ngưu", "tiết", "sầm", "lô", "lù", "giàng", "vàng", "sùng", "thào", "quàng", "cầm", "hoàng") vào nhóm trùng từ thường. Không thêm họ nếu nó làm hỏng câu phải giữ.
+   - Giữ nguyên, cả IN HOA và Hoa Chữ Đầu: `BN GIẢM THỊ LỰC`, `BN CẬN THỊ NẶNG`, `BN MẤT THỊ LỰC`, `BN VIỄN THỊ HAI MẮT`, `BN LOẠN THỊ NHẸ`, `BN RỐI LOẠN THỊ GIÁC`, `Họ tên Mất Thị Lực`.
+   - Ẩn hết: `BN Chử Văn Giả`, `BN Giàng Thị Giả`, `HỌ TÊN SÙNG VĂN GIẢ`.
+2. **Họ trùng từ thường còn sót**. Chuyển `nghiêm`, `khương`, `tống`, `vương`, `khổng`, `phùng` từ nhóm rõ ràng sang nhóm trùng từ thường. Thêm danh sách cặp hai từ đầu không phải tên, dùng cho cả hai loại nhãn khi không có `hasVanThi`: "hồ sơ", "phạm vi", "huỳnh quang", "phan tả", "đinh lăng", "đinh râu", "đinh nhọt".
+   - Giữ nguyên: `BN NGHIÊM TRỌNG`, `BN HỒ SƠ ĐẦY ĐỦ`, `BN PHẠM VI ĐAU RỘNG`, `Tên Đinh Lăng`, `BN ĐINH RÂU MÔI TRÊN`, `BN ĐINH NHỌT`, `BN HUỲNH QUANG DƯƠNG TÍNH`.
+   - Ẩn hết: `BN Phùng Văn Giả`, `BN Vương Thị Giả`, `BN Phạm Văn Giả`, `BN Hồ Ngọc Giả`.
+3. **Tên đệm và dấu chấm**.
+   - Thêm tên đệm: thu, kim, mỹ, bích, hoài, thùy, thúy, diệu, hồng, lan, phương. Chuyển "trương" sang nhóm rõ ràng. Ẩn hết: `BN Hoàng Thu Giả`, `BN Cao Mỹ Giả`, `BN Trương Giả`. Giữ nguyên: `BN HỒNG CẦU THẤP`, `BN HOÀNG ĐẢN`, `BN TỪ PHƯƠNG XA`.
+   - Nhãn mạnh mà sau nhãn có đúng một dấu chấm hoặc phẩy: chỉ ẩn khi từ đầu là họ (một trong hai nhóm). `Đã hỏi họ tên. Panadol Extra 2 viên` giữ nguyên; `Họ tên, Nguyễn Văn Giả` và `Họ tên.... Nguyễn Văn Giả` vẫn ẩn.
+   - Từ đầu là "từ": chỉ ẩn khi từ thứ hai là "Văn"/"Thị" và còn từ sau. `BN TỪ THANH HÓA`, `BN TỪ QUANG NAM` giữ nguyên; `BN Từ Văn Giả` ẩn.
+
+Chấp nhận, không sửa: `BN CAO GIẢ`, tên nước ngoài sau nhãn yếu, tên một từ sau nhãn mạnh khi sau đó là chữ thường, lỗi của luật cũ trong `pii-guard-patterns.js`.
+
+Test: tệp mới `test/t126g-che-ten-vong-4.test.js`, mỗi câu trên một ca, và ít nhất 3 câu giữ, 3 câu ẩn qua `exportApprovedCaseDocx`. `name-guard.js` đang 199 dòng: cần thì gộp hoặc chuyển hằng số sang `name-guard-words.js`. Mỗi tệp dưới 200 dòng. Các quy định khác và mục "Xong khi" như trên.
