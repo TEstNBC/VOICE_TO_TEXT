@@ -8,7 +8,7 @@ const read = (p) => readFileSync(new URL(`../components/${p}`, import.meta.url),
 test("T164: SourceCard chỉ ẩn nội dung bằng CSS, chỉ hiện nút dưới 1024px", () => {
   const src = read("ui/source-card.js");
   assert.ok(src.includes('"hidden lg:contents"'), "phải ẩn bằng CSS, từ 1024px luôn mở");
-  assert.ok(src.includes("aria-expanded={isOpen}"));
+  assert.ok(src.includes("aria-expanded={isOpen || forceOpen}"));
   assert.match(src, /lg:hidden/);
   assert.equal(src.includes("isOpen ? children"), false, "không được bỏ hẳn children khỏi cây React");
 });
@@ -18,4 +18,12 @@ test("T164: đúng 3 khối bật collapsible, ghi chú bác sĩ thì không", (
     assert.match(read(f), /\bcollapsible\b/, f);
   }
   assert.equal(/\bcollapsible\b/.test(read("doctor/doctor-note-source.js")), false);
+});
+
+test("T164: khối tự mở khi có lỗi (Viết tay, Xét nghiệm) và nút Thu gọn bị khóa", () => {
+  assert.match(read("ui/source-card.js"), /forceOpen/);
+  assert.match(read("ui/source-card.js"), /disabled=\{forceOpen\}/);
+  for (const f of ["doctor/handwriting-source.js", "doctor/lab-source.js"]) {
+    assert.ok(read(f).includes("forceOpen={Boolean(errorMessage)}"), f);
+  }
 });

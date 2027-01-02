@@ -756,5 +756,5 @@
 - Bật cho mục 2 Viết tay, 3 Xét nghiệm và Số đo. Mục 1 Lời trao đổi và 4 Ghi chú bác sĩ luôn mở.
 - Sửa chữ "Khu vực cho Claude ở đầu trang" thành "ở cuối trang" (T160 đã chuyển khu này xuống cuối).
 - Đo ở 360px: trang từ 5903px còn 4333px, không tràn ngang.
-- Còn lưu ý: khi khối thu gọn, thông báo lỗi bên trong khối (ví dụ lỗi đọc ảnh) bị ẩn tới khi mở; trạng thái ở góc phải vẫn hiện.
-- Test: `test/t164-thu-gon-muc-man-nho.test.js`. Lint 0 lỗi, 3036 test đạt, build đạt.
+- Khi mục 2 hoặc 3 có lỗi (ví dụ lỗi đọc ảnh), khối tự mở và nút Thu gọn bị khóa để không bỏ sót lỗi (`forceOpen`).
+- Test: `test/t164-thu-gon-muc-man-nho.test.js`. Lint 0 lỗi, 3037 test đạt, build đạt.

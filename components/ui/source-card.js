@@ -3,6 +3,7 @@
 // Khung thẻ chuẩn dùng chung cho 4 khối nguồn thông tin trên màn hình bác sĩ.
 // Nhận props: title (tiêu đề), description (mô tả ngắn), statusText (trạng thái góc phải), children.
 // collapsible: trên màn dưới 1024px khối thu gọn sẵn và có nút Mở/Thu gọn; từ 1024px luôn mở. Nội dung vẫn nằm trong trang (chỉ ẩn) nên không mất dữ liệu đang nhập.
+// forceOpen: ép mở (ví dụ đang có lỗi) để bác sĩ không bỏ sót; lúc đó nút Thu gọn bị khóa.
 // Màu trạng thái góc phải đổi theo ngữ cảnh: xám (chưa có), cam (đang xử lý/chờ xác nhận), xanh (đã có).
 
 import { useState } from "react";
@@ -14,9 +15,10 @@ export default function SourceCard({
   statusText,
   children,
   collapsible = false,
+  forceOpen = false,
 }) {
   const [isOpen, setIsOpen] = useState(false);
-  const bodyClass = !collapsible || isOpen ? "contents" : "hidden lg:contents";
+  const bodyClass = !collapsible || isOpen || forceOpen ? "contents" : "hidden lg:contents";
 
   return (
     <section className="flex min-w-0 flex-col rounded-xl border border-line bg-paper p-3.5 sm:p-4">
@@ -36,11 +38,12 @@ export default function SourceCard({
           {collapsible ? (
             <button
               type="button"
-              aria-expanded={isOpen}
+              aria-expanded={isOpen || forceOpen}
+              disabled={forceOpen}
               onClick={() => setIsOpen((open) => !open)}
-              className="inline-flex min-h-11 items-center rounded-lg border border-line bg-page px-3 text-sm font-semibold text-ink lg:hidden"
+              className="inline-flex min-h-11 items-center rounded-lg border border-line bg-page px-3 text-sm font-semibold text-ink disabled:opacity-50 lg:hidden"
             >
-              {isOpen ? "Thu gọn" : "Mở"}
+              {isOpen || forceOpen ? "Thu gọn" : "Mở"}
             </button>
           ) : null}
         </div>
