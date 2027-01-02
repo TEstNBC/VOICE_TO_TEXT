@@ -98,7 +98,8 @@ describe("Kiểm tĩnh PHẦN C — hook và thanh Lưu tạm cho Claude", () =>
     const doctorNotePos = gridSrc.indexOf("<DoctorNoteSource");
 
     assert.ok(gridSrc.includes("useTempSources({ caseId })"));
-    assert.ok(labPos > -1 && barPos > labPos && doctorNotePos > barPos);
+    // T161: 4 nguồn đánh số 1–4 liền nhau, thanh Lưu tạm đứng sau ghi chú bác sĩ
+    assert.ok(labPos > -1 && doctorNotePos > labPos && barPos > doctorNotePos);
     assert.match(gridSrc, /<TempSourceBar\s+key=\{caseId\}/);
     for (const tag of ["HandwritingSource", "LabSource"]) {
       assert.match(gridSrc.match(new RegExp(`<${tag}\\s[\\s\\S]*?/>`))[0], /isLocked=\{isSourceFileLocked\}/, tag);
