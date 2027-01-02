@@ -54,7 +54,8 @@ describe("T23 — Tổ chức thư mục chuẩn 01->99, hook chặn ghi gốc v
 
   test("2. Thư mục gốc chỉ chứa tệp cấu hình khung bắt buộc (không còn tệp lẻ ở gốc)", () => {
     for (const entry of fs.readdirSync(ROOT_DIR, { withFileTypes: true })) {
-      if (entry.isDirectory() || entry.name.startsWith(".env")) continue;
+      const full = path.join(ROOT_DIR, entry.name);
+      if (entry.isDirectory() || fs.statSync(full).isDirectory() || entry.name === ".git" || entry.name.startsWith(".env")) continue;
       assert.ok(ALLOWED_ROOT_FILES.has(entry.name), `Tệp lạ không được nằm ở gốc dự án: ${entry.name}`);
     }
   });

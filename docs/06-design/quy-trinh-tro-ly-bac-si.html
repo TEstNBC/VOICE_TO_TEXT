@@ -77,9 +77,9 @@ ol.viec{padding-left:24px;margin:0}ol.viec li{margin:8px 0}
 <div id="cacbuoc"></div>
 
 <h2>Thông tin vào ô nào trong bệnh án Word</h2>
-<p class="phu">Theo file mẫu <code>viet-y-benh-an-mau.docx</code>. Từ mục 7 trở đi web không điền.</p>
+<p class="phu">Số mục dưới đây là mục 1 đến 6 của bản nháp trên web. File Word dùng form BADT <code>viet-y-badt-chuan.docx</code>, chữ được đặt vào phần Hành chính, phần A và phần B theo <code>docs/02-ky-thuat/anh-xa-form-badt.md</code>. Phần C (Điều trị) web không điền.</p>
 <div class="cuon"><table>
-<thead><tr><th>Mục trong Word</th><th>Lấy từ</th><th>Hiện nay</th></tr></thead>
+<thead><tr><th>Mục trong bản nháp</th><th>Lấy từ</th><th>Hiện nay</th></tr></thead>
 <tbody>
 <tr><td>1. Giới tính, tuổi, cân nặng, chiều cao</td><td>Hồ sơ ca, ghi chú, AI hỏi</td><td>Đã điền, chưa nhận từ AI hỏi</td></tr>
 <tr><td>1. Tên, ngày sinh, địa chỉ, điện thoại</td><td>Phần thông tin cá nhân của bước AI hỏi, gõ tay</td><td>Chưa điền, sẽ thêm ở Việc 3</td></tr>
@@ -165,11 +165,11 @@ const BUOC = [
     ["Trong code", "`components/doctor/`"]]],
   ["b7", "7. Xuất Word", "dang", "Đã có, cần sửa cách điền", [
     ["Đã sửa", "Chữ thật nằm ngay trong form, không còn khung nháp màu bên dưới."],
-    ["Lý do khám, đề nghị", "Viết tiếp ngay sau tiêu đề mục 2a, 2b."],
+    ["Lý do khám, đề nghị", "Vào phần A: I. Lý do vào viện và II. Bệnh sử."],
     ["Huyết áp, pH, glucose", "Thay vào đúng chỗ trống in sẵn như \"T…/P…\". Không có số thì để nguyên chỗ trống."],
-    ["Nhiệt độ, PI", "Đã vào đúng ô bảng."],
+    ["Nhiệt độ, PI", "Nhiệt độ vào mục 4.1 phần A và mục Tóm tắt tứ chẩn phần B; PI chỉ vào mục 4.1 phần A."],
     ["Nguồn", "Chỉ hiện trên màn hình để bác sĩ kiểm tra, không in ra Word."],
-    ["Trong code", "`lib/word-export/`, `assets/templates/viet-y-benh-an-mau.docx`"],
+    ["Trong code", "`lib/word-export/`, `assets/templates/viet-y-badt-chuan.docx`"],
     ["Cần làm", "Việc 1 và Việc 2."]]],
 ];
 const TEN = { ...Object.fromEntries(BUOC.map((b) => [b[0], b[1]])), word: "Bảng thông tin vào Word", luat: "Hai chỗ đổi luật", viec: "Thứ tự giao việc" };

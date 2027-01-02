@@ -15,7 +15,7 @@ export const counterZoom = (zoom) => ({ zoom: zoom < 1 ? 1 / zoom : 1 });
 // Lề của tờ giấy quy ra đơn vị của phần đã phóng ngược; khung sửa mượn lề này để rộng gần hết bề ngang tờ
 const borrowMargin = (padding, zoom) => Math.max(0, (zoom < 1 ? padding * zoom : padding) - 8);
 
-// Lời nhắc của một ô, đặt ngay cạnh khung hoặc bảng của ô đó
+// Lời nhắc của một ô, đặt ngay cạnh khung của ô đó
 export function PaperOffer({ blockKey }) {
   const { offers, readOnly, zoom, onResolveOffer } = usePaper();
   if (readOnly || !offers[blockKey]) return null;
@@ -26,12 +26,7 @@ export function PaperOffer({ blockKey }) {
   );
 }
 
-// Bảng số đo chỉ hiện lời nhắc khi ô đó không có khung nháp riêng, tránh hiện hai lần
-export function TableOffer({ blockKey }) {
-  return usePaper().places.drafts.has(blockKey) ? null : <PaperOffer blockKey={blockKey} />;
-}
-
-// Khung không có chữ in trên tờ Word: ô trống thật, hoặc ô 4d/4e mà số đo đã nằm trong bảng
+// Khung chưa có chữ in trên tờ Word (ô trống) hoặc khung có dòng bị ẩn cần cảnh báo bác sĩ
 function EmptyHint({ title, value = "", hiddenLines = [], canEdit }) {
   const action = value.trim() ? "Bấm để sửa toàn bộ chữ của mục này" : "Bấm để nhập";
   return (

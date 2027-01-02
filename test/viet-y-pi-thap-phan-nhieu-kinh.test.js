@@ -90,7 +90,7 @@ describe("T50d — Giữ phần thập phân, dấu '?' và tách đúng từng 
       }
     }
 
-    // Xuyên luồng xuất Word .docx để xác nhận ô Phổi và Đại tràng nhận đúng số
+    // Xuyên luồng xuất Word .docx (form BADT mới) để xác nhận dòng PI Tay nhận đúng số Phổi và Đại tràng
     const draft = ["4/ TỔNG HỢP HIỆN TRẠNG SỨC KHỎE", "(e) Bảng PI 8 kinh", line].join("\n");
     const docxRes = await exportApprovedCaseDocx({
       user: DOCTOR_DEMO,
@@ -98,10 +98,11 @@ describe("T50d — Giữ phần thập phân, dấu '?' và tách đúng từng 
     });
     assert.equal(docxRes.status, 200);
     const xml = extractDocXml(docxRes.buffer);
-    assert.equal(getParaTextById(xml, "3CE86C37"), "4,2");
-    assert.equal(getParaTextById(xml, "3B8C3BEB"), "5,1");
-    assert.equal(getParaTextById(xml, "2A9EBC21"), "3,2");
-    assert.equal(getParaTextById(xml, "26A4125C"), "6,5");
+    const piSection = Array.from(
+      xml.slice(xml.indexOf('w14:paraId="492BF5DC"'), xml.indexOf('w14:paraId="3683E066"')).matchAll(/<w:t[^>]*>([\s\S]*?)<\/w:t>/g),
+      (t) => t[1]
+    ).join("");
+    assert.ok(piSection.includes("Phổi 4,2/5,1") && piSection.includes("Đại tràng 3,2/6,5"), piSection);
   });
 
   test("3. Nhiều kinh cùng dòng có dấu '|' (cả xuôi và đảo thứ tự): Đại tràng không nhận số của Phổi", () => {

@@ -1,7 +1,7 @@
 "use client";
 
 // Tờ Word mẫu của phòng khám trên màn hình, dựng từ đúng file mẫu và sửa trực tiếp được.
-// Chữ trên tờ và chữ trong file tải về cùng đi qua fillVietYTemplateXml nên không lệch nhau.
+// Chữ trên tờ và chữ trong file tải về cùng đi qua fillBadtTemplateXml nên không lệch nhau.
 
 import { useMemo } from "react";
 import { usePaperZoom } from "@/hooks/use-paper-zoom";
@@ -40,7 +40,7 @@ function PaperMessage({ children, role = "status" }) {
 function Paper({ mergedDraft, currentCase, labItems, readOnly, onChangeMergedDraft, offers, onResolveOffer }) {
   const { status, template, error, retry } = useWordTemplate();
   const editing = usePaperEditing({ mergedDraft, readOnly, onChangeMergedDraft });
-  const { activeId, blocks, open, close, writeBlock, writeCell, paperDraft } = editing;
+  const { activeId, blocks, open, close, writeBlock, paperDraft } = editing;
   const model = useMemo(
     () => buildPaperModel({ template, mergedDraft: paperDraft, currentCase, labItems }),
     [template, paperDraft, currentCase, labItems]
@@ -49,16 +49,15 @@ function Paper({ mergedDraft, currentCase, labItems, readOnly, onChangeMergedDra
   const zoomState = usePaperZoom(page?.width ?? A4_WIDTH);
   const { zoom, frameRef } = zoomState;
 
-  const places = model?.places;
   const context = useMemo(
-    () => ({ activeId, blocks, mergedDraft, open, close, writeBlock, writeCell, zoom, page, readOnly, offers, onResolveOffer, places }),
-    [activeId, blocks, mergedDraft, open, close, writeBlock, writeCell, zoom, page, readOnly, offers, onResolveOffer, places]
+    () => ({ activeId, blocks, open, close, writeBlock, zoom, page, readOnly, offers, onResolveOffer }),
+    [activeId, blocks, open, close, writeBlock, zoom, page, readOnly, offers, onResolveOffer]
   );
   // Giữ nguyên phần tử khi model không đổi để React bỏ qua cả tờ giấy trong lúc gõ
   const paperBody = useMemo(() => (model ? <PaperBlocks blocks={model.blocks} images={template.images} /> : null), [model, template]);
 
   const hasBlocks = Object.keys(blocks).length > 0;
-  const unplacedOffers = readOnly ? [] : Object.entries(offers).filter(([key]) => !model?.places.drafts.has(key) && !model?.places.tables.has(key));
+  const unplacedOffers = readOnly ? [] : Object.entries(offers).filter(([key]) => !model?.places.drafts.has(key));
 
   return (
     <div className="flex min-w-0 flex-col gap-2 lg:min-h-64 lg:flex-1">
@@ -69,6 +68,13 @@ function Paper({ mergedDraft, currentCase, labItems, readOnly, onChangeMergedDra
         </p>
       )}
       {unplacedOffers.map(([key, offer]) => <DraftOffer key={key} blockKey={key} offer={offer} onResolve={onResolveOffer} />)}
+
+      {/* Nháp vượt giới hạn bị cắt: báo rõ để bác sĩ không mất chữ mà không biết */}
+      {model?.isTooLong ? (
+        <p role="alert" className="rounded-lg border border-alert-line bg-alert-soft p-2.5 text-sm leading-relaxed text-alert-ink">
+          Bản nháp dài hơn 12.000 ký tự. Phần cuối không hiện trên tờ này và không có trong file Word tải về. Hãy rút bớt chữ.
+        </p>
+      ) : null}
 
       {/* Khung cuộn riêng của tờ giấy: phóng to chỉ cuộn trong khung, trang web không tràn ngang */}
       <div
