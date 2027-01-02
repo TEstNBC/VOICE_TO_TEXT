@@ -660,3 +660,9 @@
 - Soát độc lập: không có lỗi nặng; không truyền số đo thì kết quả giống hệt mã cũ. Để lại việc sau: PR ghi kèm "l/p" chưa được cảnh báo; số chưa chắc `[..?]` cảnh báo chưa đồng nhất; bản Claude chỉ khác khoảng trắng cuối dòng vẫn tạo đề xuất trống; dán khung mẫu trống rồi nhận nháp Claude vẫn có thể mất số đã nhập (lỗi có từ trước).
 - Vòng 2: cảnh báo PR ghi kèm đơn vị; số chưa chắc `[..?]` so phần số bên trong và ghi "(chưa chắc)"; bản Claude chỉ khác khoảng trắng không tạo đề xuất; dán khung mẫu trống rồi nhận nháp Claude vẫn giữ số đã nhập. Soát độc lập: 5.400 tổ hợp, không mất số hay chữ. Thêm `test/t127c-so-do-vong-2.test.js`.
 - Vòng 3: nhịp tim, huyết áp trong ghi chú không đọc được thành số thì cảnh báo bằng nguyên văn; dán khung trống có dấu cách cuối dòng vẫn giữ số đã nhập; sửa test "che SĐT giả" thỉnh thoảng đỏ vì trùng số trong mốc thời gian. Lint, build đạt; 2724 test đạt, 0 lỗi, 1 bỏ qua.
+
+## 2027-01-02 - T137: đổi ca không còn khối "Số đo" của ca cũ
+- Lỗi có trên `main` từ T127: `MeasuresPanel` và `TempSourceBar` trong `components/doctor/sources-grid.js` là hai khối anh em cùng `key={caseId}`, React giữ lại khối cũ khi đổi ca; gõ số vào khối đó thì số ghi sang ca trước.
+- Sửa: key của `MeasuresPanel` thành `so-do-${caseId}`; thêm `test/t137-doi-ca-so-do.test.js` (đỏ 2/2 trên mã cũ).
+- Lint, build đạt; test 2726 đạt, 0 lỗi, 1 bỏ qua. Soát độc lập trên trình duyệt với màn hình đầy đủ, 3 ca, đổi 12 lần: mã cũ sai 12/12, mã mới 0/12; số của từng ca còn nguyên. Chưa thử đổi ca khi đang ghi âm hoặc đang đọc ảnh.
+- Còn nhẹ: test so chữ của `key`, không so giá trị.
