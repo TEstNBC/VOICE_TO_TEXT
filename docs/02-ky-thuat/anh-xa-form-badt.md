@@ -23,7 +23,7 @@ Bản nháp bên trong web vẫn giữ mục 1/ đến 6/ (bộ lọc an toàn v
 | 1 Giới tính, tuổi, năm sinh, nghề nghiệp | I.1 đến I.4. Họ tên, địa chỉ, điện thoại để trống |
 | 1 Ngày khám | II.1 Vào viện |
 | 1 Cân nặng, chiều cao | A.IV 4.1 Thể trọng |
-| 2a Nguyên nhân đến khám | Dòng đầu: A.I Lý do vào viện. Các dòng sau: A.II Bệnh sử |
+| 2a Nguyên nhân đến khám | Dòng lời bệnh nhân đầu tiên (bỏ lời bác sĩ, câu hỏi, lời chào/mời): A.I Lý do vào viện. Các dòng còn lại: A.II Bệnh sử |
 | 2b Đề nghị của bệnh nhân | A.I, viết sau "BN đề nghị:" |
 | 2c Bảng stick | A.II Bệnh sử |
 | 3 Xét nghiệm | A.V.1. Chỉ số bất thường thêm ở B.V.2 |
