@@ -718,3 +718,9 @@
 - Reviewer ĐẠT; vòng 2 bổ sung test YBS, "(trống)", dòng Phiên khám, cảnh báo dòng ẩn trên BADT và bỏ nốt code thừa.
 - Kiểm: 2802 test đạt, 1 bỏ qua; lint 0 lỗi; build webpack đạt; 50 bản nháp giả cho màn hình và file Word giống hệt trước khi gỡ; sửa khung 4d, ca chỉ xem và khổ 360px đã thử trên trình duyệt bằng trang tạm.
 - Còn lại: số ngoài chuẩn không được đánh dấu trong file Word (chỉ bản nháp có ghi); nhiệt kèm ghi chú (`37,2; chân lạnh`) in cả dòng riêng, chỗ số ở (d) để trống; chưa thử trang bác sĩ sau đăng nhập và bộ gõ tiếng Việt thật.
+
+## 2027-01-02 - T139: số đo nghe từ mic và tên người nhà, ba lỗi nhỏ còn lại
+
+- Số đo (`viet-y-spoken-bp.js`, `viet-y-spoken-context.js`, `viet-y-spoken-vitals.js`): số nói trước tên tay, có tối đa 3 cụm mạch, nhịp thở, SpO2 chen giữa ("mạch 78 lần một phút") thì để trống, không đoán tay. Tiền sử "mẹ bị huyết áp cao nhiều năm" không còn làm mất số của bệnh nhân.
+- Che tên (`name-guard.js`, `name-guard-relative.js` mới): ẩn tên sau "Người nhà", "Thân nhân", "Người thân", "Người đưa đến", "Người liên hệ", cả khi có từ quan hệ ("anh trai") và tên thứ hai trên cùng dòng. Mục 1 vẫn bỏ cả dòng có tên người nhà.
+- Còn lại: "mạch 78 và SpO2 98" chen giữa vẫn nhầm tay (có sẵn trên `main`); kể huyết áp của mẹ rồi của bố trong một câu có thể ra số của bố; địa chỉ viết sau tên và tên trùng từ y khoa ("Kim Tuyến") còn sót ở Mục 2 đến 6. Mục 1 bỏ mất "Người nhà: em gái Đái Tháo Đường" khi tên bệnh viết hoa mọi chữ đầu; viết "em gái đái tháo đường" hoặc "ĐTĐ" thì vẫn in. Chưa thử bằng mic và Microsoft Word thật.
